@@ -3341,6 +3341,11 @@
   .sync-estado[data-estado="sincronizando"]::before { background: var(--foco); animation: pulsar-sync 1s ease-in-out infinite; }
   .sync-estado[data-estado="erro"]::before { background: var(--nivel-ruim); }
   @keyframes pulsar-sync { 50% { opacity: .3; } }
+  .aviso-entrar { margin: 10px 0 0; font-size: .78rem; }
+  .texto-privacidade p { margin: 8px 0; font-size: .86rem; line-height: 1.5; color: var(--texto-suave); }
+  .texto-privacidade strong { color: var(--texto); }
+  .btn-perigo { color: var(--erro); border-color: color-mix(in srgb, var(--erro) 45%, var(--borda)); }
+  .btn-perigo:hover:not(:disabled) { background: color-mix(in srgb, var(--erro) 12%, transparent); }
   @media (prefers-reduced-motion: reduce) { .sync-estado::before { animation: none !important; } }
 
   /* ==========================================================
@@ -4553,7 +4558,35 @@
         <button id="btn-conta-sair" class="btn btn-fantasma btn-pequeno" type="button" hidden>Sair</button>
       </div>
       <p id="sync-estado" class="sync-estado item-meta" role="status" hidden></p>
+      <p id="aviso-entrar" class="item-meta aviso-entrar">Ao entrar, uma cópia dos seus dados fica na nuvem (Google Firebase) para sincronizar.
+        Veja "Privacidade e sua conta" abaixo.</p>
       <p id="msg-conta" class="msg msg-erro" role="alert"></p>
+    </section>
+
+    <!-- Privacidade (LGPD): o que fica guardado, onde, quem vê e como apagar -->
+    <section class="cartao privacidade-cartao">
+      <details id="det-privacidade" class="dobra">
+        <summary><span class="dobra-titulo">Privacidade e sua conta</span></summary>
+        <div class="texto-privacidade">
+          <p><strong>Sem entrar com o Google,</strong> tudo fica só neste aparelho. Nada sai dele.</p>
+          <p><strong>Ao entrar,</strong> uma cópia dos seus dados deste app vai para a nuvem para sincronizar entre aparelhos:
+            provas registradas e resultados, provas salvas, horas de estudo, planejamento, edital, 2ª fase e nomes dos perfis.
+            Do Google, o app usa só o seu nome, e-mail e foto, para mostrar quem está conectado.</p>
+          <p><strong>Onde fica:</strong> no Google Firebase (banco Firestore, servidores em São Paulo).
+            O tema, os filtros e o perfil Exemplo não vão para a nuvem.</p>
+          <p><strong>Para quê:</strong> só para guardar e sincronizar os seus dados. Nada é vendido, compartilhado ou usado para anúncios.</p>
+          <p><strong>Quem acessa:</strong> pelas regras do banco, só você lê e grava os seus dados. O responsável pelo app,
+            como administrador do projeto no Firebase, tecnicamente consegue ver o banco, mas não usa os dados para nada além de manter o app funcionando.</p>
+          <p><strong>Vagas:</strong> a sincronização tem um número limitado de contas. Se acabarem, o app continua funcionando normalmente, só sem nuvem.</p>
+          <p><strong>Apagar:</strong> "Excluir minha conta" (abaixo) apaga a sua conta e tudo o que está na nuvem, na hora.
+            "Sair e apagar deste aparelho" (em Conta) limpa este aparelho.</p>
+          <p id="contato-privacidade" hidden></p>
+        </div>
+        <div class="linha">
+          <button id="btn-excluir-conta" class="btn btn-fantasma btn-pequeno btn-perigo" type="button" hidden>Excluir minha conta e meus dados da nuvem</button>
+        </div>
+        <p id="msg-excluir-conta" class="msg" role="status"></p>
+      </details>
     </section>
 
     <!-- Instalar como app (PWA). Some quando o app já está instalado -->
@@ -12760,6 +12793,14 @@ const FIREBASE_CONFIG = {
   appId: '1:528550145300:web:3614c36fc9fbedf9692601'
 };
 const VERSAO_FIREBASE = '13.4.0';
+// App Check (reCAPTCHA v3): bloqueia robôs que imitam o app. Vazio = desligado.
+// Para ligar: crie a chave em google.com/recaptcha/admin (v3, domínio do site), cole a "chave do site" aqui
+// e registre a "chave secreta" no Firebase → App Check. Só depois ative a "aplicação" (enforce) lá.
+const RECAPTCHA_V3_CHAVE_SITE = '';
+// Vagas da nuvem: o mesmo número de limiteContas() no firestore.rules (quem manda de verdade são as regras)
+const LIMITE_CONTAS_NUVEM = 50;
+// Contato do responsável (aparece no aviso de privacidade). Vazio = não mostra.
+const CONTATO_PRIVACIDADE = '';
 
 const Conta = (() => {
   let sdk = null;          // { app, auth, mod } depois de carregar
@@ -12779,6 +12820,14 @@ const Conta = (() => {
           import(`${base}/firebase-auth.js`)
         ]);
         const app = initializeApp(FIREBASE_CONFIG);
+        if (RECAPTCHA_V3_CHAVE_SITE) {
+          // App Check antes de qualquer acesso ao banco
+          const ac = await import(`${base}/firebase-app-check.js`);
+          ac.initializeAppCheck(app, {
+            provider: new ac.ReCaptchaV3Provider(RECAPTCHA_V3_CHAVE_SITE),
+            isTokenAutoRefreshEnabled: true
+          });
+        }
         const auth = mod.getAuth(app);
         auth.languageCode = 'pt-BR';
         mod.onAuthStateChanged(auth, u => {
@@ -12815,11 +12864,49 @@ const Conta = (() => {
     const { auth, mod } = await carregar();
     await mod.signOut(auth);
   }
+  /** Confirma de novo com o Google (feito ANTES de apagar qualquer coisa, logo depois do toque da pessoa) */
+  async function reautenticar() {
+    const { auth, mod } = await carregar();
+    const u = auth.currentUser;
+    if (!u) throw Object.assign(new Error('sem-conta'), { code: 'sem-conta' });
+    const provedor = new mod.GoogleAuthProvider();
+    provedor.setCustomParameters({ prompt: 'select_account' });
+    await mod.reauthenticateWithPopup(u, provedor);
+  }
+  /** A conta ainda existe no Firebase? (sem internet ou erro desconhecido: considera que sim) */
+  async function contaAindaExiste() {
+    try {
+      const { auth } = await carregar();
+      const u = auth.currentUser;
+      if (!u) return false;
+      await u.reload();
+      await u.getIdToken(true);
+      return true;
+    } catch (e) {
+      const codigo = (e && e.code) || '';
+      return !['auth/user-not-found', 'auth/user-token-expired', 'auth/user-disabled', 'auth/invalid-user-token'].includes(codigo);
+    }
+  }
+  /** Apaga a conta do Firebase (o Google pede para entrar de novo se o login for antigo) */
+  async function excluirUsuario() {
+    const { auth, mod } = await carregar();
+    const u = auth.currentUser;
+    if (!u) return;
+    try {
+      await mod.deleteUser(u);
+    } catch (e) {
+      if (!e || e.code !== 'auth/requires-recent-login') throw e;
+      const provedor = new mod.GoogleAuthProvider();
+      provedor.setCustomParameters({ prompt: 'select_account' });
+      await mod.reauthenticateWithPopup(u, provedor);
+      await mod.deleteUser(u);
+    }
+  }
   /** Ouve entradas e saídas: ouvinte(usuario ou null). Devolve a função que para de ouvir */
   function aoMudar(ouvinte) { ouvintes.add(ouvinte); return () => ouvintes.delete(ouvinte); }
 
   return {
-    carregar, entrar, sair, aoMudar,
+    carregar, entrar, sair, excluirUsuario, reautenticar, contaAindaExiste, aoMudar,
     get usuario() { return usuario; },
     get pronto() { return pronto; },
     get sdk() { return sdk; }
@@ -12908,7 +12995,8 @@ window.addEventListener('online', () => { if (!Conta.sdk) Conta.carregar().catch
 const CHAVE_SYNC = 'cronometro-simulado:sync';         // só deste aparelho: { uid, perfis: { id: { base, enviado } }, removidos }
 const CHAVE_APARELHO = 'cronometro-simulado:aparelho'; // id aleatório deste aparelho
 const CHAVE_NUVEM_PERFIS = 'cronometro-simulado:perfis-nuvem';
-const TAMANHO_PARTE_NUVEM = 650000;                    // as regras aceitam até 700 mil caracteres por documento
+const TAMANHO_PARTE_NUVEM = 400000;                    // as regras aceitam até 450 mil caracteres por documento (e 9 partes)
+const MAX_PERFIS_NUVEM = 20;                           // perfis (além do Principal) com cópia na nuvem, como nas regras
 const CHAVES_QUE_SINCRONIZAM = ['resultados', 'excluidos', 'tipos', 'grupos', 'segunda-fase', 'estudos',
                                 'estudos-retirados', 'planejamento', 'edital'];
 
@@ -12917,6 +13005,7 @@ const Sync = (() => {
   let rodando = null;       // promessa da sincronização em andamento
   let deNovo = false;       // algo mudou durante a sincronização: roda mais uma vez no fim
   let temporizador = null;
+  let pausado = false;      // excluindo a conta: não sincroniza
   let estado = { tipo: 'desligado', texto: '' };
 
   function aparelho() {
@@ -12929,10 +13018,91 @@ const Sync = (() => {
     const ok = m && typeof m === 'object' && m.uid === uid;
     return {
       uid,
+      registrado: ok && m.registrado === true, // esta conta já ocupa uma vaga na nuvem
+      listaNuvem: ok && Array.isArray(m.listaNuvem) ? m.listaNuvem.filter(x => typeof x === 'string') : null, // perfis liberados
       perfis: ok && m.perfis && typeof m.perfis === 'object' ? m.perfis : {},
       removidos: ok && Array.isArray(m.removidos) ? m.removidos.filter(x => typeof x === 'string').slice(-200) : []
     };
   }
+
+  /** Ocupa uma vaga na nuvem (só na primeira vez). Sem vaga: erro 'lotado' */
+  async function garantirVaga(uid, meta) {
+    if (meta.registrado) return;
+    const { mod, db } = await carregarFirestore();
+    const refRegistro = mod.doc(db, 'registros', uid);
+    const refContagem = mod.doc(db, 'meta', 'contagem');
+    if (!(await mod.getDoc(refRegistro)).exists()) {
+      await mod.runTransaction(db, async t => {
+        if ((await t.get(refRegistro)).exists()) return; // outro aparelho desta conta já ocupou a vaga
+        const contagem = await t.get(refContagem);
+        const n = contagem.exists() ? Number(contagem.data().n) || 0 : 0;
+        if (n >= LIMITE_CONTAS_NUVEM) throw Object.assign(new Error('lotado'), { code: 'lotado' });
+        t.set(refRegistro, { em: mod.serverTimestamp() });
+        if (contagem.exists()) t.update(refContagem, { n: n + 1 }); else t.set(refContagem, { n: 1 });
+      });
+    }
+    meta.registrado = true;
+  }
+
+  /** Lista de perfis da conta na nuvem (as regras só aceitam cópia de perfil listado; máximo 20) */
+  async function lerListaPerfis(uid) {
+    const { mod, db } = await carregarFirestore();
+    const atual = await mod.getDoc(mod.doc(db, 'usuarios', uid));
+    return atual.exists() && Array.isArray(atual.data().perfis) ? atual.data().perfis.filter(x => typeof x === 'string') : [];
+  }
+  async function gravarListaPerfis(uid, lista) {
+    const { mod, db } = await carregarFirestore();
+    await mod.setDoc(mod.doc(db, 'usuarios', uid), { perfis: lista });
+  }
+  async function garantirPerfilNaLista(uid, meta, idPerfil) {
+    if (idPerfil === 'principal' || (meta.listaNuvem && meta.listaNuvem.includes(idPerfil))) return;
+    const lista = await lerListaPerfis(uid);
+    if (!lista.includes(idPerfil)) {
+      if (lista.length >= MAX_PERFIS_NUVEM) throw Object.assign(new Error('muitos-perfis'), { code: 'muitos-perfis' });
+      lista.push(idPerfil);
+      await gravarListaPerfis(uid, lista);
+    }
+    meta.listaNuvem = lista;
+  }
+  async function tirarPerfisDaLista(uid, meta, ids) {
+    if (!ids.length || (meta.listaNuvem && !meta.listaNuvem.some(id => ids.includes(id)))) return;
+    const lista = await lerListaPerfis(uid);
+    const nova = lista.filter(id => !ids.includes(id));
+    if (nova.length !== lista.length) await gravarListaPerfis(uid, nova);
+    meta.listaNuvem = nova;
+  }
+
+  /** Apaga tudo desta conta na nuvem e libera a vaga (usado ao excluir a conta) */
+  async function apagarTudoDaNuvem() {
+    const u = Conta.usuario;
+    if (!u) throw Object.assign(new Error('sem-conta'), { code: 'sem-conta' });
+    pausado = true;
+    clearTimeout(temporizador);
+    // Espera a sincronização em andamento (no máximo 8 s: ela pode estar parada numa pergunta)
+    if (rodando) { try { await Promise.race([rodando, new Promise(r => setTimeout(r, 8000))]); } catch (e) { /* segue */ } }
+    const { mod, db } = await carregarFirestore();
+    const docs = await mod.getDocs(mod.collection(db, 'usuarios', u.uid, 'chaves'));
+    let lote = mod.writeBatch(db);
+    let n = 0;
+    for (const d of docs.docs) {
+      lote.delete(d.ref);
+      if (++n % 400 === 0) { await lote.commit(); lote = mod.writeBatch(db); }
+    }
+    lote.delete(mod.doc(db, 'usuarios', u.uid)); // lista de perfis
+    await lote.commit();
+    const refRegistro = mod.doc(db, 'registros', u.uid);
+    const refContagem = mod.doc(db, 'meta', 'contagem');
+    await mod.runTransaction(db, async t => {
+      const registro = await t.get(refRegistro);
+      if (!registro.exists()) return;
+      const contagem = await t.get(refContagem);
+      const atual = contagem.exists() ? Number(contagem.data().n) || 0 : 0;
+      t.delete(refRegistro);
+      if (contagem.exists() && atual > 0) t.update(refContagem, { n: atual - 1 });
+    });
+    removerSalvo(CHAVE_SYNC);
+  }
+  function retomar() { pausado = false; }
   function gravarMeta(meta) { gravar(CHAVE_SYNC, meta); }
 
   /** Resumo curto de um texto, para saber se a cópia mudou desde o último envio */
@@ -13068,6 +13238,7 @@ const Sync = (() => {
     if (texto !== textoDaNuvem(mapa, CHAVE_NUVEM_PERFIS)) await gravarNaNuvem(uid, mapa, CHAVE_NUVEM_PERFIS, texto);
     // Dados de perfis excluídos não ficam na nuvem
     for (const id of removidos) await apagarDaNuvem(uid, mapa, chaveDoPerfil(id, 'nuvem'));
+    await tirarPerfisDaLista(uid, meta, removidos);
   }
 
   /* ----- Primeiro login com dados dos dois lados ----- */
@@ -13112,7 +13283,19 @@ const Sync = (() => {
     if (!navigator.onLine) { mostrar('pendente', 'Sem conexão — sincroniza quando a internet voltar.'); return; }
     mostrar('sincronizando', 'Sincronizando…');
     const meta = lerMeta(u.uid);
-    const mapa = await lerNuvem(u.uid);
+    let semVaga = false;
+    try { await garantirVaga(u.uid, meta); }
+    catch (e) { if (e && e.code === 'lotado') semVaga = true; else throw e; }
+    gravarMeta(meta);
+    let mapa;
+    try { mapa = await lerNuvem(u.uid); }
+    catch (e) {
+      // Sem vaga e o banco recusou: avisa que lotou (a conta do responsável entra mesmo assim)
+      if (semVaga && e && e.code === 'permission-denied') throw Object.assign(new Error('lotado'), { code: 'lotado' });
+      throw e;
+    }
+    // Sem vaga, mas o banco deixou ler: é a conta do responsável (não precisa de vaga; não tenta de novo)
+    if (semVaga) { meta.registrado = true; gravarMeta(meta); }
     await sincronizarPerfis(u.uid, mapa, meta);
     gravarMeta(meta);
 
@@ -13157,6 +13340,7 @@ const Sync = (() => {
     const texto = copiaDoPerfil();
     const r = resumo(texto);
     if (enviarMesmoAssim || !textoLa || r !== doPerfil.enviado) {
+      await garantirPerfilNaLista(u.uid, meta, PERFIL_ATIVO);
       doPerfil.base = await gravarNaNuvem(u.uid, mapa, chave, texto);
       doPerfil.enviado = r;
     }
@@ -13170,16 +13354,33 @@ const Sync = (() => {
     if (codigo === 'permission-denied') return 'O banco recusou a gravação. Confira se as regras publicadas são as do arquivo firestore.rules.';
     if (codigo === 'unavailable' || !navigator.onLine) return 'Sem conexão — sincroniza quando a internet voltar.';
     if (codigo === 'copia-incompleta') return 'A cópia na nuvem está incompleta (talvez outro aparelho esteja enviando). Tentando de novo em instantes.';
+    if (codigo === 'muitos-perfis') return `A nuvem guarda até ${MAX_PERFIS_NUVEM} perfis além do Principal. Este perfil fica só neste aparelho; exclua um perfil antigo para liberar espaço.`;
+    if (codigo === 'lotado') return `As vagas da nuvem estão esgotadas (${LIMITE_CONTAS_NUVEM} contas). O app continua funcionando normalmente neste aparelho.`;
     return `Não foi possível sincronizar (${codigo || 'erro desconhecido'}).`;
   }
 
   /** Sincroniza agora (se já estiver rodando, roda de novo no fim) */
   function agora() {
+    if (pausado) return Promise.resolve();
     if (rodando) { deNovo = true; return rodando; }
     clearTimeout(temporizador);
     rodando = (async () => {
       try { await rodada(); }
-      catch (e) { mostrar(navigator.onLine ? 'erro' : 'pendente', textoErro(e)); }
+      catch (e) {
+        if (e && e.code === 'permission-denied' && Conta.usuario) {
+          // A conta ainda existe? (excluída em outro aparelho → sai daqui, em vez de ocupar uma vaga de novo)
+          if (!(await Conta.contaAindaExiste())) {
+            mostrar('desligado', '');
+            try { await Conta.sair(); } catch (x) { /* segue */ }
+            $('msg-conta').textContent = 'Esta conta foi excluída (talvez em outro aparelho). Você saiu; os dados deste aparelho continuam aqui.';
+            return;
+          }
+          // Existe, mas foi recusada: talvez a vaga tenha sido liberada — confere de novo na próxima
+          const m = lerJSON(CHAVE_SYNC);
+          if (m && m.registrado) { m.registrado = false; gravar(CHAVE_SYNC, m); }
+        }
+        mostrar(navigator.onLine ? 'erro' : 'pendente', textoErro(e));
+      }
       finally {
         rodando = null;
         if (deNovo) { deNovo = false; depois(1500); }
@@ -13204,7 +13405,7 @@ const Sync = (() => {
     gravar(CHAVE_SYNC, m);
   }
 
-  return { agora, depois, perfilRemovido, get estado() { return estado; }, mostrar };
+  return { agora, depois, perfilRemovido, apagarTudoDaNuvem, retomar, get estado() { return estado; }, mostrar };
 })();
 
 function registrarPerfilRemovidoNoSync(id) { Sync.perfilRemovido(id); }
@@ -13223,6 +13424,81 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && Co
 window.addEventListener('online', () => { if (Conta.usuario) Sync.depois(1000); });
 setInterval(() => { if (!document.hidden && Conta.usuario) Sync.agora(); }, 3 * 60 * 1000);
 $('btn-sync-agora').addEventListener('click', () => Sync.agora());
+
+/* ----- Privacidade e "Excluir minha conta" ----- */
+if (CONTATO_PRIVACIDADE) {
+  $('contato-privacidade').hidden = false;
+  $('contato-privacidade').textContent = `Dúvidas ou pedidos sobre os seus dados: ${CONTATO_PRIVACIDADE}.`;
+}
+function renderPrivacidade() {
+  const conectado = !!Conta.usuario;
+  $('btn-excluir-conta').hidden = !conectado;
+  $('aviso-entrar').hidden = conectado;
+}
+Conta.aoMudar(renderPrivacidade);
+renderPrivacidade();
+
+$('btn-excluir-conta').addEventListener('click', async () => {
+  const msg = $('msg-excluir-conta');
+  msg.textContent = '';
+  if (!Conta.usuario) return;
+  if (!navigator.onLine) { msg.textContent = 'Sem conexão. Conecte-se à internet para excluir a conta.'; return; }
+  const confirmado = await pedirTexto(
+    'Isso apaga a sua conta e TODOS os seus dados da nuvem, em todos os aparelhos, e não pode ser desfeito. ' +
+    'Se quiser guardar uma cópia, exporte um backup antes. Para confirmar, digite EXCLUIR:',
+    '', 'Excluir conta',
+    valor => (valor.trim().toUpperCase() === 'EXCLUIR' ? null : 'Digite EXCLUIR para confirmar.')
+  );
+  if (confirmado === false) return;
+  const botao = $('btn-excluir-conta');
+  botao.disabled = true;
+  // 1) Confirma com o Google ANTES de apagar (se falhar, nada é apagado)
+  msg.textContent = 'Confirme com a sua conta Google…';
+  try {
+    await Conta.reautenticar();
+  } catch (e) {
+    botao.disabled = false;
+    msg.textContent = (e && (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request'))
+      ? 'Exclusão cancelada. Nada foi apagado.'
+      : `O Google não confirmou (${(e && e.code) || 'erro'}). Nada foi apagado; tente de novo.`;
+    return;
+  }
+  // 2) Apaga os dados da nuvem e libera a vaga
+  msg.textContent = 'Excluindo…';
+  try {
+    await Sync.apagarTudoDaNuvem();
+  } catch (e) {
+    Sync.retomar();
+    botao.disabled = false;
+    msg.textContent = `Não foi possível apagar os dados da nuvem (${(e && e.code) || 'erro'}). A conta não foi excluída; tente de novo.`;
+    return;
+  }
+  // 3) Apaga a conta. Se o Google recusar, sai da conta (para o sync não recriar nada)
+  try {
+    await Conta.excluirUsuario();
+  } catch (e) {
+    try { await Conta.sair(); } catch (x) { /* segue */ }
+    Sync.retomar();
+    botao.disabled = false;
+    msg.textContent = 'Os dados da nuvem foram apagados e você saiu, mas o Google não confirmou a exclusão da conta ' +
+      `(${(e && e.code) || 'erro'}). Para terminar, entre de novo e toque em "Excluir minha conta" outra vez.`;
+    return;
+  }
+  Sync.retomar();
+  botao.disabled = false;
+  msg.textContent = 'Conta e dados da nuvem excluídos.';
+  const apagarAqui = await abrirDialogo({
+    texto: 'Sua conta e os dados da nuvem foram excluídos. Apagar também os dados deste aparelho?',
+    rotuloConfirmar: 'Apagar deste aparelho',
+    rotuloCancelar: 'Manter aqui',
+    aoFechar: false
+  });
+  if (apagarAqui) {
+    Armazenamento.chaves().forEach(chave => removerSalvo(chave));
+    try { sessionStorage.clear(); } catch (e) { /* segue */ }
+    location.reload();
+  }
+});
 
 /* ================================================================
    PWA — etapa 6: service worker (abrir sem internet) e "Instalar o app".
