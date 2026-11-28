@@ -1273,6 +1273,10 @@
   .filtros-desempenho .campo-largo { width: auto; min-width: 150px; }
   .grupos-desempenho { flex-wrap: wrap; max-width: 100%; }
   .grupos-desempenho button { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; }
+  /* Arrastando um grupo para mudar a ordem */
+  .grupos-desempenho button[data-grupo] { -webkit-touch-callout: none; }
+  .grupos-desempenho button.grupo-arrastado { outline: 2px dashed var(--foco); outline-offset: -2px; opacity: .85; cursor: grabbing; }
+  body.arrastando-grupo, body.arrastando-grupo * { user-select: none; -webkit-user-select: none; cursor: grabbing !important; }
   .grupos-desempenho .conta { font-size: .76rem; font-weight: 600; opacity: .7; font-variant-numeric: tabular-nums; }
   #grupo-vazio { margin: 4px 0 8px; }
   @media (max-width: 640px) {
@@ -2205,7 +2209,6 @@
   :root[data-tema^="editorial"] #tela-resultados .barra-secundaria h2 {
     font-family: var(--serifa); font-weight: 400; font-synthesis: none; font-size: 1.8rem; color: var(--chip); letter-spacing: 0;
   }
-  :root[data-tema^="editorial"] #tela-resultados .form-segunda { border-radius: 6px; background: none; border-left: 2px solid var(--chip); }
   :root[data-tema^="editorial"] #tela-resultados .tabela-segunda td.forte { font-weight: 700; color: var(--chip); }
   :root[data-tema^="editorial"] #tela-resultados .tabela-segunda td.forte.meta-ok { color: var(--nivel-excelente); }
   :root[data-tema^="editorial"] #tela-resultados .tabela-segunda thead th { font-size: .78rem; font-weight: 800; color: var(--texto); letter-spacing: .08em; }
@@ -2651,7 +2654,7 @@
   #tela-config .acoes #btn-ir-prova { grid-area: botao; }
   /* Cartão em duas camadas: a moldura (título + botão) e, dentro dela, o painel elevado (número + lista) */
   /* Cores e sombras do visual "painel" (quadro Hoje e tela de Estudos) */
-  .hoje-plano, .dash, .lateral, .cartoes-materias, .total-materias, .menu-temas, .provas-cartoes, .bloco-escolha-prova, .moldura-motivos, .cenarios, .fim-prova, #painel-desempenho, #painel-edital, #painel-registrar {
+  .hoje-plano, .dash, .lateral, .cartoes-materias, .total-materias, .menu-temas, .provas-cartoes, .bloco-escolha-prova, .moldura-motivos, .cenarios, .fim-prova, #painel-desempenho, #painel-edital, #painel-registrar, #painel-segunda {
     --hoje-moldura: color-mix(in srgb, var(--texto) 3%, var(--bg));
     --hoje-painel: color-mix(in srgb, var(--texto) 2%, var(--bg-2));
     --hoje-linha: color-mix(in srgb, var(--borda) 70%, transparent);
@@ -2744,7 +2747,7 @@
   .check-hoje:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
   .hoje-plano .vazio-hoje { margin: 0; padding: 10px 0 6px; color: var(--texto-suave); font-size: .88rem; }
   /* Temas claros: sombras mais suaves */
-  :is(:root[data-tema="editorial-claro"], :root[data-modo="claro"]) :is(.hoje-plano, .dash, .lateral, .cartoes-materias, .total-materias, .menu-temas, .provas-cartoes, .bloco-escolha-prova, .moldura-motivos, .cenarios, .fim-prova, #painel-desempenho, #painel-edital, #painel-registrar) {
+  :is(:root[data-tema="editorial-claro"], :root[data-modo="claro"]) :is(.hoje-plano, .dash, .lateral, .cartoes-materias, .total-materias, .menu-temas, .provas-cartoes, .bloco-escolha-prova, .moldura-motivos, .cenarios, .fim-prova, #painel-desempenho, #painel-edital, #painel-registrar, #painel-segunda) {
     --hoje-moldura: color-mix(in srgb, var(--texto) 3%, var(--bg));
     --hoje-painel: color-mix(in srgb, #fff 70%, var(--bg));
     --hoje-sombra: 0 1px 2px rgba(16, 24, 40, .05), 0 12px 32px -10px rgba(16, 24, 40, .14);
@@ -3225,6 +3228,110 @@
   :root #painel-desempenho .painel-grafico > #nota-grafico:empty { display: none; }
 
   /* ==========================================================
+     2ª FASE: formulário do ciclo no estilo Painel — 3 seções numeradas,
+     unidade dentro do campo (/ 10, / 36, / 15), conversão ao vivo e média prevista no rodapé
+     ========================================================== */
+  :root #tela-resultados .form-segunda {
+    margin: 6px 0 18px; padding: 18px 18px 16px; border: 1px solid var(--hoje-linha); border-radius: 22px;
+    background: var(--hoje-moldura); box-shadow: var(--hoje-sombra);
+  }
+  .form-segunda h3 { margin: 0 0 14px; font-size: 1.05rem; }
+  .secao-seg {
+    min-width: 0; margin: 0 0 10px; padding: 14px 16px 16px; border: 1px solid var(--hoje-linha); border-radius: 18px;
+    background: var(--hoje-painel); box-shadow: var(--hoje-sombra-leve);
+  }
+  .secao-seg legend {
+    float: left; width: 100%; display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 0;
+    font-size: .86rem; font-weight: 700;
+  }
+  .secao-seg legend + * { clear: both; }
+  .passo-seg {
+    display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: .7rem; font-weight: 800;
+    color: var(--chip-texto, #1b1b18); background: var(--chip);
+  }
+  .grade-seg { display: grid; gap: 12px 14px; align-items: start; }
+  .grade-seg-3 { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .grade-seg-fase1 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .grade-seg-notas { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .form-segunda .rotulo {
+    display: block; margin-bottom: 6px; color: var(--texto-suave); font-size: .7rem; font-weight: 600;
+    letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .form-segunda .rotulo .opcional { text-transform: none; letter-spacing: 0; font-weight: 500; opacity: .8; }
+  .form-segunda .rotulo .obrigatorio { color: var(--chip); }
+  .form-segunda div:focus-within > .rotulo { color: var(--foco); }
+  .form-segunda .campo {
+    width: 100%; min-height: 44px; font-size: 1rem; border: 1px solid var(--hoje-linha); border-radius: 12px;
+    background-color: var(--hoje-moldura); transition: border-color .15s, box-shadow .15s, background-color .15s;
+  }
+  .form-segunda .campo:hover:not(:disabled) { border-color: color-mix(in srgb, var(--foco) 35%, var(--hoje-linha)); }
+  .form-segunda .campo:focus, .form-segunda .campo:focus-visible {
+    outline: none; border-color: var(--foco); box-shadow: 0 0 0 3px var(--anel, color-mix(in srgb, var(--foco) 25%, transparent)); background-color: var(--hoje-painel);
+  }
+  .form-segunda .campo[aria-invalid="true"] { border-color: var(--nivel-ruim); box-shadow: 0 0 0 3px color-mix(in srgb, var(--nivel-ruim) 22%, transparent); }
+  .form-segunda .campo:disabled { opacity: 1; color: var(--texto-suave); cursor: not-allowed; background-color: color-mix(in srgb, var(--texto) 4%, transparent); }
+  /* Número com a escala dentro do campo, sem as setinhas */
+  .caixa-unidade { position: relative; }
+  .caixa-unidade::after {
+    content: attr(data-unidade); position: absolute; right: 12px; top: 50%; translate: 0 -50%; pointer-events: none;
+    color: var(--texto-suave); font-size: .86rem; font-weight: 600; opacity: .75;
+  }
+  .caixa-unidade .campo { padding-right: 46px; font-weight: 600; font-variant-numeric: tabular-nums; -moz-appearance: textfield; appearance: textfield; }
+  .caixa-unidade .campo::-webkit-outer-spin-button, .caixa-unidade .campo::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .conversao-seg { display: block; min-height: 1.2em; margin-top: 5px; color: var(--texto-suave); font-size: .74rem; font-variant-numeric: tabular-nums; }
+  .conversao-seg b { color: var(--texto); }
+  /* Rodapé: média prevista à esquerda, botões à direita */
+  .form-segunda .msg-erro:empty { display: none; }
+  .form-segunda .msg-erro { margin: 4px 4px 0; }
+  .rodape-form-seg { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 12px; padding: 0 4px; }
+  .previa-seg { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .previa-seg:empty::before { content: "Preencha as notas para ver a média geral."; color: var(--texto-suave); font-size: .82rem; }
+  .pilula-previa {
+    display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 11px; border-radius: 999px; font-size: .8rem;
+    color: var(--texto-suave); background: color-mix(in srgb, var(--texto) 7%, transparent); font-variant-numeric: tabular-nums;
+  }
+  .pilula-previa b { color: var(--texto); font-size: .92rem; }
+  .pilula-previa.principal { background: color-mix(in srgb, var(--chip) 16%, transparent); }
+  .pilula-previa.principal b { color: var(--chip); font-weight: 800; }
+  :is(:root[data-modo="claro"], :root[data-tema="editorial-claro"]) .pilula-previa.principal b { color: var(--foco); }
+  .pilula-previa.principal.meta-ok { background: color-mix(in srgb, var(--nivel-excelente) 14%, transparent); }
+  .pilula-previa.principal.meta-ok b { color: var(--nivel-excelente); }
+  .botoes-form-seg { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+  .btn-excluir-seg { color: var(--nivel-ruim); }
+  @media (max-width: 760px) {
+    .grade-seg-notas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    :root #tela-resultados .form-segunda { padding: 14px 10px 12px; border-radius: 20px; }
+    .secao-seg { padding: 12px; }
+    .grade-seg-3 { grid-template-columns: minmax(0, 1fr); }
+    .grade-seg-fase1 { grid-template-columns: minmax(0, 1fr); }
+    .grade-seg-notas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .botoes-form-seg { width: 100%; }
+    .botoes-form-seg .btn[type="submit"] { flex: 1; }
+  }
+
+  /* Conta (login) */
+  .conta-estado { display: flex; align-items: center; gap: 12px; margin: 6px 0 12px; }
+  .conta-avatar {
+    flex: none; display: grid; place-items: center; width: 42px; height: 42px; overflow: hidden; border-radius: 50%;
+    background: color-mix(in srgb, var(--texto) 8%, transparent); color: var(--texto-suave); font-weight: 700;
+  }
+  .conta-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .conta-texto { display: flex; flex-direction: column; min-width: 0; }
+  .conta-texto strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .btn-google { display: inline-flex; align-items: center; gap: 8px; }
+  .btn-google svg { width: 16px; height: 16px; flex: none; background: #fff; border-radius: 50%; padding: 1px; }
+  .sync-estado { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; }
+  .sync-estado[hidden] { display: none; }
+  .sync-estado::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--texto-suave); }
+  .sync-estado[data-estado="ok"]::before { background: var(--nivel-excelente); }
+  .sync-estado[data-estado="sincronizando"]::before { background: var(--foco); animation: pulsar-sync 1s ease-in-out infinite; }
+  .sync-estado[data-estado="erro"]::before { background: var(--nivel-ruim); }
+  @keyframes pulsar-sync { 50% { opacity: .3; } }
+  @media (prefers-reduced-motion: reduce) { .sync-estado::before { animation: none !important; } }
+
+  /* ==========================================================
      REGISTRAR no estilo Painel: o formulário é a moldura; Prova · Edição · Data · Grupo
      ficam num painel elevado, com campos arredondados e rótulos pequenos
      ========================================================== */
@@ -3349,6 +3456,67 @@
   .linha-edital.semana-marcada { background: color-mix(in srgb, var(--foco) 9%, transparent); }
   .linha-edital.semana-marcada .semana-edital { border-color: var(--foco); box-shadow: 0 0 0 1px var(--foco); }
   .check-edital, .grau-edital { -webkit-touch-callout: none; }
+
+  /* 2ª FASE: cada ciclo num bloco estilo Painel, notas lado a lado em cartões coloridos */
+  .ciclos-segunda { display: grid; gap: 14px; margin-top: 16px; container-type: inline-size; }
+  .ciclo-seg {
+    padding: 6px; border: 1px solid var(--hoje-linha); border-radius: 22px;
+    background: var(--hoje-moldura); box-shadow: var(--hoje-sombra); transition: border-color .15s;
+  }
+  .ciclo-seg[role="button"] { cursor: pointer; }
+  .ciclo-seg[role="button"]:hover { border-color: color-mix(in srgb, var(--chip) 40%, var(--hoje-linha)); }
+  .ciclo-seg:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+  .ciclo-seg.resumo-seg { border-color: color-mix(in srgb, var(--chip) 30%, var(--hoje-linha)); }
+  .cabeca-ciclo-seg { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; padding: 6px 10px 8px 12px; }
+  .titulo-ciclo-seg { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-width: 0; }
+  .titulo-ciclo-seg h3 { margin: 0; font-size: 1rem; }
+  .sub-ciclo-seg { color: var(--texto-suave); font-size: .78rem; }
+  .media-ciclo-seg {
+    display: inline-flex; align-items: baseline; gap: 8px; padding: 5px 14px 6px; border-radius: 999px;
+    background: color-mix(in srgb, var(--chip) 14%, transparent);
+  }
+  .media-ciclo-seg small { color: var(--texto-suave); font-size: .66rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
+  /* Mesmo número dos cartões da 1ª fase (ex.: 23/36): grande, peso 650, letras juntinhas */
+  .media-ciclo-seg strong { color: var(--chip); font-size: 1.6rem; font-weight: 650; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .media-ciclo-seg.meta-ok { background: color-mix(in srgb, var(--nivel-excelente) 14%, transparent); }
+  .media-ciclo-seg.meta-ok strong { color: var(--nivel-excelente); }
+  :root[data-modo="claro"] .media-ciclo-seg:not(.meta-ok) strong, :root[data-tema="editorial-claro"] .media-ciclo-seg:not(.meta-ok) strong { color: var(--foco); }
+  .notas-ciclo-seg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  /* As 7 notas num retângulo só: divisórias finas entre elas, a cor só na faixa de cima de cada matéria */
+  .notas-ciclo-seg {
+    gap: 1px; overflow: hidden; border: 1px solid var(--hoje-linha); border-radius: 15px;
+    background: var(--hoje-painel); box-shadow: var(--hoje-sombra-leve);
+  }
+  .nota-seg {
+    position: relative; overflow: hidden; display: flex; flex-direction: column; min-width: 0; padding: 13px 12px 11px;
+    box-shadow: -1px 0 0 var(--hoje-linha), 0 -1px 0 var(--hoje-linha);
+    /* Fumaça da cor da matéria descendo da faixa de cima e sumindo */
+    background:
+      radial-gradient(90% 75% at 50% 0%, color-mix(in srgb, var(--cor) 17%, transparent), transparent 72%),
+      linear-gradient(180deg, color-mix(in srgb, var(--cor) 6%, transparent), transparent 85%);
+  }
+  .nota-seg::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--cor); }
+  .nome-nota-seg { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: .76rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nome-nota-seg .ponto-materia { width: 7px; height: 7px; }
+  .valor-nota-seg { margin-top: 6px; font-size: 1.45rem; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .nota-seg.meta-ok .valor-nota-seg { color: var(--nivel-excelente); }
+  .nota-seg.vazia .valor-nota-seg { color: var(--texto-suave); }
+  .nota-seg .barra-materia { height: 5px; margin: 8px 0; }
+  .pe-nota-seg { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 6px; font-size: .7rem; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+  .acertos-nota-seg { color: var(--texto); font-weight: 600; }
+  .nota-seg.meta-ok .meta-nota-seg { color: var(--nivel-excelente); font-weight: 600; }
+  /* Menos espaço: números menores (as 7 notas seguem numa linha); mais estreito, 4 e depois 3 por linha */
+  @container (max-width: 820px) {
+    .nota-seg { padding: 12px 8px 10px; }
+    .nome-nota-seg { font-size: .72rem; gap: 5px; }
+    .valor-nota-seg { font-size: 1.12rem; }
+  }
+  @container (max-width: 670px) {
+    .notas-ciclo-seg { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @container (max-width: 380px) {
+    .notas-ciclo-seg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
 
   /* Nota em 3 cenários: mesmos cartões do painel (Sem chutes · Real · Potencial) */
   .cenarios { gap: 12px; align-items: stretch; }
@@ -3898,85 +4066,94 @@
         <h2>Resultado total</h2>
         <button id="btn-segunda-novo" class="btn btn-pequeno" type="button">+ Adicionar ciclo</button>
       </div>
-      <p class="dica">Fase 1 = acertos de 36 · Matemática, Física, Química e Redação de 0 a 10 · Português = acertos de 15.
-        Linguagens = média de Português e Redação. Média geral = média de Fase 1, Matemática, Física, Química e Linguagens.</p>
       <!-- Grupos da 2ª fase (2026, 2027 e os criados): todos à mostra, um clique troca -->
       <div id="grupos-segunda" class="segmento grupos-desempenho grupos-segunda" role="tablist" aria-label="Grupo da 2ª fase"></div>
 
-      <!-- Formulário de um ciclo (novo ou editando) -->
+      <!-- Formulário de um ciclo (novo ou editando), no estilo Painel:
+           1) qual ciclo · 2) 1ª fase · 3) notas da 2ª fase · rodapé com a média prevista e os botões -->
       <form id="form-segunda" class="form-segunda" hidden novalidate>
         <h3 id="titulo-form-segunda">Novo ciclo</h3>
-        <div class="grade-segunda">
-          <div class="campo-edicao">
-            <label class="rotulo" for="seg-nome">Ciclo / edição</label>
-            <input id="seg-nome" class="campo" type="text" maxlength="60" autocomplete="off" placeholder="ex.: Ciclo 1">
+
+        <fieldset class="secao-seg">
+          <legend><span class="passo-seg">1</span>Ciclo</legend>
+          <div class="grade-seg grade-seg-3">
+            <div class="campo-edicao">
+              <label class="rotulo" for="seg-nome">Nome <span class="obrigatorio" aria-hidden="true">*</span></label>
+              <input id="seg-nome" class="campo" type="text" maxlength="60" autocomplete="off" placeholder="ex.: Ciclo 1" required>
+            </div>
+            <div>
+              <label class="rotulo" for="seg-data">Data</label>
+              <input id="seg-data" class="campo" type="date">
+            </div>
+            <div>
+              <label class="rotulo" for="seg-grupo">Grupo</label>
+              <select id="seg-grupo" class="campo"></select>
+            </div>
           </div>
-          <div>
-            <label class="rotulo" for="seg-data">Data</label>
-            <input id="seg-data" class="campo" type="date">
+        </fieldset>
+
+        <!-- 1ª fase: dá para puxar de uma prova já registrada (opcional) ou digitar os acertos -->
+        <fieldset class="secao-seg">
+          <legend><span class="passo-seg">2</span>1ª fase</legend>
+          <div class="grade-seg grade-seg-fase1">
+            <div>
+              <label class="rotulo" for="seg-fase1-sel">Puxar de uma prova registrada <span class="opcional">(opcional)</span></label>
+              <select id="seg-fase1-sel" class="campo"></select>
+            </div>
+            <div>
+              <label class="rotulo" for="seg-fase1-acertos">Acertos</label>
+              <div class="caixa-unidade" data-unidade="/ 36">
+                <input id="seg-fase1-acertos" class="campo seg-num" type="number" min="0" max="36" step="1" inputmode="numeric" placeholder="0" aria-describedby="conv-f1">
+              </div>
+              <span id="conv-f1" class="conversao-seg"></span>
+            </div>
           </div>
-          <div>
-            <label class="rotulo" for="seg-grupo">Grupo</label>
-            <select id="seg-grupo" class="campo"></select>
+        </fieldset>
+
+        <fieldset class="secao-seg">
+          <legend><span class="passo-seg">3</span>Notas da 2ª fase</legend>
+          <div class="grade-seg grade-seg-notas">
+            <div>
+              <label class="rotulo" for="seg-mat">Matemática</label>
+              <div class="caixa-unidade" data-unidade="/ 10"><input id="seg-mat" class="campo seg-num" type="number" min="0" max="10" step="0.1" inputmode="decimal" placeholder="0,0"></div>
+            </div>
+            <div>
+              <label class="rotulo" for="seg-fis">Física</label>
+              <div class="caixa-unidade" data-unidade="/ 10"><input id="seg-fis" class="campo seg-num" type="number" min="0" max="10" step="0.1" inputmode="decimal" placeholder="0,0"></div>
+            </div>
+            <div>
+              <label class="rotulo" for="seg-qui">Química</label>
+              <div class="caixa-unidade" data-unidade="/ 10"><input id="seg-qui" class="campo seg-num" type="number" min="0" max="10" step="0.1" inputmode="decimal" placeholder="0,0"></div>
+            </div>
+            <div>
+              <label class="rotulo" for="seg-port">Português <span class="opcional">(acertos)</span></label>
+              <div class="caixa-unidade" data-unidade="/ 15"><input id="seg-port" class="campo seg-num" type="number" min="0" max="15" step="1" inputmode="numeric" placeholder="0" aria-describedby="conv-port"></div>
+              <span id="conv-port" class="conversao-seg"></span>
+            </div>
+            <div>
+              <label class="rotulo" for="seg-red">Redação</label>
+              <div class="caixa-unidade" data-unidade="/ 10"><input id="seg-red" class="campo seg-num" type="number" min="0" max="10" step="0.1" inputmode="decimal" placeholder="0,0"></div>
+            </div>
           </div>
-          <div class="seg-largo">
-            <label class="rotulo" for="seg-fase1-sel">Fase 1</label>
-            <select id="seg-fase1-sel" class="campo"></select>
-            <input id="seg-fase1-acertos" class="campo seg-num" type="number" min="0" max="36" step="1" inputmode="numeric"
-                   placeholder="acertos de 36" aria-label="Acertos na 1ª fase (de 36)" hidden>
-          </div>
-          <div>
-            <label class="rotulo" for="seg-mat">Matemática</label>
-            <input id="seg-mat" class="campo seg-num" type="number" min="0" max="10" step="0.1" inputmode="decimal" placeholder="0 a 10">
-          </div>
-          <div>
-            <label class="rotulo" for="seg-fis">Física</label>
-            <input id="seg-fis" class="campo seg-num" type="number" min="0" max="10" step="0.1" inputmode="decimal" placeholder="0 a 10">
-          </div>
-          <div>
-            <label class="rotulo" for="seg-qui">Química</label>
-            <input id="seg-qui" class="campo seg-num" type="number" min="0" max="10" step="0.1" inputmode="decimal" placeholder="0 a 10">
-          </div>
-          <div>
-            <label class="rotulo" for="seg-port">Português (acertos)</label>
-            <input id="seg-port" class="campo seg-num" type="number" min="0" max="15" step="1" inputmode="numeric" placeholder="de 15">
-          </div>
-          <div>
-            <label class="rotulo" for="seg-red">Redação</label>
-            <input id="seg-red" class="campo seg-num" type="number" min="0" max="10" step="0.1" inputmode="decimal" placeholder="0 a 10">
-          </div>
-        </div>
-        <p id="seg-previa" class="item-meta seg-previa"></p>
+        </fieldset>
+
         <p id="erro-segunda" class="msg msg-erro" role="alert"></p>
-        <div class="linha">
-          <button class="btn btn-pequeno" type="submit">Salvar ciclo</button>
-          <button id="btn-segunda-cancelar" class="btn btn-fantasma btn-pequeno" type="button">Cancelar</button>
-          <button id="btn-segunda-excluir" class="btn btn-fantasma btn-pequeno empurrar" type="button" hidden>Excluir ciclo</button>
+        <div class="rodape-form-seg">
+          <div id="seg-previa" class="previa-seg" aria-live="polite"></div>
+          <div class="botoes-form-seg">
+            <button id="btn-segunda-excluir" class="btn btn-fantasma btn-pequeno btn-excluir-seg" type="button" hidden>Excluir ciclo</button>
+            <button id="btn-segunda-cancelar" class="btn btn-fantasma btn-pequeno" type="button">Cancelar</button>
+            <button class="btn btn-pequeno" type="submit">Salvar ciclo</button>
+          </div>
         </div>
       </form>
 
       <p id="segunda-vazio" class="vazio" hidden>Nenhum ciclo de 2ª fase ainda. Toque em "+ Adicionar ciclo".</p>
       <div id="bloco-segunda" hidden>
-        <div class="rolagem-tabela">
-          <table class="tabela tabela-segunda">
-            <thead>
-              <tr>
-                <th>Ciclo</th>
-                <th class="num" title="Nota (0 a 10) · acertos de 36">Fase 1</th>
-                <th class="num">Mat.</th>
-                <th class="num">Fís.</th>
-                <th class="num">Quí.</th>
-                <th class="num" title="Nota (0 a 10) · acertos de 15">Port.</th>
-                <th class="num">Red.</th>
-                <th class="num" title="Média de Português e Redação">Ling.</th>
-                <th class="num">Média geral</th>
-              </tr>
-            </thead>
-            <tbody id="corpo-segunda"></tbody>
-            <tfoot id="pe-segunda"></tfoot>
-          </table>
-        </div>
-        <p class="grafico-nota">Toque num ciclo para editar. Em verde, o que já bateu a meta. "Média de cada" usa só os ciclos completos.</p>
+        <div id="ciclos-segunda" class="ciclos-segunda"></div>
+        <p class="grafico-nota">Toque num ciclo para editar. Em verde, o que já bateu a meta.
+          Linguagens = média de Português e Redação · Média geral = média de Fase 1, Matemática, Física, Química e Linguagens.
+          "Média de cada" usa só os ciclos completos.</p>
 
         <div class="bloco-dicas">
           <h3>Onde está a distância para a meta</h3>
@@ -4073,7 +4250,7 @@
         <!-- Matérias: todas à mostra, um clique troca -->
         <div id="materias-edital" class="segmento grupos-desempenho" role="tablist" aria-label="Matéria"></div>
       </div>
-      <p class="dica">Marque ✓ no que já estudou, escolha o grau de revisão e escreva a semana (ex.: 01, 12).</p>
+      <p class="dica">Escolha o grau de revisão (OK e Revisar já marcam o ✓ de estudado) e escreva a semana (ex.: 01, 12).</p>
       <div id="resumo-edital" class="resumo-edital"></div>
       <div id="lista-edital" class="lista-edital"></div>
     </section>
@@ -4346,6 +4523,27 @@
     <div class="janela-corpo">
       <p class="msg msg-ok janela-msg" role="status"></p>
   <div id="painel-perfil">
+    <!-- Conta (login com Google pelo Firebase). O app funciona igual sem entrar. -->
+    <section class="cartao conta-cartao">
+      <h2>Conta</h2>
+      <div id="conta-estado" class="conta-estado">
+        <span id="conta-avatar" class="conta-avatar" aria-hidden="true"></span>
+        <div class="conta-texto">
+          <strong id="conta-nome">Sem conta</strong>
+          <span id="conta-detalhe" class="item-meta">Entre para guardar seus dados na nuvem e usar em outros aparelhos.</span>
+        </div>
+      </div>
+      <div class="linha">
+        <button id="btn-conta-entrar" class="btn btn-pequeno btn-google" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.5-2.7c-1 .7-2.3 1.1-3.8 1.1-2.9 0-5.4-2-6.3-4.6H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.7 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.1a11 11 0 0 0 0 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.1-3.1A11 11 0 0 0 2.1 7.1l3.6 2.8C6.6 7.4 9.1 5.4 12 5.4z"/></svg>
+          Entrar com Google</button>
+        <button id="btn-sync-agora" class="btn btn-fantasma btn-pequeno" type="button" hidden>Sincronizar agora</button>
+        <button id="btn-conta-sair" class="btn btn-fantasma btn-pequeno" type="button" hidden>Sair</button>
+      </div>
+      <p id="sync-estado" class="sync-estado item-meta" role="status" hidden></p>
+      <p id="msg-conta" class="msg msg-erro" role="alert"></p>
+    </section>
+
     <!-- Perfis: cada um com suas provas, resultados e backup -->
     <section class="cartao">
       <h2><label for="sel-perfil">Perfil</label></h2>
@@ -4415,6 +4613,78 @@
 
 <script>
 'use strict';
+
+/* ================================================================
+   0. ARMAZENAMENTO — a única porta para os dados salvos.
+   Todo o app lê, grava e apaga por aqui (nunca direto no localStorage).
+   Hoje guarda só no aparelho. O sync com a nuvem (etapa seguinte do plano)
+   vai se ligar por Armazenamento.aoMudar, sem mexer no resto do código.
+   (Exceção: o script curto do <head> lê o tema antes da página desenhar.)
+   ================================================================ */
+const Armazenamento = (() => {
+  const PREFIXO = 'cronometro-simulado:';
+  const ouvintes = new Set();
+
+  /** Avisa quem está ouvindo. origem: 'local' (este app) · 'outra-aba' · e, no futuro, 'nuvem' */
+  function avisar(chave, origem) {
+    ouvintes.forEach(ouvinte => { try { ouvinte(chave, origem); } catch (e) { /* um ouvinte com erro não para os outros */ } });
+  }
+
+  function lerTexto(chave) {
+    try { return localStorage.getItem(chave); } catch (e) { return null; }
+  }
+  function lerJSON(chave) {
+    const bruto = lerTexto(chave);
+    if (!bruto) return null;
+    try { return JSON.parse(bruto); } catch (e) { return null; }
+  }
+  /** Grava texto ou JSON. Devolve false se o aparelho não deixou salvar (ex.: janela privada) */
+  function gravar(chave, valor, origem = 'local') {
+    try {
+      localStorage.setItem(chave, typeof valor === 'string' ? valor : JSON.stringify(valor));
+    } catch (e) { return false; }
+    avisar(chave, origem);
+    return true;
+  }
+  function remover(chave, origem = 'local') {
+    try { localStorage.removeItem(chave); } catch (e) { return false; }
+    avisar(chave, origem);
+    return true;
+  }
+  /** O aparelho deixa salvar? (janela privada ou armazenamento bloqueado → false) */
+  function funciona() {
+    try {
+      localStorage.setItem(PREFIXO + 'teste', '1');
+      localStorage.removeItem(PREFIXO + 'teste');
+      return true;
+    } catch (e) { return false; }
+  }
+  /** Todas as chaves deste app salvas no aparelho */
+  function chaves() {
+    try {
+      return Object.keys(localStorage).filter(c => c.startsWith(PREFIXO) && c !== PREFIXO + 'teste');
+    } catch (e) { return []; }
+  }
+  /** Ouve toda mudança salva: ouvinte(chave, origem). Devolve a função que para de ouvir */
+  function aoMudar(ouvinte) {
+    ouvintes.add(ouvinte);
+    return () => ouvintes.delete(ouvinte);
+  }
+  // Mudança feita em outra aba deste app (o navegador avisa só as outras abas)
+  try {
+    window.addEventListener('storage', e => {
+      if (e.key && e.key.startsWith(PREFIXO)) avisar(e.key, 'outra-aba');
+    });
+  } catch (e) { /* segue sem esse aviso */ }
+
+  return { PREFIXO, lerTexto, lerJSON, gravar, remover, funciona, chaves, aoMudar };
+})();
+
+// Atalhos usados pelo resto do app (mesmos nomes de antes)
+function lerJSON(chave) { return Armazenamento.lerJSON(chave); }
+function lerTexto(chave) { return Armazenamento.lerTexto(chave); }
+function gravar(chave, valor) { Armazenamento.gravar(chave, valor); }
+function removerSalvo(chave) { Armazenamento.remover(chave); }
 
 /* ================================================================
    1. CONSTANTES E UTILITÁRIOS DE TEMPO
@@ -4656,19 +4926,8 @@ function novoId() {
 
 
 /* ================================================================
-   2. PERSISTÊNCIA (localStorage)
+   2. PERSISTÊNCIA — lerJSON, gravar, lerTexto e removerSalvo ficam na seção 0 (Armazenamento)
    ================================================================ */
-function lerJSON(chave) {
-  try {
-    const bruto = localStorage.getItem(chave);
-    return bruto ? JSON.parse(bruto) : null;
-  } catch (e) { return null; }
-}
-function gravar(chave, valor) {
-  try {
-    localStorage.setItem(chave, typeof valor === 'string' ? valor : JSON.stringify(valor));
-  } catch (e) { /* sem armazenamento (ex.: janela privada): segue sem salvar */ }
-}
 
 /**
  * Atualiza, uma única vez, dados salvos por versões anteriores do app:
@@ -4677,7 +4936,8 @@ function gravar(chave, valor) {
  */
 function migrarDadosAntigos() {
   let versao = 0;
-  try { versao = Number(localStorage.getItem(CHAVE_VERSAO)) || 0; } catch (e) { return; }
+  if (!Armazenamento.funciona()) return;
+  versao = Number(lerTexto(CHAVE_VERSAO)) || 0;
   if (versao >= VERSAO_DADOS) return;
 
   const eraPadraoAntigo = d => d && Array.isArray(d.marcos) &&
@@ -5555,7 +5815,7 @@ function aplicarTema(id) {
   } else {
     if (tema.id === 'preto-amarelo') delete raiz.dataset.tema;
     else raiz.dataset.tema = tema.id;
-    try { localStorage.removeItem(CHAVE_TEMA_CORES); } catch (e) { /* segue */ }
+    removerSalvo(CHAVE_TEMA_CORES);
   }
   document.querySelectorAll('.opcao-tema').forEach(botao => {
     botao.setAttribute('aria-checked', String(botao.dataset.tema === tema.id));
@@ -6277,16 +6537,7 @@ function dataValida(v) {
   const d = new Date(v);
   return isNaN(d) ? null : d.toISOString();
 }
-function armazenamentoFunciona() {
-  try {
-    localStorage.setItem('cronometro-simulado:teste', '1');
-    localStorage.removeItem('cronometro-simulado:teste');
-    return true;
-  } catch (e) { return false; }
-}
-function lerTexto(chave) {
-  try { return localStorage.getItem(chave); } catch (e) { return null; }
-}
+function armazenamentoFunciona() { return Armazenamento.funciona(); }
 
 /** Soma acertos e totais das matérias que contam na nota (eliminatórias ficam de fora) */
 function somar(materias) {
@@ -7455,6 +7706,7 @@ function renderDesempenho() {
     b.type = 'button';
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', String(filtroGrupo === id));
+    if (id !== '__todos') { b.dataset.grupo = id; b.title = 'Segure e arraste para mudar a ordem'; }
     b.append(criar('span', '', nome), criar('span', 'conta', String(n)));
     b.addEventListener('click', () => {
       filtroGrupo = id;
@@ -9199,26 +9451,12 @@ function exportarBackup() {
 }
 
 
-async function importarBackup() {
-  const arquivo = elR.inputImportar.files[0];
-  elR.inputImportar.value = ''; // permite escolher o mesmo arquivo de novo
-  if (!arquivo) return;
-  elR.erro.textContent = '';
-  elR.msg.textContent = '';
-  $('msg-perfil').textContent = '';
-
-  let dados;
-  try {
-    dados = JSON.parse(await arquivo.text());
-  } catch (e) {
-    elR.erro.textContent = $('msg-perfil').textContent = `"${arquivo.name}" não é um arquivo de backup válido.`;
-    return;
-  }
-  if (!dados || dados.app !== ID_APP_BACKUP || !Array.isArray(dados.resultados)) {
-    elR.erro.textContent = $('msg-perfil').textContent = `"${arquivo.name}" não parece um backup do Cronômetro de Simulado.`;
-    return;
-  }
-
+/**
+ * Calcula como juntar um backup (arquivo importado ou cópia da nuvem) com o perfil ativo, sem mudar nada ainda.
+ * Devolve: temMudancas, partes (resumo em texto), voltariam (provas excluídas aqui que o backup traz),
+ * removidos, guardarExclusoes() e aplicar() — que grava a junção (sem perguntar nada).
+ */
+function planejarMescla(dados) {
   // Junta os dois lados:
   // - resultados novos entram; os que já existem só são trocados se a versão do backup for mais recente;
   // - prova excluída aqui: pergunta se quer trazer de volta (antes era ignorada em silêncio);
@@ -9297,37 +9535,19 @@ async function importarBackup() {
   const temMudancas = novos.length || maisRecentes.length || tiposNovos.length || removidos.length || estudosNovos.length ||
     gruposNovos.length || ciclosNovos.length || gruposSegundaNovos.length || diasPlanoNovos.length || materiasPlanoNovas.length ||
     topicosEditalNovos.length;
-  if (!temMudancas && !voltariam.length) {
-    guardarExclusoes();
-    avisarResultados('Tudo o que está nesse backup já está aqui. Nada foi alterado.');
-    return;
-  }
-
   const partes = [];
-  if (temMudancas) {
-    if (novos.length) partes.push(plural(novos.length, 'resultado novo', 'resultados novos'));
-    if (maisRecentes.length) partes.push(plural(maisRecentes.length, 'resultado atualizado', 'resultados atualizados'));
-    if (removidos.length) partes.push(plural(removidos.length, 'resultado excluído no outro aparelho', 'resultados excluídos no outro aparelho'));
-    if (tiposNovos.length) partes.push(plural(tiposNovos.length, 'prova salva nova', 'provas salvas novas'));
-    if (estudosNovos.length) partes.push(plural(estudosNovos.length, 'sessão de estudo', 'sessões de estudo'));
-    if (gruposNovos.length) partes.push(plural(gruposNovos.length, 'grupo novo', 'grupos novos'));
-    if (ciclosNovos.length) partes.push(plural(ciclosNovos.length, 'ciclo de 2ª fase', 'ciclos de 2ª fase'));
-    if (gruposSegundaNovos.length) partes.push(plural(gruposSegundaNovos.length, 'grupo novo da 2ª fase', 'grupos novos da 2ª fase'));
-    if (diasPlanoNovos.length) partes.push(plural(diasPlanoNovos.length, 'dia de planejamento', 'dias de planejamento'));
-    if (materiasPlanoNovas.length) partes.push(plural(materiasPlanoNovas.length, 'matéria nova no planejamento', 'matérias novas no planejamento'));
-    if (topicosEditalNovos.length) partes.push(plural(topicosEditalNovos.length, 'tópico do edital', 'tópicos do edital'));
-    const ok = await confirmar(
-      `Importar de "${arquivo.name}" para o perfil "${perfilAtivo().nome}": ${partes.join(', ')}? ` +
-      (typeof dados.perfil === 'string' && dados.perfil !== perfilAtivo().nome
-        ? `Atenção: este backup foi exportado do perfil "${dados.perfil}". `
-        : '') +
-      (removidos.length
-        ? `${plural(removidos.length, 'prova excluída', 'provas excluídas')} no outro aparelho também ${removidos.length === 1 ? 'será removida' : 'serão removidas'} daqui; o resto não é apagado.`
-        : 'Nada do que já está aqui será apagado.'),
-      'Importar'
-    );
-    if (!ok) return;
-
+  if (novos.length) partes.push(plural(novos.length, 'resultado novo', 'resultados novos'));
+  if (maisRecentes.length) partes.push(plural(maisRecentes.length, 'resultado atualizado', 'resultados atualizados'));
+  if (removidos.length) partes.push(plural(removidos.length, 'resultado excluído no outro aparelho', 'resultados excluídos no outro aparelho'));
+  if (tiposNovos.length) partes.push(plural(tiposNovos.length, 'prova salva nova', 'provas salvas novas'));
+  if (estudosNovos.length) partes.push(plural(estudosNovos.length, 'sessão de estudo', 'sessões de estudo'));
+  if (gruposNovos.length) partes.push(plural(gruposNovos.length, 'grupo novo', 'grupos novos'));
+  if (ciclosNovos.length) partes.push(plural(ciclosNovos.length, 'ciclo de 2ª fase', 'ciclos de 2ª fase'));
+  if (gruposSegundaNovos.length) partes.push(plural(gruposSegundaNovos.length, 'grupo novo da 2ª fase', 'grupos novos da 2ª fase'));
+  if (diasPlanoNovos.length) partes.push(plural(diasPlanoNovos.length, 'dia de planejamento', 'dias de planejamento'));
+  if (materiasPlanoNovas.length) partes.push(plural(materiasPlanoNovas.length, 'matéria nova no planejamento', 'matérias novas no planejamento'));
+  if (topicosEditalNovos.length) partes.push(plural(topicosEditalNovos.length, 'tópico do edital', 'tópicos do edital'));
+  function aplicar() {
     maisRecentes.forEach(r => { resultados[resultados.findIndex(x => x.id === r.id)] = r; });
     resultados.push(...novos);
     removidos.forEach(r => {
@@ -9360,6 +9580,53 @@ async function importarBackup() {
       salvarEdital();
       if (!$('painel-edital').hidden) renderEdital();
     }
+  }
+  return { temMudancas, partes, voltariam, removidos, guardarExclusoes, aplicar };
+}
+
+async function importarBackup() {
+  const arquivo = elR.inputImportar.files[0];
+  elR.inputImportar.value = ''; // permite escolher o mesmo arquivo de novo
+  if (!arquivo) return;
+  elR.erro.textContent = '';
+  elR.msg.textContent = '';
+  $('msg-perfil').textContent = '';
+
+  let dados;
+  try {
+    dados = JSON.parse(await arquivo.text());
+  } catch (e) {
+    elR.erro.textContent = $('msg-perfil').textContent = `"${arquivo.name}" não é um arquivo de backup válido.`;
+    return;
+  }
+  if (!dados || dados.app !== ID_APP_BACKUP || !Array.isArray(dados.resultados)) {
+    elR.erro.textContent = $('msg-perfil').textContent = `"${arquivo.name}" não parece um backup do Cronômetro de Simulado.`;
+    return;
+  }
+
+  const mescla = planejarMescla(dados);
+  const { voltariam, removidos } = mescla;
+  if (!mescla.temMudancas && !voltariam.length) {
+    mescla.guardarExclusoes();
+    avisarResultados('Tudo o que está nesse backup já está aqui. Nada foi alterado.');
+    return;
+  }
+
+  const partes = [];
+  if (mescla.temMudancas) {
+    partes.push(...mescla.partes);
+    const ok = await confirmar(
+      `Importar de "${arquivo.name}" para o perfil "${perfilAtivo().nome}": ${partes.join(', ')}? ` +
+      (typeof dados.perfil === 'string' && dados.perfil !== perfilAtivo().nome
+        ? `Atenção: este backup foi exportado do perfil "${dados.perfil}". `
+        : '') +
+      (removidos.length
+        ? `${plural(removidos.length, 'prova excluída', 'provas excluídas')} no outro aparelho também ${removidos.length === 1 ? 'será removida' : 'serão removidas'} daqui; o resto não é apagado.`
+        : 'Nada do que já está aqui será apagado.'),
+      'Importar'
+    );
+    if (!ok) return;
+    mescla.aplicar();
   }
 
   // Provas do backup que tinham sido excluídas aqui: pergunta se quer trazer de volta
@@ -9583,6 +9850,13 @@ async function criarPerfil() {
 
   // Grava os dados iniciais do novo perfil nas chaves dele
   const id = novoId();
+  gravarBackupNoPerfil(id, backup);
+  perfis.perfis.push({ id, nome });
+  trocarParaPerfil(id);
+}
+
+/** Grava um backup (ou nada, para um perfil vazio) nas chaves de um perfil. Usado ao criar perfil e pelo sync */
+function gravarBackupNoPerfil(id, backup) {
   const resultadosIniciais = backup ? backup.resultados.map(limparResultado).filter(Boolean) : [];
   gravar(chaveDoPerfil(id, 'resultados'), resultadosIniciais);
   gravar(chaveDoPerfil(id, 'versao'), String(VERSAO_DADOS));
@@ -9601,9 +9875,6 @@ async function criarPerfil() {
     });
     gravar(chaveDoPerfil(id, 'tipos'), { tipos, ativoId: tipos[0].id });
   }
-
-  perfis.perfis.push({ id, nome });
-  trocarParaPerfil(id);
 }
 
 async function renomearPerfil() {
@@ -9625,8 +9896,9 @@ async function excluirPerfil() {
     'Excluir perfil'
   );
   if (!ok) return;
+  registrarPerfilRemovidoNoSync(perfil.id); // os outros aparelhos também tiram este perfil
   DADOS_DO_PERFIL.forEach(nome => {
-    try { localStorage.removeItem(chaveDoPerfil(perfil.id, nome)); } catch (e) { /* segue */ }
+    removerSalvo(chaveDoPerfil(perfil.id, nome));
   });
   perfis.perfis = perfis.perfis.filter(p => p.id !== perfil.id);
   trocarParaPerfil(perfis.perfis[0].id);
@@ -9924,7 +10196,7 @@ let estudoAtivo = (() => {
 
 function salvarEstudoAtivo() {
   if (estudoAtivo) gravar(CHAVE_ESTUDO_ATIVO, estudoAtivo);
-  else { try { localStorage.removeItem(CHAVE_ESTUDO_ATIVO); } catch (e) { /* segue */ } }
+  else removerSalvo(CHAVE_ESTUDO_ATIVO);
 }
 function msEstudoAtivo() {
   if (!estudoAtivo) return 0;
@@ -10474,6 +10746,7 @@ function renderSegunda() {
     b.type = 'button';
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', String(filtroGrupoSegunda === id));
+    if (id !== '__todos') { b.dataset.grupo = id; b.title = 'Segure e arraste para mudar a ordem'; }
     b.append(criar('span', '', nome), criar('span', 'conta', String(n)));
     b.addEventListener('click', () => {
       filtroGrupoSegunda = id;
@@ -10498,34 +10771,49 @@ function renderSegunda() {
   if (!ciclos.length) return;
   const meta = valoresMeta();
 
-  const celulas = (tr, v, comMeta) => COLUNAS_SEGUNDA.forEach(col => {
-    const valor = v[col.chave];
-    const td = criar('td', 'num', formatarNotaSegunda(valor, col.casas));
-    if (col.acertos && v[col.acertos] !== null && v[col.acertos] !== undefined) {
-      td.append(criar('span', 'acertos-seg', ` ·${Math.round(v[col.acertos])}`));
-    }
-    if (col.forte) td.classList.add('forte');
-    if (comMeta && valor !== null && valor !== undefined) td.classList.add(valor >= meta[col.chave] - 1e-9 ? 'meta-ok' : 'meta-abaixo');
-    if (col.chave === 'media' && v.completo === false && valor !== null) { td.textContent += '*'; td.title = 'Incompleto: as notas que faltam contam 0'; }
-    tr.append(td);
-  });
+  // Cada ciclo: um bloco no estilo Painel com as notas lado a lado, em cartões na cor de cada parte
+  const PARTES_SEGUNDA = [
+    { chave: 'f1', nome: 'Fase 1', cor: 'var(--chip)', acertos: 'f1Acertos', de: 36, titulo: 'Nota de 0 a 10 · acertos de 36' },
+    { chave: 'mat', nome: 'Matemática', curto: 'Mat.', cor: 'var(--serie-1)' },
+    { chave: 'fis', nome: 'Física', curto: 'Fís.', cor: 'var(--serie-2)' },
+    { chave: 'qui', nome: 'Química', curto: 'Quí.', cor: 'var(--serie-3)' },
+    { chave: 'port', nome: 'Português', curto: 'Port.', cor: 'var(--serie-4)', acertos: 'portAcertos', de: 15, titulo: 'Nota de 0 a 10 · acertos de 15' },
+    { chave: 'red', nome: 'Redação', curto: 'Red.', cor: 'var(--serie-7, #9085e9)' },
+    { chave: 'ling', nome: 'Linguagens', curto: 'Ling.', cor: 'var(--serie-5)', titulo: 'Média de Português e Redação' }
+  ];
+  const temValor = x => x !== null && x !== undefined && !Number.isNaN(x);
+  const cartaoNota = (p, v) => {
+    const valor = v[p.chave];
+    const ok = temValor(valor) && valor >= meta[p.chave] - 1e-9;
+    const cartao = criar('div', `nota-seg${ok ? ' meta-ok' : ''}${temValor(valor) ? '' : ' vazia'}`);
+    cartao.style.setProperty('--cor', p.cor);
+    const nome = criar('span', 'nome-nota-seg');
+    nome.append(criar('span', 'ponto-materia'), p.nome);
+    // Só a nota no cartão; acertos e meta ficam no texto de ajuda (passar o mouse)
+    const metaTexto = p.acertos ? `${Math.round(meta[p.acertos])}/${p.de}` : formatarNotaSegunda(meta[p.chave], Math.min(2, CASAS_SEGUNDA[p.chave]));
+    cartao.title = `${p.titulo ? p.titulo + ' · ' : ''}${p.acertos && temValor(v[p.acertos]) ? `${Math.round(v[p.acertos])}/${p.de} · ` : ''}meta ${metaTexto}`;
+    cartao.append(nome, criar('strong', 'valor-nota-seg', formatarNotaSegunda(valor, CASAS_SEGUNDA[p.chave])));
+    return cartao;
+  };
+  const blocoCiclo = (titulo, sub, v, classe = '') => {
+    const bloco = criar('section', `ciclo-seg ${classe}`.trim());
+    const cab = criar('header', 'cabeca-ciclo-seg');
+    const tit = criar('div', 'titulo-ciclo-seg');
+    const incompleto = v.completo === false && temValor(v.media);
+    const mg = criar('div', `media-ciclo-seg${temValor(v.media) && v.media >= meta.media - 1e-9 ? ' meta-ok' : ''}`);
+    mg.append(criar('small', '', 'Média geral'), criar('strong', '', formatarNotaSegunda(v.media, 4) + (incompleto ? '*' : '')));
+    if (incompleto) mg.title = 'Incompleto: as notas que faltam contam 0';
+    // A média geral fica logo ao lado do nome do ciclo
+    tit.append(criar('h3', '', titulo), mg);
+    if (sub) tit.append(criar('span', 'sub-ciclo-seg', sub));
+    cab.append(tit);
+    const grade = criar('div', 'notas-ciclo-seg');
+    grade.append(...PARTES_SEGUNDA.map(p => cartaoNota(p, v)));
+    bloco.append(cab, grade);
+    return bloco;
+  };
 
-  $('corpo-segunda').replaceChildren(...ciclos.map(c => {
-    const v = valoresCiclo(c);
-    const tr = criar('tr', 'linha-ciclo');
-    tr.tabIndex = 0;
-    tr.title = 'Editar este ciclo';
-    const nome = criar('td', 'nome-ciclo', c.nome);
-    const f1 = fase1DoCiclo(c);
-    if (f1 && f1.prova) nome.title = `1ª fase: ${f1.prova.tipo} · ${nomeCurtoResultado(f1.prova)}`;
-    tr.append(nome);
-    celulas(tr, v, true);
-    tr.addEventListener('click', () => abrirFormSegunda(c));
-    tr.addEventListener('keydown', e => { if (e.key === 'Enter') abrirFormSegunda(c); });
-    return tr;
-  }));
-
-  // Média de cada (só ciclos completos; sem nenhum completo, usa o que houver em cada coluna) + Meta
+  // Média de cada (só ciclos completos; sem nenhum completo, usa o que houver em cada nota)
   const valores = ciclos.map(valoresCiclo);
   const completos = valores.filter(v => v.completo);
   const base = completos.length ? completos : valores;
@@ -10534,13 +10822,26 @@ function renderSegunda() {
     const lista = base.map(v => v[col.chave]).filter(x => x !== null && x !== undefined);
     medias[col.chave] = lista.length ? media(lista) : null;
   });
-  const linhaMedia = criar('tr', 'linha-total');
-  linhaMedia.append(criar('td', '', completos.length ? `Média de cada (${completos.length})` : 'Média de cada'));
-  celulas(linhaMedia, medias, true);
-  const linhaMeta = criar('tr', 'linha-meta');
-  linhaMeta.append(criar('td', '', 'Meta'));
-  celulas(linhaMeta, meta, false);
-  $('pe-segunda').replaceChildren(linhaMedia, linhaMeta);
+  ['f1Acertos', 'portAcertos'].forEach(k => {
+    const lista = base.map(v => v[k]).filter(temValor);
+    medias[k] = lista.length ? media(lista) : null;
+  });
+  const resumo = blocoCiclo(
+    completos.length ? `Média de cada (${completos.length})` : 'Média de cada',
+    `meta da média geral: ${formatarNotaSegunda(meta.media, 4)}`, medias, 'resumo-seg');
+
+  // Os ciclos primeiro; a "Média de cada" fecha a lista
+  $('ciclos-segunda').replaceChildren(...ciclos.map((c, i) => {
+    const v = valores[i];
+    const bloco = blocoCiclo(c.nome, '', v);
+    bloco.tabIndex = 0;
+    bloco.setAttribute('role', 'button');
+    const f1 = fase1DoCiclo(c);
+    bloco.title = 'Editar este ciclo' + (f1 && f1.prova ? ` · 1ª fase: ${f1.prova.tipo} · ${nomeCurtoResultado(f1.prova)}` : '');
+    bloco.addEventListener('click', () => abrirFormSegunda(c));
+    bloco.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirFormSegunda(c); } });
+    return bloco;
+  }), resumo);
 
   renderFaltaMeta(medias, meta);
 }
@@ -10604,11 +10905,26 @@ function sugerirFase1(nome) {
 function preencherSeletorFase1(valor) {
   const sel = $('seg-fase1-sel');
   sel.replaceChildren(
-    new Option('Digitar os acertos', OPCAO_F1_MANUAL),
+    new Option('Nenhuma: vou digitar os acertos', OPCAO_F1_MANUAL),
     ...provasParaFase1().map(r => new Option(`${r.tipo} · ${nomeCurtoResultado(r)}`, r.id))
   );
   sel.value = [...sel.options].some(o => o.value === valor) ? valor : OPCAO_F1_MANUAL;
-  $('seg-fase1-acertos').hidden = sel.value !== OPCAO_F1_MANUAL;
+  sincronizarAcertosFase1();
+}
+/** Com uma prova escolhida, o campo de acertos mostra os dela (travado); sem prova, volta ao que foi digitado */
+function sincronizarAcertosFase1() {
+  const sel = $('seg-fase1-sel');
+  const campo = $('seg-fase1-acertos');
+  const ligada = sel.value !== OPCAO_F1_MANUAL;
+  if (ligada) {
+    if (!campo.disabled) campo.dataset.digitado = campo.value;
+    const f1 = fase1DoCiclo({ fase1Id: sel.value, f1: null });
+    campo.value = f1 ? Math.min(36, Math.round(f1.acertos * 36 / f1.total)) : '';
+  } else if (campo.disabled) {
+    campo.value = campo.dataset.digitado || '';
+  }
+  campo.disabled = ligada;
+  campo.title = ligada ? 'Vem da prova escolhida ao lado' : '';
 }
 
 function abrirFormSegunda(ciclo = null) {
@@ -10619,13 +10935,15 @@ function abrirFormSegunda(ciclo = null) {
   $('seg-data').value = paraCampoData(ciclo ? ciclo.data : new Date().toISOString()).slice(0, 10);
   preencherSeletorGrupoSegunda(ciclo ? grupoDoCiclo(ciclo) : grupoSegundaSugerido());
   const ligada = ciclo && ciclo.fase1Id && resultados.some(r => r.id === ciclo.fase1Id) ? ciclo.fase1Id : OPCAO_F1_MANUAL;
-  preencherSeletorFase1(ligada);
+  $('seg-fase1-acertos').disabled = false;
   $('seg-fase1-acertos').value = ciclo && ligada === OPCAO_F1_MANUAL && ciclo.f1 !== null ? ciclo.f1 : '';
+  preencherSeletorFase1(ligada);
   [['seg-mat', 'mat'], ['seg-fis', 'fis'], ['seg-qui', 'qui'], ['seg-port', 'port'], ['seg-red', 'red']].forEach(([id, campo]) => {
     $(id).value = ciclo && ciclo[campo] !== null ? ciclo[campo] : '';
   });
   $('btn-segunda-excluir').hidden = !ciclo;
   $('erro-segunda').textContent = '';
+  $('form-segunda').querySelectorAll('[aria-invalid]').forEach(c => c.removeAttribute('aria-invalid'));
   $('form-segunda').hidden = false;
   $('btn-segunda-novo').hidden = true;
   atualizarPreviaSegunda();
@@ -10642,8 +10960,8 @@ function fecharFormSegunda() {
 }
 
 /** Lê o formulário: { ciclo } ou { erro, campo } */
-function lerFormSegunda() {
-  const nome = $('seg-nome').value.trim();
+function lerFormSegunda(paraPrevia = false) {
+  const nome = $('seg-nome').value.trim() || (paraPrevia ? 'prévia' : '');
   if (!nome) return { erro: 'Dê um nome ao ciclo (ex.: Ciclo 1).', campo: 'seg-nome' };
   const dia = /^(\d{4})-(\d{2})-(\d{2})$/.exec($('seg-data').value);
   const data = dia ? new Date(Number(dia[1]), Number(dia[2]) - 1, Number(dia[3]), 12, 0) : new Date();
@@ -10671,22 +10989,45 @@ function lerFormSegunda() {
 }
 
 function atualizarPreviaSegunda() {
-  const { ciclo } = lerFormSegunda();
+  // Conversão ao vivo: acertos → nota de 0 a 10
+  const conversao = (idCampo, idSaida, total) => {
+    const bruto = $(idCampo).value;
+    const n = Number(bruto);
+    const ok = bruto !== '' && Number.isInteger(n) && n >= 0 && n <= total;
+    const saida = $(idSaida);
+    saida.textContent = '';
+    if (ok) saida.append('= nota ', criar('b', '', formatarNotaSegunda(n / total * 10, 4)));
+    else if (bruto !== '') saida.textContent = `use um inteiro de 0 a ${total}`;
+  };
+  conversao('seg-fase1-acertos', 'conv-f1', 36);
+  conversao('seg-port', 'conv-port', 15);
+
+  const { ciclo } = lerFormSegunda(true); // a prévia aparece mesmo antes de dar nome ao ciclo
   const previa = $('seg-previa');
-  if (!ciclo) { previa.textContent = ''; return; }
+  previa.replaceChildren();
+  if (!ciclo) return;
   const v = valoresCiclo(ciclo);
-  previa.textContent = [
-    v.f1 !== null ? `Fase 1 ${formatarNotaSegunda(v.f1, 4)}` : '',
-    v.port !== null ? `Português ${formatarNotaSegunda(v.port, 4)}` : '',
-    v.ling !== null ? `Linguagens ${formatarNotaSegunda(v.ling, 4)}` : '',
-    v.media !== null ? `Média geral ${formatarNotaSegunda(v.media, 4)}${v.completo ? '' : ' (incompleta)'}` : ''
-  ].filter(Boolean).join(' · ');
+  if (v.media === null) return;
+  const pilula = (rotulo, valor, classe = '') => {
+    const p = criar('span', `pilula-previa ${classe}`.trim(), rotulo);
+    p.append(criar('b', '', valor));
+    return p;
+  };
+  if (v.ling !== null) previa.append(pilula('Linguagens', formatarNotaSegunda(v.ling, 4)));
+  const principal = pilula('Média geral', formatarNotaSegunda(v.media, 4) + (v.completo ? '' : '*'),
+    `principal${v.media >= valoresMeta().media - 1e-9 ? ' meta-ok' : ''}`);
+  principal.title = v.completo ? `Meta: ${formatarNotaSegunda(valoresMeta().media, 4)}` : 'Incompleta: as notas que faltam contam 0';
+  previa.append(principal);
 }
 
 function salvarFormSegunda(evento) {
   evento.preventDefault();
   const { ciclo, erro, campo } = lerFormSegunda();
-  if (erro) { $('erro-segunda').textContent = erro; if (campo) $(campo).focus(); return; }
+  if (erro) {
+    $('erro-segunda').textContent = erro;
+    if (campo) { $(campo).setAttribute('aria-invalid', 'true'); $(campo).focus(); }
+    return;
+  }
   const i = segunda.ciclos.findIndex(c => c.id === ciclo.id);
   if (i >= 0) segunda.ciclos[i] = ciclo; else segunda.ciclos.push(ciclo);
   gravar(CHAVE_ULTIMO_GRUPO_SEGUNDA, ciclo.grupo);
@@ -10714,7 +11055,11 @@ $('btn-segunda-novo').addEventListener('click', () => abrirFormSegunda(null));
 $('btn-segunda-cancelar').addEventListener('click', fecharFormSegunda);
 $('btn-segunda-excluir').addEventListener('click', excluirCicloSegunda);
 $('form-segunda').addEventListener('submit', salvarFormSegunda);
-$('form-segunda').addEventListener('input', () => { $('erro-segunda').textContent = ''; atualizarPreviaSegunda(); });
+$('form-segunda').addEventListener('input', e => {
+  $('erro-segunda').textContent = '';
+  e.target.removeAttribute('aria-invalid');
+  atualizarPreviaSegunda();
+});
 $('seg-nome').addEventListener('input', () => {
   if (fase1EscolhidaAMao) return;
   const r = sugerirFase1($('seg-nome').value);
@@ -10733,7 +11078,7 @@ $('btn-novo-grupo-segunda').addEventListener('click', async () => {
 });
 $('seg-fase1-sel').addEventListener('change', () => {
   fase1EscolhidaAMao = true;
-  $('seg-fase1-acertos').hidden = $('seg-fase1-sel').value !== OPCAO_F1_MANUAL;
+  sincronizarAcertosFase1();
   atualizarPreviaSegunda();
 });
 $('form-metas').addEventListener('input', e => {
@@ -11854,6 +12199,8 @@ const IDS_TOPICOS_EDITAL = new Set(EDITAL.flatMap(m =>
 function idTopicoEdital(materia, fi, ti) { return `${materia}-${fi + 1}-${ti + 1}`; }
 
 /** Confere o que veio do armazenamento ou de um backup; sem nada salvo ainda, começa com as marcações da planilha */
+/** OK e Revisar contam como estudado (o ✓ segue o grau) */
+function estudadoPeloGrau(g) { return g === 'ok' || g === 'revisar'; }
 function limparEdital(e) {
   const fonte = e && typeof e === 'object' && e.itens && typeof e.itens === 'object' ? e.itens : null;
   const itens = {};
@@ -11870,6 +12217,11 @@ function limparEdital(e) {
   } else {
     Object.entries(EDITAL_INICIAL).forEach(([id, it]) => { itens[id] = { f: !!it.feito, g: it.grau || '', s: '', em: '' }; });
   }
+  // ✓ e grau andam juntos: ✓ sem grau vira "Revisar"; o ✓ passa a seguir o grau
+  Object.values(itens).forEach(it => {
+    if (it.f && !it.g) it.g = 'revisar';
+    it.f = estudadoPeloGrau(it.g);
+  });
   const materia = e && EDITAL.some(m => m.id === e.materia) ? e.materia : EDITAL[0].id;
   return { itens, materia };
 }
@@ -12032,14 +12384,24 @@ $('materias-edital').addEventListener('keydown', e => {
 
 /* Mudanças numa linha (usadas pelo clique e pelo arrastar) */
 function linhaEditalPorId(id) { return document.querySelector(`#lista-edital .linha-edital[data-id="${id}"]`); }
+/** Redesenha o ✓ e os graus de uma linha a partir do que está salvo */
+function pintarLinhaEdital(linha) {
+  const it = itemEdital(linha.dataset.id);
+  linha.classList.toggle('feito', it.f);
+  linha.querySelector('.check-edital').setAttribute('aria-checked', String(it.f));
+  linha.querySelectorAll('.grau-edital').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.grau === it.g)));
+}
+/* O ✓ acompanha o grau: OK e Revisar = estudado; Estudar ou sem grau = não estudado.
+   Marcar o ✓ sem grau põe "Revisar"; tirar o ✓ limpa o grau. */
 function marcarCheckEdital(linha, f) {
-  mudarItemEdital(linha.dataset.id, { f });
-  linha.classList.toggle('feito', f);
-  linha.querySelector('.check-edital').setAttribute('aria-checked', String(f));
+  const atual = itemEdital(linha.dataset.id).g;
+  const g = f ? (estudadoPeloGrau(atual) ? atual : 'revisar') : '';
+  mudarItemEdital(linha.dataset.id, { f, g });
+  pintarLinhaEdital(linha);
 }
 function marcarGrauEdital(linha, g) {
-  mudarItemEdital(linha.dataset.id, { g });
-  linha.querySelectorAll('.grau-edital').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.grau === g)));
+  mudarItemEdital(linha.dataset.id, { g, f: estudadoPeloGrau(g) });
+  pintarLinhaEdital(linha);
 }
 function marcarSemanaEdital(linha, s) {
   mudarItemEdital(linha.dataset.id, { s });
@@ -12074,8 +12436,8 @@ function aplicarArrastoEdital(linhaAtual) {
   a.originais.forEach((orig, id) => {
     if (dentro.has(id)) return;
     const l = linhaEditalPorId(id);
-    if (l) { if (a.tipo === 'check') marcarCheckEdital(l, orig.f); else marcarGrauEdital(l, orig.g); }
     edital.itens[id] = orig;
+    if (l) pintarLinhaEdital(l);
     a.originais.delete(id);
   });
   dentro.forEach(id => {
@@ -12244,6 +12606,519 @@ $('lista-edital').addEventListener('keydown', e => {
   if (e.key === 'Enter') e.target.blur();
   if (e.key === 'Escape') { limparSelecaoSemana(); e.target.blur(); }
 });
+
+/* ================================================================
+   Grupos (Desempenho e 2ª fase): clicar, segurar e arrastar muda a ordem.
+   "Todas"/"Todos" fica sempre em primeiro. No toque, segure um instante antes de arrastar.
+   A ordem nova é a mesma das Configurações (setas ↑ ↓).
+   ================================================================ */
+function permitirArrastarGrupos(caixa, obterLista, aoMudar) {
+  let a = null;
+  let ignorarClique = false;
+  const iniciar = () => {
+    a.ativo = true;
+    a.b.classList.add('grupo-arrastado');
+    document.body.classList.add('arrastando-grupo');
+    if (a.toque && navigator.vibrate) navigator.vibrate(12);
+  };
+  caixa.addEventListener('pointerdown', e => {
+    const b = e.target.closest('button[data-grupo]');
+    if (!b || e.button !== 0 || !e.isPrimary) return;
+    a = { b, x0: e.clientX, y0: e.clientY, ativo: false, toque: e.pointerType !== 'mouse', espera: null };
+    if (a.toque) {
+      const este = a;
+      a.espera = setTimeout(() => { if (a === este) iniciar(); }, 350);
+    }
+  });
+  document.addEventListener('pointermove', e => {
+    if (!a || !e.isPrimary) return;
+    if (!a.ativo) {
+      if (Math.hypot(e.clientX - a.x0, e.clientY - a.y0) <= 6) return;
+      if (a.toque) { clearTimeout(a.espera); a = null; return; } // no toque, mexer antes de segurar é rolar
+      iniciar();
+    }
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const alvo = el && el.closest('button[data-grupo]');
+    if (!alvo || alvo === a.b || alvo.parentNode !== caixa) return;
+    const r = alvo.getBoundingClientRect();
+    const depois = e.clientY > r.bottom ? true : e.clientY < r.top ? false : e.clientX > r.left + r.width / 2;
+    const ref = depois ? alvo.nextSibling : alvo;
+    if (ref !== a.b && a.b.nextSibling !== ref) caixa.insertBefore(a.b, ref);
+  });
+  document.addEventListener('touchmove', e => { if (a && a.ativo) e.preventDefault(); }, { passive: false });
+  const terminar = () => {
+    if (!a) return;
+    clearTimeout(a.espera);
+    const era = a;
+    a = null;
+    if (!era.ativo) return;
+    era.b.classList.remove('grupo-arrastado');
+    document.body.classList.remove('arrastando-grupo');
+    ignorarClique = true; // o clique que vem junto com o soltar não troca de grupo
+    setTimeout(() => { ignorarClique = false; }, 0);
+    const lista = obterLista();
+    const nova = [...caixa.querySelectorAll('button[data-grupo]')]
+      .map(b => lista.find(g => g.id === b.dataset.grupo)).filter(Boolean);
+    if (nova.length !== lista.length || nova.every((g, i) => g === lista[i])) return;
+    lista.splice(0, lista.length, ...nova);
+    aoMudar();
+  };
+  document.addEventListener('pointerup', e => { if (e.isPrimary) terminar(); });
+  document.addEventListener('pointercancel', e => { if (e.isPrimary) terminar(); });
+  caixa.addEventListener('click', e => { if (ignorarClique) { e.stopPropagation(); e.preventDefault(); } }, true);
+  caixa.addEventListener('contextmenu', e => { if (a) e.preventDefault(); });
+}
+permitirArrastarGrupos($('grupos-desempenho'), () => grupos, () => { salvarGrupos(); renderTudoDosGrupos(); });
+permitirArrastarGrupos($('grupos-segunda'), () => segunda.grupos, () => { salvarSegunda(); renderTudoDosGruposSegunda(); });
+
+/* ================================================================
+   CONTA — login com Google pelo Firebase (etapa 2 do plano de back end).
+   O SDK é carregado sob demanda (import dinâmico), então o app abre e funciona
+   igual sem internet e sem conta. A config abaixo é pública por natureza:
+   quem protege os dados são as regras do banco (etapa 3).
+   ================================================================ */
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyB0VUrtEmV47Oy7GzkE8fBe_iuaMJRqcxA',
+  authDomain: 'cronometro-simulado.firebaseapp.com',
+  projectId: 'cronometro-simulado',
+  storageBucket: 'cronometro-simulado.firebasestorage.app',
+  messagingSenderId: '528550145300',
+  appId: '1:528550145300:web:3614c36fc9fbedf9692601'
+};
+const VERSAO_FIREBASE = '13.4.0';
+
+const Conta = (() => {
+  let sdk = null;          // { app, auth, mod } depois de carregar
+  let carregando = null;   // promessa do carregamento (só uma vez)
+  let usuario = null;      // { uid, nome, email, foto } ou null
+  let pronto = false;      // já sabemos se há alguém conectado?
+  const ouvintes = new Set();
+
+  function avisar() { ouvintes.forEach(f => { try { f(usuario); } catch (e) { /* segue */ } }); }
+
+  function carregar() {
+    if (!carregando) {
+      carregando = (async () => {
+        const base = `https://www.gstatic.com/firebasejs/${VERSAO_FIREBASE}`;
+        const [{ initializeApp }, mod] = await Promise.all([
+          import(`${base}/firebase-app.js`),
+          import(`${base}/firebase-auth.js`)
+        ]);
+        const app = initializeApp(FIREBASE_CONFIG);
+        const auth = mod.getAuth(app);
+        auth.languageCode = 'pt-BR';
+        mod.onAuthStateChanged(auth, u => {
+          usuario = u ? { uid: u.uid, nome: u.displayName || '', email: u.email || '', foto: u.photoURL || '' } : null;
+          pronto = true;
+          avisar();
+        });
+        // Volta de um login por redirecionamento (quando o popup foi bloqueado)
+        mod.getRedirectResult(auth).catch(() => { /* sem login pendente */ });
+        sdk = { app, auth, mod };
+        return sdk;
+      })();
+      carregando.catch(() => { carregando = null; }); // sem internet: tenta de novo depois
+    }
+    return carregando;
+  }
+
+  async function entrar() {
+    const { auth, mod } = await carregar();
+    const provedor = new mod.GoogleAuthProvider();
+    provedor.setCustomParameters({ prompt: 'select_account' });
+    try {
+      await mod.signInWithPopup(auth, provedor);
+    } catch (e) {
+      // Popup bloqueado (comum no celular): entra pela página do Google e volta
+      if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) {
+        await mod.signInWithRedirect(auth, provedor);
+        return;
+      }
+      throw e;
+    }
+  }
+  async function sair() {
+    const { auth, mod } = await carregar();
+    await mod.signOut(auth);
+  }
+  /** Ouve entradas e saídas: ouvinte(usuario ou null). Devolve a função que para de ouvir */
+  function aoMudar(ouvinte) { ouvintes.add(ouvinte); return () => ouvintes.delete(ouvinte); }
+
+  return {
+    carregar, entrar, sair, aoMudar,
+    get usuario() { return usuario; },
+    get pronto() { return pronto; },
+    get sdk() { return sdk; }
+  };
+})();
+
+/** Mensagem curta para os erros mais comuns do login */
+function textoErroConta(e) {
+  const codigo = e && e.code || '';
+  if (codigo === 'auth/popup-closed-by-user' || codigo === 'auth/cancelled-popup-request') return '';
+  if (codigo === 'auth/unauthorized-domain') return 'Este endereço ainda não está autorizado no Firebase (Authentication → Domínios autorizados).';
+  if (codigo === 'auth/network-request-failed' || !navigator.onLine) return 'Sem conexão. Tente de novo quando estiver online.';
+  if (!codigo) return 'Não foi possível carregar o login agora. Verifique a conexão e tente de novo.';
+  return `Não foi possível entrar (${codigo}).`;
+}
+
+function renderConta() {
+  const u = Conta.usuario;
+  $('btn-conta-entrar').hidden = !!u;
+  $('btn-conta-sair').hidden = !u;
+  const avatar = $('conta-avatar');
+  if (u) {
+    $('conta-nome').textContent = u.nome || u.email;
+    $('conta-detalhe').textContent = u.nome ? u.email : 'Conectado';
+    if (u.foto) {
+      const img = document.createElement('img');
+      img.src = u.foto; img.alt = ''; img.referrerPolicy = 'no-referrer';
+      avatar.replaceChildren(img);
+    } else {
+      avatar.textContent = (u.nome || u.email || '?').trim().charAt(0).toUpperCase();
+    }
+  } else {
+    $('conta-nome').textContent = 'Sem conta';
+    $('conta-detalhe').textContent = 'Entre para guardar seus dados na nuvem e usar em outros aparelhos.';
+    avatar.textContent = '';
+  }
+}
+Conta.aoMudar(renderConta);
+
+$('btn-conta-entrar').addEventListener('click', async () => {
+  const botao = $('btn-conta-entrar');
+  $('msg-conta').textContent = '';
+  botao.disabled = true;
+  try { await Conta.entrar(); }
+  catch (e) { $('msg-conta').textContent = textoErroConta(e); }
+  finally { botao.disabled = false; }
+});
+$('btn-conta-sair').addEventListener('click', async () => {
+  $('msg-conta').textContent = '';
+  try { await Conta.sair(); }
+  catch (e) { $('msg-conta').textContent = textoErroConta(e); }
+});
+// Carrega o login em segundo plano, depois que o app já abriu (sem internet: fica para depois)
+window.addEventListener('load', () => { setTimeout(() => { Conta.carregar().catch(() => {}); }, 1500); });
+window.addEventListener('online', () => { if (!Conta.sdk) Conta.carregar().catch(() => {}); });
+
+/* ================================================================
+   SYNC — etapa 4 do plano de back end.
+   Na nuvem (Firestore, em usuarios/{uid}/chaves/…) ficam:
+     · "perfis-nuvem": a lista de perfis (sem o Exemplo) e os perfis excluídos;
+     · "<perfil>:nuvem": uma cópia de cada perfil no MESMO formato do backup em arquivo.
+   Ao receber, a cópia da nuvem é JUNTADA com a deste aparelho pela mesma lógica do
+   "Importar backup" (planejarMescla): nada se perde, vence a mudança mais recente e as
+   exclusões de um lado valem no outro. Depois, se algo mudou aqui, a cópia sobe de novo.
+   O perfil ativo sincroniza na hora; os outros, quando forem abertos neste aparelho.
+   Primeiro login com dados dos dois lados: pergunta (juntar / só a nuvem / só este aparelho).
+   ================================================================ */
+const CHAVE_SYNC = 'cronometro-simulado:sync';         // só deste aparelho: { uid, perfis: { id: { base, enviado } }, removidos }
+const CHAVE_APARELHO = 'cronometro-simulado:aparelho'; // id aleatório deste aparelho
+const CHAVE_NUVEM_PERFIS = 'cronometro-simulado:perfis-nuvem';
+const TAMANHO_PARTE_NUVEM = 650000;                    // as regras aceitam até 700 mil caracteres por documento
+const CHAVES_QUE_SINCRONIZAM = ['resultados', 'excluidos', 'tipos', 'grupos', 'segunda-fase', 'estudos',
+                                'estudos-retirados', 'planejamento', 'edital'];
+
+const Sync = (() => {
+  let fs = null;            // módulo firebase-firestore + db
+  let rodando = null;       // promessa da sincronização em andamento
+  let deNovo = false;       // algo mudou durante a sincronização: roda mais uma vez no fim
+  let temporizador = null;
+  let estado = { tipo: 'desligado', texto: '' };
+
+  function aparelho() {
+    let id = lerTexto(CHAVE_APARELHO);
+    if (!id) { id = novoId(); gravar(CHAVE_APARELHO, id); }
+    return id;
+  }
+  function lerMeta(uid) {
+    const m = lerJSON(CHAVE_SYNC);
+    const ok = m && typeof m === 'object' && m.uid === uid;
+    return {
+      uid,
+      perfis: ok && m.perfis && typeof m.perfis === 'object' ? m.perfis : {},
+      removidos: ok && Array.isArray(m.removidos) ? m.removidos.filter(x => typeof x === 'string').slice(-200) : []
+    };
+  }
+  function gravarMeta(meta) { gravar(CHAVE_SYNC, meta); }
+
+  /** Resumo curto de um texto, para saber se a cópia mudou desde o último envio */
+  function resumo(texto) {
+    let h = 2166136261;
+    for (let i = 0; i < texto.length; i++) { h ^= texto.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return `${(h >>> 0).toString(36)}:${texto.length}`;
+  }
+
+  function mostrar(tipo, texto) {
+    estado = { tipo, texto };
+    const p = $('sync-estado');
+    p.hidden = !Conta.usuario;
+    p.dataset.estado = tipo;
+    p.textContent = texto;
+    $('btn-sync-agora').hidden = !Conta.usuario;
+    $('btn-sync-agora').disabled = tipo === 'sincronizando';
+  }
+  function hora() { return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+
+  async function carregarFirestore() {
+    if (fs) return fs;
+    const { app } = await Conta.carregar();
+    const mod = await import(`https://www.gstatic.com/firebasejs/${VERSAO_FIREBASE}/firebase-firestore.js`);
+    fs = { mod, db: mod.getFirestore(app) };
+    return fs;
+  }
+
+  /** Lê todos os documentos do usuário: Map(chave → { valor, ms }) */
+  async function lerNuvem(uid) {
+    const { mod, db } = await carregarFirestore();
+    const docs = await mod.getDocs(mod.collection(db, 'usuarios', uid, 'chaves'));
+    const mapa = new Map();
+    docs.forEach(d => {
+      const dados = d.data();
+      mapa.set(d.id, { valor: typeof dados.valor === 'string' ? dados.valor : '', ms: dados.atualizadoEm ? dados.atualizadoEm.toMillis() : 0 });
+    });
+    return mapa;
+  }
+  /** Junta as partes de um texto grande ("@partes:N" + chave~1…~N). Faltou parte → null */
+  function textoDaNuvem(mapa, chave) {
+    const principal = mapa.get(chave);
+    if (!principal) return null;
+    const m = /^@partes:(\d+)$/.exec(principal.valor);
+    if (!m) return principal.valor;
+    let texto = '';
+    for (let i = 1; i <= Number(m[1]); i++) {
+      const parte = mapa.get(`${chave}~${i}`);
+      if (!parte) return null;
+      texto += parte.valor;
+    }
+    return texto;
+  }
+  /** Grava um texto (dividido em partes se for grande) num só lote; apaga partes que sobraram */
+  async function gravarNaNuvem(uid, mapa, chave, texto) {
+    const { mod, db } = await carregarFirestore();
+    const lote = mod.writeBatch(db);
+    const ref = c => mod.doc(db, 'usuarios', uid, 'chaves', c);
+    const base = { atualizadoEm: mod.serverTimestamp(), aparelho: aparelho() };
+    const partes = [];
+    for (let i = 0; i < texto.length; i += TAMANHO_PARTE_NUVEM) partes.push(texto.slice(i, i + TAMANHO_PARTE_NUVEM));
+    if (partes.length <= 1) lote.set(ref(chave), { ...base, valor: texto });
+    else {
+      lote.set(ref(chave), { ...base, valor: `@partes:${partes.length}` });
+      partes.forEach((p, i) => lote.set(ref(`${chave}~${i + 1}`), { ...base, valor: p }));
+    }
+    mapa.forEach((_, c) => {
+      const m = c.startsWith(`${chave}~`) && /~(\d+)$/.exec(c);
+      if (m && (partes.length <= 1 || Number(m[1]) > partes.length)) lote.delete(ref(c));
+    });
+    await lote.commit();
+    const salvo = await mod.getDoc(ref(chave));
+    return salvo.exists() && salvo.data().atualizadoEm ? salvo.data().atualizadoEm.toMillis() : Date.now();
+  }
+  async function apagarDaNuvem(uid, mapa, chave) {
+    const alvos = [...mapa.keys()].filter(c => c === chave || c.startsWith(`${chave}~`));
+    if (!alvos.length) return;
+    const { mod, db } = await carregarFirestore();
+    const lote = mod.writeBatch(db);
+    alvos.forEach(c => lote.delete(mod.doc(db, 'usuarios', uid, 'chaves', c)));
+    await lote.commit();
+  }
+
+  /** Cópia do perfil ativo para a nuvem: o backup, sem a hora de exportação (para o resumo não mudar à toa) */
+  function copiaDoPerfil() {
+    const copia = montarBackup();
+    delete copia.exportadoEm;
+    return JSON.stringify(copia);
+  }
+  function temDadosAqui() {
+    return resultados.length > 0 || estudos.length > 0 || segunda.ciclos.length > 0 ||
+      Object.keys(plano.dias).length > 0 || Object.values(edital.itens).some(it => it.em) ||
+      biblioteca.tipos.some(t => !ehProvaPadrao(t));
+  }
+
+  /* ----- Lista de perfis ----- */
+  async function sincronizarPerfis(uid, mapa, meta) {
+    let la = { perfis: [], removidos: [] };
+    try { la = JSON.parse(textoDaNuvem(mapa, CHAVE_NUVEM_PERFIS) || '{}'); } catch (e) { /* lista vazia */ }
+    const listaLa = Array.isArray(la.perfis) ? la.perfis.filter(p => p && /^[a-z0-9]+$/.test(p.id) && typeof p.nome === 'string') : [];
+    const removidos = [...new Set([...(Array.isArray(la.removidos) ? la.removidos : []), ...meta.removidos])]
+      .filter(id => id !== 'principal' && id !== ID_PERFIL_EXEMPLO).slice(-200);
+    meta.removidos = removidos;
+    let mudouAqui = false;
+    // Perfis excluídos em outro aparelho saem daqui (menos o que está aberto)
+    const antes = perfis.perfis.length;
+    perfis.perfis = perfis.perfis.filter(p => p.id === PERFIL_ATIVO || !removidos.includes(p.id));
+    if (perfis.perfis.length !== antes) mudouAqui = true;
+    // Perfis criados em outro aparelho aparecem aqui (os dados chegam quando forem abertos)
+    listaLa.forEach(p => {
+      if (removidos.includes(p.id) || perfis.perfis.some(x => x.id === p.id)) return;
+      let nome = p.nome.trim().slice(0, TAMANHO_MAX_NOME) || 'Perfil';
+      if (perfis.perfis.some(x => chaveMateria(x.nome) === chaveMateria(nome))) nome = `${nome} (nuvem)`.slice(0, TAMANHO_MAX_NOME);
+      perfis.perfis.push({ id: p.id, nome });
+      mudouAqui = true;
+    });
+    if (mudouAqui) { salvarPerfis(); renderPerfis(); }
+    // Sobe a lista juntada (sem o Exemplo), se for diferente da que está lá
+    const lista = { perfis: perfis.perfis.filter(p => p.id !== ID_PERFIL_EXEMPLO).map(p => ({ id: p.id, nome: p.nome })), removidos };
+    const texto = JSON.stringify(lista);
+    if (texto !== textoDaNuvem(mapa, CHAVE_NUVEM_PERFIS)) await gravarNaNuvem(uid, mapa, CHAVE_NUVEM_PERFIS, texto);
+    // Dados de perfis excluídos não ficam na nuvem
+    for (const id of removidos) await apagarDaNuvem(uid, mapa, chaveDoPerfil(id, 'nuvem'));
+  }
+
+  /* ----- Primeiro login com dados dos dois lados ----- */
+  async function perguntarPrimeiraVez() {
+    const juntar = await abrirDialogo({
+      texto: `A sua conta já tem dados na nuvem para o perfil "${perfilAtivo().nome}", e este aparelho também tem. ` +
+        'Juntar tudo soma os dois lados (como o Importar backup) e não apaga nada.',
+      rotuloConfirmar: 'Juntar tudo',
+      rotuloCancelar: 'Escolher um lado…',
+      aoFechar: null
+    });
+    if (juntar === null) return null;
+    if (juntar) return 'juntar';
+    const nuvem = await abrirDialogo({
+      texto: 'Com qual lado ficar? "Só a nuvem" troca os dados deste perfil aqui pelos da nuvem. ' +
+        '"Só este aparelho" envia os daqui para a nuvem no lugar dos que estão lá. Se não tiver certeza, exporte um backup antes.',
+      rotuloConfirmar: 'Só a nuvem',
+      rotuloCancelar: 'Só este aparelho',
+      aoFechar: null
+    });
+    if (nuvem === null) return null;
+    return nuvem ? 'nuvem' : 'aparelho';
+  }
+
+  /** Troca os dados do perfil ativo pela cópia da nuvem e recarrega */
+  function ficarComANuvem(backup) {
+    CHAVES_QUE_SINCRONIZAM.forEach(nome => removerSalvo(chaveDoPerfil(PERFIL_ATIVO, nome)));
+    gravarBackupNoPerfil(PERFIL_ATIVO, backup);
+    try { sessionStorage.setItem('cronometro-simulado:abrir-resultados', 'perfil'); } catch (e) { /* segue */ }
+    location.reload();
+  }
+
+  function atualizarTelas() {
+    if (!el.telaResultados.hidden) renderResultados();
+    if (!el.telaConfig.hidden) { renderConfig(); renderHojePlano(); }
+  }
+
+  /* ----- Uma rodada completa ----- */
+  async function rodada() {
+    const u = Conta.usuario;
+    if (!u) { mostrar('desligado', ''); return; }
+    if (!navigator.onLine) { mostrar('pendente', 'Sem conexão — sincroniza quando a internet voltar.'); return; }
+    mostrar('sincronizando', 'Sincronizando…');
+    const meta = lerMeta(u.uid);
+    const mapa = await lerNuvem(u.uid);
+    await sincronizarPerfis(u.uid, mapa, meta);
+    gravarMeta(meta);
+
+    if (PERFIL_ATIVO === ID_PERFIL_EXEMPLO) {
+      mostrar('ok', `Lista de perfis sincronizada às ${hora()}. O perfil Exemplo não vai para a nuvem.`);
+      return;
+    }
+    const chave = chaveDoPerfil(PERFIL_ATIVO, 'nuvem');
+    const doPerfil = meta.perfis[PERFIL_ATIVO] || {};
+    const textoLa = textoDaNuvem(mapa, chave);
+    const msLa = mapa.has(chave) ? mapa.get(chave).ms : 0;
+    if (mapa.has(chave) && textoLa === null) throw new Error('copia-incompleta');
+    let enviarMesmoAssim = false;
+
+    // 1) Chegou coisa nova da nuvem? Junta com a daqui
+    if (textoLa && (!doPerfil.base || msLa > doPerfil.base)) {
+      let backupLa = null;
+      try { backupLa = JSON.parse(textoLa); } catch (e) { /* cópia ruim: ignora */ }
+      if (backupLa && backupLa.app === ID_APP_BACKUP && Array.isArray(backupLa.resultados)) {
+        let escolha = 'juntar';
+        if (!doPerfil.base && temDadosAqui()) {
+          escolha = await perguntarPrimeiraVez();
+          if (escolha === null) { mostrar('pendente', 'Sincronização adiada. Toque em "Sincronizar agora" para escolher.'); return; }
+        }
+        if (escolha === 'nuvem') {
+          meta.perfis[PERFIL_ATIVO] = { base: msLa, enviado: '' };
+          gravarMeta(meta);
+          ficarComANuvem(backupLa);
+          return;
+        }
+        if (escolha === 'aparelho') enviarMesmoAssim = true;
+        else {
+          const mescla = planejarMescla(backupLa);
+          mescla.guardarExclusoes();
+          if (mescla.temMudancas) { mescla.aplicar(); salvarResultados(); atualizarTelas(); }
+        }
+      }
+      doPerfil.base = msLa;
+    }
+
+    // 2) Algo mudou aqui desde o último envio? Sobe a cópia
+    const texto = copiaDoPerfil();
+    const r = resumo(texto);
+    if (enviarMesmoAssim || !textoLa || r !== doPerfil.enviado) {
+      doPerfil.base = await gravarNaNuvem(u.uid, mapa, chave, texto);
+      doPerfil.enviado = r;
+    }
+    meta.perfis[PERFIL_ATIVO] = doPerfil;
+    gravarMeta(meta);
+    mostrar('ok', `Sincronizado às ${hora()}.`);
+  }
+
+  function textoErro(e) {
+    const codigo = e && (e.code || e.message) || '';
+    if (codigo === 'permission-denied') return 'O banco recusou a gravação. Confira se as regras publicadas são as do arquivo firestore.rules.';
+    if (codigo === 'unavailable' || !navigator.onLine) return 'Sem conexão — sincroniza quando a internet voltar.';
+    if (codigo === 'copia-incompleta') return 'A cópia na nuvem está incompleta (talvez outro aparelho esteja enviando). Tentando de novo em instantes.';
+    return `Não foi possível sincronizar (${codigo || 'erro desconhecido'}).`;
+  }
+
+  /** Sincroniza agora (se já estiver rodando, roda de novo no fim) */
+  function agora() {
+    if (rodando) { deNovo = true; return rodando; }
+    clearTimeout(temporizador);
+    rodando = (async () => {
+      try { await rodada(); }
+      catch (e) { mostrar(navigator.onLine ? 'erro' : 'pendente', textoErro(e)); }
+      finally {
+        rodando = null;
+        if (deNovo) { deNovo = false; depois(1500); }
+      }
+    })();
+    return rodando;
+  }
+  /** Agenda uma sincronização (várias mudanças seguidas viram uma só) */
+  function depois(ms = 4000) {
+    if (!Conta.usuario) return;
+    if (rodando) { deNovo = true; return; }
+    clearTimeout(temporizador);
+    temporizador = setTimeout(agora, ms);
+  }
+  /** Este aparelho excluiu um perfil: os outros aparelhos também tiram */
+  function perfilRemovido(id) {
+    const u = Conta.usuario;
+    const m = lerJSON(CHAVE_SYNC);
+    if (!u || !m || m.uid !== u.uid) return;
+    m.removidos = [...new Set([...(Array.isArray(m.removidos) ? m.removidos : []), id])].slice(-200);
+    if (m.perfis) delete m.perfis[id];
+    gravar(CHAVE_SYNC, m);
+  }
+
+  return { agora, depois, perfilRemovido, get estado() { return estado; }, mostrar };
+})();
+
+function registrarPerfilRemovidoNoSync(id) { Sync.perfilRemovido(id); }
+
+// Quando sincronizar: ao entrar, ao mudar algo que vai para a nuvem, ao voltar para o app e a cada 3 min
+Conta.aoMudar(u => {
+  if (u) Sync.agora();
+  else Sync.mostrar('desligado', '');
+});
+Armazenamento.aoMudar((chave, origem) => {
+  if (origem !== 'local' || !Conta.usuario) return;
+  const vale = chave === CHAVE_PERFIS || CHAVES_QUE_SINCRONIZAM.some(nome => chave === chaveDoPerfil(PERFIL_ATIVO, nome));
+  if (vale) Sync.depois();
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Conta.usuario) Sync.depois(500); });
+window.addEventListener('online', () => { if (Conta.usuario) Sync.depois(1000); });
+setInterval(() => { if (!document.hidden && Conta.usuario) Sync.agora(); }, 3 * 60 * 1000);
+$('btn-sync-agora').addEventListener('click', () => Sync.agora());
 
 aplicarTema(lerTexto(CHAVE_TEMA) || 'preto-amarelo');
 renderMateriasConfig();
