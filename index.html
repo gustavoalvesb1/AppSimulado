@@ -3,7 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Segurança: sem plugins, sem <base> trocado e formulários só para este site -->
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Cronômetro de Simulado</title>
+<!-- PWA: instalar como app e abrir sem internet -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" type="image/png" sizes="32x32" href="icones/icone-32.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Simulado">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <script>
   // Aplica o tema salvo antes de desenhar a página (evita "piscar" a cor errada)
   try {
@@ -4544,6 +4556,15 @@
       <p id="msg-conta" class="msg msg-erro" role="alert"></p>
     </section>
 
+    <!-- Instalar como app (PWA). Some quando o app já está instalado -->
+    <section id="sec-instalar" class="cartao" hidden>
+      <h2>Instalar no aparelho</h2>
+      <p id="texto-instalar" class="dica">Instale para abrir pela tela inicial, em tela cheia e mesmo sem internet.</p>
+      <div class="linha">
+        <button id="btn-instalar" class="btn btn-pequeno" type="button" hidden>Instalar o app</button>
+      </div>
+    </section>
+
     <!-- Perfis: cada um com suas provas, resultados e backup -->
     <section class="cartao">
       <h2><label for="sel-perfil">Perfil</label></h2>
@@ -4718,7 +4739,8 @@ function carregarPerfis() {
     ? dados.perfis
         .filter(p => p && typeof p.id === 'string' && /^[a-z0-9]+$/i.test(p.id) &&
                      typeof p.nome === 'string' && p.nome.trim())
-        .map(p => ({ id: p.id, nome: p.nome.trim().slice(0, TAMANHO_MAX_NOME) }))
+        // em: quando o nome foi mudado por último (o sync fica com o nome mais recente)
+        .map(p => ({ id: p.id, nome: p.nome.trim().slice(0, TAMANHO_MAX_NOME), ...(typeof p.em === 'string' ? { em: p.em } : {}) }))
     : [];
   if (!lista.length) lista = [{ id: 'principal', nome: 'Principal' }];
   const ativoId = dados && lista.some(p => p.id === dados.ativoId) ? dados.ativoId : lista[0].id;
@@ -4831,7 +4853,9 @@ function limparTipo(t) {
     // ITA e IME: sempre as matérias fixas. Outras provas: as salvas; dados antigos sem matérias usam as do padrão de mesmo nome
     materias: IDS_PROVAS_PADRAO.has(t.id) ? materiasPadraoDe(NOME_PROVA_FIXA[t.id])
       : limparMateriasDaProva(t.materias) || materiasPadraoDe(nome),
-    faixas: faixas === undefined ? faixasPadraoDe(nome) : faixas
+    faixas: faixas === undefined ? faixasPadraoDe(nome) : faixas,
+    // Quando foi mudada por último (o sync usa para saber qual versão vale)
+    ...(dataValida(t.atualizadoEm) ? { atualizadoEm: dataValida(t.atualizadoEm) } : {})
   };
 }
 
@@ -4990,7 +5014,8 @@ function carregarTipos(configAtual) {
   if (dados && Array.isArray(dados.tipos)) {
     const tipos = dados.tipos.map(limparTipo).filter(Boolean);
     const ativoId = tipos.some(t => t.id === dados.ativoId) ? dados.ativoId : null;
-    return { tipos, ativoId };
+    // excluidos: provas salvas apagadas (para não voltarem pelo sync)
+    return { tipos, ativoId, excluidos: limparExcluidos(dados.excluidos) };
   }
   // Primeira vez: usa as provas do backup padrão (ou cria a "ITA 1°Fase")
   const doBackup = BACKUP_PADRAO.tipos.map(limparTipo).filter(Boolean);
@@ -4998,7 +5023,7 @@ function carregarTipos(configAtual) {
     : [{ id: 'padrao', nome: NOME_TIPO_PADRAO, duracao: PADRAO.duracao, marcos: [...PADRAO.marcos],
          materias: materiasPadraoDe(NOME_TIPO_PADRAO), faixas: faixasPadraoDe(NOME_TIPO_PADRAO) }];
   const igual = tipos.find(t => mesmaConfiguracao(t, configAtual));
-  return { tipos, ativoId: igual ? igual.id : null };
+  return { tipos, ativoId: igual ? igual.id : null, excluidos: [] };
 }
 
 function salvarConfig() { gravar(CHAVE_CONFIG, config); }
@@ -5465,7 +5490,7 @@ function questoesDaProva(tipo) {
 function salvarAlteracoesTipo() {
   const tipo = tipoAtivo();
   if (!tipo || problemasDaConfig().length || configComErro()) return;
-  Object.assign(tipo, copiaDaConfig());
+  Object.assign(tipo, copiaDaConfig(), { atualizadoEm: new Date().toISOString() });
   salvarTipos();
   editandoPropria = false; // salvou: fecha os quadros de edição
   renderConfig();
@@ -5481,7 +5506,7 @@ async function salvarComoNovoTipo() {
     valor => validarNomeTipo(valor)
   );
   if (nome === false) return;
-  const tipo = { id: novoId(), nome, ...copiaDaConfig() };
+  const tipo = { id: novoId(), nome, ...copiaDaConfig(), atualizadoEm: new Date().toISOString() };
   biblioteca.tipos.push(tipo);
   biblioteca.ativoId = tipo.id;
   salvarTipos();
@@ -5502,6 +5527,7 @@ async function renomearTipo() {
   if (nome === false || nome === tipo.nome) return;
   const antigo = tipo.nome;
   tipo.nome = nome;
+  tipo.atualizadoEm = new Date().toISOString();
   salvarTipos();
   // Os resultados acompanham o novo nome (e vão juntos no próximo backup)
   const agora = new Date().toISOString();
@@ -5527,6 +5553,9 @@ async function excluirTipo() {
   if (!ok) return;
   biblioteca.tipos = biblioteca.tipos.filter(t => t.id !== tipo.id);
   biblioteca.ativoId = null;
+  // Fica anotada a exclusão: o sync não traz esta prova de volta de outro aparelho
+  biblioteca.excluidos = [...(biblioteca.excluidos || []).filter(x => x.id !== tipo.id),
+    { id: tipo.id, em: new Date().toISOString() }].slice(-200);
   salvarTipos();
   // Volta para a primeira prova (normalmente a ITA), em vez de cair no modo "criando"
   if (biblioteca.tipos.length) aplicarTipo(biblioteca.tipos[0].id);
@@ -5824,6 +5853,9 @@ function aplicarTema(id) {
   const resumo = document.getElementById('resumo-cores'); // nome do tema, ao lado de "Cores"
   if (resumo) resumo.textContent = tema.nome;
   atualizarItemTema(); // bolinha do tema na barra lateral
+  // Cor da barra do sistema (app instalado / navegador do celular) acompanha o fundo do tema
+  const corBarra = document.querySelector('meta[name="theme-color"]');
+  if (corBarra) corBarra.content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#0a0a0a';
 }
 
 
@@ -9413,6 +9445,7 @@ function montarBackup() {
     resultados,
     excluidos,
     tipos: biblioteca.tipos,
+    tiposExcluidos: biblioteca.excluidos || [], // provas salvas apagadas (não voltam pelo sync)
     grupos, // grupos de provas (Provas antigas, Ciclos e os criados)
     segundaFase: segunda, // ciclos de 2ª fase, metas e excluídos
     estudos, // horas de estudo por matéria
@@ -9482,9 +9515,24 @@ function planejarMescla(dados) {
   const maisRecentes = vindos.filter(r => atuais.has(r.id) && r.atualizadoEm > atuais.get(r.id).atualizadoEm);
   const removidos = resultados.filter(r => excluidosLa.some(x => x.id === r.id && x.em >= r.atualizadoEm));
   const exclusoesNovas = excluidosLa.filter(x => !excluidosAqui.has(x.id) || excluidosAqui.get(x.id) < x.em);
-  // Provas salvas do backup: só entram as que ainda não existem aqui (nem pelo id, nem pelo nome)
-  const tiposNovos = (Array.isArray(dados.tipos) ? dados.tipos : []).map(limparTipo)
-    .filter(t => t && !biblioteca.tipos.some(x => x.id === t.id || chaveMateria(x.nome) === chaveMateria(t.nome)));
+  // Provas salvas do backup:
+  // - novas entram (se não existem aqui nem pelo id, nem pelo nome, e não foram excluídas aqui depois);
+  // - a mesma prova mudada lá depois de aqui (editada ou renomeada) troca a daqui;
+  // - prova excluída lá depois da última mudança aqui sai daqui. ITA e IME nunca mudam nem saem.
+  const tiposLa = (Array.isArray(dados.tipos) ? dados.tipos : []).map(limparTipo).filter(Boolean);
+  const tiposExcluidosLa = limparExcluidos(dados.tiposExcluidos);
+  const tiposExcluidosAqui = new Map((biblioteca.excluidos || []).map(x => [x.id, x.em]));
+  const tipoExcluidoAqui = t => tiposExcluidosAqui.has(t.id) && tiposExcluidosAqui.get(t.id) >= (t.atualizadoEm || '');
+  const tiposNovos = tiposLa.filter(t => !tipoExcluidoAqui(t) &&
+    !biblioteca.tipos.some(x => x.id === t.id || chaveMateria(x.nome) === chaveMateria(t.nome)));
+  const tiposAtualizados = tiposLa.filter(t => {
+    const aqui = biblioteca.tipos.find(x => x.id === t.id);
+    return aqui && !ehProvaPadrao(aqui) && (t.atualizadoEm || '') > (aqui.atualizadoEm || '') &&
+      !biblioteca.tipos.some(x => x.id !== t.id && chaveMateria(x.nome) === chaveMateria(t.nome));
+  });
+  const tiposRemovidos = biblioteca.tipos.filter(t => !ehProvaPadrao(t) &&
+    tiposExcluidosLa.some(x => x.id === t.id && x.em >= (t.atualizadoEm || '')));
+  const exclusoesTiposNovas = tiposExcluidosLa.filter(x => !tiposExcluidosAqui.has(x.id) || tiposExcluidosAqui.get(x.id) < x.em);
   // Sessões de estudo: entram as que ainda não existem aqui
   const idsEstudos = new Set(estudos.map(e => e.id));
   // (as retiradas aqui ou no outro aparelho não voltam)
@@ -9500,6 +9548,11 @@ function planejarMescla(dados) {
       else excluidos.push(x);
     });
     if (exclusoesNovas.length) gravar(CHAVE_EXCLUIDOS, excluidos);
+    if (exclusoesTiposNovas.length) {
+      const lista = (biblioteca.excluidos || []).filter(x => !exclusoesTiposNovas.some(y => y.id === x.id));
+      biblioteca.excluidos = [...lista, ...exclusoesTiposNovas].slice(-200);
+      salvarTipos();
+    }
   };
 
   // 2ª fase: ciclos novos entram, os mais recentes substituem; os excluídos (aqui ou lá) não voltam
@@ -9532,7 +9585,8 @@ function planejarMescla(dados) {
         .filter(([id, it]) => it.em && (!edital.itens[id] || it.em > (edital.itens[id].em || '')))
     : [];
 
-  const temMudancas = novos.length || maisRecentes.length || tiposNovos.length || removidos.length || estudosNovos.length ||
+  const temMudancas = novos.length || maisRecentes.length || tiposNovos.length || tiposAtualizados.length ||
+    tiposRemovidos.length || removidos.length || estudosNovos.length ||
     gruposNovos.length || ciclosNovos.length || gruposSegundaNovos.length || diasPlanoNovos.length || materiasPlanoNovas.length ||
     topicosEditalNovos.length;
   const partes = [];
@@ -9540,6 +9594,8 @@ function planejarMescla(dados) {
   if (maisRecentes.length) partes.push(plural(maisRecentes.length, 'resultado atualizado', 'resultados atualizados'));
   if (removidos.length) partes.push(plural(removidos.length, 'resultado excluído no outro aparelho', 'resultados excluídos no outro aparelho'));
   if (tiposNovos.length) partes.push(plural(tiposNovos.length, 'prova salva nova', 'provas salvas novas'));
+  if (tiposAtualizados.length) partes.push(plural(tiposAtualizados.length, 'prova salva atualizada', 'provas salvas atualizadas'));
+  if (tiposRemovidos.length) partes.push(plural(tiposRemovidos.length, 'prova salva excluída no outro aparelho', 'provas salvas excluídas no outro aparelho'));
   if (estudosNovos.length) partes.push(plural(estudosNovos.length, 'sessão de estudo', 'sessões de estudo'));
   if (gruposNovos.length) partes.push(plural(gruposNovos.length, 'grupo novo', 'grupos novos'));
   if (ciclosNovos.length) partes.push(plural(ciclosNovos.length, 'ciclo de 2ª fase', 'ciclos de 2ª fase'));
@@ -9556,8 +9612,23 @@ function planejarMescla(dados) {
       selecionados.delete(r.id);
     });
     guardarExclusoes();
+    // Provas salvas: a escolhida na tela inicial acompanha a mudança (se não estava sendo editada aqui)
+    const ativoAntes = tipoAtivo();
+    const ativoSemEdicao = !!ativoAntes && !tipoEstaAlterado();
     tiposNovos.forEach(t => biblioteca.tipos.push(t));
-    if (tiposNovos.length) salvarTipos();
+    tiposAtualizados.forEach(t => {
+      const i = biblioteca.tipos.findIndex(x => x.id === t.id);
+      if (i >= 0) biblioteca.tipos[i] = t;
+    });
+    if (tiposRemovidos.length) {
+      const ids = new Set(tiposRemovidos.map(t => t.id));
+      biblioteca.tipos = biblioteca.tipos.filter(t => !ids.has(t.id));
+    }
+    if (tiposNovos.length || tiposAtualizados.length || tiposRemovidos.length) {
+      if (ativoAntes && tiposRemovidos.some(t => t.id === ativoAntes.id) && biblioteca.tipos.length) aplicarTipo(biblioteca.tipos[0].id);
+      else if (ativoAntes && ativoSemEdicao && tiposAtualizados.some(t => t.id === ativoAntes.id)) aplicarTipo(ativoAntes.id);
+      salvarTipos();
+    }
     if (estudosNovos.length) { estudos.push(...estudosNovos); salvarEstudos(); }
     if (gruposNovos.length) { grupos.push(...gruposNovos); salvarGrupos(); }
     if (ciclosNovos.length || segundaLa.excluidos.length || gruposSegundaNovos.length) {
@@ -9873,7 +9944,9 @@ function gravarBackupNoPerfil(id, backup) {
     backup.tipos.map(limparTipo).filter(Boolean).forEach(t => {
       if (!tipos.some(x => x.id === t.id || chaveMateria(x.nome) === chaveMateria(t.nome))) tipos.push(t);
     });
-    gravar(chaveDoPerfil(id, 'tipos'), { tipos, ativoId: tipos[0].id });
+    const excluidosTipos = limparExcluidos(backup.tiposExcluidos);
+    const vivos = tipos.filter(t => !excluidosTipos.some(x => x.id === t.id && x.em >= (t.atualizadoEm || '')));
+    gravar(chaveDoPerfil(id, 'tipos'), { tipos: vivos.length ? vivos : tipos, ativoId: (vivos[0] || tipos[0]).id, excluidos: excluidosTipos });
   }
 }
 
@@ -9883,6 +9956,7 @@ async function renomearPerfil() {
     valor => validarNomePerfil(valor, perfil.id));
   if (nome === false || nome === perfil.nome) return;
   perfil.nome = nome;
+  perfil.em = new Date().toISOString();
   salvarPerfis();
   renderPerfis();
 }
@@ -12793,10 +12867,28 @@ $('btn-conta-entrar').addEventListener('click', async () => {
   catch (e) { $('msg-conta').textContent = textoErroConta(e); }
   finally { botao.disabled = false; }
 });
+// Sair: pode também apagar os dados deste aparelho (computador emprestado ou compartilhado)
 $('btn-conta-sair').addEventListener('click', async () => {
   $('msg-conta').textContent = '';
+  const sincronizado = typeof Sync !== 'undefined' && Sync.estado.tipo === 'ok';
+  const apagar = await abrirDialogo({
+    texto: 'Sair da conta. Os seus dados continuam neste aparelho, a menos que você escolha apagar ' +
+      '(bom para computador emprestado ou compartilhado). ' +
+      (sincronizado ? 'Tudo já está salvo na nuvem.' : 'Atenção: a última sincronização não terminou — se apagar, o que não subiu se perde.'),
+    rotuloConfirmar: 'Sair e apagar deste aparelho',
+    rotuloCancelar: 'Sair e manter',
+    aoFechar: null
+  });
+  if (apagar === null) return;
+  if (apagar && !sincronizado &&
+      !(await confirmar('Apagar os dados deste aparelho mesmo sem ter sincronizado? Isso não pode ser desfeito.', 'Apagar'))) return;
   try { await Conta.sair(); }
-  catch (e) { $('msg-conta').textContent = textoErroConta(e); }
+  catch (e) { $('msg-conta').textContent = textoErroConta(e); return; }
+  if (apagar) {
+    Armazenamento.chaves().forEach(chave => removerSalvo(chave));
+    try { sessionStorage.clear(); } catch (e) { /* segue */ }
+    location.reload();
+  }
 });
 // Carrega o login em segundo plano, depois que o app já abriu (sem internet: fica para depois)
 window.addEventListener('load', () => { setTimeout(() => { Conta.carregar().catch(() => {}); }, 1500); });
@@ -12949,17 +13041,29 @@ const Sync = (() => {
     const antes = perfis.perfis.length;
     perfis.perfis = perfis.perfis.filter(p => p.id === PERFIL_ATIVO || !removidos.includes(p.id));
     if (perfis.perfis.length !== antes) mudouAqui = true;
+    // Perfil renomeado em outro aparelho depois daqui: fica o nome mais recente
+    listaLa.forEach(p => {
+      const aqui = perfis.perfis.find(x => x.id === p.id);
+      const emLa = typeof p.em === 'string' ? p.em : '';
+      if (!aqui || !emLa || emLa <= (aqui.em || '')) return;
+      const nome = p.nome.trim().slice(0, TAMANHO_MAX_NOME);
+      if (!nome || perfis.perfis.some(x => x.id !== p.id && chaveMateria(x.nome) === chaveMateria(nome))) return;
+      aqui.nome = nome;
+      aqui.em = emLa;
+      mudouAqui = true;
+    });
     // Perfis criados em outro aparelho aparecem aqui (os dados chegam quando forem abertos)
     listaLa.forEach(p => {
       if (removidos.includes(p.id) || perfis.perfis.some(x => x.id === p.id)) return;
       let nome = p.nome.trim().slice(0, TAMANHO_MAX_NOME) || 'Perfil';
       if (perfis.perfis.some(x => chaveMateria(x.nome) === chaveMateria(nome))) nome = `${nome} (nuvem)`.slice(0, TAMANHO_MAX_NOME);
-      perfis.perfis.push({ id: p.id, nome });
+      perfis.perfis.push({ id: p.id, nome, ...(typeof p.em === 'string' ? { em: p.em } : {}) });
       mudouAqui = true;
     });
     if (mudouAqui) { salvarPerfis(); renderPerfis(); }
     // Sobe a lista juntada (sem o Exemplo), se for diferente da que está lá
-    const lista = { perfis: perfis.perfis.filter(p => p.id !== ID_PERFIL_EXEMPLO).map(p => ({ id: p.id, nome: p.nome })), removidos };
+    const lista = { perfis: perfis.perfis.filter(p => p.id !== ID_PERFIL_EXEMPLO)
+      .map(p => ({ id: p.id, nome: p.nome, ...(p.em ? { em: p.em } : {}) })), removidos };
     const texto = JSON.stringify(lista);
     if (texto !== textoDaNuvem(mapa, CHAVE_NUVEM_PERFIS)) await gravarNaNuvem(uid, mapa, CHAVE_NUVEM_PERFIS, texto);
     // Dados de perfis excluídos não ficam na nuvem
@@ -13119,6 +13223,48 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && Co
 window.addEventListener('online', () => { if (Conta.usuario) Sync.depois(1000); });
 setInterval(() => { if (!document.hidden && Conta.usuario) Sync.agora(); }, 3 * 60 * 1000);
 $('btn-sync-agora').addEventListener('click', () => Sync.agora());
+
+/* ================================================================
+   PWA — etapa 6: service worker (abrir sem internet) e "Instalar o app".
+   O sw.js fica ao lado do index.html; sem ele (ex.: arquivo aberto direto do disco) nada muda.
+   ================================================================ */
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => { /* sem sw.js nesta pasta: segue como site comum */ });
+  });
+}
+const Instalacao = (() => {
+  let pedido = null; // evento guardado pelo navegador para mostrar o "Instalar"
+  const instalado = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const ehIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function render() {
+    const secao = $('sec-instalar');
+    if (instalado()) { secao.hidden = true; return; }
+    if (pedido) {
+      secao.hidden = false;
+      $('btn-instalar').hidden = false;
+      $('texto-instalar').textContent = 'Instale para abrir pela tela inicial, em tela cheia e mesmo sem internet.';
+    } else if (ehIOS()) {
+      secao.hidden = false;
+      $('btn-instalar').hidden = true;
+      $('texto-instalar').textContent = 'No iPhone/iPad: abra no Safari, toque em Compartilhar (□↑) e depois em "Adicionar à Tela de Início".';
+    } else {
+      secao.hidden = true;
+    }
+  }
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido = e; render(); });
+  window.addEventListener('appinstalled', () => { pedido = null; render(); });
+  $('btn-instalar').addEventListener('click', async () => {
+    if (!pedido) return;
+    pedido.prompt();
+    try { await pedido.userChoice; } catch (e) { /* segue */ }
+    pedido = null;
+    render();
+  });
+  render();
+  return { render };
+})();
 
 aplicarTema(lerTexto(CHAVE_TEMA) || 'preto-amarelo');
 renderMateriasConfig();
