@@ -12405,6 +12405,7 @@ function estudadoPeloGrau(g) { return g === 'ok' || g === 'revisar'; }
 function limparEdital(e) {
   const fonte = e && typeof e === 'object' && e.itens && typeof e.itens === 'object' ? e.itens : null;
   const itens = {};
+  // Sem nada salvo: começa em branco (as marcações da planilha valem só para quem já usava o app; ver abaixo)
   if (fonte) {
     Object.entries(fonte).forEach(([id, it]) => {
       if (!IDS_TOPICOS_EDITAL.has(id) || !it || typeof it !== 'object') return;
@@ -12415,8 +12416,6 @@ function limparEdital(e) {
         em: typeof it.em === 'string' ? it.em : ''
       };
     });
-  } else {
-    Object.entries(EDITAL_INICIAL).forEach(([id, it]) => { itens[id] = { f: !!it.feito, g: it.grau || '', s: '', em: '' }; });
   }
   // ✓ e grau andam juntos: ✓ sem grau vira "Revisar"; o ✓ passa a seguir o grau
   Object.values(itens).forEach(it => {
@@ -12427,7 +12426,16 @@ function limparEdital(e) {
   return { itens, materia };
 }
 
-const edital = limparEdital(lerJSON(CHAVE_EDITAL));
+const editalSalvo = lerJSON(CHAVE_EDITAL);
+const edital = limparEdital(editalSalvo);
+// Quem já usava o app quando o Edital vinha com as marcações da planilha (e nunca mexeu nele) continua vendo
+// as mesmas marcações, agora salvas de vez. Perfil novo (sem resultados nem planejamento) começa em branco.
+if (!editalSalvo && PERFIL_ATIVO !== ID_PERFIL_EXEMPLO && (resultados.length || Object.keys(plano.dias).length)) {
+  const iniciais = {};
+  Object.entries(EDITAL_INICIAL).forEach(([id, it]) => { iniciais[id] = { f: !!it.feito, g: it.grau || '', s: '', em: '' }; });
+  Object.assign(edital, limparEdital({ itens: iniciais }));
+  gravar(CHAVE_EDITAL, edital);
+}
 let temporizadorEdital = null;
 function salvarEdital() { clearTimeout(temporizadorEdital); temporizadorEdital = null; gravar(CHAVE_EDITAL, edital); }
 function salvarEditalDepois() { clearTimeout(temporizadorEdital); temporizadorEdital = setTimeout(salvarEdital, 400); }
