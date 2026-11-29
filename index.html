@@ -9244,6 +9244,7 @@ function atualizarTotalForm() {
 
 /* ----- Eventos da grade ----- */
 elR.qGrade.addEventListener('click', e => {
+  if (ignorarCliqueQ) { e.preventDefault(); return; }
   const linha = e.target.closest('.q-linha');
   if (!linha) return;
   cancelarAvanco(); // mexeu na grade: não troca de matéria sozinho
@@ -9270,6 +9271,144 @@ elR.qGrade.addEventListener('click', e => {
 
 // Shift+clique não deve selecionar o texto da página
 elR.qGrade.addEventListener('mousedown', e => { if (e.shiftKey) e.preventDefault(); });
+
+/* ----- Clicar, segurar e arrastar (como no Edital): começando em Acertou, Errou, Sabia,
+   um detalhe ou na estrela, todas as questões entre a primeira e a atual recebem a mesma
+   marcação (voltar o arrasto desfaz). No mouse basta arrastar; no toque, segure um instante antes. */
+let arrastoQ = null;
+let ignorarCliqueQ = false;
+function linhaQSobOPonto(x, y) {
+  const el = document.elementFromPoint(x, y);
+  return el && el.closest('.q-linha[data-i]');
+}
+/** A questão como estava antes do arrasto, com a marcação do arrasto aplicada */
+function questaoComArrasto(orig, a) {
+  const q = { ...(orig || { r: null, s: null, t: false, c: false, k: false, d: false, f: false }) };
+  if (a.acao === 'f') q.f = a.ligar;
+  else if (a.acao === 'r' || a.acao === 's') {
+    q[a.acao] = a.ligar ? a.valor : null;
+    if (a.acao === 'r') {
+      DETALHES_Q.forEach(d => { if (d.exige && q.r !== d.exige) q[d.id] = false; });
+      if (q.r !== 'e') { q.s = null; q.t = false; q.k = false; q.d = false; }
+    }
+  } else if (a.acao === 'd') {
+    q[a.valor] = a.ligar;
+    const detalhe = DETALHES_Q.find(d => d.id === a.valor);
+    if (a.ligar && detalhe && detalhe.exige) {
+      q.r = detalhe.exige;
+      DETALHES_Q.forEach(d => { if (d.exige && d.exige !== q.r) q[d.id] = false; });
+    }
+  }
+  return questaoVazia(q) ? null : q;
+}
+/** "Sabia" e os detalhes sem "exige" só existem em questões erradas: as outras ficam de fora */
+function questaoAceitaArrasto(orig, a) {
+  if (a.acao === 's') return !!orig && orig.r === 'e';
+  if (a.acao === 'd') {
+    const detalhe = DETALHES_Q.find(d => d.id === a.valor);
+    return !!(detalhe && detalhe.exige) || (!!orig && orig.r === 'e');
+  }
+  return true;
+}
+function aplicarArrastoQ(linhaAtual) {
+  const a = arrastoQ;
+  const m = materiaAtual();
+  if (!m) return;
+  const i1 = Number(linhaAtual.dataset.i);
+  const [de, ate] = a.inicio <= i1 ? [a.inicio, i1] : [i1, a.inicio];
+  // Quem saiu do intervalo volta a ser como era
+  a.originais.forEach((orig, i) => {
+    if (i >= de && i <= ate) return;
+    m.questoes[i] = orig;
+    a.originais.delete(i);
+    const l = linhaQ(i); if (l) pintarLinhaQ(l, i);
+  });
+  for (let i = de; i <= ate; i++) {
+    if (!a.originais.has(i)) a.originais.set(i, m.questoes[i] ? { ...m.questoes[i] } : null);
+    const orig = a.originais.get(i);
+    if (!questaoAceitaArrasto(orig, a)) continue;
+    m.questoes[i] = questaoComArrasto(orig, a);
+  }
+  selecaoQ = new Set(Array.from({ length: ate - de + 1 }, (_, k) => de + k));
+  ancoraQ = a.inicio;
+  repintarSelecaoQ();
+}
+function ativarArrastoQ() {
+  const a = arrastoQ;
+  a.ativo = true;
+  cancelarAvanco();
+  document.body.classList.add('arrastando-edital');
+  aplicarArrastoQ(linhaQ(a.inicio));
+}
+let rolagemArrastoQ = null;
+function rolarDuranteArrastoQ() {
+  const a = arrastoQ;
+  if (!a || !a.ativo) { rolagemArrastoQ = null; return; }
+  const margem = 70;
+  const passo = a.y < margem ? -(margem - a.y) / 4 : a.y > innerHeight - margem ? (a.y - (innerHeight - margem)) / 4 : 0;
+  if (passo) {
+    scrollBy(0, passo);
+    const l = linhaQSobOPonto(a.x, a.y);
+    if (l) aplicarArrastoQ(l);
+  }
+  rolagemArrastoQ = requestAnimationFrame(rolarDuranteArrastoQ);
+}
+elR.qGrade.addEventListener('pointerdown', e => {
+  if (e.button !== 0 || !e.isPrimary || e.shiftKey || e.ctrlKey || e.metaKey) return;
+  const linha = e.target.closest('.q-linha[data-i]');
+  const controle = e.target.closest('[data-acao]');
+  if (!linha || !controle) return;
+  const m = materiaAtual();
+  if (!m) return;
+  const i = Number(linha.dataset.i);
+  const q = m.questoes[i];
+  const acao = controle.dataset.acao, valor = controle.dataset.valor;
+  // Começa invertendo o que a primeira questão tem (como um clique nela)
+  const ligado = acao === 'f' ? !!(q && q.f) : acao === 'd' ? !!(q && q[valor]) : !!q && q[acao] === valor;
+  arrastoQ = { acao, valor, ligar: !ligado, inicio: i, ativo: false, toque: e.pointerType !== 'mouse',
+    x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, originais: new Map(), espera: null };
+  if (arrastoQ.toque) {
+    const a = arrastoQ;
+    a.espera = setTimeout(() => {
+      if (arrastoQ !== a) return;
+      ativarArrastoQ();
+      if (navigator.vibrate) navigator.vibrate(12);
+    }, 380);
+  }
+});
+document.addEventListener('pointermove', e => {
+  const a = arrastoQ;
+  if (!a || !e.isPrimary) return;
+  a.x = e.clientX; a.y = e.clientY;
+  if (!a.ativo) {
+    const longe = Math.hypot(e.clientX - a.x0, e.clientY - a.y0) > 8;
+    if (a.toque) { if (longe) { clearTimeout(a.espera); arrastoQ = null; } return; }
+    const l = linhaQSobOPonto(e.clientX, e.clientY);
+    if (!l || Number(l.dataset.i) === a.inicio) return; // ainda na mesma questão: é um clique normal
+    ativarArrastoQ();
+  }
+  const l = linhaQSobOPonto(e.clientX, e.clientY);
+  if (l) aplicarArrastoQ(l);
+  if (!rolagemArrastoQ) rolagemArrastoQ = requestAnimationFrame(rolarDuranteArrastoQ);
+});
+document.addEventListener('touchmove', e => { if (arrastoQ && arrastoQ.ativo) e.preventDefault(); }, { passive: false });
+elR.qGrade.addEventListener('contextmenu', e => { if (arrastoQ) e.preventDefault(); });
+function terminarArrastoQ() {
+  const a = arrastoQ;
+  if (!a) return;
+  clearTimeout(a.espera);
+  arrastoQ = null;
+  cancelAnimationFrame(rolagemArrastoQ);
+  rolagemArrastoQ = null;
+  document.body.classList.remove('arrastando-edital');
+  if (!a.ativo) return;
+  ignorarCliqueQ = true; // o clique que vem junto com o soltar não conta
+  setTimeout(() => { ignorarCliqueQ = false; }, 0);
+  focarLinhaQ(a.inicio);
+  aposMudarQ([...a.originais.keys()]);
+}
+document.addEventListener('pointerup', e => { if (e.isPrimary) terminarArrastoQ(); });
+document.addEventListener('pointercancel', e => { if (e.isPrimary) terminarArrastoQ(); });
 
 $('q-anterior').addEventListener('click', () => irParaMateria(abaMateria - 1));
 $('q-proxima').addEventListener('click', () => irParaMateria(abaMateria + 1));
