@@ -1292,9 +1292,19 @@
   .grupos-desempenho .conta { font-size: .76rem; font-weight: 600; opacity: .7; font-variant-numeric: tabular-nums; }
   /* "Opções +": pílulas de escolha (role=radio) e o "+" no fim */
   .segmento button[aria-checked="true"] { background: var(--chip); color: var(--chip-texto); }
-  .segmento .pilula-mais { justify-content: center; min-width: 38px; padding: 4px 10px; font-size: 1.2rem; font-weight: 500; line-height: 1; color: var(--foco); }
-  .segmento .pilula-mais:hover { background: color-mix(in srgb, var(--foco) 14%, transparent); }
-  .segmento .pilula-mais[aria-pressed="true"] { background: var(--chip); color: var(--chip-texto); }
+  /* "+" no estilo do ✓ do Hoje: círculo com contorno, ícone em traço arredondado; ao passar, enche de leve */
+  .segmento .pilula-mais, :root[data-tema^="editorial"] #tela-resultados .segmento .pilula-mais {
+    flex: none; align-self: center; justify-content: center; width: 28px; height: 28px; min-height: 0; margin: 0 3px; padding: 0;
+    border: 1.5px solid color-mix(in srgb, var(--foco) 55%, var(--borda)); border-radius: 50%;
+    background: transparent; color: var(--foco);
+    transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease;
+  }
+  .segmento .pilula-mais svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+  .segmento .pilula-mais:hover { background: color-mix(in srgb, var(--foco) 14%, transparent); border-color: var(--foco); transform: rotate(90deg); }
+  .segmento .pilula-mais:active { transform: rotate(90deg) scale(.9); }
+  .segmento .pilula-mais[aria-pressed="true"] { background: var(--chip); border-color: var(--chip); color: var(--chip-texto);
+    box-shadow: 0 2px 6px -1px color-mix(in srgb, var(--chip) 55%, transparent); }
+  @media (prefers-reduced-motion: reduce) { .segmento .pilula-mais:hover, .segmento .pilula-mais:active { transform: none; } }
   .pilulas-campo { display: flex; width: fit-content; }
   #form-resultado .form-cabecalho .campo-pilulas { grid-column: 1 / -1; }
   @media (min-width: 641px) { #form-resultado .form-cabecalho .campo-edicao { grid-column: span 2; } }
@@ -2676,7 +2686,7 @@
   #tela-config .acoes #btn-ir-prova { grid-area: botao; }
   /* Cartão em duas camadas: a moldura (título + botão) e, dentro dela, o painel elevado (número + lista) */
   /* Cores e sombras do visual "painel" (quadro Hoje e tela de Estudos) */
-  .hoje-plano, .dash, .lateral, .cartoes-materias, .total-materias, .menu-temas, .provas-cartoes, .bloco-escolha-prova, .moldura-motivos, .cenarios, .fim-prova, #painel-desempenho, #painel-edital, #painel-registrar, #painel-segunda {
+  .hoje-plano, .dash, .lateral, .cartoes-materias, .total-materias, .menu-temas, .provas-cartoes, .bloco-escolha-prova, .moldura-motivos, .cenarios, .fim-prova, #painel-desempenho, #painel-edital, #painel-registrar, #painel-segunda, .tutorial-cartao {
     --hoje-moldura: color-mix(in srgb, var(--texto) 3%, var(--bg));
     --hoje-painel: color-mix(in srgb, var(--texto) 2%, var(--bg-2));
     --hoje-linha: color-mix(in srgb, var(--borda) 70%, transparent);
@@ -2771,7 +2781,7 @@
   :is(:root[data-tema="editorial-claro"], :root[data-modo="claro"]) .check-hoje[aria-pressed="true"] { color: #fff; }
   .hoje-plano .vazio-hoje { margin: 0; padding: 10px 0 6px; color: var(--texto-suave); font-size: .88rem; }
   /* Temas claros: sombras mais suaves */
-  :is(:root[data-tema="editorial-claro"], :root[data-modo="claro"]) :is(.hoje-plano, .dash, .lateral, .cartoes-materias, .total-materias, .menu-temas, .provas-cartoes, .bloco-escolha-prova, .moldura-motivos, .cenarios, .fim-prova, #painel-desempenho, #painel-edital, #painel-registrar, #painel-segunda) {
+  :is(:root[data-tema="editorial-claro"], :root[data-modo="claro"]) :is(.hoje-plano, .dash, .lateral, .cartoes-materias, .total-materias, .menu-temas, .provas-cartoes, .bloco-escolha-prova, .moldura-motivos, .cenarios, .fim-prova, #painel-desempenho, #painel-edital, #painel-registrar, #painel-segunda, .tutorial-cartao) {
     --hoje-moldura: color-mix(in srgb, var(--texto) 3%, var(--bg));
     --hoje-painel: color-mix(in srgb, #fff 70%, var(--bg));
     --hoje-sombra: 0 1px 2px rgba(16, 24, 40, .05), 0 12px 32px -10px rgba(16, 24, 40, .14);
@@ -3104,6 +3114,42 @@
     100% { box-shadow: 0 0 0 3px transparent; }
   }
   @media (prefers-reduced-motion: reduce) { .hoje-plano.destaque-abrir { animation: none; } }
+
+  /* ---------- Tutorial (passo a passo da primeira visita) ----------
+     O "foco" é um recorte transparente sobre a parte destacada; a sombra enorme dele escurece o resto da tela. */
+  .tutorial { position: fixed; inset: 0; z-index: 1000; }
+  .tutorial-foco {
+    position: fixed; border-radius: 16px; pointer-events: none;
+    box-shadow: 0 0 0 2px var(--foco), 0 0 0 9999px rgba(0, 0, 0, .62);
+    transition: left .3s cubic-bezier(.2, .7, .3, 1), top .3s cubic-bezier(.2, .7, .3, 1),
+                width .3s cubic-bezier(.2, .7, .3, 1), height .3s cubic-bezier(.2, .7, .3, 1);
+  }
+  .tutorial-foco.sem-alvo { box-shadow: 0 0 0 9999px rgba(0, 0, 0, .62); }
+  .tutorial-cartao {
+    position: fixed; width: min(360px, calc(100vw - 32px)); padding: 18px 18px 14px;
+    border: 1px solid var(--hoje-linha); border-radius: 20px; background: var(--hoje-painel); color: var(--texto);
+    box-shadow: 0 18px 50px -12px rgba(0, 0, 0, .55); animation: tutorial-entra .25s ease-out;
+  }
+  @keyframes tutorial-entra { from { opacity: 0; transform: translateY(6px); } }
+  .tutorial-passo { margin: 0 0 4px; color: var(--foco); font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .tutorial-passo:empty { display: none; }
+  .tutorial-cartao h2 { margin: 0 0 6px; font-size: 1.08rem; font-weight: 650; letter-spacing: -.01em; }
+  .tutorial-texto { margin: 0; color: var(--texto-suave); font-size: .92rem; line-height: 1.5; }
+  .tutorial-rodape { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; }
+  .tutorial-pontos { display: flex; gap: 5px; flex: none; }
+  .tutorial-pontos span { width: 6px; height: 6px; border-radius: 50%; background: var(--hoje-linha); transition: width .2s, background .2s; }
+  .tutorial-pontos span.atual { width: 16px; border-radius: 3px; background: var(--foco); }
+  .tutorial-botoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  .tutorial-fechar {
+    position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 30px; height: 30px; padding: 0;
+    border: 0; border-radius: 50%; background: transparent; color: var(--texto-suave); cursor: pointer; transition: background .15s, color .15s;
+  }
+  .tutorial-fechar:hover { background: var(--hoje-linha); color: var(--texto); }
+  .tutorial-fechar:focus-visible { outline: 2px solid var(--foco); }
+  .tutorial-fechar[hidden] { display: none; }
+  .tutorial-fechar svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+  .tutorial-cartao h2 { padding-right: 28px; }
+  @media (prefers-reduced-motion: reduce) { .tutorial-foco { transition: none; } .tutorial-cartao { animation: none; } }
 
   /* ==========================================================
      DESEMPENHO: escolha da prova (acima dos quadros) — barra elevada com ‹ seletor › e a posição na lista
@@ -3703,25 +3749,13 @@
               aria-label="Abrir o menu" title="Menu" aria-controls="lateral" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <!-- Atalhos para Estudos e Resultados (os mesmos ícones da barra lateral) -->
-      <button id="btn-estudos" class="btn btn-fantasma btn-pequeno btn-atalho" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5C6.5 5 9.5 5 12 6.5v13C9.5 18 6.5 18 4 19.5zM20 6.5C17.5 5 14.5 5 12 6.5v13c2.5-1.5 5.5-1.5 8 0z"/></svg><span>Estudos</span></button>
+      <button id="btn-ir-registrar" class="btn btn-fantasma btn-pequeno btn-atalho" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5V3h6v1.5M9 11h6M9 15h4"/></svg><span>Registrar</span></button>
       <button id="btn-abrir-resultados" class="btn btn-fantasma btn-pequeno btn-atalho btn-atalho-destaque" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M7 16v-4M12 16V7M17 16v-6"/></svg><span>Resultados</span>
         <svg class="seta-atalho" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5"/></svg></button>
     </div>
   </header>
-
-  <!-- Boas-vindas: aparece só na primeira vez; "Entendi" esconde para sempre -->
-  <section id="boas-vindas" class="cartao boas-vindas" aria-labelledby="titulo-boas-vindas" hidden>
-    <h2 id="titulo-boas-vindas">Como funciona</h2>
-    <ol class="passos">
-      <li><strong>Escolha a prova</strong> — ITA ou IME, ou crie a sua.</li>
-      <li><strong>Toque em "Começar Prova".</strong> Não há relógio na tela: um bipe toca a cada adesivo de tempo
-        (5h, 4h, 3h… até 5 min restantes) e o adesivo é riscado.</li>
-      <li><strong>Depois da prova</strong>, registre os acertos em Resultados e veja onde está errando.</li>
-    </ol>
-    <button id="btn-entendi" class="btn btn-pequeno" type="button">Entendi</button>
-  </section>
 
   <!-- Provas salvas: duração + marcos + matérias + faixas, tudo num lugar só -->
   <section class="cartao">
@@ -4056,7 +4090,8 @@
   </nav>
   <!-- Aparece só no perfil "Exemplo" -->
   <div id="aviso-exemplo" class="aviso-exemplo" hidden>
-    <span>Você está vendo o <strong>exemplo</strong>: 8 provas antigas do ITA e 5 simulados Ciclos Poliedro, marcados questão a questão.</span>
+    <span>Você está vendo o <strong>exemplo</strong>: 13 provas marcadas questão a questão, 2ª fase, semana planejada,
+      horas de estudo e edital. Explore à vontade — nada aqui mistura com os seus dados.</span>
     <button id="btn-sair-exemplo" class="btn btn-pequeno" type="button">Voltar para o meu perfil</button>
   </div>
   <p id="msg-resultados" class="msg msg-ok" role="status"></p>
@@ -4624,6 +4659,15 @@
       <p class="dica">Separam os ciclos na aba "2ª fase". Para criar, toque no + ao lado dos grupos nessa aba. Ao apagar um grupo,
         os ciclos dele vão para o primeiro da lista — nenhum ciclo é apagado.</p>
       <ul id="lista-grupos-segunda" class="lista-grupos config-lista"></ul>
+    </section>
+
+    <section class="cartao">
+      <h2>Tutorial e exemplo</h2>
+      <p class="dica">Reveja o passo a passo do app ou abra o perfil Exemplo (separado dos seus dados) para ver tudo preenchido.</p>
+      <div class="linha">
+        <button id="btn-ver-tutorial" class="btn btn-fantasma btn-pequeno" type="button">Ver o passo a passo</button>
+        <button class="btn btn-fantasma btn-pequeno" type="button" data-ver-exemplo>Abrir o exemplo</button>
+      </div>
     </section>
 
     <section class="cartao">
@@ -9354,7 +9398,8 @@ function preencherSeletorProva(atual) {
   if (atual && !existente) nomes.push(atual);
   elR.tipoSel.replaceChildren(
     ...nomes.map(n => new Option(n, n)),
-    new Option('Sem prova', ''),
+    // "Sem prova" só aparece ao editar um resultado antigo que não tem prova (ou se não houver nenhuma prova)
+    ...(!atual || !nomes.length ? [new Option('Sem prova', '')] : []),
     new Option('Outra prova (digitar nome)…', OPCAO_OUTRA_PROVA)
   );
   elR.tipoSel.value = existente || atual || '';
@@ -9821,13 +9866,108 @@ function trocarParaPerfil(id, aba = 'perfil') {
    e 5 simulados Ciclos Poliedro (grupo "Ciclos"), para conhecer as análises sem misturar com os dados de quem usa o app. */
 const ID_PERFIL_EXEMPLO = 'exemplo';
 
+// Versão do conteúdo do Exemplo: um Exemplo de versão anterior é refeito do zero ao abrir de novo
+const VERSAO_EXEMPLO = '2';
+
 function verExemplo() {
-  if (!perfis.perfis.some(p => p.id === ID_PERFIL_EXEMPLO)) {
-    gravar(chaveDoPerfil(ID_PERFIL_EXEMPLO, 'resultados'), EXEMPLO_RESULTADOS.map(limparResultado).filter(Boolean));
-    gravar(chaveDoPerfil(ID_PERFIL_EXEMPLO, 'versao'), String(VERSAO_DADOS));
-    perfis.perfis.push({ id: ID_PERFIL_EXEMPLO, nome: 'Exemplo' });
-  }
+  gravar(CHAVE_BOAS_VINDAS, '1'); // quem abre o exemplo não precisa do tutorial automático depois
+  const existe = perfis.perfis.some(p => p.id === ID_PERFIL_EXEMPLO);
+  if (!existe || lerTexto(chaveDoPerfil(ID_PERFIL_EXEMPLO, 'exemplo-versao')) !== VERSAO_EXEMPLO) montarPerfilExemplo();
+  if (!existe) perfis.perfis.push({ id: ID_PERFIL_EXEMPLO, nome: 'Exemplo' });
   trocarParaPerfil(ID_PERFIL_EXEMPLO, 'desempenho');
+}
+
+/**
+ * Monta o perfil Exemplo completo, com datas sempre recentes (o último simulado foi há 2 dias):
+ * - Resultados: 8 provas antigas do ITA + 5 Ciclos Poliedro (1ª fase), marcados questão a questão;
+ * - 2ª fase: os 5 ciclos com as notas das dissertativas e metas;
+ * - Planejamento: esta semana e a próxima (os dias que passaram já estão feitos; hoje, só a manhã);
+ * - Estudos: horas por matéria nas últimas 3 semanas;
+ * - Edital: parte dos tópicos já estudados (OK), alguns para Revisar e alguns para Estudar, com a semana.
+ */
+function montarPerfilExemplo() {
+  const prefixo = chaveDoPerfil(ID_PERFIL_EXEMPLO, '');
+  Armazenamento.chaves().filter(c => c.startsWith(prefixo)).forEach(c => removerSalvo(c));
+  const salvar = (nome, valor) => gravar(chaveDoPerfil(ID_PERFIL_EXEMPLO, nome), valor);
+  const DIA = 864e5;
+
+  // Datas: desloca tudo (em dias inteiros) para o último simulado ter sido há 2 dias
+  const ultima = Math.max(...EXEMPLO_RESULTADOS.map(r => Date.parse(r.data)));
+  const alvo = new Date();
+  alvo.setDate(alvo.getDate() - 2);
+  alvo.setHours(12, 0, 0, 0);
+  const desloc = Math.round((alvo - ultima) / DIA) * DIA;
+  const mover = iso => new Date(Date.parse(iso) + desloc).toISOString();
+
+  salvar('resultados', EXEMPLO_RESULTADOS
+    .map(r => ({ ...r, data: mover(r.data), atualizadoEm: mover(r.atualizadoEm || r.data) }))
+    .map(limparResultado).filter(Boolean));
+  salvar('versao', String(VERSAO_DADOS));
+  salvar('segunda-fase', { ...EXEMPLO_SEGUNDA, ciclos: EXEMPLO_SEGUNDA.ciclos.map(c => ({ ...c, data: mover(c.data) })) });
+
+  // Planejamento: tarefas de segunda a domingo (domingo é leve), nesta semana e na próxima
+  const TAREFAS = [
+    { manha: { mat: 'Funções: teoria + lista 1 (20 questões)', fis: 'Cinemática: revisar MUV' },
+      tarde: { qui: 'Estequiometria: 15 exercícios', port: 'Interpretação: 1 texto da prova ITA 2019' } },
+    { manha: { fis: 'Dinâmica: Leis de Newton + 12 questões ITA' },
+      tarde: { mat: 'Trigonometria: lista 2', qui: 'Revisar erros do último simulado' } },
+    { manha: { mat: 'Geometria plana: áreas e semelhança', port: 'Gramática: concordância' },
+      tarde: { fis: 'Energia e trabalho: 10 questões', qui: 'Soluções: teoria' } },
+    { manha: { qui: 'Termoquímica: teoria + 10 questões' },
+      tarde: { mat: 'Números complexos: lista 1', fis: 'Revisar Dinâmica (questões erradas)' } },
+    { manha: { mat: 'Simulado de Matemática (2h)' },
+      tarde: { port: 'Redação: escrever 1 texto', fis: 'Hidrostática: teoria' } },
+    { manha: { mat: 'Simulado completo ITA (5h)' },
+      tarde: { qui: 'Corrigir o simulado e registrar no app' } },
+    { manha: { port: 'Revisar os erros da semana no Desempenho' },
+      tarde: { mat: 'Planejar a próxima semana' } }
+  ];
+  const hoje = dataPlanoISO(new Date());
+  const dias = {};
+  [0, 7].forEach(semana => {
+    diasDaSemanaPlano(somarDiasPlano(segundaDaSemana(new Date()), semana)).forEach((d, i) => {
+      const iso = dataPlanoISO(d);
+      const dia = { em: new Date().toISOString() };
+      PERIODOS_PLANO.forEach(per => {
+        dia[per.id] = {};
+        Object.entries(TAREFAS[i][per.id]).forEach(([materia, t]) => {
+          const feito = iso < hoje || (iso === hoje && per.id === 'manha');
+          dia[per.id][materia] = { t, f: feito };
+        });
+      });
+      dias[iso] = dia;
+    });
+  });
+  salvar('planejamento', { materias: MATERIAS_PLANO_PADRAO, removidas: [], dias });
+
+  // Estudos: últimas 3 semanas (sem domingos), 2 a 3 sessões por dia
+  const ROTINA = [['Matemática', 8, 110], ['Física', 14, 90], ['Química', 19, 75], ['Português', 14, 60], ['Redação', 19, 50]];
+  const sessoes = [];
+  for (let n = 21; n >= 1; n--) {
+    const d = new Date(Date.now() - n * DIA);
+    if (d.getDay() === 0) continue;
+    ROTINA.forEach(([materia, hora, min], k) => {
+      if ((n + k) % 3 === 0) return; // nem toda matéria todo dia
+      d.setHours(hora, 0, 0, 0);
+      sessoes.push({ id: `exest${n}x${k}`, materia, inicio: d.toISOString(), segundos: (min + ((n * 7 + k * 13) % 31) - 15) * 60, manual: false });
+    });
+  }
+  salvar('estudos', sessoes);
+
+  // Edital: em cada matéria, os primeiros tópicos já vistos (OK), depois alguns para Revisar e outros para Estudar
+  const itens = {};
+  EDITAL.forEach(m => {
+    const ids = m.frentes.flatMap((fr, fi) => fr.topicos.map((_, ti) => idTopicoEdital(m.id, fi, ti)));
+    ids.forEach((id, k) => {
+      const p = k / ids.length;
+      const g = p < 0.35 ? 'ok' : p < 0.5 ? 'revisar' : p < 0.6 ? 'estudar' : '';
+      if (!g) return;
+      itens[id] = { f: g !== 'estudar', g, s: g === 'estudar' ? '' : String(1 + Math.floor(k / 5)).padStart(2, '0'), em: new Date().toISOString() };
+    });
+  });
+  salvar('edital', { itens, materia: EDITAL[0].id });
+
+  salvar('exemplo-versao', VERSAO_EXEMPLO);
 }
 
 // Exemplo criado por uma versão anterior: as provas que faltam entram (as excluídas não voltam) e
@@ -10122,13 +10262,8 @@ el.btnGabarito.addEventListener('click', alternarGabarito);
 
 $('btn-criar-cancelar').addEventListener('click', cancelarCriacao);
 
-// "Como funciona": só na primeira vez neste navegador (vale para todos os perfis)
+// Tutorial: abre sozinho só na primeira vez neste navegador (vale para todos os perfis); ver "TUTORIAL" no fim
 const CHAVE_BOAS_VINDAS = 'cronometro-simulado:boas-vindas-vista';
-$('boas-vindas').hidden = lerTexto(CHAVE_BOAS_VINDAS) === '1';
-$('btn-entendi').addEventListener('click', () => {
-  gravar(CHAVE_BOAS_VINDAS, '1');
-  $('boas-vindas').hidden = true;
-});
 
 /** Lista de grupos (janela Perfil e backup): mudar a ordem, renomear e apagar (sempre sobra um) */
 function renderGruposOpcoes() {
@@ -10443,9 +10578,10 @@ function atualizarRelogioEstudo() {
   document.title = `${estudoAtivo.desdeMs ? '●' : '❚❚'} ${formatarRelogio(ms)} · ${estudoAtivo.materia}`;
 }
 
-/** Na tela inicial, "Estudos" ganha um pontinho enquanto há sessão em andamento */
+/** Atalho "Estudos" no topo (se existir): ganha um pontinho enquanto há sessão em andamento */
 function renderBotaoEstudosTopo() {
   const botao = $('btn-estudos');
+  if (!botao) return; // o atalho do topo agora é "Registrar"; Estudos fica na barra lateral / menu ☰
   botao.classList.toggle('estudando', !!estudoAtivo);
   botao.title = estudoAtivo ? `Estudando ${estudoAtivo.materia}` : '';
 }
@@ -10557,7 +10693,7 @@ function enviarEstudoManual(evento) {
   renderEstudos();
 }
 
-$('btn-estudos').addEventListener('click', abrirEstudos);
+$('btn-ir-registrar').addEventListener('click', () => abrirResultados('registrar'));
 $('btn-estudos-voltar').addEventListener('click', voltarDosEstudos);
 $('btn-estudo-pausar').addEventListener('click', pausarOuRetomarEstudo);
 $('btn-estudo-terminar').addEventListener('click', terminarEstudo);
@@ -12725,8 +12861,9 @@ function permitirArrastarGrupos(caixa, obterLista, aoMudar) {
    ================================================================ */
 /** Botão "+" no fim de uma fileira de pílulas (não é um grupo: não entra no arrastar) */
 function botaoMaisGrupo(rotulo, aoClicar) {
-  const b = criar('button', 'pilula-mais', '+');
+  const b = criar('button', 'pilula-mais');
   b.type = 'button';
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   b.title = rotulo;
   b.setAttribute('aria-label', rotulo);
   b.addEventListener('click', aoClicar);
@@ -13583,6 +13720,173 @@ try {
     setTimeout(() => quadro.classList.remove('destaque-abrir'), 1500);
   });
 })();
+
+/* ================================================================
+   TUTORIAL — passo a passo guiado, na ordem de uso do app:
+   escolher a prova → começar → registrar → ver o desempenho → organizar a semana → edital/estudos → dados.
+   Abre sozinho na primeira visita (na tela inicial) e de novo em Perfil e backup → "Ver o passo a passo".
+   Cada passo destaca uma parte da tela; se ela não estiver à vista (ex.: barra lateral no celular),
+   destaca a alternativa (botão Resultados ou menu ☰) ou mostra o cartão no centro.
+   ================================================================ */
+const Tutorial = (() => {
+  const PASSOS = [
+    { titulo: 'Bem-vindo ao Cronômetro de Simulado',
+      texto: 'Em menos de 1 minuto você conhece o app, na ordem em que vai usá-lo. Dá para pular quando quiser.' },
+    { alvo: ['#provas-cartoes'], titulo: 'Escolha a prova',
+      texto: 'ITA e IME já vêm prontas, com matérias, número de questões e tempo. Em "Criar prova" você monta a sua.' },
+    { alvo: ['#btn-ir-prova'], titulo: 'Comece a prova',
+      texto: 'Não há relógio na tela: um bipe toca a cada adesivo de tempo (5h, 4h… até 5 min restantes). No fim, você escolhe se registra o resultado.' },
+    { alvo: ['#lateral [data-ir="registrar"]', '#btn-ir-registrar'], titulo: 'Registre o resultado',
+      texto: 'Em Registrar, marque cada questão: acertou ou errou, se você sabia e o motivo do erro. Leva poucos minutos.' },
+    { alvo: ['#lateral [data-ir="desempenho"]', '#btn-abrir-resultados'], titulo: 'Veja onde está errando',
+      texto: 'O Desempenho mostra a evolução das notas, cada matéria e os motivos que mais tiram pontos, com o que atacar primeiro.' },
+    { alvo: ['#hoje-plano'], titulo: 'Organize a semana',
+      texto: 'Monte o Planejamento (ícone de calendário) e as tarefas do dia aparecem aqui. Toque no círculo para marcar ✓.' },
+    { alvo: ['#lateral [data-ir="edital"]', '.btn-abrir-lateral'], titulo: 'Edital e horas de estudo',
+      texto: 'No Edital, marque cada tópico como Estudar, Revisar ou OK. Em Estudos, cronometre suas horas por matéria.',
+      noMenu: 'Abra o menu ☰: lá estão o Edital (cada tópico como Estudar, Revisar ou OK) e Estudos (horas por matéria).' },
+    { alvo: ['#lateral [data-ir="perfil"]', '.btn-abrir-lateral'], titulo: 'Seus dados ficam seguros',
+      texto: 'Tudo fica salvo neste aparelho. Em Perfil e backup você faz backup ou entra com Google para usar no celular e no computador.',
+      noMenu: 'Tudo fica salvo neste aparelho. No menu ☰ → Perfil e backup você faz backup ou entra com Google para usar em outros aparelhos.' },
+    { titulo: 'Pronto!',
+      texto: 'Quer ver o app cheio de dados antes de começar? O exemplo abre num perfil separado, sem misturar com os seus.',
+      final: true }
+  ];
+  let i = 0, raiz = null, foco = null, cartao = null, alvoAtual = null, focoAnterior = null;
+
+  const visivel = el => {
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && r.right > 0 && r.left < window.innerWidth && getComputedStyle(el).visibility !== 'hidden';
+  };
+  const acharAlvo = passo => {
+    for (const seletor of passo.alvo || []) {
+      const el = [...document.querySelectorAll(seletor)].find(visivel);
+      if (el) return el;
+    }
+    return null;
+  };
+
+  function posicionar() {
+    if (!raiz) return;
+    const M = 8; // folga em volta do destaque
+    if (alvoAtual && visivel(alvoAtual)) {
+      const r = alvoAtual.getBoundingClientRect();
+      Object.assign(foco.style, { left: `${r.left - M}px`, top: `${r.top - M}px`, width: `${r.width + 2 * M}px`, height: `${r.height + 2 * M}px` });
+      foco.classList.remove('sem-alvo');
+      const larg = cartao.offsetWidth, alt = cartao.offsetHeight;
+      const abaixo = window.innerHeight - r.bottom - M, acima = r.top - M;
+      let topo;
+      if (abaixo >= alt + 16) topo = r.bottom + M + 12;
+      else if (acima >= alt + 16) topo = r.top - M - 12 - alt;
+      else topo = window.innerHeight - alt - 16;
+      const esquerda = Math.min(Math.max(16, r.left + r.width / 2 - larg / 2), window.innerWidth - larg - 16);
+      Object.assign(cartao.style, { left: `${esquerda}px`, top: `${Math.max(16, topo)}px` });
+    } else {
+      // 2 px (e não 0): sem tamanho, o navegador não desenha a sombra que escurece a tela
+      Object.assign(foco.style, { left: '50%', top: '50%', width: '2px', height: '2px' });
+      foco.classList.add('sem-alvo');
+      Object.assign(cartao.style, { left: `${(window.innerWidth - cartao.offsetWidth) / 2}px`,
+                                    top: `${Math.max(16, (window.innerHeight - cartao.offsetHeight) / 2)}px` });
+    }
+  }
+
+  function mostrar(n) {
+    i = Math.max(0, Math.min(PASSOS.length - 1, n));
+    const passo = PASSOS[i];
+    alvoAtual = acharAlvo(passo);
+    if (alvoAtual && getComputedStyle(alvoAtual).position !== 'fixed') alvoAtual.scrollIntoView({ block: 'center' });
+    const viaMenu = alvoAtual && alvoAtual.matches('.btn-abrir-lateral');
+    cartao.querySelector('.tutorial-passo').textContent = i === 0 || passo.final ? '' : `${i} de ${PASSOS.length - 2}`;
+    cartao.querySelector('#tutorial-titulo').textContent = passo.titulo;
+    cartao.querySelector('.tutorial-texto').textContent = viaMenu && passo.noMenu ? passo.noMenu : passo.texto;
+    cartao.querySelector('.tutorial-pontos').replaceChildren(...PASSOS.map((_, k) => {
+      const p = criar('span');
+      if (k === i) p.className = 'atual';
+      return p;
+    }));
+    const botoes = cartao.querySelector('.tutorial-botoes');
+    const botao = (texto, classe, acao) => {
+      const b = criar('button', `btn btn-pequeno ${classe}`, texto);
+      b.type = 'button';
+      b.addEventListener('click', acao);
+      return b;
+    };
+    if (i === 0) {
+      botoes.replaceChildren(botao('Pular', 'btn-fantasma', () => fechar()), botao('Começar o tour', '', () => mostrar(1)));
+    } else if (passo.final) {
+      botoes.replaceChildren(botao('Ver exemplo', 'btn-fantasma', () => { fechar(); verExemplo(); }),
+                             botao('Começar a usar', '', () => fechar()));
+    } else {
+      botoes.replaceChildren(botao('Voltar', 'btn-fantasma', () => mostrar(i - 1)), botao('Próximo', '', () => mostrar(i + 1)));
+    }
+    cartao.querySelector('.tutorial-fechar').hidden = i === 0 || passo.final; // no 1º e no último já há os botões de sair
+    requestAnimationFrame(() => {
+      posicionar();
+      botoes.lastElementChild.focus({ preventScroll: true });
+    });
+  }
+
+  function teclas(e) {
+    if (!raiz) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fechar(); }
+    else if (e.key === 'ArrowRight' && !PASSOS[i].final) { e.preventDefault(); mostrar(i + 1); }
+    else if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); mostrar(i - 1); }
+    else if (e.key === 'Tab') { // o foco fica dentro do cartão
+      const itens = [...cartao.querySelectorAll('button:not([hidden])')];
+      const k = itens.indexOf(document.activeElement);
+      e.preventDefault();
+      itens[(k + (e.shiftKey ? -1 : 1) + itens.length) % itens.length].focus();
+    }
+  }
+
+  function abrir() {
+    if (raiz) return;
+    fecharJanelas();
+    if (typeof fecharGaveta === 'function') fecharGaveta(false);
+    if (el.telaConfig.hidden) irParaInicio(); // o tour acontece na tela inicial
+    if (el.telaConfig.hidden) return;        // prova em andamento: fica para depois
+    focoAnterior = document.activeElement;
+    raiz = criar('div', 'tutorial');
+    raiz.setAttribute('role', 'dialog');
+    raiz.setAttribute('aria-modal', 'true');
+    raiz.setAttribute('aria-labelledby', 'tutorial-titulo');
+    foco = criar('div', 'tutorial-foco');
+    cartao = criar('div', 'tutorial-cartao');
+    cartao.innerHTML = '<button class="tutorial-fechar" type="button" aria-label="Fechar o tutorial" title="Fechar (Esc)">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<p class="tutorial-passo"></p><h2 id="tutorial-titulo"></h2><p class="tutorial-texto" aria-live="polite"></p>' +
+      '<div class="tutorial-rodape"><div class="tutorial-pontos" aria-hidden="true"></div><div class="tutorial-botoes"></div></div>';
+    cartao.querySelector('.tutorial-fechar').addEventListener('click', () => fechar());
+    raiz.append(foco, cartao);
+    document.body.append(raiz);
+    document.body.classList.add('com-tutorial');
+    window.addEventListener('keydown', teclas, true);
+    window.addEventListener('resize', posicionar);
+    window.addEventListener('scroll', posicionar, true);
+    mostrar(0);
+  }
+
+  function fechar() {
+    if (!raiz) return;
+    gravar(CHAVE_BOAS_VINDAS, '1');
+    window.removeEventListener('keydown', teclas, true);
+    window.removeEventListener('resize', posicionar);
+    window.removeEventListener('scroll', posicionar, true);
+    raiz.remove();
+    raiz = null;
+    document.body.classList.remove('com-tutorial');
+    window.scrollTo(0, 0);
+    if (focoAnterior && document.contains(focoAnterior)) focoAnterior.focus({ preventScroll: true });
+  }
+
+  return { abrir };
+})();
+$('btn-ver-tutorial').addEventListener('click', () => Tutorial.abrir());
+// Primeira visita: abre sozinho na tela inicial (não no perfil Exemplo)
+if (lerTexto(CHAVE_BOAS_VINDAS) !== '1' && PERFIL_ATIVO !== ID_PERFIL_EXEMPLO && !el.telaConfig.hidden) {
+  setTimeout(() => Tutorial.abrir(), 400);
+}
 </script>
 </body>
 </html>
