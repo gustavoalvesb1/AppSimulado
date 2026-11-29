@@ -8116,8 +8116,9 @@ function fecharGaveta(devolverFoco = true) {
 }
 document.querySelectorAll('.btn-abrir-lateral').forEach(b => b.addEventListener('click', abrirGaveta));
 $('fundo-lateral').addEventListener('click', () => fecharGaveta());
-// Gaveta só em celular/tablet de toque. No PC a barra fica sempre aberta, com os nomes (em qualquer largura).
-const MQ_GAVETA = window.matchMedia('(max-width: 900px) and (pointer: coarse)');
+// Gaveta em celular/tablet de toque e em janelas estreitas. No PC com janela larga a barra fica sempre aberta.
+// Também em qualquer janela estreita (≤ 700 px), mesmo com mouse: aberta, a barra cobriria os botões da tela
+const MQ_GAVETA = window.matchMedia('(max-width: 700px), (max-width: 900px) and (pointer: coarse)');
 function aplicarModoLateral() {
   const gaveta = MQ_GAVETA.matches;
   document.body.classList.toggle('modo-gaveta', gaveta);
