@@ -1306,6 +1306,13 @@
     box-shadow: 0 2px 6px -1px color-mix(in srgb, var(--chip) 55%, transparent); }
   @media (prefers-reduced-motion: reduce) { .segmento .pilula-mais:hover, .segmento .pilula-mais:active { transform: none; } }
   .pilulas-campo { display: flex; width: fit-content; }
+  /* Baixar o app: escolha do aparelho + passos numerados em círculos */
+  #aparelhos-instalar { margin-top: 12px; }
+  .passos-instalar { list-style: none; counter-reset: passo; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .passos-instalar li { counter-increment: passo; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start;
+    font-size: .92rem; line-height: 1.45; }
+  .passos-instalar li::before { content: counter(passo); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+    background: color-mix(in srgb, var(--foco) 16%, transparent); color: var(--foco); font-size: .8rem; font-weight: 700; }
   #form-resultado .form-cabecalho .campo-pilulas { grid-column: 1 / -1; }
   @media (min-width: 641px) { #form-resultado .form-cabecalho .campo-edicao { grid-column: span 2; } }
   #grupo-vazio { margin: 4px 0 8px; }
@@ -3149,6 +3156,9 @@
   .tutorial-fechar[hidden] { display: none; }
   .tutorial-fechar svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
   .tutorial-cartao h2 { padding-right: 28px; }
+  .tutorial-nota { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--foco) 10%, transparent);
+    color: var(--texto); font-size: .84rem; line-height: 1.45; }
+  .tutorial-nota:empty { display: none; }
   @media (prefers-reduced-motion: reduce) { .tutorial-foco { transition: none; } .tutorial-cartao { animation: none; } }
 
   /* ==========================================================
@@ -4611,13 +4621,17 @@
       </details>
     </section>
 
-    <!-- Instalar como app (PWA). Some quando o app já está instalado -->
-    <section id="sec-instalar" class="cartao" hidden>
-      <h2>Instalar no aparelho</h2>
-      <p id="texto-instalar" class="dica">Instale para abrir pela tela inicial, em tela cheia e mesmo sem internet.</p>
+    <!-- Baixar o app (PWA): botão "Instalar agora" quando o navegador deixa, e o passo a passo de cada aparelho
+         (abre no aparelho em uso; dá para ver os outros) -->
+    <section id="sec-instalar" class="cartao">
+      <h2>Baixar o app</h2>
+      <p id="texto-instalar" class="dica">Instale para abrir pela tela inicial, em tela cheia e mesmo sem internet.
+        É grátis, ocupa pouquíssimo espaço e seus dados continuam os mesmos.</p>
       <div class="linha">
-        <button id="btn-instalar" class="btn btn-pequeno" type="button" hidden>Instalar o app</button>
+        <button id="btn-instalar" class="btn btn-pequeno" type="button" hidden>Instalar agora</button>
       </div>
+      <div id="aparelhos-instalar" class="segmento grupos-desempenho pilulas-campo" role="radiogroup" aria-label="Aparelho"></div>
+      <ol id="passos-instalar" class="passos-instalar"></ol>
     </section>
 
     <!-- Perfis: cada um com suas provas, resultados e backup -->
@@ -13657,20 +13671,46 @@ const Instalacao = (() => {
   const instalado = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const ehIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const ehAndroid = () => /android/i.test(navigator.userAgent);
+  // Passo a passo de cada aparelho (o endereço do site entra no 1º passo)
+  const site = () => location.host + location.pathname.replace(/index\.html$/, '');
+  const APARELHOS = [
+    { id: 'android', nome: 'Android', passos: () => [
+      `Abra <strong>${site()}</strong> no <strong>Chrome</strong>.`,
+      'Toque nos três pontinhos <strong>⋮</strong>, no canto de cima.',
+      'Toque em <strong>Instalar app</strong> (ou "Adicionar à tela inicial").',
+      'Confirme em <strong>Instalar</strong>. O ícone aparece junto com os outros apps.'] },
+    { id: 'iphone', nome: 'iPhone / iPad', passos: () => [
+      `Abra <strong>${site()}</strong> no <strong>Safari</strong> (em outro navegador não funciona).`,
+      'Toque em <strong>Compartilhar</strong> (o quadrado com a seta para cima □↑).',
+      'Role a lista e toque em <strong>Adicionar à Tela de Início</strong>.',
+      'Toque em <strong>Adicionar</strong>. O ícone aparece na tela inicial.'] },
+    { id: 'pc', nome: 'Computador', passos: () => [
+      `Abra <strong>${site()}</strong> no <strong>Chrome</strong> ou no <strong>Edge</strong>.`,
+      'Na barra de endereço, clique no ícone de <strong>instalar</strong> (um monitor com uma seta, à direita).',
+      'Clique em <strong>Instalar</strong>. O app abre em janela própria e ganha atalho na área de trabalho e no menu Iniciar.'] }
+  ];
+  let aparelho = ehIOS() ? 'iphone' : ehAndroid() ? 'android' : 'pc';
+
   function render() {
-    const secao = $('sec-instalar');
-    if (instalado()) { secao.hidden = true; return; }
-    if (pedido) {
-      secao.hidden = false;
-      $('btn-instalar').hidden = false;
-      $('texto-instalar').textContent = 'Instale para abrir pela tela inicial, em tela cheia e mesmo sem internet.';
-    } else if (ehIOS()) {
-      secao.hidden = false;
-      $('btn-instalar').hidden = true;
-      $('texto-instalar').textContent = 'No iPhone/iPad: abra no Safari, toque em Compartilhar (□↑) e depois em "Adicionar à Tela de Início".';
-    } else {
-      secao.hidden = true;
-    }
+    const jaInstalado = instalado();
+    $('btn-instalar').hidden = !pedido || jaInstalado;
+    $('texto-instalar').textContent = jaInstalado
+      ? '✓ O app já está instalado neste aparelho. Para instalar em outro, siga os passos abaixo nele.'
+      : pedido
+        ? 'Instale com um toque: ele abre pela tela inicial, em tela cheia e mesmo sem internet. É grátis e seus dados continuam os mesmos.'
+        : 'Instale para abrir pela tela inicial, em tela cheia e mesmo sem internet. É grátis, ocupa pouquíssimo espaço e seus dados continuam os mesmos.';
+    $('aparelhos-instalar').replaceChildren(...APARELHOS.map(a => {
+      const b = criar('button', '', a.nome);
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', String(a.id === aparelho));
+      b.addEventListener('click', () => { aparelho = a.id; render(); });
+      return b;
+    }));
+    const escolhido = APARELHOS.find(a => a.id === aparelho);
+    // <span>: o <li> é uma grade (número | texto), então o texto inteiro precisa ser um item só
+    $('passos-instalar').innerHTML = escolhido.passos().map(p => `<li><span>${p}</span></li>`).join('');
   }
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pedido = e; render(); });
   window.addEventListener('appinstalled', () => { pedido = null; render(); });
@@ -13731,7 +13771,8 @@ try {
 const Tutorial = (() => {
   const PASSOS = [
     { titulo: 'Bem-vindo ao Cronômetro de Simulado',
-      texto: 'Em menos de 1 minuto você conhece o app, na ordem em que vai usá-lo. Dá para pular quando quiser.' },
+      texto: 'Em menos de 1 minuto você conhece o app, na ordem em que vai usá-lo. Dá para pular quando quiser.',
+      nota: '💻 Dica: a experiência é melhor no computador ou no tablet, com tela maior para os gráficos e o registro das questões. No celular, o app é ótimo para o dia a dia: tarefas de hoje e cronômetro.' },
     { alvo: ['#provas-cartoes'], titulo: 'Escolha a prova',
       texto: 'ITA e IME já vêm prontas, com matérias, número de questões e tempo. Em "Criar prova" você monta a sua.' },
     { alvo: ['#btn-ir-prova'], titulo: 'Comece a prova',
@@ -13800,6 +13841,7 @@ const Tutorial = (() => {
     cartao.querySelector('.tutorial-passo').textContent = i === 0 || passo.final ? '' : `${i} de ${PASSOS.length - 2}`;
     cartao.querySelector('#tutorial-titulo').textContent = passo.titulo;
     cartao.querySelector('.tutorial-texto').textContent = viaMenu && passo.noMenu ? passo.noMenu : passo.texto;
+    cartao.querySelector('.tutorial-nota').textContent = passo.nota || '';
     cartao.querySelector('.tutorial-pontos').replaceChildren(...PASSOS.map((_, k) => {
       const p = criar('span');
       if (k === i) p.className = 'atual';
@@ -13855,7 +13897,7 @@ const Tutorial = (() => {
     cartao = criar('div', 'tutorial-cartao');
     cartao.innerHTML = '<button class="tutorial-fechar" type="button" aria-label="Fechar o tutorial" title="Fechar (Esc)">' +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
-      '<p class="tutorial-passo"></p><h2 id="tutorial-titulo"></h2><p class="tutorial-texto" aria-live="polite"></p>' +
+      '<p class="tutorial-passo"></p><h2 id="tutorial-titulo"></h2><p class="tutorial-texto" aria-live="polite"></p><p class="tutorial-nota"></p>' +
       '<div class="tutorial-rodape"><div class="tutorial-pontos" aria-hidden="true"></div><div class="tutorial-botoes"></div></div>';
     cartao.querySelector('.tutorial-fechar').addEventListener('click', () => fechar());
     raiz.append(foco, cartao);
