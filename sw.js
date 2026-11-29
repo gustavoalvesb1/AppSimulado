@@ -8,7 +8,7 @@
    Para forçar todos a baixarem de novo, mude VERSAO. */
 'use strict';
 
-const VERSAO = '2026-11-28.1';
+const VERSAO = '2026-11-29.2';
 const CACHE_APP = `simulado-app-${VERSAO}`;
 const CACHE_LIBS = 'simulado-libs-v1';
 const ARQUIVOS_APP = [
