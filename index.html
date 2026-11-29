@@ -6274,7 +6274,12 @@ function renderConfig() {
 }
 
 /* ---------- Prova ---------- */
+// O quadro de blocos mora dentro da #cartela; guardado aqui porque limpar a cartela o tira da página
+// (e aí getElementById não o acha mais)
+var painelBlocosGuardado; // "var" (e não const): montarCartela pode rodar antes desta linha na carga
+function painelBlocos() { return painelBlocosGuardado || (painelBlocosGuardado = document.getElementById('painel-blocos')); }
 function montarCartela() {
+  painelBlocos(); // guarda o quadro antes de limpar a cartela
   el.cartela.replaceChildren();
   chipsEls = prova.marcos.map(marco => {
     const chip = document.createElement('div');
@@ -6285,7 +6290,7 @@ function montarCartela() {
     el.cartela.append(chip);
     return chip;
   });
-  el.cartela.append($('painel-blocos')); // o quadro de blocos ocupa o fim da grade (2 adesivos deitado, 6 em pé)
+  el.cartela.append(painelBlocos()); // o quadro de blocos ocupa o fim da grade (2 adesivos deitado, 6 em pé)
 }
 
 const TEXTOS_FASE = {
