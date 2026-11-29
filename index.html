@@ -9112,7 +9112,7 @@ function lerMateriasDoForm() {
       const faltam = m.total - c.registradas;
       if (faltam) {
         return { erro: `Em ${nome}, ${faltam === 1 ? 'falta 1 questão' : `faltam ${faltam} questões`} sem resultado ` +
-          '(Acertou ou Errou). "Preencher" marca as que faltam como Acertou.', aba: i };
+          '— marque Acertou ou Errou nas que faltam.', aba: i };
       }
       const materia = { nome, acertos: c.acertos, total: m.total, questoes: m.questoes.map(questaoParaTexto) };
       const motivos = limparMotivos(motivosDasQuestoes(m.questoes), c.acertos, m.total);
@@ -9127,7 +9127,7 @@ function lerMateriasDoForm() {
       if (motivos) materia.motivos = motivos;
       materias.push(materia);
     } else {
-      return { erro: `Em ${nome}, marque Acertou ou Errou nas questões (ou digite o total de acertos).`, aba: i };
+      return { erro: `Em ${nome}, marque Acertou ou Errou em cada questão.`, aba: i };
     }
   }
   return { materias };
@@ -9777,7 +9777,8 @@ async function importarBackup() {
 }
 
 /* ---------- Eventos dos resultados ---------- */
-el.btnAbrirResultados.addEventListener('click', () => abrirResultados());
+// "Resultados" (ícone de gráfico) abre sempre o Desempenho; o Registrar tem o próprio atalho ao lado
+el.btnAbrirResultados.addEventListener('click', () => abrirResultados('desempenho'));
 elR.btnVoltar.addEventListener('click', voltarDosResultados);
 elR.btnExportar.addEventListener('click', exportarBackup);
 elR.btnImportar.addEventListener('click', () => elR.inputImportar.click());
@@ -9884,7 +9885,7 @@ const ID_PERFIL_EXEMPLO = 'exemplo';
 const VERSAO_EXEMPLO = '2';
 
 function verExemplo() {
-  gravar(CHAVE_BOAS_VINDAS, '1'); // quem abre o exemplo não precisa do tutorial automático depois
+  gravar(CHAVE_BOAS_VINDAS, VERSAO_TUTORIAL); // quem abre o exemplo não precisa do tutorial automático depois
   const existe = perfis.perfis.some(p => p.id === ID_PERFIL_EXEMPLO);
   if (!existe || lerTexto(chaveDoPerfil(ID_PERFIL_EXEMPLO, 'exemplo-versao')) !== VERSAO_EXEMPLO) montarPerfilExemplo();
   if (!existe) perfis.perfis.push({ id: ID_PERFIL_EXEMPLO, nome: 'Exemplo' });
@@ -10278,6 +10279,8 @@ $('btn-criar-cancelar').addEventListener('click', cancelarCriacao);
 
 // Tutorial: abre sozinho só na primeira vez neste navegador (vale para todos os perfis); ver "TUTORIAL" no fim
 const CHAVE_BOAS_VINDAS = 'cronometro-simulado:boas-vindas-vista';
+// Versão do tutorial: ao mudar, ele abre de novo uma vez para todos (2 = lançamento oficial)
+const VERSAO_TUTORIAL = '2';
 
 /** Lista de grupos (janela Perfil e backup): mudar a ordem, renomear e apagar (sempre sobra um) */
 function renderGruposOpcoes() {
@@ -13919,7 +13922,7 @@ const Tutorial = (() => {
 
   function fechar() {
     if (!raiz) return;
-    gravar(CHAVE_BOAS_VINDAS, '1');
+    gravar(CHAVE_BOAS_VINDAS, VERSAO_TUTORIAL);
     window.removeEventListener('keydown', teclas, true);
     window.removeEventListener('resize', posicionar);
     window.removeEventListener('scroll', posicionar, true);
@@ -13934,7 +13937,7 @@ const Tutorial = (() => {
 })();
 $('btn-ver-tutorial').addEventListener('click', () => Tutorial.abrir());
 // Primeira visita: abre sozinho na tela inicial (não no perfil Exemplo)
-if (lerTexto(CHAVE_BOAS_VINDAS) !== '1' && PERFIL_ATIVO !== ID_PERFIL_EXEMPLO && !el.telaConfig.hidden) {
+if (lerTexto(CHAVE_BOAS_VINDAS) !== VERSAO_TUTORIAL && PERFIL_ATIVO !== ID_PERFIL_EXEMPLO && !el.telaConfig.hidden) {
   setTimeout(() => Tutorial.abrir(), 400);
 }
 </script>
