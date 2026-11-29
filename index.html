@@ -381,7 +381,7 @@
     color: var(--chip-texto);
     border: 1px solid var(--chip-borda, transparent);
     border-radius: var(--raio);
-    padding: clamp(14px, 2.4vw, 28px) 6px;
+    padding: clamp(12px, 1.8vw, 22px) 6px; /* um pouco mais baixos que antes (era 14px · 2,4vw · 28px) */
     text-align: center;
     font-weight: 600;
     font-size: clamp(1rem, 2.4vw, 1.85rem);
@@ -638,52 +638,58 @@
   @media (max-width: 400px) { .fim-botoes { grid-template-columns: 1fr; } .fim-botoes #btn-registrar-prova { order: -1; } }
   @media (prefers-reduced-motion: reduce) { .fim-prova { animation: none; } }
 
-  /* Blocos de 4 questões: painel fixo no canto direito da tela da prova */
-  .painel-blocos {
-    position: fixed; right: 18px; top: 50%; transform: translateY(-50%); z-index: 5;
-    width: 172px; display: flex; flex-direction: column; align-items: stretch; gap: 8px;
-    padding: 14px; text-align: center;
-    background: var(--bg-2, var(--bg)); border: 1px solid var(--borda); border-radius: var(--raio, 12px);
-    box-shadow: 0 12px 30px -14px rgba(0, 0, 0, .5);
+  /* ---------- Blocos de 4 questões: dentro da grade dos adesivos ----------
+     O quadro é só os 2 botões, cada um do tamanho de um adesivo:
+       deitado / computador (adesivos em 2 linhas): 1 coluna, "Bloco concluído" em cima e "Inglês concluído" embaixo;
+       em pé (3 colunas): uma linha logo abaixo dos adesivos, "Bloco concluído" em 2 colunas e "Inglês" em 1.
+     Em cima do quadro, fora dele: ↶ desfazer · ? ajuda · – recolher (vira o botão "Blocos N"). */
+  .cartela > .painel-blocos {
+    grid-row: 1 / span 2; position: relative; min-width: 0;
+    display: grid; grid-template-rows: 1fr 1fr; gap: inherit;
   }
-  .blocos-titulo { margin: 0; font-size: .72rem; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--texto-suave); }
-  /* Título + (?) que abre a explicação num balão ao lado do painel */
-  .blocos-cabeca { display: flex; align-items: center; justify-content: center; gap: 6px; }
-  .blocos-cabeca .blocos-titulo { flex: 1; min-width: 0; }
-  /* Alça de arrastar e botão de recolher */
-  .alca-blocos { flex: none; display: grid; place-items: center; width: 22px; height: 26px; margin-left: -4px; border-radius: 6px;
-    color: var(--texto-suave); cursor: grab; touch-action: none; }
-  .alca-blocos:hover { background: var(--borda); color: var(--texto); }
-  .alca-blocos svg, .blocos-recolhido svg { width: 16px; height: 16px; fill: currentColor; }
-  #btn-blocos-recolher svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
-  .painel-blocos.arrastando { cursor: grabbing; opacity: .92; transition: none; box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .6); }
-  .painel-blocos.arrastando .alca-blocos { cursor: grabbing; }
-  /* Movido pelo usuário: a posição vem de left/top (no lugar do canto direito padrão) */
-  .painel-blocos.movido { right: auto; bottom: auto; transform: none; }
-  /* Recolhido: só o botão pequeno "Blocos N" */
-  .blocos-recolhido { display: none; }
-  .painel-blocos.recolhido { width: auto; padding: 0; gap: 0; background: none; border: 0; box-shadow: none; }
-  .painel-blocos.recolhido > :not(.blocos-recolhido) { display: none; }
-  .painel-blocos.recolhido .blocos-recolhido {
-    display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px 9px 10px; border-radius: 999px;
-    border: 1px solid var(--borda); background: var(--bg-2, var(--bg)); color: var(--texto); font: 600 .85rem/1 inherit;
-    box-shadow: 0 10px 26px -12px rgba(0, 0, 0, .55); cursor: pointer; touch-action: none;
+  /* Deitado/computador: as 2 linhas seguem a altura dos adesivos (o quadro não estica a grade) */
+  .cartela > .painel-blocos:not(.recolhido) { contain: size; }
+  /* A fileira de cima precisa aparecer fora da área dos adesivos */
+  #tela-prova .rolagem { overflow: visible; }
+  .btn-bloco, .btn-bloco-ingles {
+    width: 100%; min-width: 0; min-height: 0; margin: 0; padding: 6px 8px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    border-radius: 18px; font-size: clamp(.9rem, 1.6vw, 1.1rem); font-weight: 700; line-height: 1.15; text-align: center;
   }
-  .blocos-recolhido svg { color: var(--texto-suave); }
-  .blocos-recolhido strong { min-width: 20px; padding: 2px 6px; border-radius: 999px; background: var(--chip); color: var(--chip-texto);
-    font-size: .76rem; font-variant-numeric: tabular-nums; text-align: center; }
-  .blocos-recolhido:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
-  /* Painel arrastado para a metade esquerda: o balão de ajuda abre do lado direito */
-  .painel-blocos.a-esquerda .ajuda-blocos { right: auto; left: calc(100% + 10px); }
+  :root[data-tema^="editorial"] .btn-bloco, :root[data-tema^="editorial"] .btn-bloco-ingles { border-radius: 6px; }
+  .btn-bloco-ingles { border: 1px solid var(--borda); }
+  .btn-bloco.marcou { animation: blocoMarcado .5s ease-out; }
+  @keyframes blocoMarcado { 0% { transform: scale(1); } 40% { transform: scale(.94); } 100% { transform: scale(1); } }
+  /* Contagem dentro do próprio botão, em letra menor ("2 blocos feitos") */
+  .btn-bloco .blocos-contagem { font-size: .72rem; font-weight: 600; opacity: .78; }
+  .btn-bloco .blocos-contagem strong { font-variant-numeric: tabular-nums; }
+  .btn-bloco .blocos-contagem:empty { display: none; }
+
+  /* Fileira de cima (fora do quadro): ↶ ? – em círculos suaves, no canto direito */
+  .painel-blocos .blocos-cabeca {
+    position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 2;
+    display: flex; align-items: center; justify-content: flex-end; gap: 6px;
+  }
   .btn-ajuda {
-    width: 22px; height: 22px; flex: none; display: inline-grid; place-items: center; padding: 0;
-    border-radius: 50%; border: 1px solid var(--borda); background: none; color: var(--texto-suave);
+    width: 26px; height: 26px; flex: none; display: inline-grid; place-items: center; padding: 0; border-radius: 50%;
+    border: 1.5px solid color-mix(in srgb, var(--texto-suave) 35%, transparent);
+    background: color-mix(in srgb, var(--texto-suave) 6%, transparent); color: var(--texto-suave);
     font: 700 .78rem/1 inherit; cursor: pointer;
+    transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
   }
-  .btn-ajuda:hover, .btn-ajuda[aria-expanded="true"] { color: var(--foco); border-color: var(--foco); }
+  .btn-ajuda svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .btn-ajuda svg circle { fill: currentColor; stroke-width: 1.4; }
+  .btn-ajuda:hover, .btn-ajuda[aria-expanded="true"] {
+    color: var(--foco); border-color: color-mix(in srgb, var(--foco) 70%, transparent); background: color-mix(in srgb, var(--foco) 12%, transparent);
+  }
+  .btn-ajuda:active { transform: scale(.92); }
   .btn-ajuda:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+  .btn-ajuda[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { .btn-ajuda:active { transform: none; } }
+
+  /* Balão de ajuda: posição calculada no JS (fica sempre dentro da tela, ao lado ou acima do quadro) */
   .ajuda-blocos {
-    position: absolute; right: calc(100% + 10px); top: 0; width: 270px; z-index: 6;
+    position: fixed; width: min(280px, calc(100vw - 20px)); z-index: 30;
     padding: 12px 14px; text-align: left; font-size: .86rem; line-height: 1.45; color: var(--texto);
     background: var(--bg-2, var(--bg)); border: 1px solid var(--foco); border-radius: var(--raio, 12px);
     box-shadow: 0 16px 36px -14px rgba(0, 0, 0, .6);
@@ -691,30 +697,21 @@
   .ajuda-blocos[hidden] { display: none; }
   .ajuda-blocos p { margin: 0 0 8px; }
   .ajuda-blocos p:last-child { margin-bottom: 0; }
-  .btn-bloco { width: 100%; padding: 16px 10px; }
-  .btn-bloco.marcou { animation: blocoMarcado .5s ease-out; }
-  @keyframes blocoMarcado { 0% { transform: scale(1); } 40% { transform: scale(.94); } 100% { transform: scale(1); } }
-  .blocos-contagem { margin: 2px 0 0; font-size: .88rem; color: var(--texto-suave); line-height: 1.35; }
-  .blocos-contagem strong { color: var(--texto); font-variant-numeric: tabular-nums; }
-  .blocos-desfazer { align-self: center; }
-  /* Com o painel aberto, a cartela não passa por baixo dele */
-  #tela-prova.com-blocos .area-cartela { padding-right: 200px; }
-  @media (max-width: 720px) {
-    #tela-prova.com-blocos .area-cartela { padding-right: 0; }
-    #tela-prova.com-blocos { padding-bottom: 210px; }
-    /* Celular: painel embaixo, à direita, sem cobrir o botão principal */
-    .painel-blocos { top: auto; bottom: 64px; right: 10px; transform: none; width: 150px; padding: 10px; gap: 6px; }
-    .btn-bloco { padding: 12px 8px; }
-    /* Celular: o balão abre acima do painel */
-    .ajuda-blocos { right: 0; top: auto; bottom: calc(100% + 8px); width: min(280px, calc(100vw - 20px)); }
-    .painel-blocos.a-esquerda .ajuda-blocos { left: 0; right: auto; }
-    /* Painel levado para o alto da tela: o balão abre embaixo dele */
-    .painel-blocos.no-alto .ajuda-blocos { top: calc(100% + 8px); bottom: auto; }
-  }
 
-  /* ---------- Tela da prova no celular: tudo numa coluna só, na largura da tela ----------
-     topo (botão principal na largura toda) · adesivos · Encerrar/Voltar no fim ·
-     painel de blocos no lugar padrão = barra fixa embaixo, na largura toda (dá para arrastar ou recolher) */
+  /* Recolhido: só o botão pequeno "Blocos N" no lugar do quadro */
+  .blocos-recolhido { display: none; }
+  .cartela > .painel-blocos.recolhido { display: flex; grid-row: auto; align-self: center; justify-self: center; }
+  .painel-blocos.recolhido > :not(.blocos-recolhido) { display: none; }
+  .painel-blocos.recolhido .blocos-recolhido {
+    display: inline-flex; align-items: center; gap: 6px; padding: 9px 12px; border-radius: 999px;
+    border: 1px solid var(--borda); background: var(--bg-2, var(--bg)); color: var(--texto); font: 600 .85rem/1 inherit;
+    box-shadow: 0 10px 26px -12px rgba(0, 0, 0, .55); cursor: pointer;
+  }
+  .blocos-recolhido strong { min-width: 20px; padding: 2px 6px; border-radius: 999px; background: var(--chip); color: var(--chip-texto);
+    font-size: .76rem; font-variant-numeric: tabular-nums; text-align: center; }
+  .blocos-recolhido:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+
+  /* ---------- Tela da prova no celular em pé: tudo numa coluna só, na largura da tela ---------- */
   @media (max-width: 720px) {
     #tela-prova { padding: 18px 14px 16px; gap: 16px; }
     #tela-prova .topo { width: 100%; max-width: 460px; gap: 8px; }
@@ -725,47 +722,18 @@
     #tela-prova .rodape { width: 100%; max-width: 460px; margin-top: auto; gap: 10px; }
     #tela-prova .rodape .logo-pequena { flex: none; }
     #tela-prova .rodape .btn { flex: 1; }
-    /* Blocos: barra fixa no rodapé (só no lugar padrão) */
-    .painel-blocos:not(.movido):not(.recolhido) {
-      left: 10px; right: 10px; bottom: 10px; width: auto; max-width: 520px; margin: 0 auto;
-      flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; text-align: left;
-    }
-    .painel-blocos:not(.movido):not(.recolhido) .blocos-cabeca { flex: 1 1 100%; justify-content: flex-start; }
-    .painel-blocos:not(.movido):not(.recolhido) .blocos-titulo { text-align: left; }
-    /* 1ª linha: os dois botões (somam quase a largura toda, então contagem e Desfazer descem para a 2ª linha) */
-    .painel-blocos:not(.movido):not(.recolhido) #btn-bloco { flex: 3 1 52%; width: auto; padding: 12px 8px; white-space: nowrap; }
-    .painel-blocos:not(.movido):not(.recolhido) #btn-bloco-ingles { flex: 2 1 36%; align-self: stretch; white-space: nowrap; }
-    .painel-blocos:not(.movido):not(.recolhido) .blocos-contagem { flex: 1 1 auto; margin: 0; font-size: .8rem; }
-    .painel-blocos:not(.movido):not(.recolhido) .blocos-contagem br { display: none; }
-    .painel-blocos:not(.movido):not(.recolhido) .blocos-desfazer { flex: none; }
-    .painel-blocos:not(.movido):not(.recolhido) .ajuda-blocos { left: 0; right: auto; }
-    #tela-prova.com-blocos { padding-bottom: 190px; }
-    /* Recolhido no lugar padrão: o botão "Blocos N" fica no canto de baixo e a página abre espaço para ele */
-    .painel-blocos.recolhido:not(.movido) { bottom: 12px; right: 12px; }
-    #tela-prova.com-blocos-recolhido { padding-bottom: 72px; }
+  }
+  /* Em pé (adesivos em 3 colunas): os 2 botões numa linha logo abaixo dos adesivos, cada um com a altura de um adesivo
+     ("Bloco concluído" ocupa 2 colunas, "Inglês" 1); a fileira ↶ ? – fica no espaço acima dela */
+  @media (max-width: 520px) {
+    .cartela > .painel-blocos { grid-row: auto; grid-column: 1 / -1; grid-template-rows: none; grid-template-columns: repeat(3, 1fr);
+      margin-top: 32px; }
+    .cartela > .painel-blocos:not(.recolhido) { contain: none; }
+    .cartela > .painel-blocos .btn-bloco { grid-column: span 2; min-height: 54px; }
+    .cartela > .painel-blocos .btn-bloco-ingles { min-height: 54px; }
+    .cartela > .painel-blocos.recolhido { grid-column: 1 / -1; margin-top: 4px; }
   }
 
-  /* Painel de blocos horizontal no computador/tablet: uma fileira só, embaixo e no centro
-     (⠿ BLOCOS DE 4 ? – · Bloco concluído · Inglês concluído · contagem · Desfazer) */
-  @media (min-width: 721px) {
-    .painel-blocos:not(.recolhido) {
-      width: auto; max-width: calc(100vw - 32px); flex-direction: row; align-items: center; gap: 10px;
-      padding: 10px 12px; text-align: left;
-    }
-    .painel-blocos:not(.movido) { top: auto; bottom: 16px; right: auto; left: 50%; transform: translateX(-50%); }
-    .painel-blocos:not(.recolhido) .blocos-cabeca { flex: none; }
-    .painel-blocos:not(.recolhido) .blocos-titulo { white-space: nowrap; }
-    .painel-blocos:not(.recolhido) #btn-bloco { width: auto; padding: 12px 22px; white-space: nowrap; }
-    .painel-blocos:not(.recolhido) #btn-bloco-ingles, .painel-blocos:not(.recolhido) .blocos-desfazer { white-space: nowrap; }
-    .painel-blocos:not(.recolhido) .blocos-contagem { margin: 0 4px; white-space: nowrap; font-size: .84rem; }
-    /* O balão de ajuda abre acima da barra (ou abaixo, se ela foi levada para o alto) */
-    .painel-blocos .ajuda-blocos, .painel-blocos.a-esquerda .ajuda-blocos { left: 0; right: auto; top: auto; bottom: calc(100% + 10px); }
-    .painel-blocos.no-alto .ajuda-blocos { top: calc(100% + 10px); bottom: auto; }
-    #tela-prova.com-blocos .area-cartela { padding-right: 0; }
-    #tela-prova.com-blocos { padding-bottom: 96px; }
-    #tela-prova.com-blocos-recolhido { padding-bottom: 72px; }
-    .painel-blocos.recolhido:not(.movido) { left: auto; right: 18px; transform: none; }
-  }
 
   /* Desempenho: tempo de cada bloco da prova escolhida */
   .tempos-blocos { margin-top: 18px; }
@@ -2271,7 +2239,7 @@
     font-weight: 300;
     font-size: clamp(1.35rem, 3.1vw, 2.4rem);
     letter-spacing: -.01em;
-    padding: clamp(14px, 2.2vw, 26px) 6px;
+    padding: clamp(10px, 1.7vw, 20px) 6px;
   }
   :root[data-tema^="editorial"] #tela-prova .chip.proximo {
     background-image: none;
@@ -3775,6 +3743,23 @@
     .dia-resumo li b { font-size: .74rem; }
     .dia-resumo.sem-plano { display: none; }
   }
+  /* ---------- Celular deitado (pouca altura): tudo cabe na tela sem rolar ----------
+     (no fim do CSS e com ":is(:root, …)" para valer por cima das regras de cada tema)
+     O topo vira uma fileira só (Pausar · prova · status · gabarito) e os adesivos encolhem com a altura da tela */
+  @media (orientation: landscape) and (max-height: 560px) {
+    :is(:root, :root[data-tema]) #tela-prova { min-height: 100vh; min-height: 100dvh; padding: 8px 16px; gap: 8px; }
+    :is(:root, :root[data-tema]) #tela-prova .topo { width: auto; max-width: none; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px; }
+    :is(:root, :root[data-tema]) #tela-prova #btn-principal { width: auto; min-width: 150px; padding: 9px 22px; font-size: 1rem; }
+    :is(:root, :root[data-tema]) #tela-prova .gabarito { width: auto; flex-direction: row; align-items: center; }
+    :is(:root, :root[data-tema]) #tela-prova .gabarito .btn { width: auto; }
+    :is(:root, :root[data-tema]) #tela-prova .area-cartela { flex: 1; }
+    :is(:root, :root[data-tema]) #tela-prova .rolagem { padding: 4px; }
+    :is(:root, :root[data-tema]) #tela-prova .cartela { gap: 8px; }
+    :is(:root, :root[data-tema]) #tela-prova .chip { padding: clamp(8px, 5.6vh, 24px) 6px; font-size: clamp(.95rem, 5.4vh, 1.7rem); }
+    :is(:root, :root[data-tema]) #tela-prova .rodape { width: auto; max-width: none; margin-top: 0; gap: 12px; }
+    :is(:root, :root[data-tema]) #tela-prova .rodape .btn { flex: none; padding-top: 8px; padding-bottom: 8px; }
+    :is(:root, :root[data-tema]) #tela-prova .logo-pequena { height: 24px; }
+  }
 </style>
 </head>
 <body>
@@ -4034,33 +4019,31 @@
   </section>
 
   <!-- Blocos de 4 questões (sempre ligados): marca o fim de cada bloco.
+       Fica DENTRO da grade dos adesivos (o JS põe no fim da #cartela): 2 adesivos de tamanho deitado, 6 em pé.
        Os tempos não aparecem durante a prova, só depois de registrar o resultado. O (?) explica. -->
   <aside id="painel-blocos" class="painel-blocos" hidden aria-label="Blocos de 4 questões">
-    <!-- Alça (arrastar para mover; toque duplo volta ao lugar) · título · (?) · recolher -->
+    <!-- Em cima do quadro: desfazer · ajuda · recolher -->
     <div class="blocos-cabeca">
-      <span class="alca-blocos" title="Arraste para mover · toque duplo: volta ao lugar" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg></span>
-      <p class="blocos-titulo">Blocos de 4</p>
+      <button id="btn-bloco-desfazer" class="btn-ajuda blocos-desfazer" type="button" aria-label="Desfazer o último bloco" title="Desfazer último">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 5 11l4 4"/><path d="M5 11h9a5 5 0 0 1 0 10h-3"/></svg></button>
       <button id="btn-ajuda-blocos" class="btn-ajuda" type="button" aria-expanded="false" aria-controls="ajuda-blocos"
-              aria-label="Como funcionam os blocos" title="Como funcionam os blocos">?</button>
+              aria-label="Como funcionam os blocos" title="Como funcionam os blocos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 9.2a2.7 2.7 0 1 1 3.9 2.4c-.8.4-1.3 1-1.3 1.8v.6"/><circle cx="12" cy="17.4" r=".6"/></svg></button>
       <button id="btn-blocos-recolher" class="btn-ajuda" type="button" aria-expanded="true"
-              aria-label="Recolher o painel de blocos" title="Recolher">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+              aria-label="Recolher o quadro de blocos" title="Recolher">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 12h9"/></svg></button>
     </div>
-    <!-- Painel recolhido: só este botão pequeno (toque abre; dá para arrastar) -->
-    <button id="btn-blocos-abrir" class="blocos-recolhido" type="button" aria-label="Abrir o painel de blocos"
-            title="Abrir os blocos · arraste para mover">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg>
-      <span>Blocos</span><strong id="blocos-recolhido-conta">0</strong></button>
     <div id="ajuda-blocos" class="ajuda-blocos" hidden>
       <p>Toque em <strong>Bloco concluído</strong> sempre que terminar 4 questões ou a seu critério de escolha, e em <strong>Inglês concluído</strong> ao terminar o Inglês.</p>
       <p>Ele aparece no Histórico depois de você registrar o resultado.</p>
-      <p>Marcou sem querer? Use <strong>Desfazer último</strong></p>
+      <p>Marcou sem querer? Use o <strong>↶</strong> (desfazer último), em cima do quadro.</p>
     </div>
-    <button id="btn-bloco" class="btn btn-bloco" type="button">Bloco concluído</button>
-    <button id="btn-bloco-ingles" class="btn btn-fantasma btn-pequeno" type="button">Inglês concluído</button>
-    <p id="blocos-contagem" class="blocos-contagem" aria-live="polite"></p>
-    <button id="btn-bloco-desfazer" class="btn btn-fantasma btn-pequeno blocos-desfazer" type="button">Desfazer último</button>
+    <!-- O quadro: 2 botões do tamanho de um adesivo (a contagem fica dentro do primeiro) -->
+    <button id="btn-bloco" class="btn btn-bloco" type="button"><span>Bloco concluído</span><span id="blocos-contagem" class="blocos-contagem" aria-live="polite"></span></button>
+    <button id="btn-bloco-ingles" class="btn btn-fantasma btn-bloco-ingles" type="button">Inglês concluído</button>
+    <!-- Quadro recolhido: só este botão pequeno (toque abre) -->
+    <button id="btn-blocos-abrir" class="blocos-recolhido" type="button" aria-label="Abrir o quadro de blocos" title="Abrir os blocos">
+      <span>Blocos</span><strong id="blocos-recolhido-conta">0</strong></button>
   </aside>
 
   <div class="rodape">
@@ -6302,6 +6285,7 @@ function montarCartela() {
     el.cartela.append(chip);
     return chip;
   });
+  el.cartela.append($('painel-blocos')); // o quadro de blocos ocupa o fim da grade (2 adesivos deitado, 6 em pé)
 }
 
 const TEXTOS_FASE = {
@@ -6381,13 +6365,9 @@ function renderBlocos() {
   $('btn-bloco-ingles').textContent = fezIngles ? '✓ Inglês concluído' : 'Inglês concluído';
   $('btn-bloco-desfazer').hidden = !emAndamento || !blocos.length;
   const n = blocos.filter(b => !b.ingles).length;
-  const partes = [];
-  partes.push(n ? `<strong>${n}</strong> ${n === 1 ? 'bloco feito' : 'blocos feitos'}` : 'Nenhum bloco marcado');
-  if (fezIngles) partes.push('Inglês feito');
   $('blocos-recolhido-conta').textContent = String(n);
-  // Uma linha só (o painel agora é horizontal): "3 blocos feitos · Inglês feito"
-  $('blocos-contagem').innerHTML = partes.join(' · ') +
-    (prova.fase === 'finalizado' ? ' · Os tempos aparecem depois de registrar.' : '');
+  // Dentro do botão "Bloco concluído", em letra menor: "3 feitos" (nada antes do primeiro; o Inglês mostra ✓ no próprio botão)
+  $('blocos-contagem').innerHTML = n ? `<strong>${n}</strong> ${n === 1 ? 'feito' : 'feitos'}` : '';
 }
 
 /** Tempo de cada bloco, em segundos, na ordem em que foram feitos */
@@ -10416,43 +10396,15 @@ $('btn-bloco').addEventListener('click', () => marcarBloco(false));
 $('btn-bloco-ingles').addEventListener('click', () => marcarBloco(true));
 $('btn-bloco-desfazer').addEventListener('click', desfazerBloco);
 
-/* ---------- Painel de blocos: arrastar e recolher ----------
-   Arraste pela alça (⠿) ou pelo botão recolhido; toque duplo na alça volta ao lugar padrão.
-   "–" recolhe o painel num botão pequeno ("Blocos N"); tocar nele abre de novo.
-   Posição (em fração da tela) e estado ficam salvos neste aparelho.
-   (funções declaradas, e as chaves dentro delas: renderBlocos pode chamar antes desta parte rodar) */
+/* ---------- Quadro de blocos: recolher ----------
+   O quadro fica fixo dentro da grade dos adesivos (montarCartela o põe no fim da #cartela).
+   "–" recolhe num botão pequeno ("Blocos N"); tocar nele abre de novo. O estado fica salvo neste aparelho.
+   (funções declaradas, e a chave dentro delas: renderBlocos pode chamar antes desta parte rodar) */
 function blocosRecolhidos() { return lerTexto('cronometro-simulado:blocos-recolhido') === '1'; }
-function posicaoBlocos() { return lerJSON('cronometro-simulado:blocos-posicao'); }
-/** A cartela só abre espaço para o painel quando ele está aberto e no lugar padrão */
 function atualizarRecuoBlocos() {
   const painel = $('painel-blocos');
   painel.classList.toggle('recolhido', blocosRecolhidos());
   $('btn-blocos-recolher').setAttribute('aria-expanded', String(!blocosRecolhidos()));
-  el.telaProva.classList.toggle('com-blocos', !painel.hidden && !blocosRecolhidos() && !posicaoBlocos());
-  el.telaProva.classList.toggle('com-blocos-recolhido', !painel.hidden && blocosRecolhidos() && !posicaoBlocos());
-  posicionarBlocos();
-}
-function posicionarBlocos() {
-  const painel = $('painel-blocos');
-  const pos = posicaoBlocos();
-  painel.classList.toggle('movido', !!pos);
-  if (!pos) { painel.style.left = ''; painel.style.top = ''; }
-  else if (!painel.hidden) {
-    const [x, y] = limitarBlocos(pos.x * window.innerWidth, pos.y * window.innerHeight);
-    painel.style.left = `${x}px`;
-    painel.style.top = `${y}px`;
-  }
-  ladoDosBlocos();
-}
-function limitarBlocos(x, y) {
-  const r = $('painel-blocos').getBoundingClientRect();
-  return [Math.min(Math.max(8, x), window.innerWidth - r.width - 8), Math.min(Math.max(8, y), window.innerHeight - r.height - 8)];
-}
-function ladoDosBlocos() {
-  const painel = $('painel-blocos');
-  const r = painel.getBoundingClientRect();
-  painel.classList.toggle('a-esquerda', !!posicaoBlocos() && r.left + r.width / 2 < window.innerWidth / 2);
-  painel.classList.toggle('no-alto', !!posicaoBlocos() && r.top < 220);
 }
 function recolherBlocos(sim) {
   gravar('cronometro-simulado:blocos-recolhido', sim ? '1' : '0');
@@ -10461,54 +10413,34 @@ function recolherBlocos(sim) {
   (sim ? $('btn-blocos-abrir') : $('btn-bloco')).focus({ preventScroll: true });
 }
 $('btn-blocos-recolher').addEventListener('click', () => recolherBlocos(true));
-(() => {
-  const painel = $('painel-blocos');
-  let a = null, soltouEm = 0;
-  painel.addEventListener('pointerdown', e => {
-    const alca = e.target.closest('.alca-blocos, .blocos-recolhido');
-    if (!alca || e.button !== 0 || !e.isPrimary) return;
-    const r = painel.getBoundingClientRect();
-    a = { dx: e.clientX - r.left, dy: e.clientY - r.top, x0: e.clientX, y0: e.clientY, moveu: false, id: e.pointerId, alca };
-    try { alca.setPointerCapture(e.pointerId); } catch (erro) { /* segue */ }
-  });
-  painel.addEventListener('pointermove', e => {
-    if (!a || e.pointerId !== a.id) return;
-    if (!a.moveu && Math.hypot(e.clientX - a.x0, e.clientY - a.y0) < 6) return;
-    if (!a.moveu) { a.moveu = true; painel.classList.add('movido', 'arrastando'); mostrarAjudaBlocos(false); }
-    const [x, y] = limitarBlocos(e.clientX - a.dx, e.clientY - a.dy);
-    painel.style.left = `${x}px`;
-    painel.style.top = `${y}px`;
-    e.preventDefault();
-  });
-  const soltar = () => {
-    if (!a) return;
-    const era = a;
-    a = null;
-    painel.classList.remove('arrastando');
-    if (!era.moveu) return;
-    soltouEm = performance.now(); // o clique que vem junto com o soltar não abre o painel recolhido
-    const r = painel.getBoundingClientRect();
-    gravar('cronometro-simulado:blocos-posicao', { x: r.left / window.innerWidth, y: r.top / window.innerHeight });
-    atualizarRecuoBlocos();
-  };
-  painel.addEventListener('pointerup', soltar);
-  painel.addEventListener('pointercancel', soltar);
-  painel.addEventListener('click', e => {
-    if (e.target.closest('.blocos-recolhido') && performance.now() - soltouEm < 250) { e.stopPropagation(); e.preventDefault(); }
-  }, true);
-  $('btn-blocos-abrir').addEventListener('click', () => recolherBlocos(false));
-  // Toque duplo na alça: volta ao lugar padrão
-  painel.querySelector('.alca-blocos').addEventListener('dblclick', () => {
-    removerSalvo('cronometro-simulado:blocos-posicao');
-    atualizarRecuoBlocos();
-  });
-  window.addEventListener('resize', posicionarBlocos);
-})();
+$('btn-blocos-abrir').addEventListener('click', () => recolherBlocos(false));
+removerSalvo('cronometro-simulado:blocos-posicao'); // posição do antigo painel arrastável (não existe mais)
 /** (?) dos blocos: abre/fecha a explicação; clicar fora ou Esc fecha */
 function mostrarAjudaBlocos(abrir) {
-  $('ajuda-blocos').hidden = !abrir;
+  const balao = $('ajuda-blocos');
+  balao.hidden = !abrir;
   $('btn-ajuda-blocos').setAttribute('aria-expanded', String(abrir));
+  if (abrir) posicionarAjudaBlocos();
 }
+/** O balão fica sempre dentro da tela: à esquerda do quadro; sem espaço, acima (ou abaixo) dele */
+function posicionarAjudaBlocos() {
+  const balao = $('ajuda-blocos');
+  if (balao.hidden) return;
+  const r = $('painel-blocos').getBoundingClientRect();
+  const larg = balao.offsetWidth, alt = balao.offsetHeight, M = 10;
+  let x, y;
+  if (r.left - larg - M >= 8) { x = r.left - larg - M; y = r.top; }
+  else {
+    x = r.left;
+    y = r.top - alt - M >= 8 ? r.top - alt - M : r.bottom + M;
+  }
+  x = Math.min(Math.max(8, x), window.innerWidth - larg - 8);
+  y = Math.min(Math.max(8, y), window.innerHeight - alt - 8);
+  balao.style.left = `${x}px`;
+  balao.style.top = `${y}px`;
+}
+window.addEventListener('resize', posicionarAjudaBlocos);
+window.addEventListener('scroll', () => mostrarAjudaBlocos(false), { passive: true });
 $('btn-ajuda-blocos').addEventListener('click', () => mostrarAjudaBlocos($('ajuda-blocos').hidden));
 document.addEventListener('click', e => {
   if (!$('ajuda-blocos').hidden && !e.target.closest('#painel-blocos')) mostrarAjudaBlocos(false);
