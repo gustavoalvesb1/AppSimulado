@@ -3589,6 +3589,38 @@
     background: var(--bg); color: var(--texto); font: inherit; font-size: .92rem; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums;
   }
   .linha-edital.so-ok { grid-template-columns: 28px minmax(0, 1fr) auto; }
+  /* Provas antigas: quadro com os anos (um clique mostra só aquele ano) */
+  .anos-provas {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px;
+    margin: 0 0 14px; padding: 10px; border: 1px solid var(--borda); border-radius: 16px; background: var(--bg-2);
+  }
+  .anos-provas[hidden] { display: none; }
+  .ano-prova {
+    display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 4px; cursor: pointer;
+    border: 1px solid var(--borda); border-radius: 11px; background: transparent; color: var(--texto);
+    font: inherit; font-size: .9rem; font-weight: 700; font-variant-numeric: tabular-nums;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .ano-prova small { font-size: .7rem; font-weight: 600; color: var(--texto-suave); }
+  .ano-prova:hover { border-color: color-mix(in srgb, var(--chip) 60%, var(--borda)); }
+  .ano-prova.completo { border-color: #1fae57; }
+  .ano-prova.completo small { color: #1fae57; }
+  .ano-prova[aria-pressed="true"] { background: var(--chip); border-color: var(--chip); color: var(--chip-texto); }
+  .ano-prova[aria-pressed="true"] small { color: var(--chip-texto); opacity: .75; }
+  .ano-prova:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+  .anos-provas .pilula-mais {
+    justify-self: center; align-self: center; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; cursor: pointer;
+    border: 1.5px solid color-mix(in srgb, var(--foco) 55%, var(--borda)); border-radius: 50%; background: transparent; color: var(--foco);
+    transition: background .18s ease, border-color .18s ease, transform .18s ease;
+  }
+  .anos-provas .pilula-mais svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+  .anos-provas .pilula-mais:hover { background: color-mix(in srgb, var(--foco) 14%, transparent); border-color: var(--foco); transform: rotate(90deg); }
+  @media (max-width: 640px) {
+    .anos-provas { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 5px; padding: 8px; }
+    .ano-prova { padding: 5px 2px; font-size: .84rem; border-radius: 9px; }
+  }
+  .anos-provas .pilula-mais:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .anos-provas .pilula-mais:hover { transform: none; } }
   .semana-edital::placeholder { color: var(--texto-suave); opacity: .6; }
   .semana-edital:focus { outline: 2px solid var(--foco); outline-offset: 1px; border-color: transparent; }
   @media (max-width: 640px) {
@@ -4391,6 +4423,7 @@
         <button id="btn-baixar-edital" class="btn btn-pequeno" type="button"
           title="Baixa um arquivo .md com as marcações desta matéria, pronto para enviar a uma IA montar a ordem de estudo">Baixar para IA (.md)</button>
       </div>
+      <div id="anos-provas" class="anos-provas" role="group" aria-label="Ano da prova" hidden></div>
       <div id="lista-edital" class="lista-edital"></div>
     </section>
   </div>
@@ -9873,11 +9906,13 @@ function planejarMescla(dados) {
     ? Object.entries(limparEdital(dados.edital).itens)
         .filter(([id, it]) => it.em && (!edital.itens[id] || it.em > (edital.itens[id].em || '')))
     : [];
+  // Anos de provas antigas criados no outro aparelho
+  const anosProvasNovos = dados.edital ? anosExtrasValidos(dados.edital.anos).filter(a => !edital.anos.includes(a)) : [];
 
   const temMudancas = novos.length || maisRecentes.length || tiposNovos.length || tiposAtualizados.length ||
     tiposRemovidos.length || removidos.length || estudosNovos.length ||
     gruposNovos.length || ciclosNovos.length || gruposSegundaNovos.length || diasPlanoNovos.length || materiasPlanoNovas.length ||
-    topicosEditalNovos.length;
+    topicosEditalNovos.length || anosProvasNovos.length;
   const partes = [];
   if (novos.length) partes.push(plural(novos.length, 'resultado novo', 'resultados novos'));
   if (maisRecentes.length) partes.push(plural(maisRecentes.length, 'resultado atualizado', 'resultados atualizados'));
@@ -9935,7 +9970,8 @@ function planejarMescla(dados) {
       salvarPlano();
       if (!$('painel-planejamento').hidden) renderPlano();
     }
-    if (topicosEditalNovos.length) {
+    if (topicosEditalNovos.length || anosProvasNovos.length) {
+      anosProvasNovos.forEach(a => { edital.anos.push(a); garantirAnoProva(a); });
       topicosEditalNovos.forEach(([id, it]) => { edital.itens[id] = it; });
       salvarEdital();
       if (!$('painel-edital').hidden) renderEdital();
@@ -12670,12 +12706,24 @@ const EDITAL = [
 /* Provas antigas: cada ano é uma frente e cada prova um tópico; aqui só existe "OK" (feita).
    Até 2018 a prova era por matéria (Português e Inglês juntos); de 2019 em diante tem 1ª fase separada. */
 const ANO_ULTIMA_PROVA = 2026;
-EDITAL.push({ id: 'provas', nome: 'Provas antigas', soOk: true, frentes: Array.from({ length: ANO_ULTIMA_PROVA - 2007 }, (_, k) => {
+function topicosDoAnoProva(ano) {
+  return ano <= 2018 ? ['Matemática', 'Física', 'Química', 'Port/Inglês'] : ['1ª Fase', 'Matemática', 'Física', 'Química', 'Português'];
+}
+const PROVAS_EDITAL = { id: 'provas', nome: 'Provas antigas', soOk: true, frentes: Array.from({ length: ANO_ULTIMA_PROVA - 2007 }, (_, k) => {
   const ano = 2008 + k;
-  return { nome: String(ano), topicos: ano <= 2018
-    ? ['Matemática', 'Física', 'Química', 'Port/Inglês']
-    : ['1ª Fase', 'Matemática', 'Física', 'Química', 'Português'] };
-}) });
+  return { nome: String(ano), ano, topicos: topicosDoAnoProva(ano) };
+}) };
+EDITAL.push(PROVAS_EDITAL);
+/* Anos criados por você (fora de 2008–ANO_ULTIMA_PROVA): os ids usam o ano (provas-a2027-1), não a posição */
+function anosExtrasValidos(lista) {
+  return Array.isArray(lista)
+    ? [...new Set(lista.map(Number).filter(a => Number.isInteger(a) && a >= 1980 && a <= 2100 && (a < 2008 || a > ANO_ULTIMA_PROVA)))].slice(0, 60)
+    : [];
+}
+function garantirAnoProva(ano) {
+  if (PROVAS_EDITAL.frentes.some(f => f.ano === ano)) return;
+  PROVAS_EDITAL.frentes.push({ nome: String(ano), ano, extra: true, topicos: topicosDoAnoProva(ano) });
+}
 /** Graus que valem numa matéria do Edital (Provas antigas: só OK) */
 function grausDaMateriaEdital(m) { return m && m.soOk ? GRAUS_EDITAL.filter(g => g.id === 'ok') : GRAUS_EDITAL; }
 /** Marcações que já vinham na planilha (✓ e grau OK); valem até você mexer no tópico */
@@ -12688,7 +12736,10 @@ const GRAUS_EDITAL = [
 const CHAVE_EDITAL = chaveDoPerfil(PERFIL_ATIVO, 'edital'); // { itens: { 'mat-1-1': { f, g, s, em } }, materia }
 const IDS_TOPICOS_EDITAL = new Set(EDITAL.flatMap(m =>
   m.frentes.flatMap((fr, fi) => fr.topicos.map((_, ti) => idTopicoEdital(m.id, fi, ti)))));
-function idTopicoEdital(materia, fi, ti) { return `${materia}-${fi + 1}-${ti + 1}`; }
+function idTopicoEdital(materia, fi, ti) {
+  if (materia === 'provas') { const fr = PROVAS_EDITAL.frentes[fi]; if (fr && fr.extra) return `provas-a${fr.ano}-${ti + 1}`; }
+  return `${materia}-${fi + 1}-${ti + 1}`;
+}
 
 /** Confere o que veio do armazenamento ou de um backup; sem nada salvo ainda, começa com as marcações da planilha */
 /** OK e Revisar contam como estudado (o ✓ segue o grau) */
@@ -12699,7 +12750,7 @@ function limparEdital(e) {
   // Sem nada salvo: começa em branco (as marcações da planilha valem só para quem já usava o app; ver abaixo)
   if (fonte) {
     Object.entries(fonte).forEach(([id, it]) => {
-      if (!IDS_TOPICOS_EDITAL.has(id) || !it || typeof it !== 'object') return;
+      if ((!IDS_TOPICOS_EDITAL.has(id) && !/^provas-a\d{4}-\d$/.test(id)) || !it || typeof it !== 'object') return;
       itens[id] = {
         f: it.f === true,
         g: GRAUS_EDITAL.some(x => x.id === it.g) ? it.g : '',
@@ -12714,11 +12765,15 @@ function limparEdital(e) {
     it.f = estudadoPeloGrau(it.g);
   });
   const materia = e && EDITAL.some(m => m.id === e.materia) ? e.materia : EDITAL[0].id;
-  return { itens, materia };
+  const anos = anosExtrasValidos(e && e.anos);
+  // Ano escolhido no quadro de Provas antigas (0 = todos; sem nada salvo, o mais recente)
+  const anoProvas = e && Number.isInteger(e.anoProvas) ? e.anoProvas : null;
+  return { itens, materia, anos, anoProvas };
 }
 
 const editalSalvo = lerJSON(CHAVE_EDITAL);
 const edital = limparEdital(editalSalvo);
+edital.anos.forEach(garantirAnoProva);
 // Quem já usava o app quando o Edital vinha com as marcações da planilha (e nunca mexeu nele) continua vendo
 // as mesmas marcações, agora salvas de vez. Perfil novo (sem resultados nem planejamento) começa em branco.
 if (!editalSalvo && PERFIL_ATIVO !== ID_PERFIL_EXEMPLO && (resultados.length || Object.keys(plano.dias).length)) {
@@ -12794,9 +12849,64 @@ function renderTopoEdital() {
   semGrau.append(criar('b', '', String(sem)));
   graus.append(semGrau);
   $('resumo-edital').replaceChildren(progresso, graus);
+  renderAnosProvas(atual);
   const dica = $('dica-edital');
   if (!dica.dataset.padrao) dica.dataset.padrao = dica.textContent;
   dica.textContent = atual.soOk ? 'Marque OK (ou o ✓) em cada prova que você já fez. Dá para clicar e arrastar para marcar várias.' : dica.dataset.padrao;
+}
+
+/* ----- Provas antigas: quadro de anos ----- */
+function anosDasProvas() { return PROVAS_EDITAL.frentes.map(f => f.ano).sort((a, b) => b - a); }
+/** Ano mostrado (0 = todos); sem escolha salva, o mais recente */
+function anoProvasEscolhido() {
+  const anos = anosDasProvas();
+  if (edital.anoProvas === 0) return 0;
+  return anos.includes(edital.anoProvas) ? edital.anoProvas : anos[0];
+}
+function escolherAnoProvas(ano) {
+  edital.anoProvas = ano;
+  salvarEdital();
+  renderEdital();
+  const b = $('anos-provas').querySelector(`[data-ano="${ano}"]`);
+  if (b) b.focus();
+}
+function renderAnosProvas(atual) {
+  const caixa = $('anos-provas');
+  caixa.hidden = !atual.soOk;
+  if (!atual.soOk) { caixa.replaceChildren(); return; }
+  const escolhido = anoProvasEscolhido();
+  const botao = (ano, rotulo, conta, completo) => {
+    const b = criar('button', `ano-prova${completo ? ' completo' : ''}`);
+    b.type = 'button';
+    b.dataset.ano = String(ano);
+    b.setAttribute('aria-pressed', String(ano === escolhido));
+    b.append(criar('span', '', rotulo), criar('small', '', conta));
+    b.addEventListener('click', () => escolherAnoProvas(ano));
+    return b;
+  };
+  const cTodos = contarEdital(idsDaMateriaEdital(atual));
+  const botoes = [botao(0, 'Todos', `${cTodos.feitos}/${cTodos.total}`, cTodos.total && cTodos.feitos === cTodos.total)];
+  anosDasProvas().forEach(ano => {
+    const fi = atual.frentes.findIndex(f => f.ano === ano);
+    const c = contarEdital(atual.frentes[fi].topicos.map((_, ti) => idTopicoEdital(atual.id, fi, ti)));
+    botoes.push(botao(ano, String(ano), `${c.feitos}/${c.total}`, c.feitos === c.total));
+  });
+  botoes.push(botaoMaisGrupo('Criar o ano de uma prova', criarAnoProva));
+  caixa.replaceChildren(...botoes);
+}
+async function criarAnoProva() {
+  const anos = anosDasProvas();
+  const valor = await pedirTexto('Ano da prova (ex.: 2027):', '', 'Criar', v => {
+    const a = Number(String(v).trim());
+    if (!/^\d{4}$/.test(String(v).trim()) || a < 1980 || a > 2100) return 'Digite um ano com 4 dígitos (de 1980 a 2100).';
+    if (anos.includes(a)) return `O ano ${a} já existe.`;
+    return '';
+  });
+  if (valor === false) return;
+  const ano = Number(String(valor).trim());
+  edital.anos.push(ano);
+  garantirAnoProva(ano);
+  escolherAnoProvas(ano);
 }
 
 function linhaEdital(id, nome, materia) {
@@ -12856,8 +12966,18 @@ function renderEdital() {
     caixa.append(cab, painel);
     return caixa;
   });
-  // Provas antigas: o ano mais recente em cima (os ids seguem a ordem salva, só a tela inverte)
-  $('lista-edital').replaceChildren(...(atual.soOk ? caixas.reverse() : caixas));
+  // Provas antigas: o ano mais recente em cima, ou só o ano escolhido no quadro (os ids não dependem da ordem na tela)
+  if (atual.soOk) {
+    const ano = anoProvasEscolhido();
+    const visiveis = caixas
+      .map((cx, fi) => ({ cx, ano: atual.frentes[fi].ano }))
+      .filter(x => !ano || x.ano === ano)
+      .sort((a, b) => b.ano - a.ano)
+      .map(x => x.cx);
+    $('lista-edital').replaceChildren(...visiveis);
+  } else {
+    $('lista-edital').replaceChildren(...caixas);
+  }
 }
 
 /** Depois de marcar algo: só os números mudam (as linhas ficam, para não perder o foco) */
@@ -12886,7 +13006,7 @@ function markdownDoEdital(m) {
     l.push('Sou estudante e estou me preparando para o vestibular. Abaixo estão as provas antigas, por ano, marcando quais já fiz. ' +
       'Sugira uma **ordem para fazer as que faltam** (por exemplo, das mais recentes para as mais antigas, alternando matérias) e um ritmo semanal.', '');
     l.push(`- Provas feitas: ${c.feitos} de ${c.total}`, '');
-    m.frentes.map((fr, fi) => [fr, fi]).reverse().forEach(([fr, fi]) => {
+    m.frentes.map((fr, fi) => [fr, fi]).sort((a, b) => b[0].ano - a[0].ano).forEach(([fr, fi]) => {
       const ids = fr.topicos.map((_, ti) => idTopicoEdital(m.id, fi, ti));
       l.push(`## ${fr.nome}`, '');
       fr.topicos.forEach((nome, ti) => l.push(`- [${itemEdital(ids[ti]).f ? 'x' : ' '}] ${nome}`));
