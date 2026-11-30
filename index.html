@@ -3588,6 +3588,7 @@
     width: 100%; min-width: 0; height: 34px; padding: 0 4px; border: 1px solid var(--hoje-linha); border-radius: 9px;
     background: var(--bg); color: var(--texto); font: inherit; font-size: .92rem; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums;
   }
+  .linha-edital.so-ok { grid-template-columns: 28px minmax(0, 1fr) auto; }
   .semana-edital::placeholder { color: var(--texto-suave); opacity: .6; }
   .semana-edital:focus { outline: 2px solid var(--foco); outline-offset: 1px; border-color: transparent; }
   @media (max-width: 640px) {
@@ -3602,9 +3603,14 @@
     .graus-edital { grid-area: graus; }
     .semana-edital { grid-area: semana; }
     .grau-edital { min-width: 0; padding: 6px 8px; }
+    /* Provas antigas: só o OK, na mesma linha do nome */
+    .linha-edital.so-ok { grid-template-columns: 26px minmax(0, 1fr) auto; grid-template-areas: "check nome graus"; }
+    .linha-edital.so-ok .graus-edital { grid-template-columns: 1fr; }
+    .linha-edital.so-ok .grau-edital { min-width: 56px; }
   }
   @media (prefers-reduced-motion: reduce) { .check-edital, .check-edital svg, .grau-edital { transition: none; } }
   /* Arrastando para marcar vários: sem selecionar texto; caixas de semana selecionadas em destaque */
+  .acoes-edital { display: flex; justify-content: flex-end; margin: 4px 0 10px; }
   body.arrastando-edital, body.arrastando-edital * { user-select: none; -webkit-user-select: none; cursor: grabbing; }
   .linha-edital.semana-marcada { background: color-mix(in srgb, var(--foco) 9%, transparent); }
   .linha-edital.semana-marcada .semana-edital { border-color: var(--foco); box-shadow: 0 0 0 1px var(--foco); }
@@ -4379,8 +4385,12 @@
         <!-- Matérias: todas à mostra, um clique troca -->
         <div id="materias-edital" class="segmento grupos-desempenho" role="tablist" aria-label="Matéria"></div>
       </div>
-      <p class="dica">Escolha o grau de revisão (OK e Revisar já marcam o ✓ de estudado) e escreva a semana (ex.: 01, 12).</p>
+      <p id="dica-edital" class="dica">Escolha o grau de revisão (OK e Revisar já marcam o ✓ de estudado) e escreva a semana (ex.: 01, 12).</p>
       <div id="resumo-edital" class="resumo-edital"></div>
+      <div class="acoes-edital">
+        <button id="btn-baixar-edital" class="btn btn-pequeno" type="button"
+          title="Baixa um arquivo .md com as marcações desta matéria, pronto para enviar a uma IA montar a ordem de estudo">Baixar para IA (.md)</button>
+      </div>
       <div id="lista-edital" class="lista-edital"></div>
     </section>
   </div>
@@ -10197,6 +10207,7 @@ function montarPerfilExemplo() {
   // Edital: em cada matéria, os primeiros tópicos já vistos (OK), depois alguns para Revisar e outros para Estudar
   const itens = {};
   EDITAL.forEach(m => {
+    if (m.soOk) return; // Provas antigas começam sem marcação
     const ids = m.frentes.flatMap((fr, fi) => fr.topicos.map((_, ti) => idTopicoEdital(m.id, fi, ti)));
     ids.forEach((id, k) => {
       const p = k / ids.length;
@@ -12656,6 +12667,17 @@ const EDITAL = [
     ] },
   ] },
 ];
+/* Provas antigas: cada ano é uma frente e cada prova um tópico; aqui só existe "OK" (feita).
+   Até 2018 a prova era por matéria (Português e Inglês juntos); de 2019 em diante tem 1ª fase separada. */
+const ANO_ULTIMA_PROVA = 2026;
+EDITAL.push({ id: 'provas', nome: 'Provas antigas', soOk: true, frentes: Array.from({ length: ANO_ULTIMA_PROVA - 2007 }, (_, k) => {
+  const ano = 2008 + k;
+  return { nome: String(ano), topicos: ano <= 2018
+    ? ['Matemática', 'Física', 'Química', 'Port/Inglês']
+    : ['1ª Fase', 'Matemática', 'Física', 'Química', 'Português'] };
+}) });
+/** Graus que valem numa matéria do Edital (Provas antigas: só OK) */
+function grausDaMateriaEdital(m) { return m && m.soOk ? GRAUS_EDITAL.filter(g => g.id === 'ok') : GRAUS_EDITAL; }
 /** Marcações que já vinham na planilha (✓ e grau OK); valem até você mexer no tópico */
 const EDITAL_INICIAL = {"mat-3-17": {"feito": true}, "qui-2-3": {"grau": "ok"}, "qui-2-4": {"grau": "ok"}, "qui-2-6": {"grau": "ok"}, "qui-2-9": {"grau": "ok"}, "qui-2-10": {"grau": "ok"}, "qui-3-10": {"grau": "ok"}, "qui-3-11": {"grau": "ok"}, "qui-3-12": {"grau": "ok"}, "qui-3-13": {"grau": "ok"}, "qui-3-14": {"grau": "ok"}, "qui-3-15": {"grau": "ok"}, "qui-3-18": {"grau": "ok"}};
 const GRAUS_EDITAL = [
@@ -12757,26 +12779,30 @@ function renderTopoEdital() {
   barra.append(cheio);
   progresso.append(
     criar('strong', '', String(c.feitos)),
-    criar('span', 'texto-progresso', `de ${c.total} tópicos estudados`),
+    criar('span', 'texto-progresso', atual.soOk ? `de ${c.total} provas feitas` : `de ${c.total} tópicos estudados`),
     barra,
     criar('span', 'pct-edital', `${pct}%`)
   );
   const graus = criar('div', 'contas-graus');
-  GRAUS_EDITAL.forEach(g => {
+  grausDaMateriaEdital(atual).forEach(g => {
     const p = criar('span', `conta-grau grau-${g.id}`, g.nome);
     p.append(criar('b', '', String(c[g.id])));
     graus.append(p);
   });
   const sem = c.total - c.revisar - c.ok - c.estudar;
-  const semGrau = criar('span', 'conta-grau sem-grau', 'Sem grau');
+  const semGrau = criar('span', 'conta-grau sem-grau', atual.soOk ? 'Pendentes' : 'Sem grau');
   semGrau.append(criar('b', '', String(sem)));
   graus.append(semGrau);
   $('resumo-edital').replaceChildren(progresso, graus);
+  const dica = $('dica-edital');
+  if (!dica.dataset.padrao) dica.dataset.padrao = dica.textContent;
+  dica.textContent = atual.soOk ? 'Marque OK (ou o ✓) em cada prova que você já fez. Dá para clicar e arrastar para marcar várias.' : dica.dataset.padrao;
 }
 
-function linhaEdital(id, nome) {
+function linhaEdital(id, nome, materia) {
   const it = itemEdital(id);
-  const linha = criar('div', `linha-edital${it.f ? ' feito' : ''}`);
+  const soOk = !!(materia && materia.soOk);
+  const linha = criar('div', `linha-edital${it.f ? ' feito' : ''}${soOk ? ' so-ok' : ''}`);
   linha.dataset.id = id;
   const check = criar('button', 'check-edital');
   check.type = 'button';
@@ -12787,7 +12813,7 @@ function linhaEdital(id, nome) {
   const graus = criar('div', 'graus-edital');
   graus.setAttribute('role', 'group');
   graus.setAttribute('aria-label', `Grau de revisão: ${nome}`);
-  GRAUS_EDITAL.forEach(g => {
+  grausDaMateriaEdital(materia).forEach(g => {
     const b = criar('button', `grau-edital grau-${g.id}`, g.nome);
     b.type = 'button';
     b.dataset.grau = g.id;
@@ -12802,14 +12828,15 @@ function linhaEdital(id, nome) {
   semana.placeholder = '–';
   semana.value = it.s;
   semana.setAttribute('aria-label', `Nº da semana: ${nome}`);
-  linha.append(check, criar('span', 'nome-topico', nome), graus, semana);
+  linha.append(check, criar('span', 'nome-topico', nome), graus);
+  if (!soOk) linha.append(semana); // Provas antigas: sem semana
   return linha;
 }
 
 function renderEdital() {
   const atual = materiaAtualEdital();
   renderTopoEdital();
-  $('lista-edital').replaceChildren(...atual.frentes.map((fr, fi) => {
+  const caixas = atual.frentes.map((fr, fi) => {
     const ids = fr.topicos.map((_, ti) => idTopicoEdital(atual.id, fi, ti));
     const caixa = criar('section', 'frente-edital');
     caixa.dataset.frente = String(fi);
@@ -12819,11 +12846,18 @@ function renderEdital() {
     const painel = criar('div', 'painel-frente');
     const colunas = criar('div', 'linha-edital cabeca-colunas');
     colunas.setAttribute('aria-hidden', 'true');
-    colunas.append(criar('span', '', '✓'), criar('span', '', 'Tópico'), criar('span', '', 'Grau de revisão'), criar('span', '', 'Semana'));
-    painel.append(colunas, ...fr.topicos.map((nome, ti) => linhaEdital(ids[ti], nome)));
+    if (atual.soOk) {
+      colunas.classList.add('so-ok');
+      colunas.append(criar('span', '', '✓'), criar('span', '', 'Prova'), criar('span', '', 'Feita'));
+    } else {
+      colunas.append(criar('span', '', '✓'), criar('span', '', 'Tópico'), criar('span', '', 'Grau de revisão'), criar('span', '', 'Semana'));
+    }
+    painel.append(colunas, ...fr.topicos.map((nome, ti) => linhaEdital(ids[ti], nome, atual)));
     caixa.append(cab, painel);
     return caixa;
-  }));
+  });
+  // Provas antigas: o ano mais recente em cima (os ids seguem a ordem salva, só a tela inverte)
+  $('lista-edital').replaceChildren(...(atual.soOk ? caixas.reverse() : caixas));
 }
 
 /** Depois de marcar algo: só os números mudam (as linhas ficam, para não perder o foco) */
@@ -12838,6 +12872,71 @@ function atualizarContasEdital() {
     caixa.querySelector('.conta-frente').textContent = `${c.feitos}/${c.total}`;
   });
 }
+
+/* ----- Baixar a matéria aberta em Markdown (para mandar a uma IA planejar a ordem de estudo) ----- */
+function markdownDoEdital(m) {
+  const hoje = new Date().toLocaleDateString('pt-BR');
+  const c = contarEdital(idsDaMateriaEdital(m));
+  const semGrau = c.total - c.revisar - c.ok - c.estudar;
+  const nomeGrau = g => (GRAUS_EDITAL.find(x => x.id === g) || {}).nome || 'Sem grau';
+  const l = [];
+  if (m.soOk) {
+    l.push(`# Provas antigas: quais já fiz (${hoje})`, '');
+    l.push('## Pedido', '');
+    l.push('Sou estudante e estou me preparando para o vestibular. Abaixo estão as provas antigas, por ano, marcando quais já fiz. ' +
+      'Sugira uma **ordem para fazer as que faltam** (por exemplo, das mais recentes para as mais antigas, alternando matérias) e um ritmo semanal.', '');
+    l.push(`- Provas feitas: ${c.feitos} de ${c.total}`, '');
+    m.frentes.map((fr, fi) => [fr, fi]).reverse().forEach(([fr, fi]) => {
+      const ids = fr.topicos.map((_, ti) => idTopicoEdital(m.id, fi, ti));
+      l.push(`## ${fr.nome}`, '');
+      fr.topicos.forEach((nome, ti) => l.push(`- [${itemEdital(ids[ti]).f ? 'x' : ' '}] ${nome}`));
+      l.push('');
+    });
+    return l.join('\n');
+  }
+  l.push(`# Edital de ${m.nome}: minhas marcações (${hoje})`, '');
+  l.push('## Pedido', '');
+  l.push(`Sou estudante e estou me preparando para o vestibular. Abaixo estão todos os tópicos de ${m.nome} do edital, ` +
+    'com o que já estudei e o quanto domino cada um. Monte uma **ordem de estudo** para mim:', '');
+  l.push('1. Priorize os tópicos marcados como **Estudar** e os **Sem grau** (não estudados), depois os de **Revisar**; os **OK** só entram como revisão rápida no fim.');
+  l.push('2. Respeite os pré-requisitos: um tópico que depende de outro vem depois dele, mesmo que a prioridade seja maior.');
+  l.push('3. Agrupe tópicos parecidos para estudar juntos e sugira em quantas semanas fazer tudo, com uma lista por semana.');
+  l.push('4. Se a coluna "Semana" já tiver um número, é quando eu planejei (ou estudei) aquele tópico: leve isso em conta.', '');
+  l.push('## Legenda', '');
+  l.push('- **OK**: estudado e dominado.');
+  l.push('- **Revisar**: estudado, mas preciso revisar.');
+  l.push('- **Estudar**: ainda preciso estudar (ou estudei e não aprendi).');
+  l.push('- **Sem grau**: ainda não marquei (em geral, não estudado).', '');
+  l.push('## Resumo', '');
+  l.push(`- Tópicos: ${c.total} · estudados: ${c.feitos} (${c.total ? Math.round(c.feitos / c.total * 100) : 0}%)`);
+  l.push(`- OK: ${c.ok} · Revisar: ${c.revisar} · Estudar: ${c.estudar} · Sem grau: ${semGrau}`, '');
+  l.push('## Tópicos por frente', '');
+  m.frentes.forEach((fr, fi) => {
+    const ids = fr.topicos.map((_, ti) => idTopicoEdital(m.id, fi, ti));
+    const cf = contarEdital(ids);
+    l.push(`### ${fr.nome} (${cf.feitos}/${cf.total} estudados)`, '');
+    l.push('| Tópico | Grau | Semana |', '|---|---|---|');
+    fr.topicos.forEach((nome, ti) => {
+      const it = itemEdital(ids[ti]);
+      l.push(`| ${String(nome).replace(/\|/g, '/')} | ${nomeGrau(it.g)} | ${it.s || '–'} |`);
+    });
+    l.push('');
+  });
+  return l.join('\n');
+}
+$('btn-baixar-edital').addEventListener('click', () => {
+  const m = materiaAtualEdital();
+  const blob = new Blob([markdownDoEdital(m)], { type: 'text/markdown;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  const nomeArq = m.nome.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+  link.download = `edital-${nomeArq}-${new Date().toISOString().slice(0, 10)}.md`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+});
 
 /* ----- Ações ----- */
 $('materias-edital').addEventListener('click', e => {
