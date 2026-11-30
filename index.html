@@ -9,6 +9,8 @@
 <title>Cronômetro de Simulado</title>
 <!-- PWA: instalar como app e abrir sem internet -->
 <link rel="manifest" href="manifest.webmanifest">
+<!-- Já entrou com o Google neste aparelho? Então abre direto (também sem internet), sem piscar a tela de login -->
+<script>try { if (localStorage.getItem('cronometro-simulado:conta-uid')) document.documentElement.dataset.logado = '1'; } catch (e) {}</script>
 <meta name="theme-color" content="#0a0a0a">
 <link rel="icon" type="image/png" sizes="32x32" href="icones/icone-32.png">
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
@@ -3589,6 +3591,42 @@
     background: var(--bg); color: var(--texto); font: inherit; font-size: .92rem; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums;
   }
   .linha-edital.so-ok { grid-template-columns: 28px minmax(0, 1fr) auto; }
+  /* Tela de login obrigatório */
+  .portao {
+    position: fixed; inset: 0; z-index: 100000; display: grid; place-items: center; padding: 24px 16px; overflow-y: auto;
+    background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--chip) 10%, var(--bg)), var(--bg) 60%); color: var(--texto);
+  }
+  :root[data-logado] .portao { display: none; }
+  .portao-caixa {
+    width: min(400px, 100%); padding: 32px 24px 24px; text-align: center; border: 1px solid var(--borda); border-radius: 24px;
+    background: var(--bg-2); box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .6);
+  }
+  .portao-icone { width: 72px; height: 72px; border-radius: 18px; }
+  .portao h1 { margin: 14px 0 8px; font-size: 1.35rem; }
+  .portao-texto { margin: 0 0 22px; color: var(--texto-suave); line-height: 1.5; font-size: .95rem; }
+  .portao-botao {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; padding: 10px 18px;
+    border: 1px solid #dadce0; border-radius: 999px; background: #fff; color: #1f1f1f; font: inherit; font-weight: 600; cursor: pointer;
+    transition: transform .15s, box-shadow .15s, opacity .15s;
+  }
+  .portao-botao svg { width: 20px; height: 20px; }
+  .portao-botao:hover:not(:disabled) { box-shadow: 0 4px 14px -4px rgba(0, 0, 0, .5); }
+  .portao-botao:active:not(:disabled) { transform: scale(.98); }
+  .portao-botao:disabled { opacity: .55; cursor: default; }
+  .portao-botao:focus-visible { outline: 2px solid var(--foco); outline-offset: 3px; }
+  .portao-status { min-height: 1.3em; margin: 14px 0 0; color: var(--texto-suave); font-size: .85rem; }
+  .portao-status.erro { color: var(--erro); }
+  .portao-usuario { display: grid; gap: 10px; text-align: left; }
+  .portao-usuario[hidden] { display: none; }
+  .portao-usuario label { font-weight: 650; font-size: .95rem; }
+  .portao-campo {
+    display: flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 14px; border: 1px solid var(--borda); border-radius: 14px; background: var(--bg);
+  }
+  .portao-campo:focus-within { border-color: var(--foco); box-shadow: 0 0 0 1px var(--foco); }
+  .portao-campo span { color: var(--texto-suave); font-weight: 700; }
+  .portao-campo input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--texto); font: inherit; font-size: 1rem; }
+  .portao-regra { margin: 0; color: var(--texto-suave); font-size: .78rem; line-height: 1.4; }
+  .portao-botao.portao-botao-chip { border-color: var(--chip); background: var(--chip); color: var(--chip-texto); margin-top: 4px; }
   /* Provas antigas: quadro com os anos (um clique mostra só aquele ano) */
   .anos-provas {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px;
@@ -3806,6 +3844,31 @@
 </style>
 </head>
 <body>
+
+<!-- Login obrigatório: cobre o app até entrar com o Google (quem já entrou neste aparelho não vê) -->
+<div id="portao-login" class="portao" role="dialog" aria-modal="true" aria-labelledby="portao-titulo">
+  <div class="portao-caixa">
+    <img class="portao-icone" src="icones/icone-192.png" alt="" width="72" height="72">
+    <h1 id="portao-titulo">Cronômetro de Simulado</h1>
+    <p id="portao-texto" class="portao-texto">Entre com sua conta Google para usar o app. Seus dados ficam salvos na nuvem e aparecem em todos os seus aparelhos.</p>
+    <!-- Depois do Google: cada conta escolhe um nome de usuário único -->
+    <form id="portao-usuario" class="portao-usuario" hidden novalidate>
+      <label for="portao-campo-usuario">Escolha seu nome de usuário</label>
+      <div class="portao-campo">
+        <span aria-hidden="true">@</span>
+        <input id="portao-campo-usuario" type="text" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false"
+          inputmode="text" placeholder="seunome" aria-describedby="portao-regra-usuario">
+      </div>
+      <p id="portao-regra-usuario" class="portao-regra">3 a 20 caracteres: letras minúsculas, números, ponto ou _. Ninguém mais pode usar o mesmo.</p>
+      <button id="portao-salvar-usuario" class="portao-botao portao-botao-chip" type="submit">Continuar</button>
+    </form>
+    <button id="portao-entrar" class="portao-botao" type="button" disabled>
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+      <span>Entrar com Google</span>
+    </button>
+    <p id="portao-status" class="portao-status" role="status" aria-live="polite">Verificando…</p>
+  </div>
+</div>
 
 <!-- ============================================================
      TELA 1 — CONFIGURAÇÃO
@@ -4711,6 +4774,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.5-2.7c-1 .7-2.3 1.1-3.8 1.1-2.9 0-5.4-2-6.3-4.6H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.7 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.1a11 11 0 0 0 0 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.1-3.1A11 11 0 0 0 2.1 7.1l3.6 2.8C6.6 7.4 9.1 5.4 12 5.4z"/></svg>
           Entrar com Google</button>
         <button id="btn-sync-agora" class="btn btn-fantasma btn-pequeno" type="button" hidden>Sincronizar agora</button>
+        <button id="btn-mudar-usuario" class="btn btn-fantasma btn-pequeno" type="button" hidden>Mudar nome de usuário</button>
         <button id="btn-conta-sair" class="btn btn-fantasma btn-pequeno" type="button" hidden>Sair</button>
       </div>
       <p id="sync-estado" class="sync-estado item-meta" role="status" hidden></p>
@@ -4735,10 +4799,11 @@
             como administrador do projeto no Firebase, tecnicamente consegue ver o banco, mas não usa os dados para nada além de manter o app funcionando.</p>
           <p><strong>Vagas:</strong> a sincronização tem um número limitado de contas. Se acabarem, o app continua funcionando normalmente, só sem nuvem.</p>
           <p><strong>Apagar:</strong> "Excluir minha conta" (abaixo) apaga a sua conta e tudo o que está na nuvem, na hora.
-            "Sair e apagar deste aparelho" (em Conta) limpa este aparelho.</p>
+            "Sair e apagar os dados deste aparelho" (abaixo) limpa só este aparelho; a nuvem continua igual.</p>
           <p id="contato-privacidade" hidden></p>
         </div>
         <div class="linha">
+          <button id="btn-apagar-aparelho" class="btn btn-fantasma btn-pequeno btn-perigo" type="button" hidden>Sair e apagar os dados deste aparelho</button>
           <button id="btn-excluir-conta" class="btn btn-fantasma btn-pequeno btn-perigo" type="button" hidden>Excluir minha conta e meus dados da nuvem</button>
         </div>
         <p id="msg-excluir-conta" class="msg" role="status"></p>
@@ -13580,10 +13645,12 @@ function renderConta() {
   const u = Conta.usuario;
   $('btn-conta-entrar').hidden = !!u;
   $('btn-conta-sair').hidden = !u;
+  $('btn-mudar-usuario').hidden = !u;
   const avatar = $('conta-avatar');
   if (u) {
-    $('conta-nome').textContent = u.nome || u.email;
-    $('conta-detalhe').textContent = u.nome ? u.email : 'Conectado';
+    const apelido = typeof NomeUsuario !== 'undefined' ? NomeUsuario.local(u.uid) : '';
+    $('conta-nome').textContent = apelido ? `@${apelido}` : (u.nome || u.email);
+    $('conta-detalhe').textContent = apelido ? [u.nome, u.email].filter(Boolean).join(' · ') : (u.nome ? u.email : 'Conectado');
     if (u.foto) {
       const img = document.createElement('img');
       img.src = u.foto; img.alt = ''; img.referrerPolicy = 'no-referrer';
@@ -13607,32 +13674,240 @@ $('btn-conta-entrar').addEventListener('click', async () => {
   catch (e) { $('msg-conta').textContent = textoErroConta(e); }
   finally { botao.disabled = false; }
 });
-// Sair: pode também apagar os dados deste aparelho (computador emprestado ou compartilhado)
+// Sair: os dados continuam neste aparelho. Apagar o aparelho fica só em Privacidade (botão próprio, com confirmação)
 $('btn-conta-sair').addEventListener('click', async () => {
   $('msg-conta').textContent = '';
-  const sincronizado = typeof Sync !== 'undefined' && Sync.estado.tipo === 'ok';
-  const apagar = await abrirDialogo({
-    texto: 'Sair da conta. Os seus dados continuam neste aparelho, a menos que você escolha apagar ' +
-      '(bom para computador emprestado ou compartilhado). ' +
-      (sincronizado ? 'Tudo já está salvo na nuvem.' : 'Atenção: a última sincronização não terminou — se apagar, o que não subiu se perde.'),
-    rotuloConfirmar: 'Sair e apagar deste aparelho',
-    rotuloCancelar: 'Sair e manter',
-    aoFechar: null
+  const sair = await abrirDialogo({
+    texto: 'Sair da conta? Os seus dados continuam neste aparelho e na nuvem. Para entrar de novo, use "Entrar com Google".',
+    rotuloConfirmar: 'Sair e manter os dados',
+    rotuloCancelar: 'Cancelar',
+    aoFechar: false
   });
-  if (apagar === null) return;
-  if (apagar && !sincronizado &&
-      !(await confirmar('Apagar os dados deste aparelho mesmo sem ter sincronizado? Isso não pode ser desfeito.', 'Apagar'))) return;
+  if (!sair) return;
   try { await Conta.sair(); }
-  catch (e) { $('msg-conta').textContent = textoErroConta(e); return; }
-  if (apagar) {
-    Armazenamento.chaves().forEach(chave => removerSalvo(chave));
-    try { sessionStorage.clear(); } catch (e) { /* segue */ }
-    location.reload();
-  }
+  catch (e) { $('msg-conta').textContent = textoErroConta(e); }
+});
+$('btn-apagar-aparelho').addEventListener('click', async () => {
+  const sincronizado = typeof Sync !== 'undefined' && Sync.estado.tipo === 'ok';
+  const ok = await confirmar('Sair da conta e APAGAR todos os dados do app deste aparelho? ' +
+    (sincronizado ? 'A cópia na nuvem continua e volta quando você entrar de novo.'
+      : 'Atenção: a última sincronização não terminou — o que não subiu para a nuvem se perde.') +
+    ' Isso não pode ser desfeito.', 'Apagar deste aparelho');
+  if (!ok) return;
+  try { await Conta.sair(); }
+  catch (e) { $('msg-excluir-conta').textContent = textoErroConta(e); return; }
+  Armazenamento.chaves().forEach(chave => removerSalvo(chave));
+  try { sessionStorage.clear(); } catch (e) { /* segue */ }
+  location.reload();
 });
 // Carrega o login em segundo plano, depois que o app já abriu (sem internet: fica para depois)
 window.addEventListener('load', () => { setTimeout(() => { Conta.carregar().catch(() => {}); }, 1500); });
 window.addEventListener('online', () => { if (!Conta.sdk) Conta.carregar().catch(() => {}); });
+
+/* ----- Login obrigatório -----
+   Sem login, a tela "Entrar com Google" cobre o app. Quem já entrou neste aparelho
+   (cronometro-simulado:conta-uid) abre direto, inclusive sem internet. Saiu da conta → volta a tela. */
+const CHAVE_CONTA_UID = 'cronometro-simulado:conta-uid';
+
+/* ----- Nome de usuário único (@nome) -----
+   Firestore: nomes/{nome} = { uid } (garante que é único) e contas/{uid} = { nome }.
+   As regras (firestore.rules) só deixam criar o nome livre e apontando para a própria conta. */
+const NomeUsuario = (() => {
+  const REGRA = /^[a-z0-9_.]{3,20}$/;
+  const chaveLocal = uid => `cronometro-simulado:nome-usuario:${uid}`;
+  function normalizar(v) { return String(v || '').trim().replace(/^@/, '').toLowerCase(); }
+  function validar(v) {
+    const n = normalizar(v);
+    if (!REGRA.test(n)) return 'Use de 3 a 20 caracteres: letras minúsculas, números, ponto ou _.';
+    if (/^[._]|[._]$|\.\./.test(n)) return 'Não comece nem termine com ponto ou _, e não use dois pontos seguidos.';
+    return '';
+  }
+  function local(uid) { return (uid && lerTexto(chaveLocal(uid))) || ''; }
+  async function firestore() {
+    const { app } = await Conta.carregar();
+    const mod = await import(`https://www.gstatic.com/firebasejs/${VERSAO_FIREBASE}/firebase-firestore.js`);
+    return { mod, db: mod.getFirestore(app) };
+  }
+  /** Nome salvo na nuvem ('' = ainda não escolheu). Guarda uma cópia neste aparelho */
+  async function buscar(uid) {
+    const { mod, db } = await firestore();
+    const c = await mod.getDoc(mod.doc(db, 'contas', uid));
+    const nome = c.exists() && typeof c.data().nome === 'string' ? c.data().nome : '';
+    if (nome) gravar(chaveLocal(uid), nome); else removerSalvo(chaveLocal(uid));
+    return nome;
+  }
+  /** Reserva o nome (erro com code 'em-uso' se outra pessoa já tem) e solta o antigo */
+  async function salvar(uid, valor) {
+    const nome = normalizar(valor);
+    const erro = validar(nome);
+    if (erro) throw Object.assign(new Error(erro), { code: 'invalido' });
+    const { mod, db } = await firestore();
+    const refNome = mod.doc(db, 'nomes', nome);
+    const refConta = mod.doc(db, 'contas', uid);
+    await mod.runTransaction(db, async t => {
+      const n = await t.get(refNome);
+      if (n.exists() && n.data().uid !== uid) throw Object.assign(new Error('em-uso'), { code: 'em-uso' });
+      const c = await t.get(refConta);
+      const antigo = c.exists() ? c.data().nome : '';
+      if (antigo === nome && n.exists()) return;
+      if (!n.exists()) t.set(refNome, { uid });
+      t.set(refConta, { nome });
+      if (antigo && antigo !== nome) t.delete(mod.doc(db, 'nomes', antigo));
+    });
+    gravar(chaveLocal(uid), nome);
+    return nome;
+  }
+  /** Solta o nome (ao excluir a conta) */
+  async function liberar(uid) {
+    const { mod, db } = await firestore();
+    const c = await mod.getDoc(mod.doc(db, 'contas', uid));
+    const lote = mod.writeBatch(db);
+    lote.delete(mod.doc(db, 'contas', uid));
+    if (c.exists() && c.data().nome) lote.delete(mod.doc(db, 'nomes', c.data().nome));
+    await lote.commit();
+    removerSalvo(chaveLocal(uid));
+  }
+  function textoErro(e) {
+    const codigo = (e && e.code) || '';
+    if (codigo === 'invalido') return e.message;
+    if (codigo === 'em-uso') return 'Esse nome já está em uso. Escolha outro.';
+    if (codigo === 'unavailable' || !navigator.onLine) return 'Sem conexão. Tente de novo quando estiver online.';
+    if (codigo === 'permission-denied') return 'O servidor recusou (as regras do Firebase precisam ser atualizadas).';
+    return `Não foi possível salvar o nome${codigo ? ` (${codigo})` : ''}.`;
+  }
+  /** Sugestão a partir do e-mail ou do nome do Google */
+  function sugestao(u) {
+    const base = normalizar((u.email || '').split('@')[0] || u.nome).normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9_.]/g, '').replace(/^[._]+|[._]+$/g, '').replace(/\.{2,}/g, '.').slice(0, 20);
+    return base.length >= 3 ? base : '';
+  }
+  return { local, buscar, salvar, liberar, validar, normalizar, textoErro, sugestao };
+})();
+
+$('btn-mudar-usuario').addEventListener('click', async () => {
+  const u = Conta.usuario;
+  if (!u) return;
+  $('msg-conta').textContent = '';
+  const valor = await pedirTexto('Novo nome de usuário (único):', NomeUsuario.local(u.uid), 'Salvar', v => NomeUsuario.validar(v));
+  if (valor === false) return;
+  try { await NomeUsuario.salvar(u.uid, valor); renderConta(); }
+  catch (e) { $('msg-conta').textContent = NomeUsuario.textoErro(e); }
+});
+
+const Portao = (() => {
+  const raiz = $('portao-login');
+  const botao = $('portao-entrar');
+  const status = $('portao-status');
+  const esperando = [];
+  function liberado() { return document.documentElement.dataset.logado === '1'; }
+  function travar(sim) {
+    if (sim) delete document.documentElement.dataset.logado;
+    else document.documentElement.dataset.logado = '1';
+    [...document.body.children].forEach(c => { if (c !== raiz && c.tagName !== 'SCRIPT') c.inert = sim; });
+    if (!sim) esperando.splice(0).forEach(f => { try { f(); } catch (e) { /* segue */ } });
+  }
+  function mostrar(texto, erro = false) { status.textContent = texto; status.classList.toggle('erro', erro); }
+  function prepararCarga() {
+    if (!navigator.onLine) { botao.disabled = true; mostrar('Sem internet. Conecte-se para entrar pela primeira vez.', true); return; }
+    mostrar('Verificando…');
+    Conta.carregar()
+      .then(() => { if (!Conta.usuario) { botao.disabled = false; if (Conta.pronto) mostrar(''); } })
+      .catch(() => { botao.disabled = true; mostrar('Não foi possível carregar o login. Verifique a conexão.', true); });
+  }
+  botao.addEventListener('click', async () => {
+    botao.disabled = true;
+    mostrar('Abrindo o Google…');
+    try {
+      await Conta.entrar();
+    } catch (e) {
+      mostrar(textoErroConta(e), true);
+    } finally {
+      if (!Conta.usuario) { botao.disabled = false; if (status.textContent === 'Abrindo o Google…') mostrar(''); }
+    }
+  });
+  // Passo 2: nome de usuário
+  const formUsuario = $('portao-usuario');
+  const campoUsuario = $('portao-campo-usuario');
+  const botaoUsuario = $('portao-salvar-usuario');
+  function passoGoogle() {
+    formUsuario.hidden = true;
+    botao.hidden = false;
+    $('portao-texto').hidden = false;
+  }
+  function passoUsuario(u) {
+    travar(true);
+    $('portao-texto').hidden = true;
+    botao.hidden = true;
+    formUsuario.hidden = false;
+    botaoUsuario.disabled = false;
+    if (!campoUsuario.value) campoUsuario.value = NomeUsuario.sugestao(u);
+    mostrar('');
+    campoUsuario.focus();
+    campoUsuario.select();
+  }
+  campoUsuario.addEventListener('input', () => {
+    const limpo = campoUsuario.value.toLowerCase().replace(/[^a-z0-9_.]/g, '');
+    if (limpo !== campoUsuario.value) campoUsuario.value = limpo;
+    mostrar('');
+  });
+  formUsuario.addEventListener('submit', async e => {
+    e.preventDefault();
+    const u = Conta.usuario;
+    if (!u) return;
+    const erro = NomeUsuario.validar(campoUsuario.value);
+    if (erro) { mostrar(erro, true); campoUsuario.focus(); return; }
+    botaoUsuario.disabled = true;
+    mostrar('Salvando…');
+    try {
+      await NomeUsuario.salvar(u.uid, campoUsuario.value);
+      mostrar('');
+      passoGoogle();
+      renderConta();
+      travar(false);
+    } catch (err) {
+      mostrar(NomeUsuario.textoErro(err), true);
+      botaoUsuario.disabled = false;
+      campoUsuario.focus();
+    }
+  });
+
+  Conta.aoMudar(u => {
+    if (u) {
+      gravar(CHAVE_CONTA_UID, u.uid);
+      if (NomeUsuario.local(u.uid)) {
+        if (!liberado()) travar(false);
+        renderConta();
+        NomeUsuario.buscar(u.uid).then(nome => { renderConta(); if (!nome) passoUsuario(u); }).catch(() => {});
+        return;
+      }
+      // Ainda sem nome neste aparelho: confere na nuvem (sem conseguir conferir, não prende a pessoa fora)
+      if (!liberado()) { botao.disabled = true; mostrar('Verificando…'); }
+      NomeUsuario.buscar(u.uid)
+        .then(nome => {
+          if (Conta.usuario !== u && (!Conta.usuario || Conta.usuario.uid !== u.uid)) return;
+          if (nome) { renderConta(); passoGoogle(); if (!liberado()) travar(false); }
+          else passoUsuario(u);
+        })
+        .catch(() => { passoGoogle(); if (!liberado()) travar(false); });
+    } else if (Conta.pronto) {
+      removerSalvo(CHAVE_CONTA_UID);
+      passoGoogle();
+      campoUsuario.value = '';
+      botao.disabled = false;
+      mostrar('');
+      if (liberado()) travar(true);
+    }
+  });
+  window.addEventListener('online', () => { if (!liberado()) prepararCarga(); });
+  // Atalhos do app (Espaço, Esc…) não valem com a tela de login aberta
+  ['keydown', 'keyup'].forEach(tipo => window.addEventListener(tipo, e => {
+    if (!liberado() && !raiz.contains(e.target)) e.stopImmediatePropagation();
+  }, true));
+  if (!liberado()) { travar(true); prepararCarga(); }
+  /** Roda fn quando o app estiver liberado (já ou depois do login) */
+  function quandoLiberado(fn) { if (liberado()) fn(); else esperando.push(fn); }
+  return { quandoLiberado };
+})();
 
 /* ================================================================
    SYNC — etapa 4 do plano de back end.
@@ -13743,6 +14018,8 @@ const Sync = (() => {
     }
     lote.delete(mod.doc(db, 'usuarios', u.uid)); // lista de perfis
     await lote.commit();
+    // Libera o nome de usuário (outra pessoa pode usar depois)
+    try { await NomeUsuario.liberar(u.uid); } catch (e) { /* segue: o nome fica preso, mas a conta some */ }
     const refRegistro = mod.doc(db, 'registros', u.uid);
     const refContagem = mod.doc(db, 'meta', 'contagem');
     await mod.runTransaction(db, async t => {
@@ -14086,6 +14363,7 @@ if (CONTATO_PRIVACIDADE) {
 function renderPrivacidade() {
   const conectado = !!Conta.usuario;
   $('btn-excluir-conta').hidden = !conectado;
+  $('btn-apagar-aparelho').hidden = !conectado;
   $('aviso-entrar').hidden = conectado;
 }
 Conta.aoMudar(renderPrivacidade);
@@ -14422,9 +14700,12 @@ const Tutorial = (() => {
 })();
 $('btn-ver-tutorial').addEventListener('click', () => Tutorial.abrir());
 // Primeira visita: abre sozinho na tela inicial (não no perfil Exemplo)
-if (lerTexto(CHAVE_BOAS_VINDAS) !== VERSAO_TUTORIAL && PERFIL_ATIVO !== ID_PERFIL_EXEMPLO && !el.telaConfig.hidden) {
-  setTimeout(() => Tutorial.abrir(), 400);
-}
+// (com login obrigatório: só depois de entrar)
+Portao.quandoLiberado(() => {
+  if (lerTexto(CHAVE_BOAS_VINDAS) !== VERSAO_TUTORIAL && PERFIL_ATIVO !== ID_PERFIL_EXEMPLO && !el.telaConfig.hidden) {
+    setTimeout(() => Tutorial.abrir(), 400);
+  }
+});
 </script>
 </body>
 </html>
