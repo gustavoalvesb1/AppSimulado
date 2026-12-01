@@ -2950,28 +2950,43 @@
   @keyframes pulso-estudo { 50% { opacity: .35; } }
 
   /* Horas: número grande + barras coloridas por matéria */
-  /* Estudos: pizza ao lado da lista (no celular, a pizza fica em cima) */
-  .estudo-corpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: center; }
-  .estudo-corpo:has(.estudo-pizza:not([hidden])) { grid-template-columns: 190px minmax(0, 1fr); gap: 24px; }
-  .estudo-pizza { margin: 0; width: 190px; height: 190px; position: relative; }
-  .estudo-pizza svg { width: 100%; height: 100%; display: block; overflow: visible; }
-  .estudo-pizza .fatia { stroke: var(--bg-2); stroke-width: 1.5; stroke-linejoin: round; cursor: default;
-    transition: transform .15s ease-out, opacity .15s; transform-origin: 50% 50%; }
-  .estudo-pizza svg:hover .fatia { opacity: .55; }
-  .estudo-pizza svg .fatia:hover { opacity: 1; transform: scale(1.04); }
-  .estudo-pizza .dica-pizza { position: absolute; left: 50%; bottom: -6px; transform: translate(-50%, 100%); white-space: nowrap;
-    font-size: .8rem; color: var(--texto-suave); pointer-events: none; }
-  @media (max-width: 640px) {
-    .estudo-corpo:has(.estudo-pizza:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
-    .estudo-pizza { justify-self: center; width: 170px; height: 170px; margin-bottom: 18px; }
-  }
+  /* Estudos: rosca no alto (total no meio) e a lista embaixo */
+  .estudo-corpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .estudo-rosca { margin: 4px auto 18px; width: 220px; height: 220px; position: relative; }
+  .estudo-rosca svg { width: 100%; height: 100%; display: block; }
+  .estudo-rosca .fundo-rosca { fill: none; stroke: color-mix(in srgb, var(--texto) 6%, transparent); }
+  .estudo-rosca .segmento-rosca { fill: none; stroke-linecap: butt; cursor: pointer;
+    transition: stroke-dasharray .3s ease-out, stroke-dashoffset .3s ease-out, opacity .3s, stroke-width .3s; }
+  .estudo-rosca.com-destaque .segmento-rosca { opacity: .22; }
+  .estudo-rosca.com-destaque .segmento-rosca.ativo { opacity: 1; stroke-width: 22; }
+  .estudo-rosca .centro-rosca { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; pointer-events: none; padding: 0 44px; }
+  .centro-rosca .rotulo-centro { font-size: .78rem; color: var(--texto-suave); min-height: 1.2em; }
+  .centro-rosca .valor-centro { font-size: 2.1rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .centro-rosca .sub-centro { font-size: .8rem; color: var(--texto-suave); min-height: 1.2em; }
+  .centro-rosca.destacado .sub-centro { color: var(--cor-centro, var(--texto-suave)); font-weight: 600; }
+  /* Com a rosca à mostra, o número grande do topo some (fica no meio da rosca) */
+  #tela-estudos .total-dash.com-rosca .numero-dash { display: none; }
+  .comparativo-estudo { font-size: .78rem; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+    background: color-mix(in srgb, var(--texto) 7%, transparent); color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+  .comparativo-estudo.subiu { color: var(--nivel-excelente); background: color-mix(in srgb, var(--nivel-excelente) 14%, transparent); }
+  .comparativo-estudo.caiu { color: var(--nivel-ruim); background: color-mix(in srgb, var(--nivel-ruim) 12%, transparent); }
+  .dica-destaque { text-align: center; margin: 10px 0 0; font-size: .8rem; }
+  #tela-estudos .estudo-lista li { cursor: pointer; }
+  #tela-estudos .estudo-lista li.destacada { background: color-mix(in srgb, var(--cor) 12%, transparent); }
+  #tela-estudos .estudo-lista li.apagada { opacity: .45; }
+  #tela-estudos .estudo-lista li { transition: background .3s, opacity .3s; }
+  #tela-estudos .estudo-lista .barra-estudo { transition: width .3s ease-out; }
+  @media (max-width: 640px) { .estudo-rosca { width: 200px; height: 200px; } }
   .total-dash { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 14px; }
   .numero-dash { font-size: 2.1rem; font-weight: 650; line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
   :root #tela-estudos.tela-dash .estudo-lista { margin: 0; border-top: 1px solid var(--hoje-linha); padding-top: 6px; }
   :root #tela-estudos.tela-dash .estudo-lista li {
-    grid-template-columns: minmax(96px, 9.5em) minmax(0, 1fr) 4.2em 2.8em; gap: 12px;
-    margin: 0 -8px; padding: 9px 8px; border: 0; border-radius: 10px; transition: background .15s;
+    /* Nome · horas · % na 1ª linha; a barra (parte do total) na 2ª */
+    grid-template-columns: minmax(0, 1fr) auto 2.8em; column-gap: 12px; row-gap: 7px;
+    margin: 0 -8px; padding: 10px 8px; border: 0; border-radius: 10px;
   }
+  :root #tela-estudos.tela-dash .estudo-lista li .trilho-estudo { grid-column: 1 / -1; grid-row: 2; height: 6px; }
   :root #tela-estudos.tela-dash .estudo-lista li:hover { background: color-mix(in srgb, var(--texto) 4%, transparent); }
   :root #tela-estudos.tela-dash .estudo-lista li.vazio { color: var(--texto-suave); padding: 12px 8px 6px; }
   .nome-estudo { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: .92rem; }
@@ -2980,7 +2995,7 @@
   :root #tela-estudos.tela-dash .estudo-lista .barra-estudo {
     height: 100%; border-radius: 999px; background: linear-gradient(90deg, color-mix(in srgb, var(--cor) 70%, transparent), var(--cor));
   }
-  :root #tela-estudos.tela-dash .estudo-lista .horas { font-weight: 600; font-size: .92rem; }
+  :root #tela-estudos.tela-dash .estudo-lista .horas { font-weight: 700; font-size: 1rem; }
   .parte-estudo { text-align: right; color: var(--texto-suave); font-size: .8rem; font-variant-numeric: tabular-nums; }
 
   /* Sessão em andamento */
@@ -4346,6 +4361,7 @@
       <div id="estudo-periodos" class="segmento" role="tablist" aria-label="Período">
         <button type="button" role="tab" data-periodo="hoje">Hoje</button>
         <button type="button" role="tab" data-periodo="semana">Semana</button>
+        <button type="button" role="tab" data-periodo="mes">Mês</button>
         <button type="button" role="tab" data-periodo="total">Total</button>
       </div>
     </div>
@@ -4353,11 +4369,13 @@
       <div class="total-dash">
         <strong id="estudo-total-numero" class="numero-dash">0h00</strong>
         <span id="estudo-total-legenda" class="item-meta"></span>
+        <span id="estudo-comparativo" class="comparativo-estudo" hidden></span>
       </div>
-      <!-- Gráfico de pizza (parte de cada matéria no período) + lista com as horas -->
+      <!-- Rosca (parte de cada matéria no período, total no meio) + lista com as horas -->
       <div class="estudo-corpo">
-        <figure id="estudo-pizza" class="estudo-pizza" hidden></figure>
+        <figure id="estudo-pizza" class="estudo-rosca" hidden></figure>
         <ul id="estudo-lista" class="estudo-lista" aria-label="Horas estudadas por matéria"></ul>
+        <p id="estudo-dica-destaque" class="item-meta dica-destaque" hidden>Toque numa matéria para destacá-la</p>
       </div>
     </div>
     <div class="dash-rodape">
@@ -11398,27 +11416,40 @@ async function descartarEstudo() {
 }
 
 /* ----- Desenho da tela ----- */
-let periodoEstudo = 'semana'; // 'hoje' | 'semana' | 'total'
+let periodoEstudo = 'semana'; // 'hoje' | 'semana' | 'mes' | 'total'
+let destaqueEstudo = null;    // matéria destacada na rosca (toque fixa; passar o mouse mostra)
 
-/** Cor fixa de cada matéria (as mesmas do gráfico e do planejamento); "Simulado" usa a cor do tema */
+/** Cor fixa de cada matéria (as mesmas do gráfico e do planejamento); "Simulado" (atividade) em violeta */
 function corDoEstudo(materia) {
   const i = MATERIAS_ESTUDO.indexOf(materia);
-  return i >= 0 ? `var(--serie-${i + 1})` : 'var(--chip)';
+  return i >= 0 ? `var(--serie-${i + 1})` : 'var(--serie-7)';
 }
 
-/** Começo do período (meia-noite de hoje · segunda-feira desta semana · null = tudo) */
+/** Começo do período (meia-noite de hoje · segunda-feira desta semana · dia 1 do mês · null = tudo) */
 function inicioDoPeriodo(periodo) {
   const d = new Date();
   d.setHours(0, 0, 0, 0);
   if (periodo === 'hoje') return d;
   if (periodo === 'semana') { d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; }
+  if (periodo === 'mes') { d.setDate(1); return d; }
   return null;
 }
+/** O mesmo trecho do período anterior (ontem até esta hora, semana/mês passado até o mesmo ponto) */
+function trechoAnterior(periodo) {
+  const agora = new Date(), inicio = inicioDoPeriodo(periodo);
+  if (!inicio) return null;
+  const antes = new Date(inicio), fim = new Date(agora);
+  if (periodo === 'hoje') { antes.setDate(antes.getDate() - 1); fim.setDate(fim.getDate() - 1); }
+  else if (periodo === 'semana') { antes.setDate(antes.getDate() - 7); fim.setDate(fim.getDate() - 7); }
+  else { antes.setMonth(antes.getMonth() - 1); fim.setMonth(fim.getMonth() - 1); }
+  return { desde: antes, ate: fim };
+}
 
-function segundosPorMateria(desde) {
+function segundosPorMateria(desde, ate = null) {
   const soma = new Map();
   estudos.forEach(e => {
     if (desde && new Date(e.inicio) < desde) return;
+    if (ate && new Date(e.inicio) >= ate) return;
     soma.set(e.materia, (soma.get(e.materia) || 0) + e.segundos);
   });
   return soma;
@@ -11467,72 +11498,155 @@ function renderEstudos() {
   // Total em destaque (número grande) + legenda do período
   const total = linhas.reduce((s, [, seg]) => s + seg, 0);
   $('estudo-total-numero').textContent = formatarHorasEstudo(total);
-  $('estudo-total-legenda').textContent = { hoje: 'estudadas hoje', semana: 'estudadas nesta semana', total: 'estudadas no total' }[periodoEstudo] +
-    (linhas.length ? ` · ${plural(linhas.length, 'matéria', 'matérias')}` : '');
+  // "Simulado" é atividade, não matéria: com ele na lista, conta "categorias"
+  const soMaterias = linhas.every(([m]) => MATERIAS_ESTUDO.includes(m));
+  $('estudo-total-legenda').textContent =
+    { hoje: 'estudadas hoje', semana: 'estudadas nesta semana', mes: 'estudadas neste mês', total: 'estudadas no total' }[periodoEstudo] +
+    (linhas.length ? ` · ${soMaterias ? plural(linhas.length, 'matéria', 'matérias') : plural(linhas.length, 'categoria', 'categorias')}` : '');
+  $('estudo-total-numero').closest('.total-dash').classList.toggle('com-rosca', linhas.length > 0);
+  // Comparativo com o mesmo trecho do período anterior
+  const comp = $('estudo-comparativo');
+  const trecho = trechoAnterior(periodoEstudo);
+  comp.hidden = !trecho;
+  if (trecho) {
+    const antes = [...segundosPorMateria(trecho.desde, trecho.ate).values()].reduce((a, b) => a + b, 0);
+    const dif = total - antes;
+    const nomeAntes = { hoje: 'ontem', semana: 'a semana passada', mes: 'o mês passado' }[periodoEstudo];
+    comp.className = 'comparativo-estudo' + (dif > 0 ? ' subiu' : dif < 0 ? ' caiu' : '');
+    comp.textContent = !antes && !total ? `igual a ${nomeAntes}`
+      : dif === 0 ? `igual a ${nomeAntes}`
+      : `${dif > 0 ? '▲' : '▼'} ${formatarHorasEstudo(Math.abs(dif))} ${dif > 0 ? 'a mais' : 'a menos'} que ${nomeAntes}`;
+    comp.title = `Comparado com ${nomeAntes} até este mesmo ponto (${formatarHorasEstudo(antes)})`;
+  }
+  if (destaqueEstudo && !linhas.some(([m]) => m === destaqueEstudo)) destaqueEstudo = null;
   renderPizzaEstudos(linhas, total);
+  $('estudo-dica-destaque').hidden = linhas.length < 2;
   if (!linhas.length) {
-    const textos = { hoje: 'Nenhum estudo registrado hoje.', semana: 'Nenhum estudo registrado nesta semana.', total: 'Nenhum estudo registrado ainda.' };
+    const textos = { hoje: 'Nenhum estudo registrado hoje.', semana: 'Nenhum estudo registrado nesta semana.',
+                     mes: 'Nenhum estudo registrado neste mês.', total: 'Nenhum estudo registrado ainda.' };
     lista.replaceChildren(criar('li', 'vazio', textos[periodoEstudo]));
   } else {
-    const maior = linhas[0][1];
     lista.replaceChildren(...linhas.map(([materia, seg]) => {
       const li = criar('li');
+      li.dataset.materia = materia;
       li.style.setProperty('--cor', corDoEstudo(materia));
       const barra = criar('span', 'barra-estudo');
-      barra.style.width = `${Math.max(2, Math.round((seg / maior) * 100))}%`;
+      // A barra é a parte do total (33% → um terço da largura)
+      barra.style.width = `${Math.max(1, (seg / total) * 100).toFixed(1)}%`;
       const trilho = criar('span', 'trilho-estudo');
       trilho.append(barra);
       const nome = criar('span', 'nome-estudo');
       nome.append(criar('span', 'ponto-estudo'), materia);
       const parte = criar('span', 'parte-estudo', `${Math.round((seg / total) * 100)}%`);
-      li.append(nome, trilho, criar('span', 'horas', formatarHorasEstudo(seg)), parte);
+      li.append(nome, criar('span', 'horas', formatarHorasEstudo(seg)), parte, trilho);
+      li.tabIndex = 0;
+      li.setAttribute('role', 'button');
+      li.setAttribute('aria-pressed', String(destaqueEstudo === materia));
+      li.addEventListener('mouseenter', () => mostrarDestaqueEstudo(materia));
+      li.addEventListener('mouseleave', () => mostrarDestaqueEstudo(destaqueEstudo));
+      li.addEventListener('click', () => fixarDestaqueEstudo(materia));
+      li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fixarDestaqueEstudo(materia); } });
       return li;
     }));
   }
+  mostrarDestaqueEstudo(destaqueEstudo);
   renderGerenciamento();
   renderBotaoEstudosTopo();
 }
 
-/** Gráfico de pizza: a fatia de cada matéria no período (mesmas cores da lista). Sem estudos → escondido */
+/* ---------- Rosca dos estudos ----------
+   Um segmento por matéria (pontas arredondadas, com um respiro entre eles) e o total no meio.
+   Passar o mouse (ou tocar) numa matéria — na rosca ou na lista — destaca o segmento e mostra
+   no meio a matéria, as horas e a parte do total. Tocar de novo tira o destaque. */
+let dadosRosca = { linhas: [], total: 0 };
+const ROSCA = { r: 80, espessura: 18 };
+
 function renderPizzaEstudos(linhas, total) {
   const fig = $('estudo-pizza');
+  dadosRosca = { linhas, total };
   fig.hidden = !linhas.length || !total;
   if (fig.hidden) { fig.replaceChildren(); return; }
   const NS = 'http://www.w3.org/2000/svg';
+  const { r, espessura } = ROSCA;
+  const C = 2 * Math.PI * r;
   const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 200 200');
+  svg.setAttribute('viewBox', '0 0 220 220');
   svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', 'Divisão das horas estudadas: ' +
-    linhas.map(([m, s]) => `${m} ${Math.round((s / total) * 100)}%`).join(', '));
-  const cx = 100, cy = 100, r = 96;
-  const ponto = ang => [cx + r * Math.sin(ang), cy - r * Math.cos(ang)]; // começa no topo, sentido horário
-  const dica = criar('figcaption', 'dica-pizza');
-  let ang = 0;
+    linhas.map(([m, s]) => `${m} ${formatarHorasEstudo(s)} (${Math.round((s / total) * 100)}%)`).join(', '));
+  const novoCirculo = classe => {
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', 110); c.setAttribute('cy', 110); c.setAttribute('r', r);
+    c.setAttribute('class', classe);
+    c.setAttribute('stroke-width', espessura);
+    return c;
+  };
+  svg.append(novoCirculo('fundo-rosca'));
+  // Círculo fechado: segmentos encostados, sem espaço entre eles (pontas retas, para não se sobreporem)
+  const respiro = 0;
+  let inicio = 0;
   linhas.forEach(([materia, seg]) => {
-    const parte = seg / total;
-    let forma;
-    if (parte >= 0.9999) { // uma matéria só: círculo inteiro
-      forma = document.createElementNS(NS, 'circle');
-      forma.setAttribute('cx', cx); forma.setAttribute('cy', cy); forma.setAttribute('r', r);
-    } else {
-      const fim = ang + parte * 2 * Math.PI;
-      const [x1, y1] = ponto(ang), [x2, y2] = ponto(fim);
-      forma = document.createElementNS(NS, 'path');
-      forma.setAttribute('d', `M${cx},${cy} L${x1.toFixed(2)},${y1.toFixed(2)} ` +
-        `A${r},${r} 0 ${parte > 0.5 ? 1 : 0} 1 ${x2.toFixed(2)},${y2.toFixed(2)} Z`);
-      ang = fim;
-    }
-    forma.setAttribute('class', 'fatia');
-    forma.style.fill = corDoEstudo(materia);
-    const texto = `${materia}: ${formatarHorasEstudo(seg)} (${Math.round(parte * 100)}%)`;
+    const fatia = (seg / total) * C;
+    const comprimento = linhas.length > 1 ? Math.max(0.01, fatia - respiro) : C;
+    const c = novoCirculo('segmento-rosca');
+    c.dataset.materia = materia;
+    c.style.stroke = corDoEstudo(materia);
+    // Começa no topo (12h) e segue no sentido horário
+    c.setAttribute('transform', 'rotate(-90 110 110)');
+    c.style.strokeDasharray = `0 ${C}`; // nasce vazio e cresce (animação de 300 ms)
+    c.style.strokeDashoffset = String(-(inicio + (linhas.length > 1 ? respiro / 2 : 0)));
     const titulo = document.createElementNS(NS, 'title');
-    titulo.textContent = texto;
-    forma.append(titulo);
-    forma.addEventListener('mouseenter', () => { dica.textContent = texto; });
-    forma.addEventListener('mouseleave', () => { dica.textContent = ''; });
-    svg.append(forma);
+    titulo.textContent = `${materia}: ${formatarHorasEstudo(seg)} (${Math.round((seg / total) * 100)}%)`;
+    c.append(titulo);
+    c.addEventListener('mouseenter', () => mostrarDestaqueEstudo(materia));
+    c.addEventListener('mouseleave', () => mostrarDestaqueEstudo(destaqueEstudo));
+    c.addEventListener('click', () => fixarDestaqueEstudo(materia));
+    c.dataset.comprimento = `${comprimento} ${C}`;
+    svg.append(c);
+    inicio += fatia;
   });
-  fig.replaceChildren(svg, dica);
+  const centro = criar('div', 'centro-rosca');
+  centro.append(criar('span', 'rotulo-centro'), criar('strong', 'valor-centro'), criar('span', 'sub-centro'));
+  fig.replaceChildren(svg, centro);
+  // Já na página: força o estilo "vazio" e só então põe o tamanho certo (a transição de 300 ms faz crescer).
+  // Sem requestAnimationFrame: assim funciona mesmo com a aba em segundo plano.
+  svg.getBoundingClientRect();
+  svg.querySelectorAll('.segmento-rosca').forEach(c => { getComputedStyle(c).strokeDasharray; c.style.strokeDasharray = c.dataset.comprimento; });
+}
+
+/** Mostra o destaque de uma matéria (ou o total, com null) na rosca e na lista */
+function mostrarDestaqueEstudo(materia) {
+  const fig = $('estudo-pizza');
+  const { linhas, total } = dadosRosca;
+  const linha = materia ? linhas.find(([m]) => m === materia) : null;
+  if (!linha) materia = null;
+  fig.classList.toggle('com-destaque', !!materia);
+  fig.querySelectorAll('.segmento-rosca').forEach(c => c.classList.toggle('ativo', c.dataset.materia === materia));
+  document.querySelectorAll('#estudo-lista li[data-materia]').forEach(li => {
+    li.classList.toggle('destacada', li.dataset.materia === materia);
+    li.classList.toggle('apagada', !!materia && li.dataset.materia !== materia);
+  });
+  const centro = fig.querySelector('.centro-rosca');
+  if (!centro) return;
+  const [rotulo, valor, sub] = centro.children;
+  centro.classList.toggle('destacado', !!materia);
+  if (materia) {
+    centro.style.setProperty('--cor-centro', corDoEstudo(materia));
+    rotulo.textContent = materia;
+    valor.textContent = formatarHorasEstudo(linha[1]);
+    sub.textContent = `${Math.round((linha[1] / total) * 100)}% do total`;
+  } else {
+    rotulo.textContent = '';
+    valor.textContent = formatarHorasEstudo(total);
+    sub.textContent = { hoje: 'Hoje', semana: 'Nesta semana', mes: 'Neste mês', total: 'No total' }[periodoEstudo] || '';
+  }
+}
+/** Toque/clique: fixa o destaque (tocar de novo na mesma matéria tira) */
+function fixarDestaqueEstudo(materia) {
+  destaqueEstudo = destaqueEstudo === materia ? null : materia;
+  document.querySelectorAll('#estudo-lista li[data-materia]').forEach(li =>
+    li.setAttribute('aria-pressed', String(li.dataset.materia === destaqueEstudo)));
+  mostrarDestaqueEstudo(destaqueEstudo);
 }
 
 /** Relógio da sessão (atualiza a cada segundo) */
@@ -11569,7 +11683,7 @@ const formatarDiaEstudo = iso => new Date(iso).toLocaleDateString('pt-BR', { day
 function renderGerenciamento() {
   const desde = inicioDoPeriodo(periodoEstudo);
   const doPeriodo = estudos.filter(e => !desde || new Date(e.inicio) >= desde);
-  const nomesPeriodo = { hoje: 'hoje', semana: 'nesta semana', total: 'no total' };
+  const nomesPeriodo = { hoje: 'hoje', semana: 'nesta semana', mes: 'neste mês', total: 'no total' };
   $('gerencia-meta').textContent = doPeriodo.length
     ? `${plural(doPeriodo.length, 'sessão', 'sessões')} ${nomesPeriodo[periodoEstudo]}`
     : '';
