@@ -4278,8 +4278,8 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 12h9"/></svg></button>
     </div>
     <div id="ajuda-blocos" class="ajuda-blocos" hidden>
-      <p>Toque em <strong>Bloco concluído</strong> sempre que terminar 4 questões ou a seu critério de escolha, e em <strong>Iniciar Inglês</strong> / <strong>Encerrar Inglês</strong> (na AFA, Redação) ao começar e ao terminar.</p>
-      <p>Ele aparece no Histórico depois de você registrar o resultado.</p>
+      <p id="ajuda-blocos-texto">Toque em <strong>Bloco concluído</strong> sempre que terminar 4 questões ou a seu critério de escolha, e em <strong>Iniciar Inglês</strong> / <strong>Encerrar Inglês</strong> (na AFA, Redação) ao começar e ao terminar.</p>
+      <p id="ajuda-blocos-historico">Ele aparece no Histórico depois de você registrar o resultado.</p>
       <p>Marcou sem querer? Use o <strong>↶</strong> (desfazer último), em cima do quadro.</p>
     </div>
     <!-- O quadro: 2 botões do tamanho de um adesivo (a contagem fica dentro do primeiro) -->
@@ -6901,6 +6901,13 @@ function renderBlocos() {
   const aberto = blocoExtraAberto();
   const fezExtra = blocos.some(b => b.ingles) && !aberto;
   $('btn-bloco-ingles').hidden = !emAndamento || !prova.nomeExtra; // 2ª Fase: sem "Iniciar Inglês"
+  // Ajuda do quadro: cita o bloco extra desta prova (ou nenhum, na 2ª Fase)
+  $('ajuda-blocos-texto').replaceChildren('Toque em ', criar('strong', '', 'Bloco concluído'),
+    ' sempre que terminar 4 questões ou a seu critério de escolha',
+    ...(prova.nomeExtra
+      ? [', e em ', criar('strong', '', `Iniciar ${prova.nomeExtra}`), ' / ', criar('strong', '', `Encerrar ${prova.nomeExtra}`), ' ao começar e ao terminar.']
+      : ['.']));
+  $('ajuda-blocos-historico').hidden = !!prova.semRegistro;
   $('btn-bloco-ingles').disabled = fezExtra;
   $('btn-bloco-ingles').classList.toggle('aberto', !!aberto);
   const concluido = /(a|ção)$/i.test(extra) ? 'concluída' : 'concluído'; // "Redação concluída", "Inglês concluído"
@@ -6943,6 +6950,7 @@ function renderFimProva() {
   // 2ª Fase: não se registra aqui; só "Voltar ao início"
   const semRegistro = !!prova.semRegistro;
   document.querySelector('#fim-acoes .fim-pergunta').hidden = semRegistro;
+  document.querySelector('#fim-acoes .fim-dica').hidden = semRegistro;
   $('btn-registrar-prova').hidden = semRegistro;
   $('btn-nao-registrar').textContent = semRegistro ? 'Voltar ao início' : 'Não registrar';
   $('btn-nao-registrar').classList.toggle('btn-fantasma', !semRegistro);
