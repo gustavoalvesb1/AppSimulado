@@ -7075,9 +7075,16 @@ function trocarModoMarcos(modo) {
   const porHorario = modo === 'horario';
   if (porHorario === (config.inicio !== null && config.inicio !== undefined)) return;
   if (porHorario) {
-    // Sugere começar na próxima hora cheia
-    const agora = new Date();
-    config.inicio = (agora.getHours() + 1) % 24 * 60;
+    // Volta ao horário da própria prova (AFA: 13:40, com o adesivo do fim); sem horário salvo, sugere a próxima hora cheia
+    const tipo = tipoAtivo();
+    const inicioSalvo = tipo ? limparInicio(tipo.inicio) : null;
+    if (inicioSalvo !== null) {
+      config.inicio = inicioSalvo;
+      if (tipo.marcos.includes(0) && !config.marcos.includes(0)) config.marcos = [...config.marcos, 0];
+    } else {
+      const agora = new Date();
+      config.inicio = (agora.getHours() + 1) % 24 * 60;
+    }
   } else {
     config.inicio = null;
     config.marcos = config.marcos.filter(m => m > 0); // o "horário do fim" não existe em tempo restante
@@ -7102,6 +7109,25 @@ function removerForaDoLimite() {
 }
 
 async function restaurarPadrao() {
+  // AFA: volta aos adesivos dela (13:40 → 19:00), não aos da ITA
+  const ativo = tipoAtivo();
+  if (ativo && ativo.id === PROVA_AFA.id) {
+    const lista = PROVA_AFA.marcos.map(m => rotuloMarco(m, PROVA_AFA.inicio, PROVA_AFA.duracao)).join(', ');
+    const ok = await confirmar(
+      `Restaurar o padrão da AFA: ${formatarHora(PROVA_AFA.inicio)} às ${formatarHora(PROVA_AFA.inicio + PROVA_AFA.duracao)}, ` +
+      `com os adesivos ${lista}? A duração e os adesivos na tela serão substituídos.`, 'Restaurar');
+    if (!ok) return;
+    config.duracao = PROVA_AFA.duracao;
+    config.marcos = [...PROVA_AFA.marcos];
+    config.inicio = PROVA_AFA.inicio;
+    ui.textoDuracao = formatarCampo(config.duracao);
+    ui.erroDuracao = null;
+    el.campoDuracao.value = ui.textoDuracao;
+    el.erroMarco.textContent = '';
+    salvarConfig();
+    renderConfig();
+    return;
+  }
   const lista = PADRAO.marcos.map(formatarChip).join(', ');
   const ok = await confirmar(
     `Restaurar a duração ${formatarCampo(PADRAO.duracao)} e os adesivos padrão (${lista})? A duração e os adesivos na tela serão substituídos.`,
