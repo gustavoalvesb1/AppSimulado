@@ -5077,6 +5077,7 @@
   </div>
 </div>
 
+
 <script>
 'use strict';
 
@@ -5156,7 +5157,7 @@ function removerSalvo(chave) { Armazenamento.remover(chave); }
    1. CONSTANTES E UTILITÁRIOS DE TEMPO
    Todos os tempos são guardados em MINUTOS (inteiros).
    ================================================================ */
-const VERSAO_DADOS = 6;
+const VERSAO_DADOS = 7;
 const DURACAO_MAXIMA = 23 * 60 + 59; // 23:59
 const TAMANHO_MAX_NOME = 40;
 
@@ -5230,7 +5231,10 @@ const PADRAO_ANTIGO = Object.freeze({
 const PROVAS_PADRAO = [
   { nome: 'ITA 1°Fase', materias: [['Matemática', 12], ['Física', 12], ['Química', 12], ['Inglês', 12]],
     faixas: [27, 24, 21, 18] },                                                      // 48 questões (36 na nota), 5h
-  { nome: 'IME 1°Fase', materias: [['Matemática', 15], ['Física', 15], ['Química', 10]], faixas: null } // 40 questões, 5h
+  { nome: 'IME 1°Fase', materias: [['Matemática', 15], ['Física', 15], ['Química', 10]], faixas: null }, // 40 questões, 5h
+  // 2ª Fase: cada matéria é feita num dia (prova de 4h); o resultado junta todas, como na 1ª fase
+  { nome: 'ITA 2°Fase', materias: [['Matemática', 10], ['Física', 10], ['Química', 10], ['Português', 15]], faixas: null },
+  { nome: 'IME 2°Fase', materias: [['Matemática', 10], ['Física', 10], ['Química', 10], ['Português', 20], ['Inglês', 20]], faixas: null }
 ];
 const MATERIAS_PADRAO = ['Matemática', 'Física', 'Química', 'Português', 'Inglês'];
 
@@ -5254,8 +5258,9 @@ function faixasPadraoDe(nome) {
 }
 
 /* Provas fixas do app (ITA e IME): as matérias são sempre as de PROVAS_PADRAO, não importa o que esteja salvo */
-const IDS_PROVAS_PADRAO = new Set(['padrao', 'ime1fase']);
-const NOME_PROVA_FIXA = { padrao: 'ITA 1°Fase', ime1fase: 'IME 1°Fase' };
+// (ITA 2°Fase e IME 2°Fase também: matérias fixas, assim nunca ficam faltando matérias)
+const IDS_PROVAS_PADRAO = new Set(['padrao', 'ime1fase', 'ita2fase', 'ime2fase']);
+const NOME_PROVA_FIXA = { padrao: 'ITA 1°Fase', ime1fase: 'IME 1°Fase', ita2fase: 'ITA 2°Fase', ime2fase: 'IME 2°Fase' };
 /** Matérias fixas de uma prova pelo nome; null se não for ITA nem IME */
 function materiasFixasDe(nome) {
   return provaPadraoDe(nome) ? materiasPadraoDe(nome) : null;
@@ -5332,6 +5337,19 @@ const PROVA_IME_2FASE = Object.freeze({
              { nome: 'Português', total: 20 }, { nome: 'Inglês', total: 20 }],
   faixas: null
 });
+
+/* 2ª Fase (ITA e IME): só o cronômetro (4h). O resultado não é registrado no Registrar:
+   as notas da 2ª fase ficam na aba "2ª fase" (planilha dos ciclos). */
+const IDS_PROVAS_SEM_REGISTRO = new Set(['ita2fase', 'ime2fase']);
+function provaSemRegistro(tipo) { return !!tipo && IDS_PROVAS_SEM_REGISTRO.has(tipo.id); }
+/** Nome de prova que é de 2ª Fase (inclui os antigos "ITA 2°Fase · Matemática") */
+function nomeDeProvaSemRegistro(nome) {
+  const chave = chaveMateria(String(nome || ''));
+  return !!chave && [PROVA_ITA_2FASE.nome, PROVA_IME_2FASE.nome].some(n => {
+    const base = chaveMateria(n);
+    return chave === base || chave.startsWith(base + ' ·');
+  });
+}
 
 /**
  * Provas que acompanham o app. Quem abre o site pela primeira vez começa com elas
@@ -5531,6 +5549,23 @@ function migrarDadosAntigos() {
     }
   }
 
+  // v7: a 2ª Fase (ITA/IME) deixou de ser registrada no Registrar. Os resultados lançados por lá são apagados
+  // (e marcados como excluídos, para a nuvem e os backups não trazerem de volta).
+  // As notas da aba "2ª fase" (planilha dos ciclos) ficam em outro lugar e não são mexidas.
+  if (versao < 7) {
+    const lista = lerJSON(CHAVE_RESULTADOS);
+    if (Array.isArray(lista)) {
+      const apagar = lista.filter(r => r && typeof r.id === 'string' && nomeDeProvaSemRegistro(r.tipo));
+      if (apagar.length) {
+        gravar(CHAVE_RESULTADOS, lista.filter(r => !apagar.includes(r)));
+        const em = new Date().toISOString();
+        const exc = Array.isArray(lerJSON(CHAVE_EXCLUIDOS)) ? lerJSON(CHAVE_EXCLUIDOS) : [];
+        apagar.forEach(r => { if (!exc.some(x => x && x.id === r.id)) exc.push({ id: r.id, em }); });
+        gravar(CHAVE_EXCLUIDOS, exc);
+      }
+    }
+  }
+
   gravar(CHAVE_VERSAO, String(VERSAO_DADOS));
 }
 
@@ -5697,6 +5732,7 @@ function prepararProva() {
   prova.fase = 'pronto';
   // Nome do timer escolhido (mesmo com ajustes não salvos), para já vir selecionado no registro
   prova.nome = tipo ? tipo.nome : '';
+  prova.semRegistro = provaSemRegistro(tipo); // 2ª Fase: no fim, só volta ao início
   prova.duracaoMs = config.duracao * 60000;
   // Adesivos maiores que a duração (prova padrão com duração encurtada) ficam de fora
   prova.marcos = config.marcos.filter(m => m <= config.duracao);
@@ -6592,7 +6628,9 @@ function renderTipos() {
     }
     // Duração e nº de questões como pílulas; o ✓ no canto marca a prova escolhida
     const info = criar('span', 'info-prova');
-    info.append(...[formatarChip(tipo.duracao), questoes ? plural(questoes, 'questão', 'questões') : '']
+    // 2ª Fase: só o cronômetro (sem nº de questões)
+    const extra = !provaSemRegistro(tipo) && questoes ? plural(questoes, 'questão', 'questões') : '';
+    info.append(...[formatarChip(tipo.duracao), extra]
       .filter(Boolean).map(t => criar('span', 'pilula-prova', t)));
     const marca = criar('span', 'marca-prova');
     marca.setAttribute('aria-hidden', 'true');
@@ -6859,6 +6897,12 @@ function renderFimProva() {
   $('titulo-fim').textContent = antes ? 'Prova encerrada' : 'Tempo esgotado';
   el.msgFim.textContent = antes ? 'Você encerrou antes do fim do tempo.' : 'A prova chegou ao fim do tempo.';
   $('fim-nome').textContent = prova.nome || 'Simulado';
+  // 2ª Fase: não se registra aqui; só "Voltar ao início"
+  const semRegistro = !!prova.semRegistro;
+  document.querySelector('#fim-acoes .fim-pergunta').hidden = semRegistro;
+  $('btn-registrar-prova').hidden = semRegistro;
+  $('btn-nao-registrar').textContent = semRegistro ? 'Voltar ao início' : 'Não registrar';
+  $('btn-nao-registrar').classList.toggle('btn-fantasma', !semRegistro);
   $('fim-nome').hidden = false;
   const usadoMs = Math.min(prova.acumuladoMs, prova.duracaoMs);
   const itens = [['Tempo de prova', textoTempoFim(usadoMs), `de ${textoTempoFim(prova.duracaoMs)}`]];
@@ -6875,12 +6919,13 @@ function renderFimProva() {
 }
 async function naoRegistrarProva() {
   if (prova.fase !== 'finalizado') return;
+  if (prova.semRegistro) { voltarParaConfig(); return; }
   const ok = await confirmar('O resultado desta prova não será registrado. Voltar ao início?', 'Não registrar');
   if (ok) voltarParaConfig();
 }
 
 function registrarProvaDoCronometro() {
-  if (prova.fase !== 'finalizado') return;
+  if (prova.fase !== 'finalizado' || prova.semRegistro) return;
   const usadoMs = Math.min(prova.acumuladoMs, prova.duracaoMs);
   const blocos = duracoesDosBlocos(prova.blocos || [], prova.nomeExtra, usadoMs);
   edicao = null;
@@ -8944,7 +8989,11 @@ function atualizarGrafico() {
   dadosGrafico = modoGrafico === 'total'
     ? montarDadosTotal(ultimaListaGrafico, ultimasFaixasGrafico)
     : montarDadosGrafico(ultimaListaGrafico, ultimaOrdemGrafico);
-  $('subtitulo-grafico').textContent = SUBTITULOS_GRAFICO[modoGrafico];
+  // "Inglês fica de fora" só vale quando há eliminatória (ITA 1°Fase)
+  const comEliminatoria = (ultimaListaGrafico || []).some(r =>
+    r.materias.some(m => minimoEliminatoria(m.nome, r.tipo) !== null));
+  $('subtitulo-grafico').textContent = modoGrafico === 'total' && !comEliminatoria
+    ? 'acertos totais em cada prova' : SUBTITULOS_GRAFICO[modoGrafico];
   renderGrafico();
 }
 
@@ -9935,8 +9984,8 @@ function abrirFormulario({ existente = null, novo = null } = {}) {
   // "novo": resultado vindo do fim do cronômetro (prova, tempo usado, gabarito e blocos já preenchidos)
   const base = existente || novo || {
     data: new Date().toISOString(),
-    // Novo resultado: a prova vista no Desempenho; senão, a prova escolhida na tela inicial
-    tipo: filtroTipo || (ativo ? ativo.nome : ''),
+    // Novo resultado: a prova vista no Desempenho; senão, a prova escolhida na tela inicial (com a matéria, na 2ª Fase)
+    tipo: filtroTipo || (ativo && !provaSemRegistro(ativo) ? ativo.nome : ''), // 2ª Fase não se registra aqui
     duracaoMin: 0, tempoUsadoMin: null, gabaritoMin: null, pausas: 0, pausaMin: 0, concluida: true, fonte: ''
   };
   edicao = { id: existente ? existente.id : null, base };
@@ -10051,7 +10100,6 @@ function salvarFormulario(evento) {
     elR.tipo.focus();
     return falhar('Digite o nome da nova prova (ou escolha uma da lista).');
   }
-
   // Matérias (com as questões marcadas e os motivos tirados delas)
   const { materias, erro, aba } = lerMateriasDoForm();
   if (erro) {
@@ -10122,7 +10170,8 @@ function nomesDeProvas() {
   const adicionar = nome => {
     if (nome && !nomes.some(n => chaveMateria(n) === chaveMateria(nome))) nomes.push(nome);
   };
-  biblioteca.tipos.forEach(t => adicionar(t.nome)); // as provas salvas primeiro
+  // as provas salvas primeiro (as de 2ª Fase não são registradas aqui)
+  biblioteca.tipos.forEach(t => { if (!provaSemRegistro(t)) adicionar(t.nome); });
   resultados.forEach(r => adicionar(r.tipo));       // e as que só existem em resultados antigos
   return nomes;
 }
@@ -10160,9 +10209,7 @@ async function aoEscolherGrupoNoForm() {
   if (id) { renderGruposOpcoes(); avisarResultados(`Grupo "${nomeDoGrupo(id)}" criado.`); }
 }
 
-function provaEscolhida() {
-  return elR.tipoSel.value === OPCAO_OUTRA_PROVA ? elR.tipo.value.trim() : elR.tipoSel.value;
-}
+function provaEscolhida() { return provaDoForm(); }
 
 /** Matérias (com total de questões, quando conhecido) de uma prova */
 function modeloDaProva(nome) {
@@ -10825,7 +10872,10 @@ function gravarBackupNoPerfil(id, backup) {
     // Timers padrão + os do backup (sem repetir id nem nome)
     const tipos = BACKUP_PADRAO.tipos.map(limparTipo).filter(Boolean);
     backup.tipos.map(limparTipo).filter(Boolean).forEach(t => {
-      if (!tipos.some(x => x.id === t.id || chaveMateria(x.nome) === chaveMateria(t.nome))) tipos.push(t);
+      const i = tipos.findIndex(x => x.id === t.id || chaveMateria(x.nome) === chaveMateria(t.nome));
+      if (i < 0) tipos.push(t);
+      // Prova editável que já vem no app (ex.: AFA): vale a versão do backup, com as matérias dele
+      else if (tipos[i].id === t.id && !ehProvaPadrao(tipos[i])) tipos[i] = t;
     });
     const excluidosTipos = limparExcluidos(backup.tiposExcluidos);
     const vivos = tipos.filter(t => !excluidosTipos.some(x => x.id === t.id && x.em >= (t.atualizadoEm || '')));
@@ -11050,7 +11100,7 @@ el.formMarco.addEventListener('submit', adicionarMarco);
 el.btnRemoverFora.addEventListener('click', removerForaDoLimite);
 el.btnTestarSom.addEventListener('click', () => { garantirAudio(); somMarco(); });
 el.btnRestaurar.addEventListener('click', restaurarPadrao);
-el.btnIrProva.addEventListener('click', irParaProva);
+el.btnIrProva.addEventListener('click', () => irParaProva());
 el.btnPrincipal.addEventListener('click', acaoPrincipal);
 el.btnVoltar.addEventListener('click', voltarParaConfig);
 $('btn-registrar-prova').addEventListener('click', registrarProvaDoCronometro);
