@@ -2950,6 +2950,21 @@
   @keyframes pulso-estudo { 50% { opacity: .35; } }
 
   /* Horas: número grande + barras coloridas por matéria */
+  /* Estudos: pizza ao lado da lista (no celular, a pizza fica em cima) */
+  .estudo-corpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: center; }
+  .estudo-corpo:has(.estudo-pizza:not([hidden])) { grid-template-columns: 190px minmax(0, 1fr); gap: 24px; }
+  .estudo-pizza { margin: 0; width: 190px; height: 190px; position: relative; }
+  .estudo-pizza svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .estudo-pizza .fatia { stroke: var(--bg-2); stroke-width: 1.5; stroke-linejoin: round; cursor: default;
+    transition: transform .15s ease-out, opacity .15s; transform-origin: 50% 50%; }
+  .estudo-pizza svg:hover .fatia { opacity: .55; }
+  .estudo-pizza svg .fatia:hover { opacity: 1; transform: scale(1.04); }
+  .estudo-pizza .dica-pizza { position: absolute; left: 50%; bottom: -6px; transform: translate(-50%, 100%); white-space: nowrap;
+    font-size: .8rem; color: var(--texto-suave); pointer-events: none; }
+  @media (max-width: 640px) {
+    .estudo-corpo:has(.estudo-pizza:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+    .estudo-pizza { justify-self: center; width: 170px; height: 170px; margin-bottom: 18px; }
+  }
   .total-dash { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 14px; }
   .numero-dash { font-size: 2.1rem; font-weight: 650; line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
   :root #tela-estudos.tela-dash .estudo-lista { margin: 0; border-top: 1px solid var(--hoje-linha); padding-top: 6px; }
@@ -4339,7 +4354,11 @@
         <strong id="estudo-total-numero" class="numero-dash">0h00</strong>
         <span id="estudo-total-legenda" class="item-meta"></span>
       </div>
-      <ul id="estudo-lista" class="estudo-lista" aria-label="Horas estudadas por matéria"></ul>
+      <!-- Gráfico de pizza (parte de cada matéria no período) + lista com as horas -->
+      <div class="estudo-corpo">
+        <figure id="estudo-pizza" class="estudo-pizza" hidden></figure>
+        <ul id="estudo-lista" class="estudo-lista" aria-label="Horas estudadas por matéria"></ul>
+      </div>
     </div>
     <div class="dash-rodape">
     <!-- Integração com o cronômetro de prova -->
@@ -5157,7 +5176,7 @@ function removerSalvo(chave) { Armazenamento.remover(chave); }
    1. CONSTANTES E UTILITÁRIOS DE TEMPO
    Todos os tempos são guardados em MINUTOS (inteiros).
    ================================================================ */
-const VERSAO_DADOS = 7;
+const VERSAO_DADOS = 8;
 const DURACAO_MAXIMA = 23 * 60 + 59; // 23:59
 const TAMANHO_MAX_NOME = 40;
 
@@ -5317,8 +5336,8 @@ function limparTipo(t) {
    É uma prova sua (dá para editar matérias e adesivos). */
 const PROVA_AFA = Object.freeze({
   id: 'afa', nome: 'AFA', duracao: 320, inicio: 13 * 60 + 40, blocoExtra: 'Redação',
-  // 13:40 14:30 15:00 15:30 16:00 16:30 17:00 17:30 18:00 18:30 18:45 19:00 (em minutos restantes)
-  marcos: [320, 270, 240, 210, 180, 150, 120, 90, 60, 30, 15, 0],
+  // 13:40 14:00 15:00 16:00 17:00 18:00 18:30 18:40 18:55 19:00 (em minutos restantes)
+  marcos: [320, 300, 240, 180, 120, 60, 30, 20, 5, 0],
   materias: [], faixas: null
 });
 
@@ -5552,6 +5571,26 @@ function migrarDadosAntigos() {
   // v7: a 2ª Fase (ITA/IME) deixou de ser registrada no Registrar. Os resultados lançados por lá são apagados
   // (e marcados como excluídos, para a nuvem e os backups não trazerem de volta).
   // As notas da aba "2ª fase" (planilha dos ciclos) ficam em outro lugar e não são mexidas.
+  // v8: novos adesivos da AFA (13:40 14:00 15:00 16:00 17:00 18:00 18:30 18:40 18:55 19:00).
+  // Só troca se a AFA ainda estiver com os adesivos antigos (se a pessoa mudou à mão, fica como está).
+  if (versao < 8) {
+    const bib = lerJSON(CHAVE_TIPOS);
+    const afa = bib && Array.isArray(bib.tipos) ? bib.tipos.find(t => t && t.id === PROVA_AFA.id) : null;
+    const antigos = [320, 270, 240, 210, 180, 150, 120, 90, 60, 30, 15, 0];
+    if (afa && Array.isArray(afa.marcos) && afa.marcos.length === antigos.length && afa.marcos.every((m, i) => m === antigos[i])) {
+      afa.marcos = [...PROVA_AFA.marcos];
+      afa.atualizadoEm = new Date().toISOString();
+      gravar(CHAVE_TIPOS, bib);
+      // AFA escolhida agora: a configuração em uso também recebe os novos adesivos
+      const cfg = lerJSON(CHAVE_CONFIG);
+      if (bib.ativoId === PROVA_AFA.id && cfg && Array.isArray(cfg.marcos) && cfg.marcos.length === antigos.length &&
+          cfg.marcos.every((m, i) => m === antigos[i])) {
+        cfg.marcos = [...PROVA_AFA.marcos];
+        gravar(CHAVE_CONFIG, cfg);
+      }
+    }
+  }
+
   if (versao < 7) {
     const lista = lerJSON(CHAVE_RESULTADOS);
     if (Array.isArray(lista)) {
@@ -5738,7 +5777,10 @@ function prepararProva() {
   prova.marcos = config.marcos.filter(m => m <= config.duracao);
   prova.passados = prova.marcos.map(() => false);
   prova.inicioHorario = config.inicio ?? null;   // adesivos por horário: mostram a hora do dia
-  prova.nomeExtra = (tipo && tipo.blocoExtra) || 'Inglês'; // bloco extra (na AFA, Redação)
+  // Bloco extra: Inglês; na AFA, Redação; na 2ª Fase (ITA/IME), nenhum
+  prova.nomeExtra = provaSemRegistro(tipo) ? ''
+    : tipo && tipo.id === PROVA_AFA.id ? 'Redação'
+    : (tipo && tipo.blocoExtra) || 'Inglês';
   // Logo no rodapé da prova: a da prova escolhida (AFA, IME…) ou a do ITA
   const logoTela = document.getElementById('logo-prova-tela');
   if (logoTela) {
@@ -6824,6 +6866,7 @@ function marcarBloco(ingles) {
   if (!(prova.fase === 'rodando' || prova.fase === 'pausado')) return;
   const agora = Math.min(tempoDecorridoMs(), prova.duracaoMs);
   if (ingles) {
+    if (!prova.nomeExtra) return; // 2ª Fase: sem bloco extra
     const aberto = blocoExtraAberto();
     if (aberto) aberto.fimMs = agora;
     else if (prova.blocos.some(b => b.ingles)) return;
@@ -6857,7 +6900,7 @@ function renderBlocos() {
   const extra = prova.nomeExtra || 'Inglês';
   const aberto = blocoExtraAberto();
   const fezExtra = blocos.some(b => b.ingles) && !aberto;
-  $('btn-bloco-ingles').hidden = !emAndamento;
+  $('btn-bloco-ingles').hidden = !emAndamento || !prova.nomeExtra; // 2ª Fase: sem "Iniciar Inglês"
   $('btn-bloco-ingles').disabled = fezExtra;
   $('btn-bloco-ingles').classList.toggle('aberto', !!aberto);
   const concluido = /(a|ção)$/i.test(extra) ? 'concluída' : 'concluído'; // "Redação concluída", "Inglês concluído"
@@ -11392,6 +11435,7 @@ function renderEstudos() {
   $('estudo-total-numero').textContent = formatarHorasEstudo(total);
   $('estudo-total-legenda').textContent = { hoje: 'estudadas hoje', semana: 'estudadas nesta semana', total: 'estudadas no total' }[periodoEstudo] +
     (linhas.length ? ` · ${plural(linhas.length, 'matéria', 'matérias')}` : '');
+  renderPizzaEstudos(linhas, total);
   if (!linhas.length) {
     const textos = { hoje: 'Nenhum estudo registrado hoje.', semana: 'Nenhum estudo registrado nesta semana.', total: 'Nenhum estudo registrado ainda.' };
     lista.replaceChildren(criar('li', 'vazio', textos[periodoEstudo]));
@@ -11413,6 +11457,48 @@ function renderEstudos() {
   }
   renderGerenciamento();
   renderBotaoEstudosTopo();
+}
+
+/** Gráfico de pizza: a fatia de cada matéria no período (mesmas cores da lista). Sem estudos → escondido */
+function renderPizzaEstudos(linhas, total) {
+  const fig = $('estudo-pizza');
+  fig.hidden = !linhas.length || !total;
+  if (fig.hidden) { fig.replaceChildren(); return; }
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 200 200');
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Divisão das horas estudadas: ' +
+    linhas.map(([m, s]) => `${m} ${Math.round((s / total) * 100)}%`).join(', '));
+  const cx = 100, cy = 100, r = 96;
+  const ponto = ang => [cx + r * Math.sin(ang), cy - r * Math.cos(ang)]; // começa no topo, sentido horário
+  const dica = criar('figcaption', 'dica-pizza');
+  let ang = 0;
+  linhas.forEach(([materia, seg]) => {
+    const parte = seg / total;
+    let forma;
+    if (parte >= 0.9999) { // uma matéria só: círculo inteiro
+      forma = document.createElementNS(NS, 'circle');
+      forma.setAttribute('cx', cx); forma.setAttribute('cy', cy); forma.setAttribute('r', r);
+    } else {
+      const fim = ang + parte * 2 * Math.PI;
+      const [x1, y1] = ponto(ang), [x2, y2] = ponto(fim);
+      forma = document.createElementNS(NS, 'path');
+      forma.setAttribute('d', `M${cx},${cy} L${x1.toFixed(2)},${y1.toFixed(2)} ` +
+        `A${r},${r} 0 ${parte > 0.5 ? 1 : 0} 1 ${x2.toFixed(2)},${y2.toFixed(2)} Z`);
+      ang = fim;
+    }
+    forma.setAttribute('class', 'fatia');
+    forma.style.fill = corDoEstudo(materia);
+    const texto = `${materia}: ${formatarHorasEstudo(seg)} (${Math.round(parte * 100)}%)`;
+    const titulo = document.createElementNS(NS, 'title');
+    titulo.textContent = texto;
+    forma.append(titulo);
+    forma.addEventListener('mouseenter', () => { dica.textContent = texto; });
+    forma.addEventListener('mouseleave', () => { dica.textContent = ''; });
+    svg.append(forma);
+  });
+  fig.replaceChildren(svg, dica);
 }
 
 /** Relógio da sessão (atualiza a cada segundo) */
