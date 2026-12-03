@@ -3894,6 +3894,78 @@
   .adm-vistos p { margin: 0 0 6px; }
   .adm-vistos-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 260px; overflow: auto; }
   .adm-vistos-lista li { display: flex; justify-content: space-between; gap: 10px; font-size: .88rem; }
+  /* Envios (provas da 2ª fase em PDF) */
+  .envios-regra { margin: 0 0 12px; }
+  .envios-cartoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 6px; border: 1px solid var(--hoje-linha); border-radius: 22px; background: var(--hoje-moldura); box-shadow: var(--hoje-sombra); }
+  .envio-cartao {
+    display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; min-width: 0;
+    border: 1px solid var(--hoje-linha); border-radius: 17px; background: var(--hoje-painel); box-shadow: var(--hoje-sombra-leve);
+  }
+  .envio-cartao.enviado { border-color: color-mix(in srgb, var(--chip) 60%, var(--hoje-linha)); }
+  .envio-topo { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .envio-topo h3 { margin: 0 auto 0 0; font-size: 1.05rem; font-weight: 600; }
+  .envio-status { margin: 0; flex: 1; overflow-wrap: anywhere; }
+  .envio-acoes { display: flex; flex-wrap: wrap; gap: 6px; }
+  .envios-ciclos { display: grid; gap: 22px; }
+  .envio-ciclo { display: grid; gap: 10px; }
+  .envio-ciclo-topo { display: flex; align-items: center; gap: 10px; padding: 0 4px; }
+  .envio-ciclo-nome { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--foco); }
+  .adm-ciclos { margin-bottom: 6px; }
+  .adm-ciclos-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+  .adm-ciclos-topo h3 { margin: 0; font-size: 1rem; }
+  .adm-ciclos > .item-meta { margin: 0 0 10px; }
+  .adm-check-ciclo { margin: 0 6px 0 0; font-size: .86rem; white-space: nowrap; }
+  .adm-envios-filtro { margin-bottom: 10px; flex-wrap: wrap; }
+  .adm-envios-filtro:empty { display: none; }
+  .adm-selo.envio-nota { color: var(--texto); background: color-mix(in srgb, var(--ok) 22%, transparent); }
+  #envios-msg:empty { display: none; }
+  .modal.visor-pdf { z-index: 50; } /* cobre a barra lateral */
+  body:has(#visor-pdf:not([hidden])) #modal { z-index: 55; } /* perguntas por cima do visualizador */
+  .visor-pdf-total { flex: none; font-size: .86rem; font-weight: 600; color: var(--texto); white-space: nowrap; }
+  .visor-pdf-total:empty { display: none; }
+  .visor-pdf-status { margin: 0; padding: 8px 18px; border-bottom: 1px solid var(--borda); }
+  .visor-pdf-status:empty { display: none; }
+  .visor-pagina { display: grid; gap: 8px; max-width: 100%; }
+  .visor-nota {
+    display: flex; align-items: center; gap: 8px; padding: 8px 14px; min-height: 44px; box-sizing: border-box;
+    border: 1px solid var(--hoje-linha); border-radius: 999px; background: var(--hoje-painel); box-shadow: var(--hoje-sombra-leve);
+  }
+  .visor-nota.invalida { border-color: var(--erro); }
+  .visor-nota-rotulo { font-weight: 800; letter-spacing: .04em; font-size: .86rem; }
+  .visor-nota-valor { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+  .visor-nota-max { color: var(--texto-suave); font-size: .86rem; }
+  .visor-nota-q { margin-left: auto; color: var(--texto-suave); font-size: .8rem; }
+  .visor-nota .visor-nota-campo { width: 76px; padding: 5px 10px; text-align: center; font-size: 1rem; font-variant-numeric: tabular-nums; border-radius: 999px; }
+  .visor-pagina .visor-pdf-n { margin-top: 0; }
+  @media (max-width: 640px) {
+    .visor-pdf-topo { flex-wrap: wrap; }
+    .visor-pdf-topo .visor-pdf-nome { flex-basis: calc(100% - 50px); }
+    #visor-pdf-fechar { order: 1; }
+    .visor-pdf-total, #visor-pdf-salvar, #visor-pdf-baixar { order: 2; }
+    .visor-pdf-total { margin-right: auto; }
+  }
+  .visor-pdf .visor-pdf-caixa {
+    width: min(100%, 900px); height: calc(100vh - 32px); height: calc(100dvh - 32px);
+    padding: 0; overflow: hidden; display: flex; flex-direction: column;
+  }
+  .visor-pdf-topo { display: flex; align-items: center; gap: 10px; padding: 12px 14px 12px 18px; border-bottom: 1px solid var(--borda); }
+  .visor-pdf-nome { flex: 1; min-width: 0; display: grid; }
+  .visor-pdf-nome h2 { margin: 0; font-size: 1rem; }
+  .visor-pdf-nome span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .visor-pdf-paginas {
+    flex: 1; min-height: 0; overflow: auto; padding: 16px; display: grid; justify-items: center; align-content: start; gap: 14px;
+    background: color-mix(in srgb, var(--texto) 6%, var(--bg));
+  }
+  .visor-pdf-paginas canvas { display: block; max-width: 100%; height: auto; background: #fff; border-radius: 4px; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); }
+  .visor-pdf-paginas .item-meta { margin: 0; text-align: center; }
+  .visor-pdf-paginas .visor-pdf-n { margin-top: -8px; font-size: .78rem; }
+  @media (max-width: 640px) {
+    .visor-pdf { padding: 0; }
+    .visor-pdf .visor-pdf-caixa { height: 100vh; height: 100dvh; border-radius: 0; border: 0; }
+    .visor-pdf-paginas { padding: 10px 8px; }
+  }
+  #envios-msg { margin-top: 10px; }
+  @media (max-width: 720px) { .envios-cartoes { grid-template-columns: 1fr; } }
   @media (max-width: 520px) {
     .adm-datas { grid-template-columns: 1fr; }
     .adm-item-acoes { flex-direction: column; align-items: stretch; }
@@ -4048,6 +4120,12 @@
   .valor-nota-seg { margin-top: 6px; font-size: 1.45rem; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
   .nota-seg.meta-ok .valor-nota-seg { color: var(--nivel-excelente); }
   .nota-seg.vazia .valor-nota-seg { color: var(--texto-suave); }
+  /* 2ª fase → Ciclos: notas dos envios (3 matérias) */
+  .ciclos-segunda .notas-ciclo-seg.notas-ciclo-envios { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  button.nota-seg { font: inherit; color: inherit; text-align: left; border: 0; border-radius: 0; cursor: pointer; }
+  button.nota-seg:hover { background-color: color-mix(in srgb, var(--cor) 8%, transparent); }
+  button.nota-seg:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
+  .sub-nota-envio { margin-top: 4px; font-size: .7rem; color: var(--texto-suave); }
   .nota-seg .barra-materia { height: 5px; margin: 8px 0; }
   .pe-nota-seg { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 6px; font-size: .7rem; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
   .acertos-nota-seg { color: var(--texto); font-weight: 600; }
@@ -4226,6 +4304,9 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M7.5 9l1.5 1.5L11.5 8M7.5 15l1.5 1.5 2.5-2.5M14 9.5h3M14 15.5h3"/></svg><span>Edital</span></button></li>
     <li><button class="item-lateral" type="button" data-ir="ranking" title="Ranking">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1.5A3 3 0 0 0 8 10.5M16 6h3v1.5a3 3 0 0 1-3 3M12 13v3.5M8.5 20h7M9.5 20l.5-3.5h4l.5 3.5"/></svg><span>Ranking</span></button></li>
+    <!-- Envios: aparece quando o superadministrador libera (config/envios) ou para ele mesmo testar -->
+    <li id="item-lateral-envios" hidden><button class="item-lateral" type="button" data-ir="envios" title="Envios">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7.5A2.5 2.5 0 0 0 5 6v12a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18V8.5z"/><path d="M14 3.5v5h5M12 17.5v-6M9.5 14 12 11.5l2.5 2.5"/></svg><span>Envios</span></button></li>
     <!-- Só para o superadministrador (UID_SUPERADMIN); quem protege de verdade são as regras do Firestore -->
     <li id="item-lateral-admin" hidden><button class="item-lateral" type="button" data-ir="admin" title="Administração">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Administração</span></button></li>
@@ -4617,6 +4698,13 @@
       <button class="btn btn-fantasma btn-pequeno btn-atalho" type="button" data-secao="livros" aria-pressed="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg><span>Livros</span></button>
     </div>
+    <!-- 2ª fase: Provas antigas (os ciclos lançados à mão) e Ciclos (notas dos envios corrigidos) -->
+    <div id="secoes-segunda" class="secoes-edital" role="group" aria-label="Seções da 2ª fase" hidden>
+      <button class="btn btn-fantasma btn-pequeno btn-atalho" type="button" data-secao-seg="provas" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20z"/><path d="M14 3.5V8h4M10 12h5M10 16h5"/></svg><span>Provas antigas</span></button>
+      <button class="btn btn-fantasma btn-pequeno btn-atalho" type="button" data-secao-seg="ciclos" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></svg><span>Ciclos</span></button>
+    </div>
     <button id="btn-resultados-voltar" class="btn btn-fantasma btn-pequeno" type="button">← Voltar</button>
   </div>
 
@@ -4645,7 +4733,17 @@
 
   <!-- ABA: 2ª FASE (ITA: Matemática, Física, Química dissertativas + Português e Redação) -->
   <div id="painel-segunda" role="tabpanel" aria-labelledby="nav-segunda" hidden>
-    <section class="cartao">
+    <!-- Ciclos: notas dos PDFs enviados na aba Envios e corrigidos pelo administrador -->
+    <section id="segunda-ciclos" class="cartao" hidden>
+      <div class="titulo-tela compacto">
+        <h2>Ciclos</h2>
+        <button id="btn-segunda-ciclos-atualizar" class="btn btn-fantasma btn-pequeno" type="button">Atualizar</button>
+      </div>
+      <p class="item-meta envios-regra">Notas das provas enviadas na aba Envios, de 0 a 10 em cada matéria (a soma das 10 questões dividida por 10). Toque numa nota para ver a prova corrigida.</p>
+      <p id="segunda-ciclos-status" class="item-meta" role="status"></p>
+      <div id="segunda-ciclos-lista" class="ciclos-segunda"></div>
+    </section>
+    <section id="segunda-provas" class="cartao">
       <div class="titulo-tela compacto">
         <h2>Resultado total</h2>
         <button id="btn-segunda-novo" class="btn btn-pequeno" type="button">+ Adicionar ciclo</button>
@@ -4897,6 +4995,19 @@
     </section>
   </div>
 
+  <!-- ABA: ENVIOS (provas da 2ª fase em PDF; liberada pelo superadministrador) -->
+  <div id="painel-envios" role="tabpanel" aria-label="Envios" hidden>
+    <section class="cartao">
+      <div class="titulo-tela compacto"><h2>Envios</h2></div>
+      <p id="envios-aviso-teste" class="adm-nota" hidden>Aba em teste: só você (administrador) está vendo. Libere para todos em Administração → Envios.</p>
+      <p class="item-meta envios-regra">Envie a sua prova da 2ª fase em <strong>PDF</strong> com <strong>exatamente 10 páginas</strong> e até <strong>5 MB</strong>.
+        Um envio por matéria: enviar de novo substitui o anterior.</p>
+      <div id="envios-cartoes" class="envios-ciclos"></div>
+      <p id="envios-msg" class="msg" role="status"></p>
+      <input id="envios-arquivo" type="file" accept="application/pdf,.pdf" hidden>
+    </section>
+  </div>
+
   <!-- ABA: ADMINISTRAÇÃO (só o superadministrador; lê contas, vagas e ranking — nunca os dados de estudo) -->
   <div id="painel-admin" role="tabpanel" aria-label="Administração" hidden>
     <div id="adm-secoes" class="segmento grupos-desempenho adm-secoes" role="tablist" aria-label="Seção da administração">
@@ -4904,7 +5015,34 @@
       <button type="button" role="tab" data-adm="livros" aria-selected="false" tabindex="-1">Livros</button>
       <button type="button" role="tab" data-adm="comunicados" aria-selected="false" tabindex="-1">Comunicados</button>
       <button type="button" role="tab" data-adm="grupos" aria-selected="false" tabindex="-1">Grupos</button>
+      <button type="button" role="tab" data-adm="envios" aria-selected="false" tabindex="-1">Envios</button>
     </div>
+
+    <!-- ENVIOS: liberar a aba e ver/baixar as provas enviadas -->
+    <section id="adm-sec-envios" class="adm-moldura" hidden>
+      <div class="adm-topo">
+        <h2>Envios de provas</h2>
+        <button id="btn-adm-envios-atualizar" class="btn btn-fantasma btn-pequeno" type="button">Atualizar</button>
+      </div>
+      <div class="adm-painel adm-form">
+        <label class="adm-check"><input id="adm-envios-aberto" type="checkbox"> Aba Envios liberada para todos os estudantes</label>
+        <p id="adm-envios-config" class="item-meta">Desmarcado: só você vê a aba (para testar).</p>
+      </div>
+      <div class="adm-painel adm-ciclos">
+        <div class="adm-ciclos-topo">
+          <h3>Ciclos</h3>
+          <button id="btn-adm-ciclo-novo" class="btn btn-pequeno" type="button">+ Novo ciclo</button>
+        </div>
+        <p class="item-meta">Os estudantes só enviam nos ciclos marcados como "Recebendo envios". Nos encerrados, eles só veem e baixam o que já enviaram.</p>
+        <p id="adm-ciclos-status" class="item-meta adm-status" role="status"></p>
+        <ul id="adm-ciclos" class="adm-lista" aria-label="Ciclos"></ul>
+      </div>
+      <div class="adm-painel">
+        <div id="adm-envios-filtro" class="segmento adm-envios-filtro" role="tablist" aria-label="Ciclo"></div>
+        <p id="adm-envios-status" class="item-meta adm-status" role="status"></p>
+        <ul id="adm-envios" class="adm-lista" aria-label="Envios"></ul>
+      </div>
+    </section>
 
     <!-- GRUPOS: cada membro vê, na aba Ranking, um ranking só com os membros do grupo -->
     <section id="adm-sec-grupos" class="adm-moldura" hidden>
@@ -5424,6 +5562,21 @@
     </section>
   </div>
     </div>
+  </div>
+</div>
+
+<!-- Envios: visualizador do PDF dentro do app -->
+<div id="visor-pdf" class="modal visor-pdf" hidden role="dialog" aria-modal="true" aria-labelledby="visor-pdf-titulo">
+  <div class="modal-caixa visor-pdf-caixa">
+    <header class="visor-pdf-topo">
+      <div class="visor-pdf-nome"><h2 id="visor-pdf-titulo">PDF</h2><span id="visor-pdf-sub" class="item-meta"></span></div>
+      <span id="visor-pdf-total" class="visor-pdf-total" aria-live="polite"></span>
+      <button id="visor-pdf-salvar" class="btn btn-pequeno" type="button" hidden disabled>Salvar notas</button>
+      <button id="visor-pdf-baixar" class="btn btn-fantasma btn-pequeno" type="button">Baixar</button>
+      <button id="visor-pdf-fechar" class="btn-x" type="button" aria-label="Fechar">×</button>
+    </header>
+    <p id="visor-pdf-status" class="msg visor-pdf-status" role="status"></p>
+    <div id="visor-pdf-paginas" class="visor-pdf-paginas" tabindex="0"></div>
   </div>
 </div>
 
@@ -9003,7 +9156,7 @@ function desenharGraficoDesempenho(lista, ordem, fx) {
 
 /* ---------- Abas da tela de Resultados ---------- */
 // Abas de Resultados. Histórico e Perfil e backup não são abas: abrem em janelas, como as Configurações
-const ABAS_TELA = ['desempenho', 'registrar', 'segunda', 'planejamento', 'edital', 'ranking', 'admin'];
+const ABAS_TELA = ['desempenho', 'registrar', 'segunda', 'planejamento', 'edital', 'ranking', 'envios', 'admin'];
 const JANELAS = ['historico', 'perfil'];
 let abaTela = 'desempenho';
 let abriuJanela = null; // botão que abriu a janela (o foco volta para ele ao fechar)
@@ -9039,6 +9192,7 @@ function trocarAbaTela(aba) {
   if (JANELAS.includes(aba)) { abrirJanela(aba); return; }
   if (!ABAS_TELA.includes(aba)) aba = 'desempenho';
   if (aba === 'admin' && !ehSuperadmin()) aba = 'desempenho'; // ex.: ?abrir=admin em outra conta
+  if (aba === 'envios') { let pode = false; try { pode = Envios.pode(); } catch (e) { /* ainda carregando */ } if (!pode) aba = 'desempenho'; }
   cancelarAvanco();
   fecharJanelas(); // ex.: "Ver questões" e "Editar" no Histórico levam para uma aba
   // Vindo de uma janela aberta na tela inicial: mostra a tela de Resultados
@@ -9059,8 +9213,10 @@ function trocarAbaTela(aba) {
   if (aba === 'segunda') renderSegunda();
   if (aba === 'planejamento') renderPlano();
   $('secoes-edital').hidden = aba !== 'edital';
+  try { SegundaCiclos.aoTrocarAba(aba); } catch (e) { $('secoes-segunda').hidden = true; /* ainda carregando */ }
   if (aba === 'edital') renderEdital();
   if (aba === 'ranking' && typeof Ranking !== 'undefined') Ranking.abrir();
+  if (aba === 'envios') Envios.abrir();
   if (aba === 'admin') AdminConteudo.abrir();
 }
 
@@ -9080,7 +9236,7 @@ const CHAVE_LATERAL_RECOLHIDA = 'cronometro-simulado:lateral-recolhida'; // '1' 
 /** Marca o item da tela/seção aberta (inicio · estudos · desempenho…) e põe o nome da seção no título de Resultados */
 function atualizarLateral(aba) {
   // (dentro da função: pode ser chamada antes desta parte do código ter rodado)
-  const NOMES_SECOES = { desempenho: 'Desempenho', registrar: 'Registrar', segunda: '2ª fase', planejamento: 'Planejamento', edital: 'Edital', ranking: 'Ranking', admin: 'Administração' };
+  const NOMES_SECOES = { desempenho: 'Desempenho', registrar: 'Registrar', segunda: '2ª fase', planejamento: 'Planejamento', edital: 'Edital', ranking: 'Ranking', envios: 'Envios', admin: 'Administração' };
   document.querySelectorAll('#lateral .item-lateral').forEach(b => {
     if (b.dataset.ir === aba) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
@@ -16607,7 +16763,8 @@ const AdminConteudo = (() => {
       b.setAttribute('aria-selected', String(ativa));
       b.tabIndex = ativa ? 0 : -1;
     });
-    ['usuarios', 'livros', 'comunicados', 'grupos'].forEach(s => { $(`adm-sec-${s}`).hidden = s !== secao; });
+    ['usuarios', 'livros', 'comunicados', 'grupos', 'envios'].forEach(s => { $(`adm-sec-${s}`).hidden = s !== secao; });
+    if (secao === 'envios') Envios.abrirAdmin();
     if (secao === 'usuarios') Admin.abrir();
     if (secao === 'livros') carregarLivros();
     if (secao === 'comunicados') carregarComs();
@@ -17031,6 +17188,757 @@ const AdminConteudo = (() => {
     if (l) { livros = l; renderLivros(); } if (c) { coms = c; renderComs(); }
   }
   return { abrir, exibir };
+})();
+
+/* ================================================================
+   ENVIOS — provas da 2ª fase (Matemática, Física, Química) em PDF de 10 páginas, até 5 MB.
+   O PDF fica no Firestore em pedaços binários de 900 KB (envios/{uid}_{materia}/partes/{0..5}),
+   gravados numa só operação. A aba aparece para o superadministrador (teste) ou quando ele libera.
+   ================================================================ */
+const Envios = (() => {
+  const MATERIAS = [{ id: 'mat', nome: 'Matemática' }, { id: 'fis', nome: 'Física' }, { id: 'qui', nome: 'Química' }];
+  const MAX_BYTES = 5 * 1024 * 1024;
+  const PAGINAS = 10;
+  const PEDACO = 900 * 1024; // igual ao limite das regras
+  const CHAVE_ABERTO = 'cronometro-simulado:envios-aberto';
+  const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build';
+  const CHAVE_CICLOS = 'cronometro-simulado:envios-ciclos'; // { ciclos: [{id, nome}], abertos: [id] }
+  let meus = null;     // lista dos meus envios (null = ainda não leu)
+  let adm = null;      // lista do administrador
+  let nomes = new Map();
+  let ocupado = false;
+  let escolha = null;  // { ciclo, materia } do botão "Enviar PDF" clicado
+  let filtroAdm = '';  // ciclo mostrado na lista do admin ('' = todos)
+
+  // ---------- Ciclos (Ciclo 1, Ciclo 2…), criados pelo admin ----------
+  const numCiclo = id => Number(String(id).slice(1)) || 0;
+  function cfgCiclos() {
+    const c = lerJSON(CHAVE_CICLOS, null);
+    const ciclos = c && Array.isArray(c.ciclos) && c.ciclos.length
+      ? c.ciclos.filter(x => x && /^c\d{1,3}$/.test(x.id)).map(x => ({ id: x.id, nome: String(x.nome || '').slice(0, 40) || `Ciclo ${numCiclo(x.id)}` }))
+      : [{ id: 'c1', nome: 'Ciclo 1' }]; // antes de criar ciclos, tudo conta como Ciclo 1
+    const abertos = c && Array.isArray(c.abertos) ? c.abertos.filter(id => ciclos.some(x => x.id === id)) : [];
+    return { ciclos: ciclos.sort((a, b) => numCiclo(a.id) - numCiclo(b.id)), abertos };
+  }
+  function guardarCiclos(d) {
+    const cfg = {
+      ciclos: Array.isArray(d.ciclos) ? d.ciclos : [],
+      abertos: Array.isArray(d.abertos) ? d.abertos : (Array.isArray(d.ciclos) ? [] : ['c1'])
+    };
+    gravar(CHAVE_CICLOS, JSON.stringify(cfg));
+  }
+  const nomeCiclo = id => (cfgCiclos().ciclos.find(c => c.id === id) || { nome: `Ciclo ${numCiclo(id)}` }).nome;
+  const recebendo = id => cfgCiclos().abertos.includes(id);
+  /** Meu envio de um ciclo e matéria (o mais novo, se houver um antigo junto) */
+  function meu(ciclo, materia) {
+    return (meus || []).filter(e => e.ciclo === ciclo && e.materia === materia).sort((a, b) => b.em - a.em)[0] || null;
+  }
+
+  async function firestore() {
+    const { app } = await Conta.carregar();
+    const mod = await import(`https://www.gstatic.com/firebasejs/${VERSAO_FIREBASE}/firebase-firestore.js`);
+    return { mod, db: mod.getFirestore(app) };
+  }
+  const ms = ts => (ts && typeof ts.toMillis === 'function' ? ts.toMillis() : Number(ts) || 0);
+  const dataHora = x => (x ? new Date(x).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—');
+  const mb = n => `${(n / 1048576).toLocaleString('pt-BR', { maximumFractionDigits: 1, minimumFractionDigits: 1 })} MB`;
+  const nomeMateria = id => (MATERIAS.find(m => m.id === id) || { nome: id }).nome;
+  function limpar(id, x) {
+    return { id, uid: String(x.uid || ''), ciclo: /^c\d{1,3}$/.test(x.ciclo) ? x.ciclo : 'c1', materia: String(x.materia || ''), arquivo: String(x.arquivo || ''),
+      tamanho: Number(x.tamanho) || 0, partes: Number(x.partes) || 0, em: ms(x.em),
+      notas: Array.isArray(x.notas) ? Array.from({ length: PAGINAS }, (_, i) => (typeof x.notas[i] === 'number' ? x.notas[i] : null)) : null };
+  }
+  // ---------- Notas (uma por página = questão, de 0 a 10) ----------
+  const numNota = n => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+  /** { soma, feitas } ou null se nenhuma questão tem nota */
+  function totalNotas(notas) {
+    const dadas = (notas || []).filter(n => typeof n === 'number');
+    return dadas.length ? { soma: Math.round(dadas.reduce((a, b) => a + b, 0) * 100) / 100, feitas: dadas.length } : null;
+  }
+  function textoTotal(notas) {
+    const t = totalNotas(notas);
+    if (!t) return '';
+    return `Nota ${numNota(t.soma)} / ${PAGINAS * 10}${t.feitas < PAGINAS ? ` (${t.feitas} de ${PAGINAS} corrigidas)` : ''}`;
+  }
+  /** Lê o campo: '' = sem nota; senão número de 0 a 10 (aceita vírgula). undefined = inválido */
+  function lerNota(texto) {
+    const t = String(texto).trim().replace(',', '.');
+    if (!t) return null;
+    const n = Number(t);
+    return Number.isFinite(n) && n >= 0 && n <= 10 ? Math.round(n * 100) / 100 : undefined;
+  }
+  function erroTexto(e) {
+    const c = (e && e.code) || '';
+    if (c === 'permission-denied') return 'Sem permissão: a aba pode ter sido fechada ou o firestore.rules novo ainda não foi publicado.';
+    if (!navigator.onLine || c === 'unavailable') return 'Sem conexão. Tente de novo quando estiver online.';
+    if (e && e.envio) return e.message; // erros de validação (mensagem pronta)
+    return `Não foi possível concluir${c ? ` (${c})` : ''}.`;
+  }
+  const falha = texto => Object.assign(new Error(texto), { envio: true });
+
+  // ---------- Quem vê a aba ----------
+  function aberto() { return lerTexto(CHAVE_ABERTO) === '1'; }
+  function pode() { return !!Conta.usuario && (ehSuperadmin() || aberto()); }
+  function painelVisivel() { return !$('painel-envios').hidden && !el.telaResultados.hidden; }
+  function atualizarAcesso() {
+    $('item-lateral-envios').hidden = !pode();
+    if (!pode() && painelVisivel()) trocarAbaTela('desempenho');
+  }
+  async function lerConfig() {
+    try {
+      const { mod, db } = await firestore();
+      const d = await mod.getDoc(mod.doc(db, 'config', 'envios'));
+      guardarConfig(d);
+    } catch (e) { /* sem conexão ou regras antigas: fica com o último valor */ }
+    atualizarAcesso();
+  }
+  function guardarConfig(d) {
+    const x = d.exists() ? d.data() : {};
+    gravar(CHAVE_ABERTO, x.aberto === true ? '1' : '0');
+    guardarCiclos(x);
+  }
+  /** Grava a configuração inteira (liberada + ciclos) */
+  async function salvarConfig(aberta, ciclos, abertos) {
+    const { mod, db } = await firestore();
+    await mod.setDoc(mod.doc(db, 'config', 'envios'), { aberto: aberta, ciclos, abertos, em: mod.serverTimestamp() });
+    gravar(CHAVE_ABERTO, aberta ? '1' : '0');
+    guardarCiclos({ ciclos, abertos });
+  }
+
+  // ---------- Conferir o PDF ----------
+  let pdfjs = null;
+  function carregarPdfjs() {
+    if (!pdfjs) {
+      pdfjs = import(`${PDFJS}/pdf.min.mjs`).then(lib => { lib.GlobalWorkerOptions.workerSrc = `${PDFJS}/pdf.worker.min.mjs`; return lib; });
+      pdfjs.catch(() => { pdfjs = null; });
+    }
+    return pdfjs;
+  }
+  async function contarPaginas(bytes) {
+    try {
+      const lib = await carregarPdfjs();
+      const doc = await lib.getDocument({ data: bytes.slice(), isEvalSupported: false }).promise;
+      const n = doc.numPages;
+      doc.destroy();
+      return n;
+    } catch (e) {
+      if (e && e.name === 'PasswordException') throw falha('O PDF tem senha. Envie um PDF sem senha.');
+      if (e && e.name === 'InvalidPDFException') throw falha('Esse arquivo não é um PDF válido (pode estar corrompido).');
+      // Sem o leitor de PDF (ex.: sem conexão com o CDN): conta as páginas direto no arquivo
+      const texto = new TextDecoder('latin1').decode(bytes);
+      const n = (texto.match(/\/Type\s*\/Page(?![a-zA-Z])/g) || []).length;
+      if (n) return n;
+      throw falha('Não foi possível conferir o número de páginas. Verifique a conexão e tente de novo.');
+    }
+  }
+  async function validar(arquivo) {
+    if (!arquivo.size) throw falha('O arquivo está vazio.');
+    if (arquivo.size > MAX_BYTES) throw falha(`O arquivo tem ${mb(arquivo.size)}; o máximo é 5 MB.`);
+    const bytes = new Uint8Array(await arquivo.arrayBuffer());
+    const inicio = new TextDecoder('latin1').decode(bytes.subarray(0, 1024));
+    if (!inicio.includes('%PDF-')) throw falha('Esse arquivo não é um PDF.');
+    const n = await contarPaginas(bytes);
+    if (n !== PAGINAS) throw falha(`O PDF tem ${plural(n, 'página', 'páginas')}; precisa ter exatamente ${PAGINAS}.`);
+    return bytes;
+  }
+
+  // ---------- Nuvem ----------
+  async function apagar(id) {
+    const { mod, db } = await firestore();
+    const ps = await mod.getDocs(mod.collection(db, 'envios', id, 'partes'));
+    const lote = mod.writeBatch(db);
+    ps.docs.forEach(d => lote.delete(d.ref));
+    lote.delete(mod.doc(db, 'envios', id));
+    await lote.commit();
+  }
+  async function enviar(ciclo, materia, arquivo, bytes) {
+    const u = Conta.usuario;
+    const id = `${u.uid}_${ciclo}_${materia}`;
+    // enviar de novo = apagar e criar (inclui o envio antigo, de antes dos ciclos, se for o Ciclo 1)
+    for (const e of (meus || []).filter(x => x.ciclo === ciclo && x.materia === materia)) await apagar(e.id);
+    const { mod, db } = await firestore();
+    const partes = Math.ceil(bytes.length / PEDACO);
+    const lote = mod.writeBatch(db);
+    lote.set(mod.doc(db, 'envios', id), {
+      uid: u.uid, ciclo, materia, arquivo: arquivo.name.slice(0, 120), tamanho: bytes.length, paginas: PAGINAS, partes, em: mod.serverTimestamp()
+    });
+    for (let i = 0; i < partes; i++) {
+      lote.set(mod.doc(db, 'envios', id, 'partes', String(i)), { d: mod.Bytes.fromUint8Array(bytes.subarray(i * PEDACO, (i + 1) * PEDACO)) });
+    }
+    await lote.commit();
+  }
+  const cache = new Map(); // id + data do envio → Blob (evita baixar de novo ao ver e depois baixar)
+  async function blobDoEnvio(envio) {
+    const chave = `${envio.id}:${envio.em}`;
+    if (cache.has(chave)) return cache.get(chave);
+    const { mod, db } = await firestore();
+    const snap = await mod.getDocs(mod.collection(db, 'envios', envio.id, 'partes'));
+    const pedacos = snap.docs.sort((a, b) => Number(a.id) - Number(b.id)).map(d => d.data().d.toUint8Array());
+    if (pedacos.length !== envio.partes) throw falha('O arquivo está incompleto na nuvem.');
+    const blob = new Blob(pedacos, { type: 'application/pdf' });
+    if (cache.size >= 4) cache.delete(cache.keys().next().value);
+    cache.set(chave, blob);
+    return blob;
+  }
+  async function baixar(envio, nomeArquivo) {
+    const url = URL.createObjectURL(await blobDoEnvio(envio));
+    const a = criar('a');
+    a.href = url;
+    a.download = nomeArquivo;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  // ---------- Visualizador (dentro do app, com pdf.js) ----------
+  let visor = null;      // { envio, nome, doc, voltar, editar, campos[], salvo[] }
+  let geracaoVisor = 0;  // para parar de desenhar se fechar no meio
+  /** Notas digitadas no visualizador (undefined no lugar de uma nota inválida) */
+  function notasDoVisor() { return visor.campos.map(c => lerNota(c.value)); }
+  function notasMudaram() {
+    if (!visor || !visor.editar) return false;
+    const agora = notasDoVisor();
+    return agora.some((n, i) => n !== visor.salvo[i]);
+  }
+  function atualizarTotalVisor() {
+    const notas = visor.editar ? notasDoVisor() : (visor.envio.notas || []);
+    const validas = notas.map(n => (n === undefined ? null : n));
+    $('visor-pdf-total').textContent = textoTotal(validas) || (visor.editar ? 'Sem notas ainda' : 'Ainda não corrigida');
+    if (visor.editar) {
+      visor.campos.forEach((c, i) => c.closest('.visor-nota').classList.toggle('invalida', notas[i] === undefined));
+      $('visor-pdf-salvar').disabled = !notasMudaram();
+    }
+  }
+  /** Painel "NOTA:" que fica acima de cada página */
+  function painelNota(i) {
+    const painel = criar('div', 'visor-nota');
+    const rotulo = criar('label', 'visor-nota-rotulo', 'NOTA:');
+    painel.append(rotulo);
+    const nota = visor.envio.notas ? visor.envio.notas[i] : null;
+    if (visor.editar) {
+      const campo = criar('input', 'campo visor-nota-campo');
+      campo.type = 'text';
+      campo.inputMode = 'decimal';
+      campo.autocomplete = 'off';
+      campo.placeholder = '—';
+      campo.id = `visor-nota-${i}`;
+      rotulo.htmlFor = campo.id;
+      campo.setAttribute('aria-label', `Nota da questão ${i + 1} (0 a 10)`);
+      campo.value = typeof nota === 'number' ? numNota(nota) : '';
+      campo.addEventListener('input', atualizarTotalVisor);
+      campo.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); const prox = visor.campos[i + 1]; if (prox) { prox.focus(); prox.select(); } else salvarNotas(); }
+      });
+      visor.campos[i] = campo;
+      painel.append(campo, criar('span', 'visor-nota-max', '/ 10'));
+    } else {
+      painel.append(criar('strong', 'visor-nota-valor', typeof nota === 'number' ? numNota(nota) : '—'), criar('span', 'visor-nota-max', '/ 10'));
+    }
+    painel.append(criar('span', 'visor-nota-q', `Questão ${i + 1}`));
+    return painel;
+  }
+  async function salvarNotas() {
+    if (!visor || !visor.editar) return;
+    const notas = notasDoVisor();
+    const ruim = notas.findIndex(n => n === undefined);
+    const status = $('visor-pdf-status');
+    if (ruim >= 0) {
+      status.textContent = `Questão ${ruim + 1}: a nota precisa ser de 0 a 10.`;
+      status.className = 'msg msg-erro visor-pdf-status';
+      visor.campos[ruim].focus();
+      return;
+    }
+    const v = visor;
+    $('visor-pdf-salvar').disabled = true;
+    status.textContent = 'Salvando…'; status.className = 'msg visor-pdf-status';
+    try {
+      const { mod, db } = await firestore();
+      await mod.updateDoc(mod.doc(db, 'envios', v.envio.id), { notas, notasEm: mod.serverTimestamp() });
+      v.envio.notas = notas;
+      v.salvo = notas.slice();
+      const meuIgual = (meus || []).find(x => x.id === v.envio.id);
+      if (meuIgual) { meuIgual.notas = notas.slice(); avisarMudou(); }
+      if (adm) renderAdmin();
+      if (visor === v) { status.textContent = 'Notas salvas.'; status.className = 'msg msg-ok visor-pdf-status'; }
+    } catch (e) {
+      if (visor === v) { status.textContent = erroTexto(e); status.className = 'msg msg-erro visor-pdf-status'; }
+    } finally { if (visor === v) atualizarTotalVisor(); }
+  }
+  async function pedirFecharVisor() {
+    if ($('visor-pdf').hidden) return;
+    if (notasMudaram() && !(await confirmar('Há notas que ainda não foram salvas. Fechar mesmo assim?', 'Fechar sem salvar'))) return;
+    fecharVisor();
+  }
+  function fecharVisor() {
+    if ($('visor-pdf').hidden) return;
+    geracaoVisor++;
+    $('visor-pdf').hidden = true;
+    $('visor-pdf-paginas').replaceChildren();
+    const v = visor; visor = null;
+    if (v && v.doc) v.doc.destroy();
+    if (v && v.voltar && document.contains(v.voltar)) v.voltar.focus();
+  }
+  async function ver(envio, titulo, nomeArquivo, voltar, editar = false) {
+    const geracao = ++geracaoVisor;
+    editar = editar && ehSuperadmin();
+    visor = { envio, nome: nomeArquivo, doc: null, voltar, editar, campos: [],
+      salvo: Array.from({ length: PAGINAS }, (_, i) => (envio.notas ? envio.notas[i] : null)) };
+    const area = $('visor-pdf-paginas');
+    $('visor-pdf-titulo').textContent = titulo;
+    $('visor-pdf-sub').textContent = `${envio.arquivo} · ${mb(envio.tamanho)} · ${dataHora(envio.em)}`;
+    $('visor-pdf-salvar').hidden = !editar;
+    $('visor-pdf-status').textContent = '';
+    $('visor-pdf-status').className = 'msg visor-pdf-status';
+    atualizarTotalVisor();
+    area.replaceChildren(criar('p', 'item-meta', 'Carregando o PDF…'));
+    $('visor-pdf').hidden = false;
+    $('visor-pdf-fechar').focus();
+    try {
+      const [blob, lib] = await Promise.all([blobDoEnvio(envio), carregarPdfjs()]);
+      if (geracao !== geracaoVisor) return;
+      const doc = await lib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), isEvalSupported: false }).promise;
+      if (geracao !== geracaoVisor) { doc.destroy(); return; }
+      visor.doc = doc;
+      area.replaceChildren();
+      const largura = Math.min(area.clientWidth - 32, 860);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      for (let i = 1; i <= doc.numPages; i++) {
+        const pagina = await doc.getPage(i);
+        if (geracao !== geracaoVisor) return;
+        const base = pagina.getViewport({ scale: 1 });
+        const vp = pagina.getViewport({ scale: (Math.max(largura, 260) / base.width) * dpr });
+        const canvas = criar('canvas');
+        canvas.width = Math.floor(vp.width);
+        canvas.height = Math.floor(vp.height);
+        canvas.style.width = `${Math.floor(vp.width / dpr)}px`;
+        canvas.setAttribute('aria-label', `Página ${i} de ${doc.numPages}`);
+        const bloco = criar('div', 'visor-pagina');
+        bloco.style.width = canvas.style.width;
+        if (i <= PAGINAS) bloco.append(painelNota(i - 1));
+        bloco.append(canvas, criar('p', 'item-meta visor-pdf-n', `${i} / ${doc.numPages}`));
+        area.append(bloco);
+        if (i <= PAGINAS) atualizarTotalVisor();
+        await pagina.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+      }
+    } catch (e) {
+      if (geracao !== geracaoVisor) return;
+      area.replaceChildren(criar('p', 'msg msg-erro', e && e.name && /PDF|Password/.test(e.name)
+        ? 'Não foi possível mostrar este PDF aqui. Use "Baixar".' : erroTexto(e)));
+    }
+  }
+  $('visor-pdf-fechar').addEventListener('click', pedirFecharVisor);
+  $('visor-pdf').addEventListener('click', e => { if (e.target === e.currentTarget) pedirFecharVisor(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('visor-pdf').hidden && el.modal.hidden) { e.preventDefault(); pedirFecharVisor(); } });
+  $('visor-pdf-salvar').addEventListener('click', salvarNotas);
+  $('visor-pdf-baixar').addEventListener('click', async () => {
+    if (!visor) return;
+    try { await baixar(visor.envio, visor.nome); } catch (e) { $('visor-pdf-paginas').prepend(criar('p', 'msg msg-erro', erroTexto(e))); }
+  });
+
+  async function carregarMeus() {
+    const u = Conta.usuario;
+    const { mod, db } = await firestore();
+    const snap = await mod.getDocs(mod.query(mod.collection(db, 'envios'), mod.where('uid', '==', u.uid), mod.limit(300)));
+    meus = snap.docs.map(d => limpar(d.id, d.data()));
+    avisarMudou();
+  }
+  // A aba 2ª fase → Ciclos mostra as notas dos envios: avisa quando elas mudam
+  const ouvintes = new Set();
+  function avisarMudou() { ouvintes.forEach(fn => { try { fn(); } catch (e) { /* */ } }); }
+  /** Notas por ciclo para a aba 2ª fase: [{ id, nome, recebendo, materias: { mat: {nota, feitas, envio}|null, … } }] */
+  function notasPorCiclo() {
+    if (!meus) return null;
+    return cfgCiclos().ciclos.map(c => {
+      const materias = {};
+      MATERIAS.forEach(m => {
+        const e = meu(c.id, m.id);
+        const t = e && totalNotas(e.notas);
+        materias[m.id] = e ? { envio: e, nota: t ? Math.round(t.soma * 10) / 100 : null, feitas: t ? t.feitas : 0 } : null;
+      });
+      return { id: c.id, nome: c.nome, recebendo: recebendo(c.id), materias };
+    }).filter(c => c.recebendo || MATERIAS.some(m => c.materias[m.id]));
+  }
+  async function carregarNotas(forcar = false) {
+    if (!Conta.usuario) return null;
+    if (!meus || forcar) { await lerConfig(); await carregarMeus(); }
+    return notasPorCiclo();
+  }
+
+  // ---------- Aba do estudante ----------
+  function msg(texto, erro = false) { const p = $('envios-msg'); p.textContent = texto; p.className = `msg${erro ? ' msg-erro' : ''}`; }
+  function render() {
+    $('envios-aviso-teste').hidden = !(ehSuperadmin() && !aberto());
+    // Ciclos à mostra: os que estão recebendo e os que já têm envio meu (o admin vê todos), o mais novo em cima
+    const lista = cfgCiclos().ciclos
+      .filter(c => ehSuperadmin() || recebendo(c.id) || MATERIAS.some(m => meu(c.id, m.id)))
+      .reverse();
+    if (meus !== null && !lista.length) {
+      $('envios-cartoes').replaceChildren(criar('p', 'vazio', 'Nenhum ciclo recebendo envios agora.'));
+      return;
+    }
+    $('envios-cartoes').replaceChildren(...lista.map(c => {
+      const sec = criar('section', 'envio-ciclo');
+      const topo = criar('div', 'envio-ciclo-topo');
+      const h = criar('h3', 'envio-ciclo-nome', c.nome);
+      topo.append(h, criar('span', recebendo(c.id) ? 'adm-selo adm-selo-voce' : 'adm-selo', recebendo(c.id) ? 'recebendo envios' : 'encerrado'));
+      const grade = criar('div', 'envios-cartoes');
+      grade.append(...cartoesDoCiclo(c));
+      sec.append(topo, grade);
+      return sec;
+    }));
+  }
+  function cartoesDoCiclo(c) {
+    const podeEnviar = recebendo(c.id) || ehSuperadmin();
+    return MATERIAS.map(m => {
+      const e = meus ? meu(c.id, m.id) : null;
+      const nomeArq = `${m.nome} - ${c.nome}.pdf`;
+      const cartao = criar('div', `envio-cartao${e ? ' enviado' : ''}`);
+      const topo = criar('div', 'envio-topo');
+      topo.append(criar('h3', '', m.nome), criar('span', 'adm-selo', '2ª fase'));
+      if (e) topo.append(criar('span', 'adm-selo adm-selo-voce', 'enviado'));
+      if (e && totalNotas(e.notas)) topo.append(criar('span', 'adm-selo envio-nota', textoTotal(e.notas)));
+      const status = criar('p', 'item-meta envio-status',
+        meus === null ? 'Carregando…' : e ? `${e.arquivo} · ${mb(e.tamanho)} · enviado em ${dataHora(e.em)}` : podeEnviar ? 'Nada enviado ainda.' : 'Não enviado.');
+      const acoes = criar('div', 'envio-acoes');
+      const botao = (rotulo, fn, classe) => {
+        const b = criar('button', classe, rotulo);
+        b.type = 'button';
+        b.disabled = ocupado || meus === null;
+        b.addEventListener('click', fn);
+        acoes.append(b);
+        return b;
+      };
+      if (e) {
+        const bVer = botao('Ver PDF', () => ver(e, `${m.nome} · ${c.nome}`, nomeArq, bVer), 'btn btn-pequeno');
+      }
+      if (podeEnviar) botao(e ? 'Substituir PDF' : 'Enviar PDF', () => escolher(c.id, m.id), e ? 'btn btn-fantasma btn-pequeno' : 'btn btn-pequeno');
+      if (e) {
+        botao('Baixar', () => acao(() => baixar(e, nomeArq), ''), 'btn btn-fantasma btn-pequeno');
+        if (podeEnviar) botao('Apagar', async () => {
+          if (!(await confirmar(`Apagar o PDF de ${m.nome} (${c.nome})?`, 'Apagar'))) return;
+          acao(async () => {
+            for (const x of meus.filter(x => x.ciclo === c.id && x.materia === m.id)) await apagar(x.id);
+            await carregarMeus();
+          }, `${m.nome} (${c.nome}): envio apagado.`);
+        }, 'btn btn-fantasma btn-pequeno adm-perigo');
+      }
+      cartao.append(topo, status, acoes);
+      return cartao;
+    });
+  }
+  async function acao(fn, ok) {
+    ocupado = true; render();
+    try { await fn(); msg(ok); } catch (e) { msg(erroTexto(e), true); } finally { ocupado = false; render(); }
+  }
+  function escolher(ciclo, materia) {
+    escolha = { ciclo, materia };
+    $('envios-arquivo').value = '';
+    $('envios-arquivo').click();
+  }
+  $('envios-arquivo').addEventListener('change', async () => {
+    const arquivo = $('envios-arquivo').files[0];
+    const alvo = escolha;
+    if (!arquivo || !alvo) return;
+    const nome = `${nomeMateria(alvo.materia)} (${nomeCiclo(alvo.ciclo)})`;
+    ocupado = true; render();
+    msg('Conferindo o PDF…');
+    try {
+      const bytes = await validar(arquivo);
+      const antes = meu(alvo.ciclo, alvo.materia);
+      if (antes && !(await confirmar(`Substituir o PDF de ${nome} enviado em ${dataHora(antes.em)} por "${arquivo.name}"? A correção dele, se houver, é perdida.`, 'Substituir'))) { msg(''); return; }
+      msg(`Enviando ${mb(bytes.length)}…`);
+      await enviar(alvo.ciclo, alvo.materia, arquivo, bytes);
+      await carregarMeus();
+      msg(`${nome}: PDF enviado!`);
+    } catch (e) { msg(erroTexto(e), true); } finally { ocupado = false; render(); }
+  });
+
+  async function abrir() {
+    if (!pode()) return;
+    render();
+    await lerConfig(); // ciclos podem ter mudado
+    if (!meus) {
+      try { await carregarMeus(); } catch (e) { msg(erroTexto(e), true); meus = []; }
+    }
+    if (painelVisivel()) render();
+  }
+
+  // ---------- Administração ----------
+  function textoConfig() {
+    $('adm-envios-config').textContent = aberto() ? 'Todos os estudantes conectados veem a aba Envios.' : 'Desmarcado: só você vê a aba (para testar).';
+  }
+  // Ciclos: criar, renomear, abrir/encerrar o recebimento, apagar (só vazio)
+  function renderCiclosAdm() {
+    const { ciclos, abertos } = cfgCiclos();
+    const qtd = id => (adm || []).filter(e => e.ciclo === id).length;
+    $('adm-ciclos').replaceChildren(...ciclos.slice().reverse().map(c => {
+      const li = criar('li', 'adm-item adm-item-acoes');
+      const texto = criar('div', 'adm-item-texto');
+      const quem = criar('div', 'adm-quem');
+      quem.append(criar('strong', '', c.nome), criar('span', abertos.includes(c.id) ? 'adm-selo adm-selo-voce' : 'adm-selo', abertos.includes(c.id) ? 'recebendo' : 'encerrado'));
+      texto.append(quem, criar('span', 'adm-sub', adm ? plural(qtd(c.id), 'envio', 'envios') : '…'));
+      const acoes = criar('div', 'adm-item-botoes');
+      const rotulo = criar('label', 'adm-check adm-check-ciclo');
+      const caixa = criar('input');
+      caixa.type = 'checkbox';
+      caixa.checked = abertos.includes(c.id);
+      caixa.addEventListener('change', () => mudarCiclos(cfg => {
+        cfg.abertos = cfg.abertos.filter(id => id !== c.id);
+        if (caixa.checked) cfg.abertos.push(c.id);
+      }));
+      rotulo.append(caixa, document.createTextNode(' Recebendo envios'));
+      const botao = (r, fn, extra = '') => { const b = criar('button', `btn btn-fantasma btn-pequeno ${extra}`, r); b.type = 'button'; b.addEventListener('click', fn); acoes.append(b); return b; };
+      acoes.append(rotulo);
+      botao('Renomear', async () => {
+        const nome = await pedirTexto('Nome do ciclo:', c.nome, 'Renomear', v => (!v ? 'Dê um nome ao ciclo.' : v.length > 40 ? 'Use no máximo 40 caracteres.' : null));
+        if (nome === false || nome === c.nome) return;
+        mudarCiclos(cfg => { cfg.ciclos.find(x => x.id === c.id).nome = nome; });
+      });
+      const bApagar = botao('Apagar', async () => {
+        if (!(await confirmar(`Apagar o ${c.nome}? (Ele não tem envios.)`, 'Apagar'))) return;
+        mudarCiclos(cfg => { cfg.ciclos = cfg.ciclos.filter(x => x.id !== c.id); cfg.abertos = cfg.abertos.filter(id => id !== c.id); });
+      }, 'adm-perigo');
+      bApagar.disabled = !adm || qtd(c.id) > 0 || ciclos.length === 1;
+      bApagar.title = ciclos.length === 1 ? 'Precisa ficar ao menos um ciclo.' : qtd(c.id) ? 'Só dá para apagar um ciclo sem envios.' : '';
+      li.append(texto, acoes);
+      return li;
+    }));
+    // Filtro da lista de envios por ciclo
+    if (filtroAdm && !ciclos.some(c => c.id === filtroAdm)) filtroAdm = '';
+    $('adm-envios-filtro').replaceChildren(...[{ id: '', nome: 'Todos' }, ...ciclos.slice().reverse()].map(c => {
+      const b = criar('button', '', c.nome);
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.dataset.ciclo = c.id;
+      b.setAttribute('aria-selected', String(c.id === filtroAdm));
+      return b;
+    }));
+  }
+  /** Muda a lista de ciclos e grava na nuvem (desfaz na tela se falhar) */
+  async function mudarCiclos(fn) {
+    const cfg = cfgCiclos();
+    cfg.ciclos = cfg.ciclos.map(c => ({ ...c }));
+    fn(cfg);
+    const status = $('adm-ciclos-status');
+    status.textContent = 'Salvando…';
+    try {
+      await salvarConfig(aberto(), cfg.ciclos, cfg.abertos);
+      status.textContent = '';
+    } catch (e) { status.textContent = erroTexto(e); }
+    renderCiclosAdm();
+    renderAdmin();
+    if (meus) render();
+    avisarMudou();
+  }
+  $('btn-adm-ciclo-novo').addEventListener('click', async () => {
+    const { ciclos } = cfgCiclos();
+    const n = Math.max(0, ...ciclos.map(c => numCiclo(c.id))) + 1;
+    if (n > 999) return;
+    const nome = await pedirTexto('Nome do novo ciclo:', `Ciclo ${n}`, 'Criar', v => (!v ? 'Dê um nome ao ciclo.' : v.length > 40 ? 'Use no máximo 40 caracteres.' : null));
+    if (nome === false) return;
+    const fechar = await confirmar(`Abrir o ${nome} para receber envios agora? (Os outros ciclos param de receber.)`, 'Abrir e encerrar os outros');
+    mudarCiclos(cfg => {
+      cfg.ciclos.push({ id: `c${n}`, nome });
+      if (fechar) cfg.abertos = [`c${n}`];
+    });
+  });
+  $('adm-envios-filtro').addEventListener('click', e => {
+    const b = e.target.closest('button[data-ciclo]');
+    if (!b) return;
+    filtroAdm = b.dataset.ciclo;
+    renderCiclosAdm();
+    renderAdmin();
+  });
+
+  function renderAdmin() {
+    if (!adm) return;
+    const lista = filtroAdm ? adm.filter(e => e.ciclo === filtroAdm) : adm;
+    $('adm-envios-status').textContent = lista.length ? `${plural(lista.length, 'envio', 'envios')} (mais recentes primeiro)` : 'Nenhum envio ainda.';
+    $('adm-envios').replaceChildren(...lista.map(e => {
+      const li = criar('li', 'adm-item adm-item-acoes');
+      const nome = nomes.get(e.uid) || '';
+      const info = criar('div', 'adm-quem');
+      info.append(criar('strong', nome ? '' : 'adm-sem-nome', nome ? `@${nome}` : `sem @usuário (${e.uid.slice(0, 6)}…)`),
+                  criar('span', 'adm-selo', `${nomeMateria(e.materia)} · ${nomeCiclo(e.ciclo)}`),
+                  criar('span', totalNotas(e.notas) ? 'adm-selo envio-nota' : 'adm-selo', textoTotal(e.notas) || 'sem nota'));
+      const texto = criar('div', 'adm-item-texto');
+      texto.append(info, criar('span', 'adm-sub', `${dataHora(e.em)} · ${e.arquivo} · ${mb(e.tamanho)}`));
+      const acoes = criar('div', 'adm-item-botoes');
+      const botao = (r, fn, extra = '') => { const b = criar('button', `btn btn-fantasma btn-pequeno ${extra}`, r); b.type = 'button'; b.addEventListener('click', fn); acoes.append(b); return b; };
+      const nomeArquivo = `${nome || e.uid.slice(0, 6)} - ${nomeMateria(e.materia)} - ${nomeCiclo(e.ciclo)}.pdf`;
+      const bVer = botao(totalNotas(e.notas) ? 'Ver / corrigir' : 'Corrigir', () => ver(e, `${nome ? `@${nome}` : 'Sem @usuário'} · ${nomeMateria(e.materia)} · ${nomeCiclo(e.ciclo)}`, nomeArquivo, bVer, true));
+      bVer.classList.remove('btn-fantasma'); // botão principal da linha
+      botao('Baixar', async () => {
+        try { await baixar(e, nomeArquivo); }
+        catch (err) { $('adm-envios-status').textContent = erroTexto(err); }
+      });
+      botao('Apagar', async () => {
+        if (!(await confirmar(`Apagar o envio de ${nome ? `@${nome}` : 'esta conta'} (${nomeMateria(e.materia)}, ${nomeCiclo(e.ciclo)})? Não dá para desfazer.`, 'Apagar'))) return;
+        try { await apagar(e.id); await abrirAdmin(true); } catch (err) { $('adm-envios-status').textContent = erroTexto(err); }
+      }, 'adm-perigo');
+      li.append(texto, acoes);
+      return li;
+    }));
+  }
+  async function abrirAdmin(forcar = false) {
+    if (!ehSuperadmin()) return;
+    $('adm-envios-aberto').checked = aberto();
+    textoConfig();
+    renderCiclosAdm();
+    if (adm && !forcar) { renderAdmin(); return; }
+    $('adm-envios-status').textContent = 'Carregando…';
+    try {
+      const { mod, db } = await firestore();
+      const [snap, pessoas, cfg] = await Promise.all([
+        mod.getDocs(mod.query(mod.collection(db, 'envios'), mod.orderBy('em', 'desc'), mod.limit(300))),
+        Admin.pessoas().catch(() => ({ porUid: new Map() })),
+        mod.getDoc(mod.doc(db, 'config', 'envios'))
+      ]);
+      guardarConfig(cfg);
+      $('adm-envios-aberto').checked = aberto();
+      textoConfig();
+      atualizarAcesso();
+      nomes = pessoas.porUid;
+      adm = snap.docs.map(d => limpar(d.id, d.data()));
+      renderCiclosAdm();
+      renderAdmin();
+    } catch (e) { $('adm-envios-status').textContent = erroTexto(e); }
+  }
+  $('adm-envios-aberto').addEventListener('change', async () => {
+    const caixa = $('adm-envios-aberto');
+    const valor = caixa.checked;
+    caixa.disabled = true;
+    try {
+      const { ciclos, abertos } = cfgCiclos();
+      await salvarConfig(valor, ciclos, abertos);
+    } catch (e) { caixa.checked = !valor; $('adm-envios-status').textContent = erroTexto(e); }
+    finally { caixa.disabled = false; textoConfig(); atualizarAcesso(); }
+  });
+  $('btn-adm-envios-atualizar').addEventListener('click', () => abrirAdmin(true));
+
+  Conta.aoMudar(u => { meus = null; adm = null; atualizarAcesso(); avisarMudou(); if (u) lerConfig(); });
+  atualizarAcesso();
+
+  /** Só para testes locais: mostra dados prontos sem ler a nuvem */
+  function exibir(m, a, n, blobs, ciclosTeste) {
+    if (ciclosTeste) guardarCiclos(ciclosTeste);
+    if (blobs) for (const [envio, blob] of blobs) cache.set(`${envio.id}:${envio.em}`, blob);
+    if (n) nomes = n;
+    if (m) { meus = m; render(); avisarMudou(); }
+    if (a) { adm = a; renderCiclosAdm(); renderAdmin(); }
+  }
+  const aoMudarNotas = fn => ouvintes.add(fn);
+  return { pode, abrir, abrirAdmin, exibir, validar, carregarNotas, notasPorCiclo, aoMudarNotas, ver, MATERIAS };
+})();
+
+/* ================================================================
+   2ª FASE → "Provas antigas" (os ciclos lançados à mão, como sempre) e
+   "Ciclos" (as notas dos envios corrigidos pelo administrador, por ciclo).
+   Os botões só aparecem para quem vê a aba Envios.
+   ================================================================ */
+const SegundaCiclos = (() => {
+  const CHAVE_SECAO = 'cronometro-simulado:segunda-secao'; // 'provas' | 'ciclos'
+  const CORES = { mat: 'var(--serie-1)', fis: 'var(--serie-2)', qui: 'var(--serie-3)' };
+  let carregando = false;
+  let erro = '';
+
+  function secao() { return Envios.pode() && lerTexto(CHAVE_SECAO) === 'ciclos' ? 'ciclos' : 'provas'; }
+  function visivel() { return !$('painel-segunda').hidden && !el.telaResultados.hidden; }
+  function aplicar() {
+    const s = secao();
+    $('secoes-segunda').querySelectorAll('[data-secao-seg]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.secaoSeg === s)));
+    $('segunda-provas').hidden = s !== 'provas';
+    $('segunda-ciclos').hidden = s !== 'ciclos';
+    if (s === 'ciclos') { render(); carregar(false); }
+  }
+  function aoTrocarAba(aba) {
+    $('secoes-segunda').hidden = !(aba === 'segunda' && Envios.pode());
+    if (aba === 'segunda') aplicar();
+  }
+  $('secoes-segunda').addEventListener('click', e => {
+    const b = e.target.closest('button[data-secao-seg]');
+    if (!b) return;
+    gravar(CHAVE_SECAO, b.dataset.secaoSeg);
+    aplicar();
+  });
+
+  async function carregar(forcar) {
+    if (carregando) return;
+    carregando = true; erro = '';
+    if (forcar || !Envios.notasPorCiclo()) render();
+    try { await Envios.carregarNotas(forcar); }
+    catch (e) { erro = e && e.code === 'permission-denied' ? 'Sem permissão para ler os envios (o firestore.rules novo já foi publicado?).' : 'Não foi possível carregar as notas. Verifique a conexão.'; }
+    carregando = false;
+    if (visivel()) render();
+  }
+  $('btn-segunda-ciclos-atualizar').addEventListener('click', () => carregar(true));
+
+  const fmt = v => formatarNotaSegunda(v, 2);
+  function render() {
+    const lista = Envios.notasPorCiclo();
+    const status = $('segunda-ciclos-status');
+    status.className = erro ? 'msg msg-erro' : 'item-meta';
+    status.textContent = erro || (carregando && !lista ? 'Carregando as notas…' : '');
+    if (!lista) { $('segunda-ciclos-lista').replaceChildren(); return; }
+    if (!lista.length) {
+      $('segunda-ciclos-lista').replaceChildren(criar('p', 'vazio', 'Nenhum ciclo ainda. Envie suas provas na aba Envios.'));
+      return;
+    }
+    const blocos = lista.slice().reverse().map(c => bloco(c.nome, c.recebendo ? 'recebendo envios' : '', c.materias));
+    // Média de cada matéria entre os ciclos (só as notas já dadas)
+    if (lista.length > 1) {
+      const medias = {};
+      Envios.MATERIAS.forEach(m => {
+        const notas = lista.map(c => c.materias[m.id]).filter(x => x && x.nota !== null).map(x => x.nota);
+        medias[m.id] = notas.length ? { nota: notas.reduce((a, b) => a + b, 0) / notas.length, feitas: 10, media: notas.length } : null;
+      });
+      blocos.push(bloco(`Média de cada (${lista.length})`, '', medias, 'resumo-seg'));
+    }
+    $('segunda-ciclos-lista').replaceChildren(...blocos);
+  }
+  function bloco(titulo, sub, materias, classe = '') {
+    const sec = criar('section', `ciclo-seg ${classe}`.trim());
+    const cab = criar('header', 'cabeca-ciclo-seg');
+    const tit = criar('div', 'titulo-ciclo-seg');
+    const dadas = Envios.MATERIAS.map(m => materias[m.id]).filter(x => x && x.nota !== null);
+    const mediaGeral = dadas.length ? dadas.reduce((a, x) => a + x.nota, 0) / Envios.MATERIAS.length : null;
+    const incompleto = dadas.length < Envios.MATERIAS.length || dadas.some(x => x.feitas < 10);
+    const mg = criar('div', 'media-ciclo-seg');
+    mg.append(criar('small', '', 'Média'), criar('strong', '', fmt(mediaGeral) + (mediaGeral !== null && incompleto ? '*' : '')));
+    if (mediaGeral !== null && incompleto) mg.title = 'Incompleta: o que ainda não tem nota conta 0';
+    tit.append(criar('h3', '', titulo), mg);
+    if (sub) tit.append(criar('span', 'sub-ciclo-seg', sub));
+    cab.append(tit);
+    const grade = criar('div', 'notas-ciclo-seg notas-ciclo-envios');
+    grade.append(...Envios.MATERIAS.map(m => {
+      const x = materias[m.id];
+      const temNota = x && x.nota !== null;
+      const cartao = criar(x && x.envio ? 'button' : 'div', `nota-seg${temNota ? '' : ' vazia'}`);
+      cartao.style.setProperty('--cor', CORES[m.id]);
+      const nome = criar('span', 'nome-nota-seg');
+      nome.append(criar('span', 'ponto-materia'), m.nome);
+      const parcial = temNota && x.feitas < 10;
+      cartao.append(nome, criar('strong', 'valor-nota-seg', temNota ? fmt(x.nota) + (parcial ? '*' : '') : '—'));
+      if (x && x.envio) {
+        cartao.type = 'button';
+        cartao.title = !temNota ? 'Enviada, ainda sem correção · ver a prova'
+          : `${parcial ? `${x.feitas} de 10 questões corrigidas · ` : ''}ver a prova corrigida`;
+        cartao.append(criar('span', 'sub-nota-envio', temNota ? (parcial ? `${x.feitas}/10 corrigidas` : 'corrigida') : 'aguardando correção'));
+        cartao.addEventListener('click', () => Envios.ver(x.envio, `${m.nome} · ${titulo}`, `${m.nome} - ${titulo}.pdf`, cartao));
+      } else if (x && x.media) {
+        cartao.title = `Média de ${plural(x.media, 'ciclo', 'ciclos')}`;
+      } else if (!x && !classe) {
+        cartao.append(criar('span', 'sub-nota-envio', 'não enviada'));
+      }
+      return cartao;
+    }));
+    sec.append(cab, grade);
+    return sec;
+  }
+
+  Envios.aoMudarNotas(() => { if (visivel() && secao() === 'ciclos') render(); });
+  Conta.aoMudar(() => { $('secoes-segunda').hidden = !(abaTela === 'segunda' && visivel() && Envios.pode()); if (visivel()) aplicar(); });
+  return { aoTrocarAba, render };
 })();
 
 /* ================================================================
