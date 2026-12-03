@@ -3581,6 +3581,26 @@
      (✓ · tópico · grau de revisão · nº da semana)
      ========================================================== */
   .titulo-edital { flex-wrap: wrap; gap: 10px; }
+  .titulo-edital .segmento[hidden] { display: none; }
+  /* Abas Provas Antigas · Livros, ao lado do título (mesmo visual dos atalhos Registrar · Resultados) */
+  .conteudo-resultados > .titulo-tela { flex-wrap: wrap; }
+  .secoes-edital { display: flex; gap: 10px; flex-wrap: wrap; }
+  .secoes-edital[hidden] { display: none; }
+  .secoes-edital .btn-atalho {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 42px; padding: 8px 16px; border-radius: 12px;
+    background: var(--bg-2); border: 1px solid var(--borda); color: var(--texto);
+    font-weight: 600; font-size: .92rem; letter-spacing: .01em;
+    transition: border-color .15s, background .15s, transform .15s;
+  }
+  .secoes-edital .btn-atalho:hover { border-color: color-mix(in srgb, var(--foco) 55%, var(--borda)); background: var(--sup-2, var(--bg-2)); transform: translateY(-1px); }
+  .secoes-edital .btn-atalho[aria-pressed="true"] {
+    border-color: color-mix(in srgb, var(--foco) 60%, var(--borda));
+    background: color-mix(in srgb, var(--foco) 10%, var(--bg-2));
+  }
+  .secoes-edital .btn-atalho[aria-pressed="true"] svg { color: var(--foco); }
+  @media (max-width: 374px) { .secoes-edital .btn-atalho { padding: 8px 10px; gap: 6px; } }
+  @media (prefers-reduced-motion: reduce) { .secoes-edital .btn-atalho:hover { transform: none; } }
   #painel-edital .dica { margin: 6px 0 0; }
   #painel-edital .grau-revisar { --cor: var(--nivel-ok); }
   #painel-edital .grau-ok { --cor: var(--nivel-excelente); }
@@ -3636,6 +3656,30 @@
   .check-edital:active { transform: scale(.9); }
   .check-edital:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
   .nome-topico { font-size: .92rem; line-height: 1.35; overflow-wrap: anywhere; }
+  /* Livros: botão de calendário ao lado do tópico (manda para o Planejamento) */
+  .nome-topico.com-planejar { display: flex; align-items: center; gap: 8px; }
+  .btn-planejar-topico {
+    flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0;
+    border-radius: 8px; border: 1px solid var(--borda); background: transparent; color: var(--texto-suave); cursor: pointer;
+  }
+  .btn-planejar-topico svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .btn-planejar-topico:hover, .btn-planejar-topico:focus-visible { color: var(--foco); border-color: var(--foco); }
+  .btn-planejar-topico:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+  .caixa-planejar { display: grid; gap: 8px; }
+  .caixa-planejar #planejar-titulo { margin: 0 0 4px; }
+  .rotulo-planejar { font-size: .8rem; font-weight: 600; color: var(--texto-suave); margin-top: 4px; }
+  .semana-planejar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .opcoes-planejar { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dias-planejar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .opcoes-planejar button {
+    min-height: 40px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--borda);
+    background: var(--bg-2); color: var(--texto); font: inherit; font-size: .85rem; cursor: pointer; line-height: 1.15;
+  }
+  .opcoes-planejar button small { display: block; font-size: .7rem; color: var(--texto-suave); }
+  .dias-planejar button { padding: 6px 2px; }
+  .opcoes-planejar button[aria-pressed="true"] { border-color: var(--foco); background: color-mix(in srgb, var(--foco) 14%, var(--bg-2)); font-weight: 700; }
+  .opcoes-planejar button:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+  .planejar-ja-tem { margin: 2px 0 0; white-space: pre-line; }
   .linha-edital.feito .nome-topico { color: var(--texto-suave); }
   .graus-edital { display: inline-flex; gap: 4px; }
   .grau-edital {
@@ -4425,6 +4469,15 @@
             aria-label="Abrir o menu" title="Menu" aria-controls="lateral" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <h1><small id="sobretitulo-resultados" class="sobretitulo">Resultados</small><span id="titulo-resultados">Desempenho</span></h1>
+    <!-- Edital: matérias, Provas antigas e Livros (só aparecem na aba Edital) -->
+    <div id="secoes-edital" class="secoes-edital" role="group" aria-label="Seções do edital" hidden>
+      <button class="btn btn-fantasma btn-pequeno btn-atalho" type="button" data-secao="edital" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg><span>Edital</span></button>
+      <button class="btn btn-fantasma btn-pequeno btn-atalho" type="button" data-secao="provas" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20z"/><path d="M14 3.5V8h4M10 12h5M10 16h5"/></svg><span>Provas Antigas</span></button>
+      <button class="btn btn-fantasma btn-pequeno btn-atalho" type="button" data-secao="livros" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg><span>Livros</span></button>
+    </div>
     <button id="btn-resultados-voltar" class="btn btn-fantasma btn-pequeno" type="button">← Voltar</button>
   </div>
 
@@ -4700,7 +4753,6 @@
       <div class="linha ranking-rodape">
         <span id="ranking-atualizado" class="item-meta"></span>
         <button id="btn-ranking-atualizar" class="btn btn-fantasma btn-pequeno" type="button" hidden>Atualizar</button>
-        <button id="btn-ranking-sair" class="btn btn-fantasma btn-pequeno" type="button" hidden>Sair do ranking</button>
       </div>
     </section>
   </div>
@@ -4989,6 +5041,8 @@
           Entrar com Google</button>
         <button id="btn-sync-agora" class="btn btn-fantasma btn-pequeno" type="button" hidden>Sincronizar agora</button>
         <button id="btn-mudar-usuario" class="btn btn-fantasma btn-pequeno" type="button" hidden>Mudar nome de usuário</button>
+        <!-- Só aparece para quem participa do ranking (a opção fica aqui, não na tela do ranking) -->
+        <button id="btn-ranking-sair" class="btn btn-fantasma btn-pequeno" type="button" hidden>Sair do ranking</button>
         <button id="btn-conta-sair" class="btn btn-fantasma btn-pequeno" type="button" hidden>Sair</button>
       </div>
       <p id="sync-estado" class="sync-estado item-meta" role="status" hidden></p>
@@ -5013,7 +5067,7 @@
             como administrador do projeto no Firebase, tecnicamente consegue ver o banco, mas não usa os dados para nada além de manter o app funcionando.</p>
           <p><strong>Ranking (opcional):</strong> só se você clicar em "Participar do ranking". Aí outros participantes veem
             o seu @usuario e as horas de estudo cronometradas por dia e por matéria (últimos 35 dias) — nada além disso.
-            "Sair do ranking" apaga esses dados na hora.</p>
+            "Sair do ranking" (acima, na sua conta) apaga esses dados na hora.</p>
           <p><strong>Vagas:</strong> a sincronização tem um número limitado de contas. Se acabarem, o app continua funcionando normalmente, só sem nuvem.</p>
           <p><strong>Apagar:</strong> "Excluir minha conta" (abaixo) apaga a sua conta e tudo o que está na nuvem, na hora.
             "Sair e apagar os dados deste aparelho" (abaixo) limpa só este aparelho; a nuvem continua igual.</p>
@@ -5110,6 +5164,31 @@
     <div class="modal-acoes">
       <button id="modal-cancelar" class="btn btn-fantasma" type="button">Cancelar</button>
       <button id="modal-confirmar" class="btn" type="button">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Livros (Edital): mandar um tópico para o Planejamento (dia, período e matéria da grade) -->
+<div id="modal-planejar" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="planejar-titulo">
+  <div class="modal-caixa caixa-planejar">
+    <p id="planejar-titulo"><strong>Planejar tópico</strong></p>
+    <label class="rotulo-planejar" for="planejar-texto">O que estudar</label>
+    <input id="planejar-texto" class="campo" type="text" maxlength="300" autocomplete="off">
+    <div class="rotulo-planejar">Dia</div>
+    <div class="semana-planejar">
+      <button id="planejar-semana-antes" class="btn btn-fantasma btn-pequeno btn-icone" type="button" aria-label="Semana anterior">‹</button>
+      <span id="planejar-semana" class="item-meta"></span>
+      <button id="planejar-semana-depois" class="btn btn-fantasma btn-pequeno btn-icone" type="button" aria-label="Próxima semana">›</button>
+    </div>
+    <div id="planejar-dias" class="opcoes-planejar dias-planejar" role="group" aria-label="Dia"></div>
+    <div class="rotulo-planejar">Período</div>
+    <div id="planejar-periodos" class="opcoes-planejar" role="group" aria-label="Período"></div>
+    <label class="rotulo-planejar" for="planejar-materia">Linha do planejamento</label>
+    <select id="planejar-materia" class="campo"></select>
+    <p id="planejar-ja-tem" class="item-meta planejar-ja-tem" hidden></p>
+    <div class="modal-acoes">
+      <button id="planejar-cancelar" class="btn btn-fantasma" type="button">Cancelar</button>
+      <button id="planejar-confirmar" class="btn" type="button">Planejar</button>
     </div>
   </div>
 </div>
@@ -8707,6 +8786,7 @@ function trocarAbaTela(aba) {
   if (aba === 'desempenho') atualizarGrafico();
   if (aba === 'segunda') renderSegunda();
   if (aba === 'planejamento') renderPlano();
+  $('secoes-edital').hidden = aba !== 'edital';
   if (aba === 'edital') renderEdital();
   if (aba === 'ranking' && typeof Ranking !== 'undefined') Ranking.abrir();
 }
@@ -10846,7 +10926,7 @@ function montarPerfilExemplo() {
   // Edital: em cada matéria, os primeiros tópicos já vistos (OK), depois alguns para Revisar e outros para Estudar
   const itens = {};
   EDITAL.forEach(m => {
-    if (m.soOk) return; // Provas antigas começam sem marcação
+    if (m.soOk || m.livro) return; // Provas antigas e livros começam sem marcação
     const ids = m.frentes.flatMap((fr, fi) => fr.topicos.map((_, ti) => idTopicoEdital(m.id, fi, ti)));
     ids.forEach((id, k) => {
       const p = k / ids.length;
@@ -13539,6 +13619,487 @@ const PROVAS_EDITAL = { id: 'provas', nome: 'Provas antigas', soOk: true, frente
   return { nome: String(ano), ano, topicos: topicosDoAnoProva(ano) };
 }) };
 EDITAL.push(PROVAS_EDITAL);
+/* Livros: cada capítulo é uma frente; os tópicos funcionam como os das matérias (grau e semana).
+   Ids dos tópicos: <id do livro>-<capítulo na lista>-<tópico> (ex.: morgado2-1-1). Só acrescente no fim. */
+const LIVROS_EDITAL = [
+  { id: 'morgado2', nome: 'Morgado 2 Combinatória', livro: true, frentes: [
+    { nome: '2 Combinações e Permutações', topicos: [
+      '2.1 Introdução',
+      '2.2 Permutações simples',
+      '2.3 Combinações simples',
+      '2.4 Permutações circulares',
+      '2.5 Permutações de elementos nem todos distintos',
+      '2.6 Combinações completas',
+    ] },
+    { nome: '3 Outros Métodos de Contagem', topicos: [
+      '3.1 O Princípio da Inclusão-Exclusão',
+      '3.2 Permutações caóticas',
+      '3.3 Os Lemas de Kaplansky',
+      '3.4 O Princípio da Reflexão',
+      '3.5 O Princípio de Dirichlet',
+    ] },
+    { nome: '4 Números Binomiais', topicos: [
+      '4.1 O Triângulo de Pascal',
+      '4.2 O Binômio de Newton',
+      '4.3 Polinômio de Leibniz',
+    ] },
+    { nome: '5 Probabilidade', topicos: [
+      '5.1 Introdução',
+      '5.2 Espaço Amostral e Probabilidades de Laplace',
+      '5.3 Espaço de probabilidade',
+      '5.4 Probabilidades condicionais',
+      '5.5 A Distribuição binomial',
+    ] },
+  ] },
+  { id: 'mecanica1', nome: 'Tópicos de Física 1', livro: true, frentes: [
+    { nome: '1 Bases da Cinemática escalar', topicos: [
+      '1.1 Referencial, tempo, movimento e repouso',
+      '1.2 Trajetória, espaço e distância percorrida',
+      '1.3 Função horária do espaço',
+      '1.4 Velocidade escalar média e instantânea',
+      '1.5 Aceleração escalar média e instantânea',
+      '1.6 Movimento acelerado, retardado e uniforme',
+      '1.7 Velocidade e aceleração instantâneas por derivação',
+    ] },
+    { nome: '2 Movimento uniforme', topicos: [
+      '2.1 Função horária do espaço',
+      '2.2 Gráficos do espaço e da velocidade',
+    ] },
+    { nome: '3 Movimento uniformemente variado', topicos: [
+      '3.1 Aceleração escalar',
+      '3.2 Função horária da velocidade',
+      '3.3 Gráficos da velocidade e da aceleração',
+      '3.4 Função horária do espaço',
+      '3.5 Gráfico do espaço',
+      '3.6 Equação de Torricelli',
+      '3.7 Determinação gráfica da velocidade instantânea',
+    ] },
+    { nome: '4 Movimentos circulares', topicos: [
+      '4.1 Grandezas angulares',
+      '4.2 Movimento circular uniforme',
+      '4.3 Movimento circular uniformemente variado',
+    ] },
+    { nome: '5 Vetores e Cinemática vetorial', topicos: [
+      '5.1 Grandezas escalares e vetoriais',
+      '5.2 Adição de vetores',
+      '5.3 Subtração, decomposição e multiplicação de vetores',
+      '5.4 Deslocamento e velocidade vetorial',
+      '5.5 Aceleração vetorial',
+      '5.6 Velocidade relativa e composição de movimentos',
+    ] },
+    { nome: '6 Princípios da Dinâmica', topicos: [
+      '6.1 Força resultante e equilíbrio',
+      '6.2 Primeira Lei de Newton',
+      '6.3 Segunda Lei de Newton',
+      '6.4 Peso de um corpo',
+      '6.5 Força elástica',
+      '6.6 Terceira Lei de Newton',
+    ] },
+    { nome: '7 Atrito entre sólidos', topicos: [
+      '7.1 Atrito estático',
+      '7.2 Atrito cinético e leis do atrito',
+    ] },
+    { nome: '8 Resultantes tangencial e centrípeta', topicos: [
+      '8.1 Resultante tangencial',
+      '8.2 Resultante centrípeta',
+      '8.3 Força centrífuga',
+    ] },
+    { nome: '9 Gravitação', topicos: [
+      '9.1 Leis de Kepler',
+      '9.2 Lei da Gravitação Universal',
+      '9.3 Satélites',
+      '9.4 Campo gravitacional',
+      '9.5 Variação da aceleração da gravidade',
+    ] },
+    { nome: '10 Movimentos em campo gravitacional uniforme', topicos: [
+      '10.1 Queda livre e lançamento vertical',
+      '10.2 Lançamentos horizontal e oblíquo',
+    ] },
+    { nome: '11 Trabalho e potência', topicos: [
+      '11.1 Trabalho de uma força constante',
+      '11.2 Cálculo gráfico do trabalho',
+      '11.3 Trabalho da força peso',
+      '11.4 Trabalho da força elástica',
+      '11.5 Teorema da Energia Cinética',
+      '11.6 Potência média',
+      '11.7 Potência instantânea',
+      '11.8 Rendimento',
+    ] },
+    { nome: '12 Energia mecânica e sua conservação', topicos: [
+      '12.1 Energia cinética',
+      '12.2 Energia potencial gravitacional e elástica',
+      '12.3 Conservação da energia mecânica',
+      '12.4 Energia potencial gravitacional em campos não uniformes',
+      '12.5 Velocidade de escape',
+    ] },
+    { nome: '13 Quantidade de movimento e sua conservação', topicos: [
+      '13.1 Impulso de uma força',
+      '13.2 Quantidade de movimento',
+      '13.3 Teorema do Impulso',
+      '13.4 Conservação da quantidade de movimento',
+      '13.5 Colisões mecânicas',
+      '13.6 Coeficiente de restituição e classificação das colisões',
+      '13.7 Centro de massa',
+    ] },
+    { nome: '14 Estática dos sólidos', topicos: [
+      '14.1 Equilíbrio do ponto material',
+      '14.2 Momento de uma força',
+      '14.3 Equilíbrio do corpo extenso',
+      '14.4 Centro de gravidade',
+      '14.5 Equilíbrio de corpos apoiados',
+      '14.6 Equilíbrio estável, instável e indiferente',
+      '14.7 Alavancas',
+      '14.8 Binário de forças',
+    ] },
+    { nome: '15 Estática dos fluidos', topicos: [
+      '15.1 Massa específica, peso específico e densidade',
+      '15.2 Pressão',
+      '15.3 Teorema de Stevin',
+      '15.4 Pressão atmosférica',
+      '15.5 Teorema de Pascal',
+      '15.6 Vasos comunicantes',
+      '15.7 Prensa hidráulica',
+      '15.8 Teorema de Arquimedes e empuxo',
+    ] },
+    { nome: '16 Dinâmica dos fluidos', topicos: [
+      '16.1 Vazão',
+      '16.2 Equação da continuidade',
+      '16.3 Teorema de Bernoulli',
+      '16.4 Equação de Torricelli',
+    ] },
+  ] },
+  { id: 'fisica2', nome: 'Tópicos de Física 2', livro: true, frentes: [
+    { nome: '1 Temperatura', topicos: [
+      '1.1 Temperatura e equilíbrio térmico',
+      '1.2 Medição de temperatura e equação termométrica',
+      '1.3 Escalas termométricas',
+      '1.4 Conversão entre as escalas Celsius e Fahrenheit',
+      '1.5 Variação de temperatura',
+      '1.6 Zero absoluto e escala Kelvin',
+    ] },
+    { nome: '2 Calor e sua propagação', topicos: [
+      '2.1 Energia térmica e calor',
+      '2.2 Condução térmica',
+      '2.3 Convecção térmica',
+      '2.4 Irradiação térmica',
+      '2.5 Fluxo de calor e aplicações tecnológicas',
+    ] },
+    { nome: '3 Calor sensível e calor latente', topicos: [
+      '3.1 Capacidade térmica e calor específico',
+      '3.2 Calor sensível',
+      '3.3 Trocas de calor e equilíbrio térmico',
+      '3.4 Equivalente em água e calorimetria',
+      '3.5 Mudanças de estado físico',
+      '3.6 Calor latente',
+      '3.7 Fusão e solidificação',
+      '3.8 Vaporização e liquefação',
+      '3.9 Pressão de vapor',
+      '3.10 Sublimação',
+      '3.11 Ponto crítico e ponto triplo',
+      '3.12 Diagramas de estado',
+    ] },
+    { nome: '4 Gases perfeitos', topicos: [
+      '4.1 Variáveis de estado de um gás',
+      '4.2 Transformação isotérmica – Lei de Boyle',
+      '4.3 Transformação isobárica',
+      '4.4 Transformação isovolumétrica',
+      '4.5 Equação de Clapeyron',
+      '4.6 Lei Geral dos Gases',
+      '4.7 Mistura de gases perfeitos',
+      '4.8 Teoria Cinética dos Gases',
+      '4.9 Velocidade média quadrática',
+      '4.10 Energia interna de um gás perfeito',
+      '4.11 Energia cinética média molecular',
+    ] },
+    { nome: '5 Termodinâmica', topicos: [
+      '5.1 Energia interna, trabalho e calor',
+      '5.2 Lei Zero da Termodinâmica',
+      '5.3 Primeira Lei da Termodinâmica',
+      '5.4 Transformações termodinâmicas',
+      '5.5 Transformações adiabáticas',
+      '5.6 Diagramas e ciclos termodinâmicos',
+      '5.7 Calores específicos dos gases perfeitos',
+      '5.8 Equivalência entre energia mecânica e calor',
+      '5.9 Máquinas térmicas e rendimento',
+      '5.10 Segunda Lei da Termodinâmica',
+      '5.11 Ciclo de Carnot',
+      '5.12 Transformações reversíveis e irreversíveis',
+      '5.13 Entropia',
+    ] },
+    { nome: '6 Dilatação térmica dos sólidos e dos líquidos', topicos: [
+      '6.1 Dilatação linear dos sólidos',
+      '6.2 Dilatação superficial dos sólidos',
+      '6.3 Dilatação volumétrica dos sólidos',
+      '6.4 Dilatação real e aparente dos líquidos',
+      '6.5 Variação da massa específica com a temperatura',
+      '6.6 Dilatação anômala da água',
+    ] },
+    { nome: '7 Movimento harmônico simples', topicos: [
+      '7.1 Movimentos periódicos e oscilatórios',
+      '7.2 Função horária da elongação',
+      '7.3 Velocidade e aceleração no MHS',
+      '7.4 Força restauradora',
+      '7.5 Período e frequência do MHS',
+      '7.6 Oscilador massa-mola horizontal',
+      '7.7 Oscilador massa-mola vertical',
+      '7.8 Pêndulo simples',
+    ] },
+    { nome: '8 Ondas', topicos: [
+      '8.1 Ondas mecânicas e eletromagnéticas',
+      '8.2 Ondas longitudinais, transversais e mistas',
+      '8.3 Frente de onda e raio de onda',
+      '8.4 Grandezas físicas associadas às ondas',
+      '8.5 Equação fundamental da Ondulatória',
+      '8.6 Velocidade de propagação em cordas',
+      '8.7 Reflexão e refração de ondas',
+      '8.8 Reflexão e refração de pulsos em cordas',
+      '8.9 Superposição de pulsos e ondas',
+      '8.10 Ondas estacionárias',
+      '8.11 Ressonância',
+      '8.12 Micro-ondas',
+      '8.13 Interferência de ondas',
+      '8.14 Princípio de Huygens',
+      '8.15 Difração',
+      '8.16 Experiência de Young',
+      '8.17 Interferência em películas delgadas',
+    ] },
+    { nome: '9 Acústica', topicos: [
+      '9.1 Propagação e características do som',
+      '9.2 Altura e intervalo acústico',
+      '9.3 Intensidade sonora',
+      '9.4 Reflexão do som, eco e reverberação',
+      '9.5 Cordas sonoras',
+      '9.6 Timbre',
+      '9.7 Batimento, ressonância e difração sonora',
+      '9.8 Tubos sonoros abertos e fechados',
+      '9.9 Velocidade de propagação do som',
+      '9.10 Efeito Doppler',
+      '9.11 Sonoridade e nível de intensidade sonora',
+    ] },
+    { nome: '10 Fundamentos da Óptica Geométrica', topicos: [
+      '10.1 Fontes de luz e meios ópticos',
+      '10.2 Raios e feixes luminosos',
+      '10.3 Princípio da Independência dos Raios de Luz',
+      '10.4 Princípio da Propagação Retilínea da Luz',
+      '10.5 Sombra, penumbra e eclipses',
+      '10.6 Câmara escura de orifício',
+      '10.7 Reflexão, refração e absorção da luz',
+      '10.8 Reflexão e refração seletivas',
+      '10.9 Sistemas ópticos, objetos e imagens',
+      '10.10 Princípio da Reversibilidade da Luz',
+    ] },
+    { nome: '11 Reflexão da luz', topicos: [
+      '11.1 Leis da reflexão',
+      '11.2 Espelhos planos',
+      '11.3 Construção de imagens em espelhos planos',
+      '11.4 Campo visual de um espelho plano',
+      '11.5 Translação e rotação de espelhos planos',
+      '11.6 Associação de espelhos planos',
+      '11.7 Espelhos esféricos',
+      '11.8 Focos e raios luminosos particulares',
+      '11.9 Construção de imagens em espelhos esféricos',
+      '11.10 Equação de Gauss',
+      '11.11 Aumento linear transversal',
+    ] },
+    { nome: '12 Refração da luz', topicos: [
+      '12.1 Cor, frequência e velocidade da luz',
+      '12.2 Índice de refração',
+      '12.3 Leis da refração',
+      '12.4 Desvio do raio luminoso',
+      '12.5 Ângulo limite e reflexão total',
+      '12.6 Dispersão da luz',
+      '12.7 Refração atmosférica',
+      '12.8 Dioptro plano',
+      '12.9 Lâmina de faces paralelas',
+      '12.10 Prisma óptico',
+    ] },
+    { nome: '13 Lentes esféricas', topicos: [
+      '13.1 Classificação das lentes esféricas',
+      '13.2 Lentes convergentes e divergentes',
+      '13.3 Focos e raios luminosos particulares',
+      '13.4 Construção gráfica de imagens',
+      '13.5 Equação de Gauss',
+      '13.6 Aumento linear transversal',
+      '13.7 Vergência de uma lente',
+      '13.8 Equação dos Fabricantes de Lentes',
+      '13.9 Associação de lentes',
+    ] },
+    { nome: '14 Instrumentos ópticos e Óptica da visão', topicos: [
+      '14.1 Câmera fotográfica',
+      '14.2 Projetor',
+      '14.3 Lupa',
+      '14.4 Microscópio composto',
+      '14.5 Lunetas',
+      '14.6 Olho humano',
+      '14.7 Adaptação e acomodação visual',
+      '14.8 Defeitos da visão e suas correções',
+    ] },
+  ] },
+  { id: 'fisica3', nome: 'Tópicos de Física 3', livro: true, frentes: [
+    { nome: '1 Cargas elétricas', topicos: [
+      '1.1 Carga elétrica elementar',
+      '1.2 Corpos neutros e eletrizados',
+      '1.3 Quantização da carga elétrica',
+      '1.4 Princípios da Eletrostática',
+      '1.5 Condutores e isolantes elétricos',
+      '1.6 Eletrização por atrito, contato e indução',
+      '1.7 Lei de Coulomb',
+    ] },
+    { nome: '2 Campo elétrico', topicos: [
+      '2.1 Vetor campo elétrico',
+      '2.2 Campo elétrico de uma carga puntiforme',
+      '2.3 Campo elétrico resultante',
+      '2.4 Linhas de força',
+      '2.5 Densidade superficial de cargas',
+      '2.6 Poder das pontas',
+      '2.7 Campo elétrico de condutores eletrizados',
+      '2.8 Campo elétrico de condutores esféricos',
+      '2.9 Campo elétrico uniforme',
+      '2.10 Fenômenos eletrostáticos na atmosfera',
+      '2.11 Fluxo do campo elétrico',
+      '2.12 Teorema de Gauss e aplicações',
+    ] },
+    { nome: '3 Potencial elétrico', topicos: [
+      '3.1 Energia potencial eletrostática',
+      '3.2 Potencial elétrico de cargas puntiformes',
+      '3.3 Potencial elétrico resultante',
+      '3.4 Superfícies equipotenciais',
+      '3.5 Trabalho da força elétrica',
+      '3.6 Diferença de potencial em campo elétrico uniforme',
+      '3.7 Potencial elétrico de condutores eletrizados',
+      '3.8 Potencial elétrico de condutores esféricos',
+      '3.9 Capacitância eletrostática',
+      '3.10 Capacitância de um condutor esférico',
+      '3.11 Energia potencial eletrostática de um condutor',
+      '3.12 Condutores em equilíbrio eletrostático',
+      '3.13 Indução eletrostática',
+      '3.14 Potencial elétrico da Terra',
+    ] },
+    { nome: '4 Corrente elétrica e resistores', topicos: [
+      '4.1 Intensidade e sentido da corrente elétrica',
+      '4.2 Circuitos elétricos',
+      '4.3 Gráficos e classificação das correntes elétricas',
+      '4.4 Continuidade da corrente elétrica',
+      '4.5 Efeito Joule',
+      '4.6 Potência e energia elétrica',
+      '4.7 Quilowatt-hora e consumo de energia',
+      '4.8 Valores nominais e fusíveis',
+      '4.9 Primeira Lei de Ohm',
+      '4.10 Resistores ôhmicos e não ôhmicos',
+      '4.11 Segunda Lei de Ohm',
+      '4.12 Resistividade e influência da temperatura',
+    ] },
+    { nome: '5 Associação de resistores e medidas elétricas', topicos: [
+      '5.1 Associação de resistores em série',
+      '5.2 Associação de resistores em paralelo',
+      '5.3 Associação mista de resistores',
+      '5.4 Reostatos',
+      '5.5 Curto-circuito',
+      '5.6 Amperímetros e voltímetros',
+      '5.7 Medidas elétricas',
+    ] },
+    { nome: '6 Circuitos elétricos', topicos: [
+      '6.1 Geradores elétricos',
+      '6.2 Equação característica dos geradores',
+      '6.3 Potência e rendimento dos geradores',
+      '6.4 Circuito simples e Lei de Pouillet',
+      '6.5 Máxima transferência de potência',
+      '6.6 Receptores elétricos',
+      '6.7 Potência e rendimento dos receptores',
+      '6.8 Associação de geradores',
+      '6.9 Circuitos de malha única',
+      '6.10 Leis de Kirchhoff',
+      '6.11 Circuitos de múltiplas malhas',
+    ] },
+    { nome: '7 Capacitores', topicos: [
+      '7.1 Carga e capacitância de um capacitor',
+      '7.2 Energia potencial eletrostática de um capacitor',
+      '7.3 Capacitor plano',
+      '7.4 Influência do dielétrico na capacitância',
+      '7.5 Rigidez dielétrica e tensão de ruptura',
+      '7.6 Circuito RC',
+      '7.7 Associação de capacitores em série',
+      '7.8 Associação de capacitores em paralelo',
+      '7.9 Associação mista de capacitores',
+    ] },
+    { nome: '8 Campo magnético e sua influência sobre cargas elétricas', topicos: [
+      '8.1 Ímãs e propriedades magnéticas',
+      '8.2 Campo magnético de um ímã',
+      '8.3 Campo magnético uniforme',
+      '8.4 Força magnética sobre cargas elétricas',
+      '8.5 Efeito Hall',
+      '8.6 Movimento de partículas eletrizadas em campos magnéticos',
+      '8.7 Trajetórias circulares e helicoidais',
+    ] },
+    { nome: '9 Origem do campo magnético', topicos: [
+      '9.1 Campo magnético produzido por corrente elétrica',
+      '9.2 Campo magnético de um fio retilíneo',
+      '9.3 Campo magnético de uma espira circular',
+      '9.4 Campo magnético de um solenoide',
+      '9.5 Propriedades magnéticas dos materiais',
+      '9.6 Materiais ferromagnéticos',
+      '9.7 Ponto Curie',
+      '9.8 Permeabilidade magnética',
+      '9.9 Eletroímãs',
+    ] },
+    { nome: '10 Força magnética sobre correntes elétricas', topicos: [
+      '10.1 Força magnética sobre fios condutores',
+      '10.2 Condutor retilíneo em campo magnético uniforme',
+      '10.3 Espiras em campos magnéticos uniformes',
+      '10.4 Forças magnéticas entre condutores paralelos',
+    ] },
+    { nome: '11 Indução eletromagnética', topicos: [
+      '11.1 Fluxo magnético',
+      '11.2 Variação do fluxo magnético',
+      '11.3 Indução eletromagnética',
+      '11.4 Lei de Lenz',
+      '11.5 Correntes de Foucault',
+      '11.6 Força eletromotriz induzida',
+      '11.7 Força contraeletromotriz de motores',
+      '11.8 Lei de Faraday-Neumann',
+      '11.9 Transformadores de tensão',
+      '11.10 Indutância e autoindução',
+    ] },
+    { nome: '12 Noções de Física Quântica', topicos: [
+      '12.1 Modelo ondulatório das radiações eletromagnéticas',
+      '12.2 Polarização da luz',
+      '12.3 Leis de Malus e Brewster',
+      '12.4 Radiação térmica e corpo negro',
+      '12.5 Modelo quântico de Planck',
+      '12.6 Energia dos fótons',
+      '12.7 Efeito fotoelétrico',
+      '12.8 Dualidade onda-partícula da luz',
+      '12.9 Modelo atômico de Bohr',
+      '12.10 Níveis de energia e transições eletrônicas',
+      '12.11 Espectros de emissão e absorção',
+    ] },
+    { nome: '13 Teoria da Relatividade', topicos: [
+      '13.1 Postulados de Einstein',
+      '13.2 Dilatação do tempo',
+      '13.3 Contração do comprimento',
+      '13.4 Composição relativística de velocidades',
+      '13.5 Massa relativística',
+      '13.6 Equivalência entre massa e energia',
+      '13.7 Relação entre energia e quantidade de movimento',
+    ] },
+    { nome: '14 Comportamento ondulatório da matéria', topicos: [
+      '14.1 Hipótese de De Broglie',
+      '14.2 Comprimento de onda associado à matéria',
+    ] },
+    { nome: '15 Análise dimensional', topicos: [
+      '15.1 Grandezas fundamentais e derivadas',
+      '15.2 Expressões dimensionais',
+      '15.3 Princípio da Homogeneidade Dimensional',
+      '15.4 Determinação de unidades de medida',
+      '15.5 Previsão de expressões físicas',
+    ] },
+  ] },
+];
+EDITAL.push(...LIVROS_EDITAL);
+/* Seções do Edital: as matérias (padrão), Provas antigas e Livros (abas ao lado do título) */
+const SECOES_EDITAL = { edital: 'Edital', provas: 'Provas antigas', livros: 'Livros' };
+function secaoDaMateriaEdital(m) { return m.soOk ? 'provas' : m.livro ? 'livros' : 'edital'; }
+function materiasDaSecaoEdital(secao) { return EDITAL.filter(m => secaoDaMateriaEdital(m) === secao); }
 /* Anos criados por você (fora de 2008–ANO_ULTIMA_PROVA): os ids usam o ano (provas-a2027-1), não a posição */
 function anosExtrasValidos(lista) {
   return Array.isArray(lista)
@@ -13593,7 +14154,15 @@ function limparEdital(e) {
   const anos = anosExtrasValidos(e && e.anos);
   // Ano escolhido no quadro de Provas antigas (0 = todos; sem nada salvo, o mais recente)
   const anoProvas = e && Number.isInteger(e.anoProvas) ? e.anoProvas : null;
-  return { itens, materia, anos, anoProvas };
+  // Última matéria aberta em cada seção (para voltar a ela ao trocar de aba)
+  const ultimas = {};
+  if (e && e.ultimas && typeof e.ultimas === 'object') {
+    Object.keys(SECOES_EDITAL).forEach(s => {
+      const m = EDITAL.find(x => x.id === e.ultimas[s]);
+      if (m && secaoDaMateriaEdital(m) === s) ultimas[s] = m.id;
+    });
+  }
+  return { itens, materia, anos, anoProvas, ultimas };
 }
 
 const editalSalvo = lerJSON(CHAVE_EDITAL);
@@ -13631,11 +14200,31 @@ function contarEdital(ids) {
 function idsDaMateriaEdital(m) { return m.frentes.flatMap((fr, fi) => fr.topicos.map((_, ti) => idTopicoEdital(m.id, fi, ti))); }
 function materiaAtualEdital() { return EDITAL.find(m => m.id === edital.materia) || EDITAL[0]; }
 
+/** Abas Edital / Provas Antigas / Livros: abre a seção (na última matéria ou livro aberto nela) */
+function trocarSecaoEdital(secao) {
+  const atual = secaoDaMateriaEdital(materiaAtualEdital());
+  if (secao === atual) return;
+  edital.ultimas[atual] = edital.materia;
+  const lista = materiasDaSecaoEdital(secao);
+  edital.materia = (lista.find(m => m.id === edital.ultimas[secao]) || lista[0]).id;
+  salvarEdital();
+  renderEdital();
+}
+$('secoes-edital').addEventListener('click', e => {
+  const b = e.target.closest('button[data-secao]');
+  if (b) trocarSecaoEdital(b.dataset.secao);
+});
+
 /* ----- Desenho ----- */
 function renderTopoEdital() {
   const atual = materiaAtualEdital();
-  // Matérias: todas à mostra, um clique troca (igual ao seletor de grupos do Desempenho)
-  $('materias-edital').replaceChildren(...EDITAL.map(m => {
+  const secao = secaoDaMateriaEdital(atual);
+  $('secoes-edital').querySelectorAll('[data-secao]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.secao === secao)));
+  document.querySelector('#painel-edital .titulo-edital h2').textContent = SECOES_EDITAL[secao];
+  // Matérias (ou livros) da seção: todas à mostra, um clique troca. Provas antigas: só uma, sem seletor
+  $('materias-edital').hidden = secao === 'provas';
+  $('materias-edital').setAttribute('aria-label', secao === 'livros' ? 'Livro' : 'Matéria');
+  $('materias-edital').replaceChildren(...materiasDaSecaoEdital(secao).map(m => {
     const c = contarEdital(idsDaMateriaEdital(m));
     const b = criar('button');
     b.type = 'button';
@@ -13763,7 +14352,20 @@ function linhaEdital(id, nome, materia) {
   semana.placeholder = '–';
   semana.value = it.s;
   semana.setAttribute('aria-label', `Nº da semana: ${nome}`);
-  linha.append(check, criar('span', 'nome-topico', nome), graus);
+  const nomeEl = criar('span', 'nome-topico', nome);
+  // Livros: botão para mandar o tópico ao Planejamento
+  if (materia && materia.livro) {
+    nomeEl.classList.add('com-planejar');
+    nomeEl.replaceChildren(criar('span', '', nome));
+    const planejar = criar('button', 'btn-planejar-topico');
+    planejar.type = 'button';
+    planejar.dataset.planejar = nome;
+    planejar.title = 'Planejar: escolher o dia e o período';
+    planejar.setAttribute('aria-label', `Planejar ${nome}`);
+    planejar.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4M12 13v5M9.5 15.5h5"/></svg>';
+    nomeEl.append(planejar);
+  }
+  linha.append(check, nomeEl, graus);
   if (!soOk) linha.append(semana); // Provas antigas: sem semana
   return linha;
 }
@@ -13839,9 +14441,9 @@ function markdownDoEdital(m) {
     });
     return l.join('\n');
   }
-  l.push(`# Edital de ${m.nome}: minhas marcações (${hoje})`, '');
+  l.push(m.livro ? `# Livro ${m.nome}: minhas marcações (${hoje})` : `# Edital de ${m.nome}: minhas marcações (${hoje})`, '');
   l.push('## Pedido', '');
-  l.push(`Sou estudante e estou me preparando para o vestibular. Abaixo estão todos os tópicos de ${m.nome} do edital, ` +
+  l.push(`Sou estudante e estou me preparando para o vestibular. Abaixo estão todos os tópicos ${m.livro ? `do livro ${m.nome}` : `de ${m.nome} do edital`}, ` +
     'com o que já estudei e o quanto domino cada um. Monte uma **ordem de estudo** para mim:', '');
   l.push('1. Priorize os tópicos marcados como **Estudar** e os **Sem grau** (não estudados), depois os de **Revisar**; os **OK** só entram como revisão rápida no fim.');
   l.push('2. Respeite os pré-requisitos: um tópico que depende de outro vem depois dele, mesmo que a prioridade seja maior.');
@@ -13855,7 +14457,7 @@ function markdownDoEdital(m) {
   l.push('## Resumo', '');
   l.push(`- Tópicos: ${c.total} · estudados: ${c.feitos} (${c.total ? Math.round(c.feitos / c.total * 100) : 0}%)`);
   l.push(`- OK: ${c.ok} · Revisar: ${c.revisar} · Estudar: ${c.estudar} · Sem grau: ${semGrau}`, '');
-  l.push('## Tópicos por frente', '');
+  l.push(m.livro ? '## Tópicos por capítulo' : '## Tópicos por frente', '');
   m.frentes.forEach((fr, fi) => {
     const ids = fr.topicos.map((_, ti) => idTopicoEdital(m.id, fi, ti));
     const cf = contarEdital(ids);
@@ -13883,6 +14485,113 @@ $('btn-baixar-edital').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 });
 
+/* ----- Livros → Planejamento: escolher dia, período e linha da grade; o tópico entra como uma tarefa
+   (se a célula já tem algo, entra numa linha nova = outra tarefa com o seu ✓) ----- */
+const planejarTopico = { semana: null, data: '', per: 'manha', mat: '' };
+function renderJanelaPlanejar() {
+  const p = planejarTopico;
+  $('planejar-semana').textContent = textoSemanaPlano(p.semana);
+  const hoje = dataPlanoISO(new Date());
+  $('planejar-dias').replaceChildren(...diasDaSemanaPlano(p.semana).map((d, i) => {
+    const iso = dataPlanoISO(d);
+    const b = criar('button');
+    b.type = 'button';
+    b.dataset.data = iso;
+    b.setAttribute('aria-pressed', String(iso === p.data));
+    b.setAttribute('aria-label', `${DIAS_LONGOS[i]}, ${diaMesPlano(d)}${iso === hoje ? ' (hoje)' : ''}`);
+    b.append(DIAS_CURTOS[i], criar('small', '', iso === hoje ? 'hoje' : diaMesPlano(d)));
+    return b;
+  }));
+  $('planejar-periodos').replaceChildren(...PERIODOS_PLANO.map(per => {
+    const b = criar('button', '', per.nome);
+    b.type = 'button';
+    b.dataset.per = per.id;
+    b.setAttribute('aria-pressed', String(per.id === p.per));
+    return b;
+  }));
+  const it = p.data ? itemPlano(p.data, p.per, p.mat) : null;
+  const ja = $('planejar-ja-tem');
+  ja.hidden = !it;
+  ja.textContent = it ? `Já planejado aí:\n${linhasDoItem(it).join('\n')}\nO tópico entra numa linha nova.` : '';
+  $('planejar-confirmar').disabled = !p.data;
+}
+function abrirPlanejarTopico(texto) {
+  const p = planejarTopico;
+  p.semana = segundaDaSemana(new Date()); // semana de hoje, já com hoje escolhido
+  p.data = dataPlanoISO(new Date());
+  if (!plano.materias.some(m => m.id === p.mat)) p.mat = (plano.materias.find(m => m.id === 'mat') || plano.materias[0]).id;
+  $('planejar-materia').replaceChildren(...plano.materias.map(m => {
+    const o = criar('option', '', m.nome);
+    o.value = m.id;
+    return o;
+  }));
+  $('planejar-materia').value = p.mat;
+  $('planejar-texto').value = texto;
+  p.foco = document.activeElement;
+  renderJanelaPlanejar();
+  $('modal-planejar').hidden = false;
+  $('planejar-texto').focus();
+}
+function fecharPlanejarTopico() {
+  $('modal-planejar').hidden = true;
+  const f = planejarTopico.foco;
+  if (f && document.contains(f)) f.focus();
+}
+function confirmarPlanejarTopico() {
+  const p = planejarTopico;
+  const texto = $('planejar-texto').value.replace(/\s+/g, ' ').trim();
+  if (!texto) { $('planejar-texto').focus(); return; }
+  if (!p.data) return;
+  let repetido = false;
+  mudarItemPlano(p.data, p.per, p.mat, it => {
+    const linhas = linhasDoItem(it);
+    if (linhas.includes(texto)) { repetido = true; return; }
+    // Uma linha só, já com ✓: guarda o ✓ dela antes de virar várias tarefas
+    if (linhas.length === 1 && it.f && !(it.ok && it.ok.length)) it.ok = [linhas[0]];
+    it.t = linhas.length ? `${it.t.replace(/\s+$/, '')}\n${texto}` : texto;
+    acertarFeitosItem(it);
+  });
+  salvarPlano();
+  semanaPlano = segundaDaSemana(dataDoPlano(p.data)); // o Planejamento abre nessa semana
+  if (window.planoCarregado && typeof renderHojePlano === 'function') renderHojePlano();
+  fecharPlanejarTopico();
+  const d = dataDoPlano(p.data);
+  const per = PERIODOS_PLANO.find(x => x.id === p.per).nome.toLowerCase();
+  avisarResultados(repetido
+    ? `"${texto}" já estava planejado nesse dia e período.`
+    : `Planejado: ${DIAS_LONGOS[(d.getDay() + 6) % 7]}, ${diaMesPlano(d)}, ${per}.`);
+}
+$('lista-edital').addEventListener('click', e => {
+  const b = e.target.closest('.btn-planejar-topico');
+  if (b) abrirPlanejarTopico(b.dataset.planejar);
+});
+$('planejar-dias').addEventListener('click', e => {
+  const b = e.target.closest('button[data-data]');
+  if (!b) return;
+  planejarTopico.data = b.dataset.data;
+  renderJanelaPlanejar();
+  $('planejar-dias').querySelector(`[data-data="${planejarTopico.data}"]`).focus();
+});
+$('planejar-periodos').addEventListener('click', e => {
+  const b = e.target.closest('button[data-per]');
+  if (!b) return;
+  planejarTopico.per = b.dataset.per;
+  renderJanelaPlanejar();
+  $('planejar-periodos').querySelector(`[data-per="${planejarTopico.per}"]`).focus();
+});
+$('planejar-materia').addEventListener('change', e => { planejarTopico.mat = e.target.value; renderJanelaPlanejar(); });
+[['planejar-semana-antes', -7], ['planejar-semana-depois', 7]].forEach(([id, n]) => $(id).addEventListener('click', () => {
+  planejarTopico.semana = somarDiasPlano(planejarTopico.semana, n);
+  renderJanelaPlanejar();
+}));
+$('planejar-cancelar').addEventListener('click', fecharPlanejarTopico);
+$('planejar-confirmar').addEventListener('click', confirmarPlanejarTopico);
+$('modal-planejar').addEventListener('click', e => { if (e.target === e.currentTarget) fecharPlanejarTopico(); });
+$('modal-planejar').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fecharPlanejarTopico(); }
+  else if (e.key === 'Enter' && e.target.id === 'planejar-texto') { e.preventDefault(); confirmarPlanejarTopico(); }
+});
+
 /* ----- Ações ----- */
 $('materias-edital').addEventListener('click', e => {
   const b = e.target.closest('button[data-materia]');
@@ -13897,8 +14606,9 @@ $('materias-edital').addEventListener('keydown', e => {
   const passo = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
   if (!passo) return;
   e.preventDefault();
-  const i = EDITAL.findIndex(m => m.id === edital.materia);
-  edital.materia = EDITAL[(i + passo + EDITAL.length) % EDITAL.length].id;
+  const lista = materiasDaSecaoEdital(secaoDaMateriaEdital(materiaAtualEdital())); // só dentro da seção aberta
+  const i = lista.findIndex(m => m.id === edital.materia);
+  edital.materia = lista[(i + passo + lista.length) % lista.length].id;
   salvarEdital();
   renderEdital();
   $('materias-edital').querySelector(`[data-materia="${edital.materia}"]`).focus();
@@ -14817,6 +15527,7 @@ const Ranking = (() => {
     const { mod, db } = await firestore();
     const d = await mod.getDoc(mod.doc(db, 'ranking', uid));
     if (d.exists()) gravar(chaveParticipa(uid), '1'); else removerSalvo(chaveParticipa(uid));
+    renderBotaoSair();
     return d.exists();
   }
 
@@ -14848,8 +15559,13 @@ const Ranking = (() => {
       removerSalvo(chaveParticipa(u.uid));
       removerSalvo(chaveEnviado(u.uid));
       if (cache) cache.lista = cache.lista.filter(p => p.uid !== u.uid);
-    } catch (e) { $('ranking-status').textContent = textoErro(e); return; }
+    } catch (e) { $('msg-conta').textContent = textoErro(e); return; }
     render();
+  }
+  /** Botão "Sair do ranking" (no Perfil): só para quem está conectado e participa */
+  function renderBotaoSair() {
+    const u = Conta.usuario;
+    $('btn-ranking-sair').hidden = exemplo() || !u || !participa(u.uid);
   }
   /** Ao excluir a conta: some do ranking */
   async function apagarDaNuvem(uid) {
@@ -14926,7 +15642,7 @@ const Ranking = (() => {
     $('ranking-convite').hidden = dentro;
     $('ranking-conteudo').hidden = !dentro;
     $('periodo-ranking').hidden = !dentro;
-    $('btn-ranking-sair').hidden = ehExemplo || !dentro;
+    renderBotaoSair();
     $('btn-ranking-atualizar').hidden = ehExemplo || !dentro;
     $('ranking-aviso-exemplo').hidden = !ehExemplo;
     if (!dentro) {
@@ -15139,7 +15855,8 @@ const Ranking = (() => {
   });
   // Mudou o estudo do perfil Principal (aqui ou vindo da nuvem): manda os totais novos
   Armazenamento.aoMudar(chave => { if (chave === chaveDoPerfil('principal', 'estudos')) depois(); });
-  Conta.aoMudar(u => { if (u) depois(3000); else { cache = null; } });
+  Conta.aoMudar(u => { renderBotaoSair(); if (u) depois(3000); else { cache = null; } });
+  renderBotaoSair();
   document.addEventListener('visibilitychange', () => { if (!document.hidden && Conta.usuario) depois(1500); });
 
   if (painelVisivel()) abrir();
