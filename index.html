@@ -3530,6 +3530,8 @@
   .conta-avatar img { width: 100%; height: 100%; object-fit: cover; }
   .conta-texto { display: flex; flex-direction: column; min-width: 0; }
   .conta-texto strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .conta-matricula { align-self: flex-start; margin-top: 4px; padding: 2px 8px; border-radius: 999px; font-size: .78rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .02em; color: var(--texto); background: color-mix(in srgb, var(--chip) 22%, transparent); }
+  .conta-matricula[hidden] { display: none; }
   .btn-google { display: inline-flex; align-items: center; gap: 8px; }
   .btn-google svg { width: 16px; height: 16px; flex: none; background: #fff; border-radius: 50%; padding: 1px; }
   .sync-estado { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; }
@@ -3817,6 +3819,7 @@
   .adm-quem { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
   .adm-quem strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
   .adm-quem .adm-sem-nome { color: var(--texto-suave); font-weight: 500; font-style: italic; }
+  .adm-selo.adm-matricula { font-variant-numeric: tabular-nums; letter-spacing: .02em; }
   .adm-selo {
     padding: 1px 8px; border-radius: 999px; font-size: .7rem; font-weight: 600;
     color: var(--texto-suave); background: color-mix(in srgb, var(--texto) 8%, transparent);
@@ -3919,14 +3922,32 @@
   .adm-envios-filtro:empty { display: none; }
   .adm-selo.envio-nota { color: var(--texto); background: color-mix(in srgb, var(--ok) 22%, transparent); }
   .adm-notas-ciclo > .item-meta { margin: 0 0 10px; }
-  .adm-nota-linha { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
-  .adm-nota-linha .adm-item-texto { flex: 1 1 200px; }
-  .adm-nota-campos { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px; }
-  .adm-nota-campo { display: grid; gap: 2px; font-size: .72rem; color: var(--texto-suave); }
-  .adm-nota-campo .campo { width: 78px; padding: 6px 8px; text-align: center; font-variant-numeric: tabular-nums; }
-  .adm-nota-campo.invalida .campo { border-color: var(--erro); }
-  .adm-nota-msg { flex-basis: 100%; margin: 0; font-size: .78rem; }
-  .adm-nota-msg:empty { display: none; }
+  .adm-notas-acoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  .adm-notas-acao {
+    display: grid; justify-items: center; gap: 4px; padding: 16px 12px; cursor: pointer; font: inherit; color: var(--texto);
+    border: 1px solid var(--hoje-linha); border-radius: 12px; background: var(--hoje-painel); transition: border-color .15s, background .15s;
+  }
+  .adm-notas-acao:hover:not(:disabled) { border-color: color-mix(in srgb, var(--chip) 60%, var(--hoje-linha)); }
+  .adm-notas-acao:disabled { opacity: .55; cursor: default; }
+  .adm-notas-acao svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 4px; }
+  .adm-notas-acao strong { font-size: .95rem; }
+  .adm-notas-acao span { font-size: .78rem; color: var(--texto-suave); }
+  #adm-notas-import-msg, #adm-notas-salvar-msg { margin: 0 0 8px; font-size: .85rem; white-space: pre-line; }
+  #adm-notas-import-msg:empty, #adm-notas-salvar-msg:empty { display: none; }
+  .adm-notas-tabela-caixa { overflow-x: auto; }
+  .adm-notas-tabela { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .adm-notas-tabela th { font-size: .8rem; font-weight: 600; color: var(--texto-suave); text-align: right; padding: 6px 4px 8px; }
+  .adm-notas-tabela th:first-child, .adm-notas-tabela td:first-child { text-align: left; }
+  .adm-notas-tabela td { padding: 6px 4px; border-top: 1px solid var(--hoje-linha); text-align: right; vertical-align: middle; }
+  .adm-notas-tabela td:first-child { width: 100%; }
+  .adm-nota-quem { display: grid; gap: 4px; min-width: 150px; }
+  .adm-nota-quem .adm-quem { gap: 4px; }
+  .adm-nota-cel { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-size: .82rem; color: var(--texto-suave); }
+  .adm-nota-cel .campo { width: 62px; padding: 6px 6px; text-align: center; font-variant-numeric: tabular-nums; }
+  .adm-nota-cel.invalida .campo { border-color: var(--erro); }
+  .adm-nota-cel.mudou .campo { border-color: var(--chip); }
+  .adm-notas-salvar { width: 100%; margin-top: 12px; padding: 12px; }
+  #adm-notas-salvar-msg { margin-top: 8px; }
   .adm-notas-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .adm-notas-add .campo { flex: 1 1 200px; max-width: 320px; }
   .adm-notas-add[hidden] { display: none; }
@@ -5084,10 +5105,29 @@
         <div class="adm-ciclos-topo">
           <h3>Notas do ciclo: 1ª fase, Português e Redação</h3>
         </div>
-        <p class="item-meta">1ª fase em acertos de 36, Português em acertos de 15, Redação de 0 a 10. Aparecem para o estudante na aba 2ª fase → Ciclos, junto com Matemática, Física e Química dos envios. Deixe vazio o que ainda não tem nota.</p>
+        <p class="item-meta">1ª fase em acertos de 36, Português em acertos de 15, Redação de 0 a 10. Aparecem para o estudante na aba 2ª fase → Ciclos, junto com Matemática, Física e Química dos envios. Digite na tabela ou importe uma planilha: o modelo já vem com a matrícula e o @usuário de todos e as notas atuais do ciclo (a importação reconhece a pessoa pela matrícula ou pelo @usuário). Deixe vazio o que ainda não tem nota.</p>
         <div id="adm-notas-ciclo-filtro" class="segmento adm-envios-filtro" role="tablist" aria-label="Ciclo das notas"></div>
+        <div class="adm-notas-acoes">
+          <button id="btn-adm-notas-importar" class="adm-notas-acao" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 9.5h17M9.5 9.5v11"/></svg>
+            <strong>Importar notas</strong><span>Excel ou CSV</span>
+          </button>
+          <button id="btn-adm-notas-modelo" class="adm-notas-acao" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>
+            <strong>Baixar modelo</strong><span>Planilha padronizada</span>
+          </button>
+          <input id="adm-notas-arquivo" type="file" accept=".csv,.xlsx,.xls,text/csv" hidden>
+        </div>
         <p id="adm-notas-ciclo-status" class="item-meta adm-status" role="status"></p>
-        <ul id="adm-notas-ciclo" class="adm-lista" aria-label="Notas do ciclo"></ul>
+        <p id="adm-notas-import-msg" class="msg" role="status"></p>
+        <div class="adm-notas-tabela-caixa">
+          <table class="adm-notas-tabela">
+            <thead><tr><th scope="col">Estudante</th><th scope="col" title="acertos de 36">1ª fase</th><th scope="col" title="acertos de 15">Port.</th><th scope="col" title="nota de 0 a 10">Red.</th></tr></thead>
+            <tbody id="adm-notas-ciclo" aria-label="Notas do ciclo"></tbody>
+          </table>
+        </div>
+        <button id="btn-adm-notas-salvar" class="btn adm-notas-salvar" type="button" disabled>Salvar todas as notas</button>
+        <p id="adm-notas-salvar-msg" class="msg" role="status"></p>
         <div class="adm-notas-add">
           <select id="adm-notas-ciclo-pessoa" class="campo" aria-label="Estudante para acrescentar"></select>
           <button id="btn-adm-notas-ciclo-add" class="btn btn-fantasma btn-pequeno" type="button">+ Acrescentar estudante</button>
@@ -5204,7 +5244,7 @@
       <p id="adm-alerta" class="adm-alerta" role="alert" hidden></p>
       <div class="adm-painel">
         <div class="adm-filtros">
-          <input id="adm-busca" class="campo" type="search" placeholder="Buscar @usuário ou UID" autocomplete="off" aria-label="Buscar usuário">
+          <input id="adm-busca" class="campo" type="search" placeholder="Buscar @usuário, matrícula ou UID" autocomplete="off" aria-label="Buscar usuário">
           <select id="adm-ordem" class="campo" aria-label="Ordenar por">
             <option value="visto">Último acesso</option>
             <option value="em">Entrada na nuvem</option>
@@ -5493,6 +5533,7 @@
         <div class="conta-texto">
           <strong id="conta-nome">Sem conta</strong>
           <span id="conta-detalhe" class="item-meta">Entre para guardar seus dados na nuvem e usar em outros aparelhos.</span>
+          <span id="conta-matricula" class="conta-matricula" hidden></span>
         </div>
       </div>
       <div class="linha">
@@ -15687,6 +15728,9 @@ function renderConta() {
     const apelido = typeof NomeUsuario !== 'undefined' ? NomeUsuario.local(u.uid) : '';
     $('conta-nome').textContent = apelido ? `@${apelido}` : (u.nome || u.email);
     $('conta-detalhe').textContent = apelido ? [u.nome, u.email].filter(Boolean).join(' · ') : (u.nome ? u.email : 'Conectado');
+    const mat = typeof Matricula !== 'undefined' ? Matricula.local(u.uid) : '';
+    $('conta-matricula').hidden = !mat;
+    $('conta-matricula').textContent = mat ? `Matrícula ${mat}` : '';
     if (u.foto) {
       const img = document.createElement('img');
       img.src = u.foto; img.alt = ''; img.referrerPolicy = 'no-referrer';
@@ -15697,6 +15741,7 @@ function renderConta() {
   } else {
     $('conta-nome').textContent = 'Sem conta';
     $('conta-detalhe').textContent = 'Entre para guardar seus dados na nuvem e usar em outros aparelhos.';
+    $('conta-matricula').hidden = true;
     avatar.textContent = '';
   }
 }
@@ -15818,6 +15863,60 @@ const NomeUsuario = (() => {
     return base.length >= 3 ? base : '';
   }
   return { local, buscar, salvar, liberar, validar, normalizar, textoErro, sugestao };
+})();
+
+/* Matrícula: 2027 + 6 dígitos, em sequência (2027000001, 2027000002…), uma por conta e para sempre.
+   A conta pega a sua no primeiro acesso (transação: matriculas/{mat}, matriculaDe/{uid} e meta/matriculas). */
+const Matricula = (() => {
+  const BASE = 2027000000;
+  const REGRA = /^2027\d{6}$/;
+  const chaveLocal = uid => `cronometro-simulado:matricula:${uid}`;
+  let pedindo = null;
+  function local(uid) { const m = (uid && lerTexto(chaveLocal(uid))) || ''; return REGRA.test(m) ? m : ''; }
+  async function firestore() {
+    const { app } = await Conta.carregar();
+    const mod = await import(`https://www.gstatic.com/firebasejs/${VERSAO_FIREBASE}/firebase-firestore.js`);
+    return { mod, db: mod.getFirestore(app) };
+  }
+  /** A matrícula da conta; se ainda não tem, pega a próxima da sequência */
+  async function garantir(uid) {
+    if (pedindo && pedindo.uid === uid) return pedindo.p;
+    const p = (async () => {
+      const { mod, db } = await firestore();
+      const refMinha = mod.doc(db, 'matriculaDe', uid);
+      const atual = await mod.getDoc(refMinha);
+      let mat = atual.exists() && REGRA.test(atual.data().mat) ? atual.data().mat : '';
+      if (!mat) {
+        const refSeq = mod.doc(db, 'meta', 'matriculas');
+        mat = await mod.runTransaction(db, async t => {
+          const minha = await t.get(refMinha);
+          if (minha.exists()) return minha.data().mat;
+          const seq = await t.get(refSeq);
+          const n = (seq.exists() ? Number(seq.data().n) || 0 : 0) + 1;
+          const nova = String(BASE + n);
+          t.set(refSeq, { n });
+          t.set(mod.doc(db, 'matriculas', nova), { uid, em: mod.serverTimestamp() });
+          t.set(refMinha, { mat: nova, em: mod.serverTimestamp() });
+          return nova;
+        });
+      }
+      gravar(chaveLocal(uid), mat);
+      return mat;
+    })();
+    pedindo = { uid, p };
+    try { return await p; } finally { if (pedindo && pedindo.p === p) pedindo = null; }
+  }
+  /** Todas (só o superadmin): uid → matrícula */
+  async function todas() {
+    const { mod, db } = await firestore();
+    const snap = await mod.getDocs(mod.collection(db, 'matriculaDe'));
+    return new Map(snap.docs.filter(d => REGRA.test((d.data() || {}).mat)).map(d => [d.id, d.data().mat]));
+  }
+  Conta.aoMudar(u => {
+    if (!u) return;
+    garantir(u.uid).then(() => { if (Conta.usuario && Conta.usuario.uid === u.uid) renderConta(); }).catch(() => { /* tenta de novo no próximo acesso */ });
+  });
+  return { local, garantir, todas, REGRA };
 })();
 
 $('btn-mudar-usuario').addEventListener('click', async () => {
@@ -16510,11 +16609,12 @@ const Admin = (() => {
   function montar(dados) {
     const porUid = new Map();
     const pessoa = uid => {
-      if (!porUid.has(uid)) porUid.set(uid, { uid, nome: '', em: 0, visto: 0, nuvem: false, perfis: 0, rankingEm: 0, dias: null });
+      if (!porUid.has(uid)) porUid.set(uid, { uid, nome: '', matricula: '', em: 0, visto: 0, nuvem: false, perfis: 0, rankingEm: 0, dias: null });
       return porUid.get(uid);
     };
     dados.registros.forEach(({ id, d }) => { const p = pessoa(id); p.nuvem = true; p.em = ms(d.em); p.visto = ms(d.visto); });
     dados.contas.forEach(({ id, d }) => { if (typeof d.nome === 'string') pessoa(id).nome = d.nome; });
+    (dados.matriculas || new Map()).forEach((mat, uid) => { pessoa(uid).matricula = mat; });
     dados.usuarios.forEach(({ id, d }) => { pessoa(id).perfis = Array.isArray(d.perfis) ? d.perfis.length : 0; });
     dados.ranking.forEach(({ id, d }) => {
       const p = pessoa(id);
@@ -16537,15 +16637,16 @@ const Admin = (() => {
     carregando = (async () => {
       const { mod, db } = await firestore();
       const docs = snap => snap.docs.map(x => ({ id: x.id, d: x.data() || {} }));
-      const [registros, contas, usuarios, ranking, contagem] = await Promise.all([
+      const [registros, contas, usuarios, ranking, contagem, matriculas] = await Promise.all([
         mod.getDocs(mod.collection(db, 'registros')),
         mod.getDocs(mod.collection(db, 'contas')),
         mod.getDocs(mod.collection(db, 'usuarios')),
         mod.getDocs(mod.query(mod.collection(db, 'ranking'), mod.limit(300))), // as regras exigem limite ≤ 300
-        mod.getDoc(mod.doc(db, 'meta', 'contagem'))
+        mod.getDoc(mod.doc(db, 'meta', 'contagem')),
+        Matricula.todas().catch(() => new Map()) // regras antigas: segue sem as matrículas
       ]);
       cache = montar({
-        registros: docs(registros), contas: docs(contas), usuarios: docs(usuarios), ranking: docs(ranking),
+        registros: docs(registros), contas: docs(contas), usuarios: docs(usuarios), ranking: docs(ranking), matriculas,
         contagem: contagem.exists() ? Number(contagem.data().n) || 0 : 0
       });
       return cache;
@@ -16589,6 +16690,7 @@ const Admin = (() => {
     botao.setAttribute('aria-expanded', String(aberta === p.uid));
     const quem = criar('span', 'adm-quem');
     quem.append(criar('strong', p.nome ? '' : 'adm-sem-nome', p.nome ? `@${p.nome}` : 'sem @usuário'));
+    if (p.matricula) quem.append(criar('span', 'adm-selo adm-matricula', p.matricula));
     if (eu) quem.append(criar('span', 'adm-selo adm-selo-voce', 'você'));
     if (p.nuvem) quem.append(criar('span', 'adm-selo', 'nuvem'));
     if (p.dias) quem.append(criar('span', 'adm-selo', 'ranking'));
@@ -16612,6 +16714,7 @@ const Admin = (() => {
       });
       uid.append(criar('code', '', p.uid), copiar);
       item('UID', uid);
+      item('Matrícula', p.matricula || 'ainda não tem (recebe no próximo acesso)');
       item('Entrou na nuvem', p.em ? new Date(p.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—');
       item('Último acesso', p.visto ? `${data(p.visto)} (${haQuanto(p.visto)})` : '—');
       item('Perfis na nuvem', p.nuvem ? `Principal + ${p.perfis}` : '—');
@@ -16640,7 +16743,7 @@ const Admin = (() => {
 
     const busca = $('adm-busca').value.trim().toLowerCase().replace(/^@/, '');
     const ordem = $('adm-ordem').value;
-    const filtrada = ordenar(lista.filter(p => !busca || p.nome.toLowerCase().includes(busca) || p.uid.toLowerCase().includes(busca)), ordem);
+    const filtrada = ordenar(lista.filter(p => !busca || p.nome.toLowerCase().includes(busca) || p.uid.toLowerCase().includes(busca) || p.matricula.includes(busca)), ordem);
     $('adm-lista').replaceChildren(...filtrada.map(linha));
     $('adm-status').textContent = filtrada.length
       ? `${plural(filtrada.length, 'conta', 'contas')}${busca ? ` de ${lista.length}` : ''} · lido às ${new Date(cache.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`
@@ -16682,6 +16785,7 @@ const Admin = (() => {
     const c = await carregar();
     return {
       porUid: new Map(c.lista.map(p => [p.uid, p.nome])), total: c.nRegistros,
+      matriculas: new Map(c.lista.filter(p => p.matricula).map(p => [p.uid, p.matricula])),
       lista: c.lista.filter(p => p.nome).map(p => ({ uid: p.uid, nome: p.nome, ranking: !!p.dias }))
     };
   }
@@ -17314,6 +17418,7 @@ const Envios = (() => {
   let meus = null;     // lista dos meus envios (null = ainda não leu)
   let adm = null;      // lista do administrador
   let nomes = new Map();
+  let matriculasAdm = new Map(); // uid → matrícula (admin)
   let ocupado = false;
   let escolha = null;  // { ciclo, materia } do botão "Enviar PDF" clicado
   let filtroAdm = '';  // ciclo mostrado na lista do admin ('' = todos)
@@ -17322,6 +17427,8 @@ const Envios = (() => {
   let notasAdm = null;        // Map id → nota, de todos (admin)
   let cicloNotasAdm = '';     // ciclo mostrado no painel "Notas do ciclo"
   const extrasAdm = new Set(); // estudantes acrescentados à mão no painel (uid_ciclo), antes de ter nota
+  const pendentesAdm = new Map(); // id (uid_ciclo) → { f1, port, red } em texto: digitado ou importado, ainda não salvo
+  let salvandoTodas = false;
   const EXTRAS = [
     { id: 'f1', nome: '1ª fase', max: 36, inteiro: true, dica: 'acertos de 36' },
     { id: 'port', nome: 'Português', max: 15, inteiro: true, dica: 'acertos de 15' },
@@ -18054,85 +18161,274 @@ const Envios = (() => {
       return b;
     }));
     const status = $('adm-notas-ciclo-status');
-    if (!adm || !notasAdm) { status.textContent = adm ? 'Não foi possível ler as notas (o firestore.rules novo já foi publicado?).' : 'Carregando…'; $('adm-notas-ciclo').replaceChildren(); $('adm-notas-ciclo-pessoa').parentElement.hidden = true; return; }
+    const pronto = !!(adm && notasAdm);
+    ['btn-adm-notas-importar', 'btn-adm-notas-modelo'].forEach(id => { $(id).disabled = !pronto; });
+    if (!pronto) { status.textContent = adm ? 'Não foi possível ler as notas (o firestore.rules novo já foi publicado?).' : 'Carregando…'; $('adm-notas-ciclo').replaceChildren(); $('adm-notas-ciclo-pessoa').parentElement.hidden = true; conferirTodas(); return; }
     const ciclo = cicloNotasAdm;
-    // Estudantes do ciclo: quem enviou PDF, quem já tem nota e quem foi acrescentado à mão
-    const uids = new Set();
-    adm.filter(e => e.ciclo === ciclo).forEach(e => uids.add(e.uid));
-    notasAdm.forEach(n => { if (n.ciclo === ciclo) uids.add(n.uid); });
-    extrasAdm.forEach(k => { const [uid, c] = k.split('|'); if (c === ciclo) uids.add(uid); });
+    const uids = estudantesDoCiclo(ciclo);
     const lista = [...uids].sort((a, b) => rotuloPessoa(a).localeCompare(rotuloPessoa(b), 'pt-BR'));
-    status.textContent = lista.length ? `${plural(lista.length, 'estudante', 'estudantes')} no ${nomeCiclo(ciclo)}` : `Ninguém no ${nomeCiclo(ciclo)} ainda. Acrescente um estudante abaixo.`;
+    status.textContent = lista.length ? `${plural(lista.length, 'estudante', 'estudantes')} no ${nomeCiclo(ciclo)}` : `Ninguém no ${nomeCiclo(ciclo)} ainda. Importe uma planilha ou acrescente um estudante abaixo.`;
     $('adm-notas-ciclo').replaceChildren(...lista.map(uid => linhaNotasCiclo(uid, ciclo)));
+    conferirTodas();
     // Quem pode ser acrescentado: contas com @usuário que ainda não estão na lista
     const sel = $('adm-notas-ciclo-pessoa');
     const opcoes = [...nomes].filter(([uid, n]) => n && !uids.has(uid)).sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'));
-    sel.replaceChildren(criar('option', '', opcoes.length ? 'Escolha um estudante…' : 'Todos já estão na lista'), ...opcoes.map(([uid, n]) => { const o = criar('option', '', `@${n}`); o.value = uid; return o; }));
+    sel.replaceChildren(criar('option', '', opcoes.length ? 'Escolha um estudante…' : 'Todos já estão na lista'), ...opcoes.map(([uid, n]) => { const o = criar('option', '', matriculasAdm.get(uid) ? `@${n} · ${matriculasAdm.get(uid)}` : `@${n}`); o.value = uid; return o; }));
     sel.firstChild.value = '';
     sel.parentElement.hidden = false;
     $('btn-adm-notas-ciclo-add').disabled = !opcoes.length;
   }
+  /** Estudantes do ciclo: quem enviou PDF, quem já tem nota, quem foi acrescentado à mão ou importado */
+  function estudantesDoCiclo(ciclo) {
+    const uids = new Set();
+    adm.filter(e => e.ciclo === ciclo).forEach(e => uids.add(e.uid));
+    notasAdm.forEach(n => { if (n.ciclo === ciclo) uids.add(n.uid); });
+    extrasAdm.forEach(k => { const [uid, c] = k.split('|'); if (c === ciclo) uids.add(uid); });
+    return uids;
+  }
+  /** Texto de cada campo da linha: o pendente (digitado/importado) ou o salvo */
+  function textosDaLinha(id) {
+    const p = pendentesAdm.get(id);
+    const s = notasAdm.get(id) || null;
+    return Object.fromEntries(EXTRAS.map(c => [c.id, p ? p[c.id] : mostrarExtra(s ? s[c.id] : null, c)]));
+  }
+  /** Situação de uma linha: valores lidos, se há campo inválido e se mudou em relação ao salvo */
+  function situacaoDaLinha(id) {
+    const t = textosDaLinha(id);
+    const v = Object.fromEntries(EXTRAS.map(c => [c.id, lerExtra(t[c.id], c)]));
+    const s = notasAdm.get(id) || null;
+    const invalidos = EXTRAS.filter(c => v[c.id] === undefined).map(c => c.id);
+    const mudados = EXTRAS.filter(c => v[c.id] !== undefined && v[c.id] !== (s ? s[c.id] : null)).map(c => c.id);
+    return { v, invalidos, mudados };
+  }
   function linhaNotasCiclo(uid, ciclo) {
     const id = `${uid}_${ciclo}`;
-    const salva = notasAdm.get(id) || null;
-    const li = criar('li', 'adm-item adm-nota-linha');
-    const texto = criar('div', 'adm-item-texto');
-    const quem = criar('div', 'adm-quem');
-    quem.append(criar('strong', nomes.get(uid) ? '' : 'adm-sem-nome', rotuloPessoa(uid)));
+    const tr = criar('tr');
+    tr.dataset.id = id;
+    const td0 = criar('td');
+    const quem = criar('div', 'adm-nota-quem');
+    const selos = criar('div', 'adm-quem');
     // As notas dos PDFs do mesmo ciclo, para conferir
     MATERIAS.forEach(m => {
       const e = adm.filter(x => x.uid === uid && x.ciclo === ciclo && x.materia === m.id).sort((a, b) => b.em - a.em)[0];
       const t = e && totalNotas(e.notas);
-      quem.append(criar('span', t ? 'adm-selo envio-nota' : 'adm-selo', `${m.nome.slice(0, 3)}. ${t ? numNota(Math.round(t.soma * 10) / 100) : e ? 'sem nota' : '—'}`));
+      selos.append(criar('span', t ? 'adm-selo envio-nota' : 'adm-selo', `${m.nome.slice(0, 3)}. ${t ? numNota(Math.round(t.soma * 10) / 100) : e ? 'sem nota' : '—'}`));
     });
-    texto.append(quem);
-    const campos = criar('div', 'adm-nota-campos');
-    const inputs = {};
-    const botao = criar('button', 'btn btn-pequeno', 'Salvar');
-    botao.type = 'button';
-    const msgLinha = criar('p', 'msg adm-nota-msg', '');
-    const lerTodos = () => Object.fromEntries(EXTRAS.map(c => [c.id, lerExtra(inputs[c.id].value, c)]));
-    const atual = () => notasAdm.get(id) || null;
-    const conferir = () => {
-      const v = lerTodos();
-      const s = atual();
-      EXTRAS.forEach(c => inputs[c.id].parentElement.classList.toggle('invalida', v[c.id] === undefined));
-      botao.disabled = EXTRAS.some(c => v[c.id] === undefined) || EXTRAS.every(c => v[c.id] === (s ? s[c.id] : null));
-    };
+    const topo = criar('div', 'adm-quem');
+    topo.append(criar('strong', nomes.get(uid) ? '' : 'adm-sem-nome', rotuloPessoa(uid)));
+    if (matriculasAdm.get(uid)) topo.append(criar('span', 'adm-selo adm-matricula', matriculasAdm.get(uid)));
+    quem.append(topo, selos);
+    td0.append(quem);
+    tr.append(td0);
+    const textos = textosDaLinha(id);
     EXTRAS.forEach(c => {
-      const rot = criar('label', 'adm-nota-campo');
+      const td = criar('td');
+      const rot = criar('label', 'adm-nota-cel');
       const campo = criar('input', 'campo');
       campo.type = 'text';
       campo.inputMode = c.inteiro ? 'numeric' : 'decimal';
       campo.autocomplete = 'off';
       campo.placeholder = '—';
-      campo.value = mostrarExtra(salva ? salva[c.id] : null, c);
-      campo.title = c.dica;
-      campo.addEventListener('input', () => { msgLinha.textContent = ''; conferir(); });
-      campo.addEventListener('keydown', e => { if (e.key === 'Enter' && !botao.disabled) { e.preventDefault(); botao.click(); } });
-      inputs[c.id] = campo;
-      rot.append(`${c.nome} (${c.inteiro ? `/${c.max}` : '0–10'})`, campo);
-      campos.append(rot);
+      campo.value = textos[c.id];
+      campo.dataset.extra = c.id;
+      campo.title = `${c.nome}: ${c.dica}`;
+      campo.setAttribute('aria-label', `${c.nome} de ${rotuloPessoa(uid)} (${c.dica})`);
+      campo.addEventListener('input', () => {
+        const atual = textosDaLinha(id);
+        atual[c.id] = campo.value;
+        pendentesAdm.set(id, atual);
+        $('adm-notas-salvar-msg').textContent = '';
+        conferirTodas();
+      });
+      campo.addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        // Enter desce para o mesmo campo do próximo estudante (como numa planilha)
+        const prox = tr.nextElementSibling && tr.nextElementSibling.querySelector(`input[data-extra="${c.id}"]`);
+        if (prox) { prox.focus(); prox.select(); } else if (!$('btn-adm-notas-salvar').disabled) $('btn-adm-notas-salvar').click();
+      });
+      rot.append(campo, c.inteiro ? `/${c.max}` : '');
+      td.append(rot);
+      tr.append(td);
     });
-    botao.addEventListener('click', async () => {
-      const v = lerTodos();
-      if (EXTRAS.some(c => v[c.id] === undefined)) return;
-      botao.disabled = true;
-      msgLinha.className = 'msg adm-nota-msg'; msgLinha.textContent = 'Salvando…';
-      try {
-        const { mod, db } = await firestore();
-        await mod.setDoc(mod.doc(db, 'notasCiclo', id), { uid, ciclo, f1: v.f1, port: v.port, red: v.red, em: mod.serverTimestamp() });
-        const nova = { id, uid, ciclo, ...v };
-        notasAdm.set(id, nova);
-        // Se for a minha própria conta, a aba 2ª fase já mostra
-        if (minhasNotas && Conta.usuario && uid === Conta.usuario.uid) { minhasNotas = minhasNotas.filter(x => x.id !== id).concat(nova); avisarMudou(); }
-        msgLinha.className = 'msg msg-ok adm-nota-msg'; msgLinha.textContent = 'Salvo.';
-      } catch (e) { msgLinha.className = 'msg msg-erro adm-nota-msg'; msgLinha.textContent = erroTexto(e); }
-      conferir();
+    return tr;
+  }
+  /** Marca campos inválidos/alterados e liga o botão "Salvar todas as notas" */
+  function conferirTodas() {
+    const botao = $('btn-adm-notas-salvar');
+    let mudadas = 0, invalidas = 0;
+    $('adm-notas-ciclo').querySelectorAll('tr[data-id]').forEach(tr => {
+      const s = situacaoDaLinha(tr.dataset.id);
+      tr.querySelectorAll('input[data-extra]').forEach(i => {
+        i.parentElement.classList.toggle('invalida', s.invalidos.includes(i.dataset.extra));
+        i.parentElement.classList.toggle('mudou', s.mudados.includes(i.dataset.extra));
+      });
+      if (s.invalidos.length) invalidas++;
+      else if (s.mudados.length) mudadas++;
     });
-    conferir();
-    li.append(texto, campos, botao, msgLinha);
-    return li;
+    botao.disabled = salvandoTodas || !notasAdm || !mudadas || invalidas > 0;
+    botao.textContent = salvandoTodas ? 'Salvando…' : mudadas ? `Salvar todas as notas (${plural(mudadas, 'estudante', 'estudantes')})` : 'Salvar todas as notas';
+    botao.title = invalidas ? 'Corrija os campos em vermelho antes de salvar' : '';
+  }
+  $('btn-adm-notas-salvar').addEventListener('click', async () => {
+    const ciclo = cicloNotasAdm;
+    const msg = $('adm-notas-salvar-msg');
+    const linhas = [...$('adm-notas-ciclo').querySelectorAll('tr[data-id]')].map(tr => ({ id: tr.dataset.id, ...situacaoDaLinha(tr.dataset.id) }));
+    if (linhas.some(l => l.invalidos.length)) return;
+    const alterar = linhas.filter(l => l.mudados.length);
+    if (!alterar.length) return;
+    salvandoTodas = true; conferirTodas();
+    msg.className = 'msg'; msg.textContent = 'Salvando…';
+    $('adm-notas-import-msg').textContent = '';
+    try {
+      const { mod, db } = await firestore();
+      // Em lotes de até 400 (o Firestore aceita 500 por lote)
+      for (let i = 0; i < alterar.length; i += 400) {
+        const lote = mod.writeBatch(db);
+        alterar.slice(i, i + 400).forEach(l => {
+          const uid = l.id.slice(0, l.id.length - ciclo.length - 1);
+          lote.set(mod.doc(db, 'notasCiclo', l.id), { uid, ciclo, f1: l.v.f1, port: l.v.port, red: l.v.red, em: mod.serverTimestamp() });
+        });
+        await lote.commit();
+        alterar.slice(i, i + 400).forEach(l => {
+          const uid = l.id.slice(0, l.id.length - ciclo.length - 1);
+          const nova = { id: l.id, uid, ciclo, ...l.v };
+          notasAdm.set(l.id, nova);
+          pendentesAdm.delete(l.id);
+          // Se for a minha própria conta, a aba 2ª fase já mostra
+          if (minhasNotas && Conta.usuario && uid === Conta.usuario.uid) { minhasNotas = minhasNotas.filter(x => x.id !== l.id).concat(nova); avisarMudou(); }
+        });
+      }
+      msg.className = 'msg msg-ok'; msg.textContent = `Notas de ${plural(alterar.length, 'estudante', 'estudantes')} salvas.`;
+    } catch (e) { msg.className = 'msg msg-erro'; msg.textContent = erroTexto(e); }
+    salvandoTodas = false;
+    renderNotasCicloAdm();
+  });
+
+  // ---------- Planilha: baixar modelo e importar (CSV ou Excel) ----------
+  const COLUNAS_PLANILHA = ['matricula', 'usuario', 'fase1_acertos_de_36', 'portugues_acertos_de_15', 'redacao_0_a_10'];
+  $('btn-adm-notas-modelo').addEventListener('click', () => {
+    if (!adm || !notasAdm) return;
+    const ciclo = cicloNotasAdm;
+    // Todas as contas com @usuário ou matrícula, já com as notas deste ciclo (dá para preencher e importar de volta)
+    const uids = new Set([...[...nomes].filter(([, n]) => n).map(([uid]) => uid), ...matriculasAdm.keys()]);
+    const pessoas = [...uids].map(uid => ({ uid, nome: nomes.get(uid) || '', mat: matriculasAdm.get(uid) || '' }))
+      .sort((a, b) => (a.mat || '9').localeCompare(b.mat || '9') || a.nome.localeCompare(b.nome, 'pt-BR'));
+    const linhas = pessoas.map(p => {
+      const t = textosDaLinha(`${p.uid}_${ciclo}`);
+      return [p.mat, p.nome ? `@${p.nome}` : '', t.f1, t.port, t.red];
+    });
+    const celula = v => (/[;"\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : v);
+    const csv = [COLUNAS_PLANILHA, ...linhas].map(l => l.map(celula).join(';')).join('\r\n');
+    // BOM + ";" = o Excel em português abre certinho, com acentos e colunas separadas
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = criar('a');
+    link.href = url;
+    link.download = `notas - ${nomeCiclo(ciclo)}.csv`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  });
+  $('btn-adm-notas-importar').addEventListener('click', () => { $('adm-notas-arquivo').value = ''; $('adm-notas-arquivo').click(); });
+  $('adm-notas-arquivo').addEventListener('change', async () => {
+    const arquivo = $('adm-notas-arquivo').files[0];
+    if (!arquivo || !adm || !notasAdm) return;
+    const msg = $('adm-notas-import-msg');
+    msg.className = 'msg'; msg.textContent = 'Lendo a planilha…';
+    $('adm-notas-salvar-msg').textContent = '';
+    try {
+      const linhas = /\.xlsx?$/i.test(arquivo.name) ? await linhasDoExcel(arquivo) : linhasDoCsv(await arquivo.text());
+      const r = importarLinhas(linhas, cicloNotasAdm);
+      renderNotasCicloAdm();
+      const partes = [];
+      partes.push(r.lidos ? `${plural(r.lidos, 'estudante lido', 'estudantes lidos')} da planilha (${nomeCiclo(cicloNotasAdm)}). Confira os campos destacados e toque em "Salvar todas as notas".` : 'Nenhum estudante reconhecido na planilha.');
+      if (r.naoAchados.length) partes.push(`Matrícula ou @usuário não encontrado: ${r.naoAchados.slice(0, 10).join(', ')}${r.naoAchados.length > 10 ? ` e mais ${r.naoAchados.length - 10}` : ''}.`);
+      if (r.invalidos) partes.push(`${plural(r.invalidos, 'estudante tem', 'estudantes têm')} valor fora do limite (em vermelho).`);
+      msg.className = r.lidos && !r.naoAchados.length && !r.invalidos ? 'msg msg-ok' : 'msg msg-erro';
+      msg.textContent = partes.join('\n');
+    } catch (e) {
+      msg.className = 'msg msg-erro';
+      msg.textContent = e && e.envio ? e.message : 'Não foi possível ler o arquivo. Use o modelo (CSV) ou uma planilha do Excel (.xlsx).';
+    }
+  });
+  /** CSV com ";" (Excel em português) ou ","; aceita campos entre aspas */
+  function linhasDoCsv(texto) {
+    texto = texto.replace(/^﻿/, '');
+    const primeira = texto.split(/\r?\n/, 1)[0];
+    const sep = (primeira.match(/;/g) || []).length >= (primeira.match(/,/g) || []).length ? ';' : (primeira.includes('\t') ? '\t' : ',');
+    const linhas = [];
+    let linha = [], cel = '', aspas = false;
+    for (let i = 0; i < texto.length; i++) {
+      const ch = texto[i];
+      if (aspas) {
+        if (ch === '"') { if (texto[i + 1] === '"') { cel += '"'; i++; } else aspas = false; }
+        else cel += ch;
+      } else if (ch === '"') aspas = true;
+      else if (ch === sep) { linha.push(cel); cel = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && texto[i + 1] === '\n') i++;
+        linha.push(cel); linhas.push(linha); linha = []; cel = '';
+      } else cel += ch;
+    }
+    if (cel || linha.length) { linha.push(cel); linhas.push(linha); }
+    return linhas;
+  }
+  /** Excel (.xlsx/.xls): lê a primeira aba com a biblioteca SheetJS, carregada só quando precisa */
+  let sheetjs = null;
+  async function linhasDoExcel(arquivo) {
+    if (!sheetjs) {
+      sheetjs = import('https://cdn.sheetjs.com/xlsx-0.20.3/package/xlsx.mjs');
+      sheetjs.catch(() => { sheetjs = null; });
+    }
+    let XLSX;
+    try { XLSX = await sheetjs; } catch (e) { throw falha('Não foi possível carregar o leitor de Excel (sem conexão?). Salve a planilha como CSV e importe de novo.'); }
+    const wb = XLSX.read(await arquivo.arrayBuffer(), { type: 'array' });
+    const aba = wb.Sheets[wb.SheetNames[0]];
+    return XLSX.utils.sheet_to_json(aba, { header: 1, raw: true, defval: '' }).map(l => l.map(v => (typeof v === 'number' ? String(v).replace('.', ',') : String(v))));
+  }
+  /**
+   * Coloca os valores da planilha nos campos (como pendentes, sem salvar).
+   * Colunas: matrícula e/ou @usuário, depois 1ª fase, Português, Redação (com cabeçalho, em qualquer ordem).
+   * Sem cabeçalho: a 1ª coluna é a matrícula ou o @usuário. Célula vazia = não muda.
+   */
+  function importarLinhas(linhas, ciclo) {
+    const porNome = new Map([...nomes].filter(([, n]) => n).map(([uid, n]) => [n.toLowerCase(), uid]));
+    const porMatricula = new Map([...matriculasAdm].map(([uid, m]) => [m, uid]));
+    let quem = [0];          // colunas que dizem quem é (matrícula / @usuário)
+    let ordem = [1, 2, 3];   // colunas de f1, port, red
+    const r = { lidos: 0, naoAchados: [], invalidos: 0 };
+    const acharUid = v => {
+      const t = v.replace(/\.0+$/, ''); // Excel pode ler a matrícula como número
+      if (Matricula.REGRA.test(t)) return porMatricula.get(t) || null;
+      const n = t.toLowerCase().replace(/^@/, '');
+      return porNome.get(n) || (nomes.has(t) ? t : null);
+    };
+    linhas.forEach((l, i) => {
+      const cel = l.map(x => String(x == null ? '' : x).trim());
+      if (!cel.some(Boolean)) return;
+      // Cabeçalho: descobre as colunas pelos nomes
+      if (i === 0 && cel.some(x => /matr|usu|aluno|estud|nome/.test(x.toLowerCase()))) {
+        const achar = (re, fora = []) => cel.findIndex((x, j) => !fora.includes(j) && re.test(x.toLowerCase()));
+        const q = [achar(/matr/), achar(/usu|aluno|estud|nome/)].filter(j => j >= 0);
+        const o = [achar(/fase|f1|1ª|1a/, q), achar(/port/, q), achar(/red/, q)];
+        if (q.length && o.every(j => j >= 0)) { quem = q; ordem = o; }
+        return;
+      }
+      const valores = quem.map(j => cel[j] || '').filter(Boolean);
+      if (!valores.length) return;
+      const uid = valores.map(acharUid).find(Boolean) || null;
+      if (!uid) { const v = valores[0].replace(/\.0+$/, ''); r.naoAchados.push(Matricula.REGRA.test(v) || v.startsWith('@') ? v : `@${v}`); return; }
+      const id = `${uid}_${ciclo}`;
+      const atual = textosDaLinha(id);
+      EXTRAS.forEach((c, k) => { const v = cel[ordem[k]]; if (v) atual[c.id] = v; });
+      pendentesAdm.set(id, atual);
+      extrasAdm.add(`${uid}|${ciclo}`);
+      r.lidos++;
+      if (situacaoDaLinha(id).invalidos.length) r.invalidos++;
+    });
+    return r;
   }
   $('adm-notas-ciclo-filtro').addEventListener('click', e => {
     const b = e.target.closest('button[data-ciclo]');
@@ -18170,6 +18466,7 @@ const Envios = (() => {
       textoConfig();
       atualizarAcesso();
       nomes = pessoas.porUid;
+      matriculasAdm = pessoas.matriculas || new Map();
       adm = snap.docs.map(d => limpar(d.id, d.data()));
       renderCiclosAdm();
       renderAdmin();
@@ -18188,7 +18485,7 @@ const Envios = (() => {
   });
   $('btn-adm-envios-atualizar').addEventListener('click', () => abrirAdmin(true));
 
-  Conta.aoMudar(u => { meus = null; adm = null; minhasNotas = null; notasAdm = null; extrasAdm.clear(); atualizarAcesso(); avisarMudou(); if (u) lerConfig(); });
+  Conta.aoMudar(u => { meus = null; adm = null; minhasNotas = null; notasAdm = null; extrasAdm.clear(); pendentesAdm.clear(); atualizarAcesso(); avisarMudou(); if (u) lerConfig(); });
   atualizarAcesso();
 
   /** Só para testes locais: mostra dados prontos sem ler a nuvem */
