@@ -2775,7 +2775,7 @@
   #tela-config .acoes #btn-ir-prova { grid-area: botao; }
   /* Cartão em duas camadas: a moldura (título + botão) e, dentro dela, o painel elevado (número + lista) */
   /* Cores e sombras do visual "painel" (quadro Hoje e tela de Estudos) */
-  .hoje-plano, .dash, .lateral, .cartoes-materias, .total-materias, .menu-temas, .provas-cartoes, .bloco-escolha-prova, .moldura-motivos, .cenarios, .fim-prova, #painel-desempenho, #painel-edital, #painel-registrar, #painel-segunda, .tutorial-cartao {
+  .hoje-plano, .dash, .lateral, .cartoes-materias, .total-materias, .menu-temas, .provas-cartoes, .bloco-escolha-prova, .moldura-motivos, .cenarios, .fim-prova, #painel-desempenho, #painel-edital, #painel-registrar, #painel-segunda, #painel-admin, .tutorial-cartao {
     --hoje-moldura: color-mix(in srgb, var(--texto) 3%, var(--bg));
     --hoje-painel: color-mix(in srgb, var(--texto) 2%, var(--bg-2));
     --hoje-linha: color-mix(in srgb, var(--borda) 70%, transparent);
@@ -2877,7 +2877,7 @@
   :is(:root[data-tema="editorial-claro"], :root[data-modo="claro"]) .check-hoje[aria-pressed="true"] { color: #fff; }
   .hoje-plano .vazio-hoje { margin: 0; padding: 10px 0 6px; color: var(--texto-suave); font-size: .88rem; }
   /* Temas claros: sombras mais suaves */
-  :is(:root[data-tema="editorial-claro"], :root[data-modo="claro"]) :is(.hoje-plano, .dash, .lateral, .cartoes-materias, .total-materias, .menu-temas, .provas-cartoes, .bloco-escolha-prova, .moldura-motivos, .cenarios, .fim-prova, #painel-desempenho, #painel-edital, #painel-registrar, #painel-segunda, .tutorial-cartao) {
+  :is(:root[data-tema="editorial-claro"], :root[data-modo="claro"]) :is(.hoje-plano, .dash, .lateral, .cartoes-materias, .total-materias, .menu-temas, .provas-cartoes, .bloco-escolha-prova, .moldura-motivos, .cenarios, .fim-prova, #painel-desempenho, #painel-edital, #painel-registrar, #painel-segunda, #painel-admin, .tutorial-cartao) {
     --hoje-moldura: color-mix(in srgb, var(--texto) 3%, var(--bg));
     --hoje-painel: color-mix(in srgb, #fff 70%, var(--bg));
     --hoje-sombra: 0 1px 2px rgba(16, 24, 40, .05), 0 12px 32px -10px rgba(16, 24, 40, .14);
@@ -3776,6 +3776,120 @@
     .ranking-podio li { padding: 12px 4px 10px; }
   }
 
+  /* Administração (só o superadministrador), no estilo Painel: moldura + painel elevado */
+  .adm-moldura {
+    padding: 6px; border: 1px solid var(--hoje-linha); border-radius: 22px;
+    background: var(--hoje-moldura); box-shadow: var(--hoje-sombra);
+  }
+  .adm-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px 12px 14px; }
+  .adm-topo h2 { margin: 0; font-size: .98rem; font-weight: 600; }
+  .adm-cartoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 6px; }
+  .adm-cartao {
+    display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--hoje-linha); border-radius: 17px;
+    background: var(--hoje-painel); box-shadow: var(--hoje-sombra-leve); min-width: 0;
+  }
+  .adm-rotulo { color: var(--texto-suave); font-size: .8rem; font-weight: 500; }
+  .adm-cartao strong { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .adm-sub { color: var(--texto-suave); font-size: .78rem; }
+  .adm-alerta {
+    margin: 0 0 6px; padding: 10px 14px; border-radius: 14px; font-size: .86rem;
+    border: 1px solid color-mix(in srgb, var(--erro, #e5484d) 45%, var(--borda));
+    background: color-mix(in srgb, var(--erro, #e5484d) 8%, var(--hoje-painel));
+  }
+  .adm-alerta[hidden] { display: none; }
+  .adm-painel {
+    padding: 14px; border: 1px solid var(--hoje-linha); border-radius: 17px;
+    background: var(--hoje-painel); box-shadow: var(--hoje-sombra-leve);
+  }
+  .adm-filtros { display: flex; gap: 8px; margin-bottom: 10px; }
+  .adm-filtros #adm-busca { flex: 1; min-width: 0; }
+  .adm-filtros #adm-ordem { flex: none; width: auto; }
+  .adm-status { margin: 0 0 8px; }
+  .adm-status:empty { display: none; }
+  .adm-lista { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .adm-item { border: 1px solid var(--hoje-linha); border-radius: 13px; background: var(--hoje-moldura); overflow: hidden; }
+  .adm-linha {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 10px 14px;
+    border: 0; background: transparent; color: var(--texto); font: inherit; text-align: left; cursor: pointer;
+  }
+  .adm-linha:hover { background: color-mix(in srgb, var(--texto) 4%, transparent); }
+  .adm-linha:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
+  .adm-quem { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .adm-quem strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .adm-quem .adm-sem-nome { color: var(--texto-suave); font-weight: 500; font-style: italic; }
+  .adm-selo {
+    padding: 1px 8px; border-radius: 999px; font-size: .7rem; font-weight: 600;
+    color: var(--texto-suave); background: color-mix(in srgb, var(--texto) 8%, transparent);
+  }
+  .adm-selo-voce { color: var(--chip-texto); background: var(--chip); }
+  .adm-quando { display: grid; justify-items: end; gap: 1px; flex: none; font-size: .86rem; text-align: right; }
+  .adm-detalhes {
+    display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 6px 14px; margin: 0; padding: 4px 14px 12px;
+    font-size: .86rem;
+  }
+  .adm-detalhes dt { color: var(--texto-suave); }
+  .adm-detalhes dd { margin: 0; min-width: 0; }
+  .adm-uid { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+  .adm-uid code { overflow-wrap: anywhere; font-size: .8rem; }
+  .adm-secoes { margin: 0 0 12px; flex-wrap: wrap; }
+  .adm-form { display: grid; gap: 6px; margin-bottom: 6px; }
+  .adm-form h3 { margin: 0 0 6px; font-size: 1rem; }
+  .adm-form .rotulo { margin: 6px 0 0; }
+  .adm-form .item-meta { margin: 0; }
+  .adm-form .campo { width: 100%; box-sizing: border-box; }
+  .adm-conteudo { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .86rem; line-height: 1.5; resize: vertical; }
+  .adm-nota {
+    margin: 4px 0; padding: 8px 12px; border-radius: 12px; font-size: .84rem;
+    border: 1px solid color-mix(in srgb, var(--aviso) 45%, var(--borda)); background: color-mix(in srgb, var(--aviso) 9%, transparent);
+  }
+  .adm-nota[hidden], .adm-form[hidden] { display: none; }
+  .adm-check { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: .9rem; cursor: pointer; }
+  .adm-acoes { justify-content: flex-end; gap: 8px; margin-top: 4px; }
+  .adm-datas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .adm-item-acoes { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; }
+  .adm-item-texto { display: grid; gap: 3px; min-width: 0; }
+  .adm-com-texto { white-space: pre-line; }
+  .adm-item-botoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; flex: none; }
+  .adm-perigo { color: var(--erro); }
+
+  /* Comunicados na tela inicial */
+  .comunicados-inicio { display: grid; gap: 8px; margin: 0 0 14px; }
+  .comunicados-inicio:empty { display: none; }
+  .comunicado {
+    --cor: var(--chip);
+    display: flex; align-items: flex-start; gap: 12px; padding: 12px 10px 12px 16px; border-radius: 16px;
+    border: 1px solid color-mix(in srgb, var(--cor) 50%, var(--borda)); background: color-mix(in srgb, var(--cor) 10%, var(--bg-2));
+  }
+  .comunicado-aviso { --cor: var(--aviso); }
+  .comunicado-manutencao { --cor: var(--erro); }
+  .comunicado-corpo { flex: 1; min-width: 0; }
+  .comunicado-topo { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+  .comunicado-tipo {
+    padding: 1px 8px; border-radius: 999px; font-size: .7rem; font-weight: 700; letter-spacing: .02em; text-transform: uppercase;
+    color: var(--texto); background: color-mix(in srgb, var(--cor) 28%, transparent);
+  }
+  .comunicado-corpo p { margin: 4px 0 0; color: var(--texto-suave); font-size: .9rem; white-space: pre-line; overflow-wrap: anywhere; }
+  .comunicado-fechar {
+    flex: none; width: 28px; height: 28px; border: 0; border-radius: 9px; background: transparent; color: var(--texto-suave);
+    font-size: 1.2rem; line-height: 1; cursor: pointer;
+  }
+  .comunicado-fechar:hover { background: color-mix(in srgb, var(--texto) 8%, transparent); color: var(--texto); }
+  .comunicado-fechar:focus-visible { outline: 2px solid var(--foco); }
+  @media (max-width: 520px) {
+    .adm-datas { grid-template-columns: 1fr; }
+    .adm-item-acoes { flex-direction: column; align-items: stretch; }
+    .adm-item-botoes { justify-content: flex-start; }
+    .adm-cartoes { grid-template-columns: 1fr 1fr; }
+    .adm-cartoes .adm-cartao:first-child { grid-column: 1 / -1; }
+    .adm-cartao strong { font-size: 1.35rem; }
+    .adm-filtros { flex-wrap: wrap; }
+    .adm-filtros #adm-busca { flex-basis: 100%; }
+    .adm-linha { flex-direction: column; align-items: flex-start; gap: 4px; }
+    .adm-quando { justify-items: start; text-align: left; }
+    .adm-detalhes { grid-template-columns: 1fr; gap: 2px; }
+    .adm-detalhes dd { margin-bottom: 6px; }
+  }
+
   /* Tela de login obrigatório */
   .portao {
     position: fixed; inset: 0; z-index: 100000; display: grid; place-items: center; padding: 24px 16px; overflow-y: auto;
@@ -4093,6 +4207,9 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M7.5 9l1.5 1.5L11.5 8M7.5 15l1.5 1.5 2.5-2.5M14 9.5h3M14 15.5h3"/></svg><span>Edital</span></button></li>
     <li><button class="item-lateral" type="button" data-ir="ranking" title="Ranking">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1.5A3 3 0 0 0 8 10.5M16 6h3v1.5a3 3 0 0 1-3 3M12 13v3.5M8.5 20h7M9.5 20l.5-3.5h4l.5 3.5"/></svg><span>Ranking</span></button></li>
+    <!-- Só para o superadministrador (UID_SUPERADMIN); quem protege de verdade são as regras do Firestore -->
+    <li id="item-lateral-admin" hidden><button class="item-lateral" type="button" data-ir="admin" title="Administração">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Administração</span></button></li>
   </ul>
 
   <div class="lateral-rodape">
@@ -4128,6 +4245,9 @@
         <svg class="seta-atalho" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5"/></svg></button>
     </div>
   </header>
+
+  <!-- Comunicados do administrador (manutenção, simulado novo…), no período escolhido; dá para fechar -->
+  <div id="comunicados-inicio" class="comunicados-inicio" aria-live="polite"></div>
 
   <!-- Provas salvas: duração + marcos + matérias + faixas, tudo num lugar só -->
   <section class="cartao">
@@ -4753,6 +4873,110 @@
       <div class="linha ranking-rodape">
         <span id="ranking-atualizado" class="item-meta"></span>
         <button id="btn-ranking-atualizar" class="btn btn-fantasma btn-pequeno" type="button" hidden>Atualizar</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- ABA: ADMINISTRAÇÃO (só o superadministrador; lê contas, vagas e ranking — nunca os dados de estudo) -->
+  <div id="painel-admin" role="tabpanel" aria-label="Administração" hidden>
+    <div id="adm-secoes" class="segmento grupos-desempenho adm-secoes" role="tablist" aria-label="Seção da administração">
+      <button type="button" role="tab" data-adm="usuarios" aria-selected="true">Usuários</button>
+      <button type="button" role="tab" data-adm="livros" aria-selected="false" tabindex="-1">Livros</button>
+      <button type="button" role="tab" data-adm="comunicados" aria-selected="false" tabindex="-1">Comunicados</button>
+    </div>
+
+    <!-- LIVROS: aparecem na aba Edital → Livros de todo mundo quando publicados -->
+    <section id="adm-sec-livros" class="adm-moldura" hidden>
+      <div class="adm-topo">
+        <h2>Livros do Edital</h2>
+        <button id="btn-adm-livro-novo" class="btn btn-pequeno" type="button">+ Novo livro</button>
+      </div>
+      <form id="adm-form-livro" class="adm-painel adm-form" hidden novalidate>
+        <h3 id="adm-titulo-form-livro">Novo livro</h3>
+        <label class="rotulo" for="adm-livro-nome">Nome do livro</label>
+        <input id="adm-livro-nome" class="campo" type="text" maxlength="80" autocomplete="off" placeholder="ex.: Tópicos de Física 1">
+        <label class="rotulo" for="adm-livro-conteudo">Capítulos e tópicos</label>
+        <textarea id="adm-livro-conteudo" class="campo adm-conteudo" rows="12" spellcheck="false"
+                  placeholder="1 Cinemática&#10;- 1.1 Referencial&#10;- 1.2 Velocidade média&#10;2 Dinâmica&#10;- 2.1 Leis de Newton"></textarea>
+        <p class="item-meta">Uma linha por capítulo; os tópicos começam com <strong>-</strong>.
+          <span id="adm-livro-contagem"></span></p>
+        <p id="adm-livro-aviso-edicao" class="adm-nota" hidden>Livro já publicado: para não bagunçar as marcações de quem já estudou,
+          <strong>só acrescente</strong> capítulos e tópicos no fim (não apague nem mude a ordem).</p>
+        <label class="adm-check"><input id="adm-livro-publicado" type="checkbox"> Publicado (aparece para todos no Edital)</label>
+        <p id="adm-livro-msg" class="msg msg-erro" role="alert"></p>
+        <div class="linha adm-acoes">
+          <button id="btn-adm-livro-cancelar" class="btn btn-fantasma btn-pequeno" type="button">Cancelar</button>
+          <button class="btn btn-pequeno" type="submit">Salvar</button>
+        </div>
+      </form>
+      <div class="adm-painel">
+        <p id="adm-livros-status" class="item-meta adm-status" role="status"></p>
+        <ul id="adm-livros" class="adm-lista" aria-label="Livros"></ul>
+      </div>
+    </section>
+
+    <!-- COMUNICADOS: faixa na tela inicial, do início até a data de saída -->
+    <section id="adm-sec-comunicados" class="adm-moldura" hidden>
+      <div class="adm-topo">
+        <h2>Comunicados</h2>
+        <button id="btn-adm-com-novo" class="btn btn-pequeno" type="button">+ Novo comunicado</button>
+      </div>
+      <form id="adm-form-com" class="adm-painel adm-form" hidden novalidate>
+        <h3 id="adm-titulo-form-com">Novo comunicado</h3>
+        <label class="rotulo" for="adm-com-tipo">Tipo</label>
+        <select id="adm-com-tipo" class="campo">
+          <option value="aviso">Aviso</option>
+          <option value="manutencao">Manutenção</option>
+          <option value="novidade">Novidade (ex.: simulado novo)</option>
+        </select>
+        <label class="rotulo" for="adm-com-titulo">Título</label>
+        <input id="adm-com-titulo" class="campo" type="text" maxlength="80" autocomplete="off" placeholder="ex.: Manutenção no sábado">
+        <label class="rotulo" for="adm-com-texto">Texto <span class="item-meta">(opcional)</span></label>
+        <textarea id="adm-com-texto" class="campo" rows="3" maxlength="600" placeholder="ex.: A sincronização fica fora do ar das 8h às 10h."></textarea>
+        <div class="adm-datas">
+          <div>
+            <label class="rotulo" for="adm-com-inicio">Aparece a partir de</label>
+            <input id="adm-com-inicio" class="campo" type="datetime-local">
+          </div>
+          <div>
+            <label class="rotulo" for="adm-com-fim">Sai do ar em</label>
+            <input id="adm-com-fim" class="campo" type="datetime-local">
+          </div>
+        </div>
+        <p id="adm-com-msg" class="msg msg-erro" role="alert"></p>
+        <div class="linha adm-acoes">
+          <button id="btn-adm-com-cancelar" class="btn btn-fantasma btn-pequeno" type="button">Cancelar</button>
+          <button class="btn btn-pequeno" type="submit">Publicar</button>
+        </div>
+      </form>
+      <div class="adm-painel">
+        <p id="adm-com-status" class="item-meta adm-status" role="status"></p>
+        <ul id="adm-comunicados" class="adm-lista" aria-label="Comunicados"></ul>
+      </div>
+    </section>
+
+    <section id="adm-sec-usuarios" class="adm-moldura">
+      <div class="adm-topo">
+        <h2>Usuários</h2>
+        <button id="btn-adm-atualizar" class="btn btn-fantasma btn-pequeno" type="button">Atualizar</button>
+      </div>
+      <div class="adm-cartoes">
+        <div class="adm-cartao"><span class="adm-rotulo">Vagas da nuvem</span><strong id="adm-vagas">—</strong><span id="adm-vagas-sub" class="adm-sub"></span></div>
+        <div class="adm-cartao"><span class="adm-rotulo">Ativos em 7 dias</span><strong id="adm-ativos">—</strong><span class="adm-sub">pelo último acesso</span></div>
+        <div class="adm-cartao"><span class="adm-rotulo">No ranking</span><strong id="adm-ranking">—</strong><span class="adm-sub">contas participando</span></div>
+      </div>
+      <p id="adm-alerta" class="adm-alerta" role="alert" hidden></p>
+      <div class="adm-painel">
+        <div class="adm-filtros">
+          <input id="adm-busca" class="campo" type="search" placeholder="Buscar @usuário ou UID" autocomplete="off" aria-label="Buscar usuário">
+          <select id="adm-ordem" class="campo" aria-label="Ordenar por">
+            <option value="visto">Último acesso</option>
+            <option value="em">Entrada na nuvem</option>
+            <option value="nome">@usuário</option>
+          </select>
+        </div>
+        <p id="adm-status" class="item-meta adm-status" role="status"></p>
+        <ul id="adm-lista" class="adm-lista" aria-label="Usuários"></ul>
       </div>
     </section>
   </div>
@@ -8732,7 +8956,7 @@ function desenharGraficoDesempenho(lista, ordem, fx) {
 
 /* ---------- Abas da tela de Resultados ---------- */
 // Abas de Resultados. Histórico e Perfil e backup não são abas: abrem em janelas, como as Configurações
-const ABAS_TELA = ['desempenho', 'registrar', 'segunda', 'planejamento', 'edital', 'ranking'];
+const ABAS_TELA = ['desempenho', 'registrar', 'segunda', 'planejamento', 'edital', 'ranking', 'admin'];
 const JANELAS = ['historico', 'perfil'];
 let abaTela = 'desempenho';
 let abriuJanela = null; // botão que abriu a janela (o foco volta para ele ao fechar)
@@ -8767,6 +8991,7 @@ function trocarAbaTela(aba) {
   // Histórico e Perfil: abre a janela e deixa a aba como estava
   if (JANELAS.includes(aba)) { abrirJanela(aba); return; }
   if (!ABAS_TELA.includes(aba)) aba = 'desempenho';
+  if (aba === 'admin' && !ehSuperadmin()) aba = 'desempenho'; // ex.: ?abrir=admin em outra conta
   cancelarAvanco();
   fecharJanelas(); // ex.: "Ver questões" e "Editar" no Histórico levam para uma aba
   // Vindo de uma janela aberta na tela inicial: mostra a tela de Resultados
@@ -8789,6 +9014,7 @@ function trocarAbaTela(aba) {
   $('secoes-edital').hidden = aba !== 'edital';
   if (aba === 'edital') renderEdital();
   if (aba === 'ranking' && typeof Ranking !== 'undefined') Ranking.abrir();
+  if (aba === 'admin') AdminConteudo.abrir();
 }
 
 /* Sem engrenagem nem Configurações: Tema, Histórico e Perfil e backup (com grupos e teste de som) ficam no rodapé da barra lateral. */
@@ -8807,7 +9033,7 @@ const CHAVE_LATERAL_RECOLHIDA = 'cronometro-simulado:lateral-recolhida'; // '1' 
 /** Marca o item da tela/seção aberta (inicio · estudos · desempenho…) e põe o nome da seção no título de Resultados */
 function atualizarLateral(aba) {
   // (dentro da função: pode ser chamada antes desta parte do código ter rodado)
-  const NOMES_SECOES = { desempenho: 'Desempenho', registrar: 'Registrar', segunda: '2ª fase', planejamento: 'Planejamento', edital: 'Edital', ranking: 'Ranking' };
+  const NOMES_SECOES = { desempenho: 'Desempenho', registrar: 'Registrar', segunda: '2ª fase', planejamento: 'Planejamento', edital: 'Edital', ranking: 'Ranking', admin: 'Administração' };
   document.querySelectorAll('#lateral .item-lateral').forEach(b => {
     if (b.dataset.ir === aba) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
@@ -14096,6 +14322,31 @@ const LIVROS_EDITAL = [
   ] },
 ];
 EDITAL.push(...LIVROS_EDITAL);
+/* Livros criados na tela Administração (Firestore livros/{id}, só os publicados). A última lista recebida fica
+   guardada no aparelho (vale offline e já está pronta ao abrir o app). Ids: "lvn" + letras/números.
+   As marcações dos tópicos desses livros NUNCA são descartadas (ver limparEdital), mesmo com o livro fora do ar. */
+const CHAVE_LIVROS_NUVEM = 'cronometro-simulado:livros-nuvem'; // [{ id, nome, frentes }]
+const RE_ID_LIVRO_NUVEM = /^lvn[a-z0-9]{4,20}$/;
+const RE_TOPICO_LIVRO_NUVEM = /^lvn[a-z0-9]{4,20}-\d{1,3}-\d{1,4}$/;
+/** Confere um livro vindo da nuvem ou do aparelho; inválido: null */
+function limparLivroNuvem(x) {
+  if (!x || typeof x !== 'object' || !RE_ID_LIVRO_NUVEM.test(x.id) || typeof x.nome !== 'string' || !x.nome.trim()) return null;
+  const frentes = (Array.isArray(x.frentes) ? x.frentes : []).slice(0, 80).map(fr => ({
+    nome: fr && typeof fr.nome === 'string' ? fr.nome.slice(0, 120) : '',
+    topicos: fr && Array.isArray(fr.topicos) ? fr.topicos.filter(t => typeof t === 'string' && t.trim()).map(t => t.slice(0, 200)).slice(0, 300) : []
+  })).filter(fr => fr.nome && fr.topicos.length);
+  return frentes.length ? { id: x.id, nome: x.nome.trim().slice(0, 80), livro: true, nuvem: true, frentes } : null;
+}
+/** Troca os livros da nuvem na lista do Edital (os do código ficam). Devolve true se algo mudou. */
+function aplicarLivrosNuvem(lista) {
+  const novos = (Array.isArray(lista) ? lista : []).map(limparLivroNuvem).filter(Boolean);
+  const antes = JSON.stringify(EDITAL.filter(m => m.nuvem));
+  if (antes === JSON.stringify(novos)) return false;
+  for (let i = EDITAL.length - 1; i >= 0; i--) if (EDITAL[i].nuvem) EDITAL.splice(i, 1);
+  EDITAL.push(...novos);
+  return true;
+}
+aplicarLivrosNuvem(lerJSON(CHAVE_LIVROS_NUVEM));
 /* Seções do Edital: as matérias (padrão), Provas antigas e Livros (abas ao lado do título) */
 const SECOES_EDITAL = { edital: 'Edital', provas: 'Provas antigas', livros: 'Livros' };
 function secaoDaMateriaEdital(m) { return m.soOk ? 'provas' : m.livro ? 'livros' : 'edital'; }
@@ -14136,7 +14387,8 @@ function limparEdital(e) {
   // Sem nada salvo: começa em branco (as marcações da planilha valem só para quem já usava o app; ver abaixo)
   if (fonte) {
     Object.entries(fonte).forEach(([id, it]) => {
-      if ((!IDS_TOPICOS_EDITAL.has(id) && !/^provas-a\d{4}-\d$/.test(id)) || !it || typeof it !== 'object') return;
+      // (tópicos de livros da nuvem ficam sempre, mesmo com o livro fora do ar ou ainda não recebido)
+      if ((!IDS_TOPICOS_EDITAL.has(id) && !/^provas-a\d{4}-\d$/.test(id) && !RE_TOPICO_LIVRO_NUVEM.test(id)) || !it || typeof it !== 'object') return;
       itens[id] = {
         f: it.f === true,
         g: GRAUS_EDITAL.some(x => x.id === it.g) ? it.g : '',
@@ -14987,6 +15239,9 @@ const VERSAO_FIREBASE = '13.4.0';
 const RECAPTCHA_V3_CHAVE_SITE = '6LfULDcuAAAAAFJImGc4d7UZtcAcUbPkaW_Xw_3u';
 // Vagas da nuvem: o mesmo número de limiteContas() no firestore.rules (quem manda de verdade são as regras)
 const LIMITE_CONTAS_NUVEM = 50;
+// Superadministrador: o mesmo UID de contaDoDono() no firestore.rules (o UID não é segredo; quem protege são as regras)
+const UID_SUPERADMIN = 'KqJ787ec7cfVJ0H9CM5NXBamCKj1';
+function ehSuperadmin() { const u = Conta.usuario; return !!u && u.uid === UID_SUPERADMIN; }
 // Contato do responsável (aparece no aviso de privacidade). Vazio = não mostra.
 const CONTATO_PRIVACIDADE = '';
 
@@ -15864,6 +16119,574 @@ const Ranking = (() => {
 })();
 
 /* ================================================================
+   ADMINISTRAÇÃO — só o superadministrador (UID_SUPERADMIN = contaDoDono() das regras).
+   Monta a lista de contas com registros (vaga + último acesso), contas (@usuário),
+   usuarios (nº de perfis) e ranking. As regras liberam essas leituras só para essa conta.
+   NUNCA lê usuarios/{uid}/chaves (os dados de estudo de cada pessoa).
+   ================================================================ */
+const Admin = (() => {
+  const CHAVE_ORDEM = 'cronometro-simulado:admin-ordem';
+  const DIA = 86400000;
+  let cache = null;       // { em, lista, contagem, nRegistros, nRanking }
+  let carregando = null;
+  let aberta = null;      // uid da linha com os detalhes abertos
+
+  function painelVisivel() { return !$('painel-admin').hidden && !$('tela-resultados').hidden; }
+  function ms(ts) { return ts && typeof ts.toMillis === 'function' ? ts.toMillis() : 0; }
+
+  async function firestore() {
+    const { app } = await Conta.carregar();
+    const mod = await import(`https://www.gstatic.com/firebasejs/${VERSAO_FIREBASE}/firebase-firestore.js`);
+    return { mod, db: mod.getFirestore(app) };
+  }
+
+  /** Junta as coleções numa lista por conta. dados = { registros, contas, usuarios, ranking: [{ id, d }], contagem } */
+  function montar(dados) {
+    const porUid = new Map();
+    const pessoa = uid => {
+      if (!porUid.has(uid)) porUid.set(uid, { uid, nome: '', em: 0, visto: 0, nuvem: false, perfis: 0, rankingEm: 0, dias: null });
+      return porUid.get(uid);
+    };
+    dados.registros.forEach(({ id, d }) => { const p = pessoa(id); p.nuvem = true; p.em = ms(d.em); p.visto = ms(d.visto); });
+    dados.contas.forEach(({ id, d }) => { if (typeof d.nome === 'string') pessoa(id).nome = d.nome; });
+    dados.usuarios.forEach(({ id, d }) => { pessoa(id).perfis = Array.isArray(d.perfis) ? d.perfis.length : 0; });
+    dados.ranking.forEach(({ id, d }) => {
+      const p = pessoa(id);
+      p.rankingEm = ms(d.em);
+      p.dias = d.dias && typeof d.dias === 'object' ? d.dias : {};
+      if (!p.nome && typeof d.nome === 'string') p.nome = d.nome;
+    });
+    return {
+      em: Date.now(),
+      lista: [...porUid.values()],
+      contagem: dados.contagem,
+      nRegistros: dados.registros.length,
+      nRanking: dados.ranking.length
+    };
+  }
+
+  async function carregar(forcar = false) {
+    if (!forcar && cache && Date.now() - cache.em < 2 * 60 * 1000) return cache;
+    if (carregando) return carregando;
+    carregando = (async () => {
+      const { mod, db } = await firestore();
+      const docs = snap => snap.docs.map(x => ({ id: x.id, d: x.data() || {} }));
+      const [registros, contas, usuarios, ranking, contagem] = await Promise.all([
+        mod.getDocs(mod.collection(db, 'registros')),
+        mod.getDocs(mod.collection(db, 'contas')),
+        mod.getDocs(mod.collection(db, 'usuarios')),
+        mod.getDocs(mod.query(mod.collection(db, 'ranking'), mod.limit(300))), // as regras exigem limite ≤ 300
+        mod.getDoc(mod.doc(db, 'meta', 'contagem'))
+      ]);
+      cache = montar({
+        registros: docs(registros), contas: docs(contas), usuarios: docs(usuarios), ranking: docs(ranking),
+        contagem: contagem.exists() ? Number(contagem.data().n) || 0 : 0
+      });
+      return cache;
+    })();
+    try { return await carregando; } finally { carregando = null; }
+  }
+
+  // ---------- Textos ----------
+  function data(msx) { return msx ? new Date(msx).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '—'; }
+  function haQuanto(msx) {
+    if (!msx) return 'sem registro';
+    const dias = Math.floor((new Date().setHours(0, 0, 0, 0) - new Date(msx).setHours(0, 0, 0, 0)) / DIA);
+    if (dias <= 0) return 'hoje';
+    if (dias === 1) return 'ontem';
+    return `há ${dias} dias`;
+  }
+  function horasNosUltimos(dias, n) {
+    if (!dias) return 0;
+    let s = 0;
+    for (let i = 0; i < n; i++) {
+      const d = dias[dataPlanoISO(somarDiasPlano(new Date(), -i))];
+      if (d) s += Number(d.t) || 0;
+    }
+    return s;
+  }
+
+  // ---------- Tela ----------
+  function ordenar(lista, ordem) {
+    // Sem @usuário vai para o fim
+    const porNome = (a, b) => (!a.nome - !b.nome) || a.nome.localeCompare(b.nome, 'pt-BR');
+    if (ordem === 'nome') return lista.sort(porNome);
+    if (ordem === 'em') return lista.sort((a, b) => b.em - a.em || porNome(a, b));
+    return lista.sort((a, b) => b.visto - a.visto || b.em - a.em || porNome(a, b));
+  }
+
+  function linha(p) {
+    const li = criar('li', 'adm-item');
+    const eu = Conta.usuario && p.uid === Conta.usuario.uid;
+    const botao = criar('button', 'adm-linha');
+    botao.type = 'button';
+    botao.setAttribute('aria-expanded', String(aberta === p.uid));
+    const quem = criar('span', 'adm-quem');
+    quem.append(criar('strong', p.nome ? '' : 'adm-sem-nome', p.nome ? `@${p.nome}` : 'sem @usuário'));
+    if (eu) quem.append(criar('span', 'adm-selo adm-selo-voce', 'você'));
+    if (p.nuvem) quem.append(criar('span', 'adm-selo', 'nuvem'));
+    if (p.dias) quem.append(criar('span', 'adm-selo', 'ranking'));
+    const quando = criar('span', 'adm-quando');
+    quando.append(criar('span', '', p.visto ? `visto ${haQuanto(p.visto)}` : 'sem último acesso'),
+                  criar('span', 'adm-sub', p.em ? `na nuvem desde ${data(p.em)}` : 'sem vaga na nuvem'));
+    botao.append(quem, quando);
+    botao.addEventListener('click', () => { aberta = aberta === p.uid ? null : p.uid; render(); });
+    li.append(botao);
+
+    if (aberta === p.uid) {
+      const det = criar('dl', 'adm-detalhes');
+      const item = (rotulo, valor) => { det.append(criar('dt', '', rotulo)); const dd = criar('dd'); dd.append(valor); det.append(dd); };
+      const uid = criar('span', 'adm-uid');
+      const copiar = criar('button', 'btn btn-fantasma btn-pequeno', 'Copiar');
+      copiar.type = 'button';
+      copiar.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(p.uid); copiar.textContent = 'Copiado'; }
+        catch (e) { copiar.textContent = 'Não deu'; }
+        setTimeout(() => { copiar.textContent = 'Copiar'; }, 1500);
+      });
+      uid.append(criar('code', '', p.uid), copiar);
+      item('UID', uid);
+      item('Entrou na nuvem', p.em ? new Date(p.em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—');
+      item('Último acesso', p.visto ? `${data(p.visto)} (${haQuanto(p.visto)})` : '—');
+      item('Perfis na nuvem', p.nuvem ? `Principal + ${p.perfis}` : '—');
+      if (p.dias) {
+        item('Ranking atualizado', p.rankingEm ? `${data(p.rankingEm)} (${haQuanto(p.rankingEm)})` : '—');
+        item('Horas (7 / 30 dias)', `${formatarHorasEstudo(Math.round(horasNosUltimos(p.dias, 7)))} / ${formatarHorasEstudo(Math.round(horasNosUltimos(p.dias, 30)))}`);
+      } else item('Ranking', 'não participa');
+      li.append(det);
+    }
+    return li;
+  }
+
+  function render() {
+    if (!cache) return;
+    const { lista, contagem, nRegistros, nRanking } = cache;
+    $('adm-vagas').textContent = `${contagem} / ${LIMITE_CONTAS_NUVEM}`;
+    $('adm-vagas-sub').textContent = `${plural(Math.max(0, LIMITE_CONTAS_NUVEM - contagem), 'livre', 'livres')}`;
+    const ha7 = Date.now() - 7 * DIA;
+    $('adm-ativos').textContent = String(lista.filter(p => p.visto >= ha7).length);
+    $('adm-ranking').textContent = String(nRanking);
+    const alerta = $('adm-alerta');
+    alerta.hidden = contagem === nRegistros;
+    alerta.textContent = contagem === nRegistros ? '' :
+      `A contagem de vagas diz ${contagem}, mas há ${plural(nRegistros, 'registro', 'registros')}. ` +
+      'Pode ser uma vaga presa (conta apagada pelo console): corrija meta/contagem.n no painel do Firebase.';
+
+    const busca = $('adm-busca').value.trim().toLowerCase().replace(/^@/, '');
+    const ordem = $('adm-ordem').value;
+    const filtrada = ordenar(lista.filter(p => !busca || p.nome.toLowerCase().includes(busca) || p.uid.toLowerCase().includes(busca)), ordem);
+    $('adm-lista').replaceChildren(...filtrada.map(linha));
+    $('adm-status').textContent = filtrada.length
+      ? `${plural(filtrada.length, 'conta', 'contas')}${busca ? ` de ${lista.length}` : ''} · lido às ${new Date(cache.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`
+      : (busca ? 'Nenhuma conta encontrada.' : 'Nenhuma conta ainda.');
+  }
+
+  function mensagemDeErro(e) {
+    const c = (e && e.code) || '';
+    if (c === 'permission-denied') return 'Sem permissão: publique o firestore.rules novo no console do Firebase.';
+    if (!navigator.onLine || c === 'unavailable') return 'Sem conexão. Tente de novo quando a internet voltar.';
+    return 'Não deu para carregar a lista de usuários.';
+  }
+
+  async function abrir(forcar = false) {
+    if (!ehSuperadmin()) return;
+    if (cache) render();
+    else { $('adm-lista').replaceChildren(); $('adm-status').textContent = 'Carregando…'; }
+    try { await carregar(forcar); if (painelVisivel()) render(); }
+    catch (e) { $('adm-status').textContent = mensagemDeErro(e); }
+  }
+
+  function atualizarAcesso() {
+    const pode = ehSuperadmin();
+    $('item-lateral-admin').hidden = !pode;
+    if (!pode) { cache = null; aberta = null; if (painelVisivel()) trocarAbaTela('desempenho'); }
+  }
+
+  try { const o = lerTexto(CHAVE_ORDEM); if (['visto', 'em', 'nome'].includes(o)) $('adm-ordem').value = o; } catch (e) { /* segue */ }
+  $('adm-ordem').addEventListener('change', () => { gravar(CHAVE_ORDEM, $('adm-ordem').value); render(); });
+  $('adm-busca').addEventListener('input', render);
+  $('btn-adm-atualizar').addEventListener('click', () => abrir(true));
+  Conta.aoMudar(atualizarAcesso);
+  atualizarAcesso();
+
+  /** Mostra dados prontos (para testar a tela sem Firebase; o banco continua protegido pelas regras) */
+  function exibir(dados) { cache = montar(dados); render(); }
+
+  return { abrir, exibir };
+})();
+
+/* ================================================================
+   CONTEÚDO DO ADMINISTRADOR (vale para todos): livros publicados (Edital → Livros) e comunicados
+   (faixa na tela inicial). Lê do Firestore ao entrar e ao voltar para o app (no máximo a cada 15 min)
+   e guarda a última leitura no aparelho, para abrir já pronto e funcionar offline.
+   ================================================================ */
+const CHAVE_COMUNICADOS = 'cronometro-simulado:comunicados';                 // [{ id, titulo, texto, tipo, inicio, fim }] (ms)
+const CHAVE_COMUNICADOS_FECHADOS = 'cronometro-simulado:comunicados-fechados'; // ids que você fechou
+const TIPOS_COMUNICADO = { aviso: 'Aviso', manutencao: 'Manutenção', novidade: 'Novidade' };
+
+const Conteudo = (() => {
+  let ultimaLeitura = 0;
+  let lendo = null;
+
+  async function firestore() {
+    const { app } = await Conta.carregar();
+    const mod = await import(`https://www.gstatic.com/firebasejs/${VERSAO_FIREBASE}/firebase-firestore.js`);
+    return { mod, db: mod.getFirestore(app) };
+  }
+  const ms = ts => (ts && typeof ts.toMillis === 'function' ? ts.toMillis() : 0);
+
+  function limparComunicado(x) {
+    if (!x || typeof x !== 'object' || typeof x.id !== 'string' || typeof x.titulo !== 'string' || !x.titulo.trim()) return null;
+    const inicio = Number(x.inicio) || 0, fim = Number(x.fim) || 0;
+    if (!fim || fim <= inicio) return null;
+    return {
+      id: x.id.slice(0, 40), titulo: x.titulo.slice(0, 80), texto: typeof x.texto === 'string' ? x.texto.slice(0, 600) : '',
+      tipo: TIPOS_COMUNICADO[x.tipo] ? x.tipo : 'aviso', inicio, fim
+    };
+  }
+  function comunicados() { const l = lerJSON(CHAVE_COMUNICADOS); return (Array.isArray(l) ? l : []).map(limparComunicado).filter(Boolean); }
+  function fechados() { const l = lerJSON(CHAVE_COMUNICADOS_FECHADOS); return Array.isArray(l) ? l.filter(x => typeof x === 'string') : []; }
+
+  /** Faixa(s) na tela inicial: só os que estão no período e que você não fechou */
+  function renderComunicados() {
+    const agora = Date.now();
+    const fora = fechados();
+    const ativos = comunicados().filter(c => c.inicio <= agora && agora < c.fim && !fora.includes(c.id))
+      .sort((a, b) => b.inicio - a.inicio);
+    $('comunicados-inicio').replaceChildren(...ativos.map(c => {
+      const caixa = criar('div', `comunicado comunicado-${c.tipo}`);
+      caixa.setAttribute('role', 'status');
+      const corpo = criar('div', 'comunicado-corpo');
+      const topo = criar('div', 'comunicado-topo');
+      topo.append(criar('span', 'comunicado-tipo', TIPOS_COMUNICADO[c.tipo]), criar('strong', '', c.titulo));
+      corpo.append(topo);
+      if (c.texto) corpo.append(criar('p', '', c.texto));
+      const fechar = criar('button', 'comunicado-fechar', '×');
+      fechar.type = 'button';
+      fechar.setAttribute('aria-label', `Fechar o comunicado: ${c.titulo}`);
+      fechar.title = 'Fechar';
+      fechar.addEventListener('click', () => {
+        // Guarda só ids de comunicados que ainda existem (a lista não cresce para sempre)
+        const ids = new Set(comunicados().map(x => x.id));
+        gravar(CHAVE_COMUNICADOS_FECHADOS, [...fechados().filter(id => ids.has(id)), c.id]);
+        renderComunicados();
+      });
+      caixa.append(corpo, fechar);
+      return caixa;
+    }));
+  }
+
+  /** Lê livros publicados e comunicados. forcar: ignora o intervalo de 15 min */
+  async function atualizar(forcar = false) {
+    if (!Conta.usuario || !navigator.onLine) return;
+    if (!forcar && Date.now() - ultimaLeitura < 15 * 60 * 1000) return;
+    if (lendo) return lendo;
+    lendo = (async () => {
+      const { mod, db } = await firestore();
+      const [livros, coms] = await Promise.allSettled([
+        mod.getDocs(mod.query(mod.collection(db, 'livros'), mod.where('publicado', '==', true))),
+        mod.getDocs(mod.query(mod.collection(db, 'comunicados'), mod.orderBy('fim', 'desc'), mod.limit(20)))
+      ]);
+      ultimaLeitura = Date.now();
+      if (livros.status === 'fulfilled') {
+        const lista = livros.value.docs.map(d => limparLivroNuvem({ id: d.id, ...d.data() })).filter(Boolean)
+          .map(({ id, nome, frentes }) => ({ id, nome, frentes }))
+          .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+        gravar(CHAVE_LIVROS_NUVEM, lista);
+        if (aplicarLivrosNuvem(lista) && !$('painel-edital').hidden && !el.telaResultados.hidden) renderEdital();
+      }
+      if (coms.status === 'fulfilled') {
+        const lista = coms.value.docs.map(d => {
+          const x = d.data();
+          return limparComunicado({ id: d.id, titulo: x.titulo, texto: x.texto, tipo: x.tipo, inicio: ms(x.inicio), fim: ms(x.fim) });
+        }).filter(Boolean);
+        gravar(CHAVE_COMUNICADOS, lista);
+        renderComunicados();
+      }
+    })();
+    try { await lendo; } catch (e) { /* sem conexão ou regras antigas: fica com a última leitura */ } finally { lendo = null; }
+  }
+
+  renderComunicados();
+  setInterval(renderComunicados, 60 * 1000); // entra e sai do ar na hora marcada, mesmo com o app aberto
+  Conta.aoMudar(u => { if (u) atualizar(true); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderComunicados(); atualizar(); } });
+  return { atualizar, renderComunicados };
+})();
+
+/* ================================================================
+   ADMINISTRAÇÃO — Livros e Comunicados (só o superadministrador; as regras conferem no servidor)
+   ================================================================ */
+const AdminConteudo = (() => {
+  let secao = 'usuarios';
+  let livros = null;        // [{ id, nome, frentes, publicado, em }]
+  let coms = null;          // [{ id, titulo, texto, tipo, inicio, fim }]
+  let editandoLivro = null; // id do livro no formulário (null = novo)
+  let editandoCom = null;
+
+  async function firestore() {
+    const { app } = await Conta.carregar();
+    const mod = await import(`https://www.gstatic.com/firebasejs/${VERSAO_FIREBASE}/firebase-firestore.js`);
+    return { mod, db: mod.getFirestore(app) };
+  }
+  const ms = ts => (ts && typeof ts.toMillis === 'function' ? ts.toMillis() : 0);
+  const idAleatorio = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+  function erroTexto(e) {
+    const c = (e && e.code) || '';
+    if (c === 'permission-denied') return 'Sem permissão: publique o firestore.rules novo no console do Firebase.';
+    if (!navigator.onLine || c === 'unavailable') return 'Sem conexão. Tente de novo quando a internet voltar.';
+    return 'Não deu certo. Tente de novo.';
+  }
+  const dataHora = msx => new Date(msx).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+
+  // ---------- Seções (Usuários · Livros · Comunicados) ----------
+  function abrir() {
+    if (!ehSuperadmin()) return;
+    document.querySelectorAll('#adm-secoes [data-adm]').forEach(b => {
+      const ativa = b.dataset.adm === secao;
+      b.setAttribute('aria-selected', String(ativa));
+      b.tabIndex = ativa ? 0 : -1;
+    });
+    ['usuarios', 'livros', 'comunicados'].forEach(s => { $(`adm-sec-${s}`).hidden = s !== secao; });
+    if (secao === 'usuarios') Admin.abrir();
+    if (secao === 'livros') carregarLivros();
+    if (secao === 'comunicados') carregarComs();
+  }
+  $('adm-secoes').addEventListener('click', e => {
+    const b = e.target.closest('[data-adm]');
+    if (!b || b.dataset.adm === secao) return;
+    secao = b.dataset.adm;
+    abrir();
+  });
+
+  // ---------- Livros ----------
+  /** Texto do formulário → capítulos. Erro: { erro } */
+  function lerConteudoLivro(texto) {
+    const frentes = [];
+    for (const bruta of texto.split('\n')) {
+      const l = bruta.trim();
+      if (!l) continue;
+      if (/^[-•*]/.test(l)) {
+        const t = l.replace(/^[-•*]+\s*/, '').slice(0, 200);
+        if (!t) continue;
+        if (!frentes.length) return { erro: 'Comece com o nome de um capítulo (sem "-") antes dos tópicos.' };
+        frentes[frentes.length - 1].topicos.push(t);
+      } else frentes.push({ nome: l.slice(0, 120), topicos: [] });
+    }
+    if (!frentes.length) return { erro: 'Escreva pelo menos um capítulo com tópicos.' };
+    const vazio = frentes.find(f => !f.topicos.length);
+    if (vazio) return { erro: `O capítulo "${vazio.nome}" está sem tópicos (cada tópico começa com "-").` };
+    if (frentes.length > 80) return { erro: 'No máximo 80 capítulos por livro.' };
+    if (frentes.some(f => f.topicos.length > 300)) return { erro: 'No máximo 300 tópicos por capítulo.' };
+    return { frentes };
+  }
+  const textoDoLivro = l => l.frentes.map(f => [f.nome, ...f.topicos.map(t => `- ${t}`)].join('\n')).join('\n');
+
+  function contagemFormLivro() {
+    const r = lerConteudoLivro($('adm-livro-conteudo').value);
+    $('adm-livro-contagem').textContent = r.frentes
+      ? `${plural(r.frentes.length, 'capítulo', 'capítulos')}, ${plural(r.frentes.reduce((s, f) => s + f.topicos.length, 0), 'tópico', 'tópicos')}.`
+      : '';
+  }
+
+  async function carregarLivros(forcar = false) {
+    if (livros && !forcar) { renderLivros(); return; }
+    $('adm-livros-status').textContent = 'Carregando…';
+    try {
+      const { mod, db } = await firestore();
+      const snap = await mod.getDocs(mod.collection(db, 'livros'));
+      livros = snap.docs.map(d => {
+        const x = d.data();
+        return { id: d.id, nome: String(x.nome || ''), frentes: Array.isArray(x.frentes) ? x.frentes : [], publicado: x.publicado === true, em: ms(x.em) };
+      }).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+      renderLivros();
+    } catch (e) { $('adm-livros-status').textContent = erroTexto(e); }
+  }
+
+  function renderLivros() {
+    if (!livros) return;
+    $('adm-livros-status').textContent = livros.length
+      ? `${plural(livros.length, 'livro', 'livros')} · ${livros.filter(l => l.publicado).length} publicado(s)`
+      : 'Nenhum livro criado ainda.';
+    $('adm-livros').replaceChildren(...livros.map(l => {
+      const li = criar('li', 'adm-item adm-item-acoes');
+      const info = criar('div', 'adm-quem');
+      info.append(criar('strong', '', l.nome), criar('span', `adm-selo ${l.publicado ? 'adm-selo-voce' : ''}`, l.publicado ? 'publicado' : 'rascunho'));
+      const topicos = l.frentes.reduce((s, f) => s + (Array.isArray(f.topicos) ? f.topicos.length : 0), 0);
+      const meta = criar('span', 'adm-sub', `${plural(l.frentes.length, 'capítulo', 'capítulos')} · ${plural(topicos, 'tópico', 'tópicos')}${l.em ? ` · salvo em ${dataHora(l.em)}` : ''}`);
+      const texto = criar('div', 'adm-item-texto');
+      texto.append(info, meta);
+      const acoes = criar('div', 'adm-item-botoes');
+      const botao = (rotulo, fn, extra = '') => { const b = criar('button', `btn btn-fantasma btn-pequeno ${extra}`, rotulo); b.type = 'button'; b.addEventListener('click', fn); acoes.append(b); };
+      botao(l.publicado ? 'Tirar do ar' : 'Publicar', () => salvarLivro({ ...l, publicado: !l.publicado }));
+      botao('Editar', () => abrirFormLivro(l));
+      botao('Apagar', () => apagarLivro(l), 'adm-perigo');
+      li.append(texto, acoes);
+      return li;
+    }));
+  }
+
+  function abrirFormLivro(l) {
+    editandoLivro = l ? l.id : null;
+    $('adm-titulo-form-livro').textContent = l ? `Editar: ${l.nome}` : 'Novo livro';
+    $('adm-livro-nome').value = l ? l.nome : '';
+    $('adm-livro-conteudo').value = l ? textoDoLivro(l) : '';
+    $('adm-livro-publicado').checked = l ? l.publicado : false;
+    $('adm-livro-aviso-edicao').hidden = !l;
+    $('adm-livro-msg').textContent = '';
+    contagemFormLivro();
+    $('adm-form-livro').hidden = false;
+    $('adm-livro-nome').focus();
+  }
+  function fecharFormLivro() { $('adm-form-livro').hidden = true; editandoLivro = null; }
+
+  async function salvarLivro(l) {
+    const msg = $('adm-form-livro').hidden ? $('adm-livros-status') : $('adm-livro-msg');
+    try {
+      const { mod, db } = await firestore();
+      await mod.setDoc(mod.doc(db, 'livros', l.id), { nome: l.nome, frentes: l.frentes, publicado: l.publicado, em: mod.serverTimestamp() });
+      await carregarLivros(true);
+      Conteudo.atualizar(true); // o seu Edital também
+      return true;
+    } catch (e) { msg.textContent = erroTexto(e); return false; }
+  }
+
+  async function apagarLivro(l) {
+    const ok = await confirmar(`Apagar o livro "${l.nome}"? Ele sai do Edital de todos (as marcações de cada estudante continuam guardadas no aparelho dele). Não dá para desfazer.`, 'Apagar');
+    if (!ok) return;
+    try {
+      const { mod, db } = await firestore();
+      await mod.deleteDoc(mod.doc(db, 'livros', l.id));
+      await carregarLivros(true);
+      Conteudo.atualizar(true);
+    } catch (e) { $('adm-livros-status').textContent = erroTexto(e); }
+  }
+
+  $('btn-adm-livro-novo').addEventListener('click', () => abrirFormLivro(null));
+  $('btn-adm-livro-cancelar').addEventListener('click', fecharFormLivro);
+  $('adm-livro-conteudo').addEventListener('input', contagemFormLivro);
+  $('adm-form-livro').addEventListener('submit', async e => {
+    e.preventDefault();
+    const msg = $('adm-livro-msg');
+    msg.textContent = '';
+    const nome = $('adm-livro-nome').value.replace(/\s+/g, ' ').trim();
+    if (!nome) { msg.textContent = 'Dê um nome ao livro.'; $('adm-livro-nome').focus(); return; }
+    const r = lerConteudoLivro($('adm-livro-conteudo').value);
+    if (r.erro) { msg.textContent = r.erro; $('adm-livro-conteudo').focus(); return; }
+    const id = editandoLivro || `lvn${idAleatorio(10)}`;
+    if (await salvarLivro({ id, nome, frentes: r.frentes, publicado: $('adm-livro-publicado').checked })) fecharFormLivro();
+  });
+
+  // ---------- Comunicados ----------
+  /** ms → valor de <input type="datetime-local"> (hora local) */
+  function paraCampo(msx) {
+    const d = new Date(msx), p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+  function situacao(c) {
+    const agora = Date.now();
+    if (agora < c.inicio) return ['agendado', 'adm-selo'];
+    if (agora >= c.fim) return ['encerrado', 'adm-selo'];
+    return ['no ar', 'adm-selo adm-selo-voce'];
+  }
+
+  async function carregarComs(forcar = false) {
+    if (coms && !forcar) { renderComs(); return; }
+    $('adm-com-status').textContent = 'Carregando…';
+    try {
+      const { mod, db } = await firestore();
+      const snap = await mod.getDocs(mod.query(mod.collection(db, 'comunicados'), mod.orderBy('fim', 'desc'), mod.limit(20)));
+      coms = snap.docs.map(d => { const x = d.data(); return { id: d.id, titulo: String(x.titulo || ''), texto: String(x.texto || ''), tipo: x.tipo, inicio: ms(x.inicio), fim: ms(x.fim) }; });
+      renderComs();
+    } catch (e) { $('adm-com-status').textContent = erroTexto(e); }
+  }
+
+  function renderComs() {
+    if (!coms) return;
+    $('adm-com-status').textContent = coms.length ? `${plural(coms.length, 'comunicado', 'comunicados')} (os 20 mais recentes)` : 'Nenhum comunicado ainda.';
+    $('adm-comunicados').replaceChildren(...coms.map(c => {
+      const li = criar('li', 'adm-item adm-item-acoes');
+      const [rotulo, classe] = situacao(c);
+      const info = criar('div', 'adm-quem');
+      info.append(criar('span', 'adm-selo', TIPOS_COMUNICADO[c.tipo] || 'Aviso'), criar('strong', '', c.titulo), criar('span', classe, rotulo));
+      const texto = criar('div', 'adm-item-texto');
+      texto.append(info, criar('span', 'adm-sub', `${dataHora(c.inicio)} → ${dataHora(c.fim)}`));
+      if (c.texto) texto.append(criar('span', 'adm-sub adm-com-texto', c.texto));
+      const acoes = criar('div', 'adm-item-botoes');
+      const botao = (r, fn, extra = '') => { const b = criar('button', `btn btn-fantasma btn-pequeno ${extra}`, r); b.type = 'button'; b.addEventListener('click', fn); acoes.append(b); };
+      if (Date.now() < c.fim) botao('Encerrar agora', () => encerrarCom(c));
+      botao('Editar', () => abrirFormCom(c));
+      botao('Apagar', () => apagarCom(c), 'adm-perigo');
+      li.append(texto, acoes);
+      return li;
+    }));
+  }
+
+  function abrirFormCom(c) {
+    editandoCom = c ? c.id : null;
+    $('adm-titulo-form-com').textContent = c ? 'Editar comunicado' : 'Novo comunicado';
+    $('adm-com-tipo').value = c && TIPOS_COMUNICADO[c.tipo] ? c.tipo : 'aviso';
+    $('adm-com-titulo').value = c ? c.titulo : '';
+    $('adm-com-texto').value = c ? c.texto : '';
+    const agora = Date.now();
+    $('adm-com-inicio').value = paraCampo(c ? c.inicio : agora);
+    $('adm-com-fim').value = paraCampo(c ? c.fim : agora + 3 * 86400000);
+    $('adm-com-msg').textContent = '';
+    $('adm-form-com').hidden = false;
+    $('adm-com-titulo').focus();
+  }
+  function fecharFormCom() { $('adm-form-com').hidden = true; editandoCom = null; }
+
+  async function gravarCom(c) {
+    const { mod, db } = await firestore();
+    await mod.setDoc(mod.doc(db, 'comunicados', c.id), {
+      titulo: c.titulo, texto: c.texto, tipo: c.tipo,
+      inicio: mod.Timestamp.fromMillis(c.inicio), fim: mod.Timestamp.fromMillis(c.fim), em: mod.serverTimestamp()
+    });
+    await carregarComs(true);
+    Conteudo.atualizar(true);
+  }
+  async function encerrarCom(c) {
+    try { await gravarCom({ ...c, inicio: Math.min(c.inicio, Date.now() - 1000), fim: Date.now() }); }
+    catch (e) { $('adm-com-status').textContent = erroTexto(e); }
+  }
+  async function apagarCom(c) {
+    if (!(await confirmar(`Apagar o comunicado "${c.titulo}"?`, 'Apagar'))) return;
+    try {
+      const { mod, db } = await firestore();
+      await mod.deleteDoc(mod.doc(db, 'comunicados', c.id));
+      await carregarComs(true);
+      Conteudo.atualizar(true);
+    } catch (e) { $('adm-com-status').textContent = erroTexto(e); }
+  }
+
+  $('btn-adm-com-novo').addEventListener('click', () => abrirFormCom(null));
+  $('btn-adm-com-cancelar').addEventListener('click', fecharFormCom);
+  $('adm-form-com').addEventListener('submit', async e => {
+    e.preventDefault();
+    const msg = $('adm-com-msg');
+    msg.textContent = '';
+    const titulo = $('adm-com-titulo').value.replace(/\s+/g, ' ').trim();
+    const texto = $('adm-com-texto').value.trim();
+    const inicio = new Date($('adm-com-inicio').value).getTime();
+    const fim = new Date($('adm-com-fim').value).getTime();
+    if (!titulo) { msg.textContent = 'Escreva um título.'; $('adm-com-titulo').focus(); return; }
+    if (!inicio || !fim) { msg.textContent = 'Preencha as duas datas.'; return; }
+    if (fim <= inicio) { msg.textContent = 'A data de saída precisa ser depois da data de início.'; $('adm-com-fim').focus(); return; }
+    if (fim <= Date.now()) { msg.textContent = 'A data de saída já passou.'; $('adm-com-fim').focus(); return; }
+    try {
+      await gravarCom({ id: editandoCom || `c${idAleatorio(12)}`, titulo, texto, tipo: $('adm-com-tipo').value, inicio, fim });
+      fecharFormCom();
+    } catch (err) { msg.textContent = erroTexto(err); }
+  });
+
+  Conta.aoMudar(() => { if (!ehSuperadmin()) { livros = null; coms = null; fecharFormLivro(); fecharFormCom(); } });
+  /** Só para testes locais: mostra listas sem ler a nuvem */
+  function exibir(l, c) { if (l) { livros = l; renderLivros(); } if (c) { coms = c; renderComs(); } }
+  return { abrir, exibir };
+})();
+
+/* ================================================================
    SYNC — etapa 4 do plano de back end.
    Na nuvem (Firestore, em usuarios/{uid}/chaves/…) ficam:
      · "perfis-nuvem": a lista de perfis (sem o Exemplo) e os perfis excluídos;
@@ -15876,6 +16699,7 @@ const Ranking = (() => {
    ================================================================ */
 const CHAVE_SYNC = 'cronometro-simulado:sync';         // só deste aparelho: { uid, perfis: { id: { base, enviado } }, removidos }
 const CHAVE_APARELHO = 'cronometro-simulado:aparelho'; // id aleatório deste aparelho
+const CHAVE_VISTO = 'cronometro-simulado:visto-nuvem';  // "uid|AAAA-MM-DD" do último "visto" gravado na nuvem
 const CHAVE_NUVEM_PERFIS = 'cronometro-simulado:perfis-nuvem';
 const TAMANHO_PARTE_NUVEM = 400000;                    // as regras aceitam até 450 mil caracteres por documento (e 9 partes)
 const MAX_PERFIS_NUVEM = 20;                           // perfis (além do Principal) com cópia na nuvem, como nas regras
@@ -15924,6 +16748,18 @@ const Sync = (() => {
       });
     }
     meta.registrado = true;
+  }
+
+  /** Último acesso: grava registros/{uid}.visto no máximo 1×/dia por aparelho (aparece na tela Administração).
+      Sem registro (ex.: a conta do dono sem vaga) ou regras antigas: falha em silêncio e tenta outro dia. */
+  async function marcarVisto(uid) {
+    const hoje = `${uid}|${dataPlanoISO(new Date())}`;
+    if (lerTexto(CHAVE_VISTO) === hoje) return;
+    try {
+      const { mod, db } = await carregarFirestore();
+      await mod.updateDoc(mod.doc(db, 'registros', uid), { visto: mod.serverTimestamp() });
+      gravar(CHAVE_VISTO, hoje);
+    } catch (e) { /* segue */ }
   }
 
   /** Lista de perfis da conta na nuvem (as regras só aceitam cópia de perfil listado; máximo 20) */
@@ -16172,6 +17008,7 @@ const Sync = (() => {
     try { await garantirVaga(u.uid, meta); }
     catch (e) { if (e && e.code === 'lotado') semVaga = true; else throw e; }
     gravarMeta(meta);
+    if (!semVaga) marcarVisto(u.uid); // sem esperar
     let mapa;
     try { mapa = await lerNuvem(u.uid); }
     catch (e) {
