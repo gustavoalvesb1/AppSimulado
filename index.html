@@ -3918,6 +3918,18 @@
   .adm-envios-filtro { margin-bottom: 10px; flex-wrap: wrap; }
   .adm-envios-filtro:empty { display: none; }
   .adm-selo.envio-nota { color: var(--texto); background: color-mix(in srgb, var(--ok) 22%, transparent); }
+  .adm-notas-ciclo > .item-meta { margin: 0 0 10px; }
+  .adm-nota-linha { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+  .adm-nota-linha .adm-item-texto { flex: 1 1 200px; }
+  .adm-nota-campos { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px; }
+  .adm-nota-campo { display: grid; gap: 2px; font-size: .72rem; color: var(--texto-suave); }
+  .adm-nota-campo .campo { width: 78px; padding: 6px 8px; text-align: center; font-variant-numeric: tabular-nums; }
+  .adm-nota-campo.invalida .campo { border-color: var(--erro); }
+  .adm-nota-msg { flex-basis: 100%; margin: 0; font-size: .78rem; }
+  .adm-nota-msg:empty { display: none; }
+  .adm-notas-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .adm-notas-add .campo { flex: 1 1 200px; max-width: 320px; }
+  .adm-notas-add[hidden] { display: none; }
   #envios-msg:empty { display: none; }
   .modal.visor-pdf { z-index: 50; } /* cobre a barra lateral */
   body:has(#visor-pdf:not([hidden])) #modal { z-index: 55; } /* perguntas por cima do visualizador */
@@ -4146,8 +4158,7 @@
   .valor-nota-seg { margin-top: 6px; font-size: 1.45rem; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
   .nota-seg.meta-ok .valor-nota-seg { color: var(--nivel-excelente); }
   .nota-seg.vazia .valor-nota-seg { color: var(--texto-suave); }
-  /* 2ª fase → Ciclos: notas dos envios (3 matérias) */
-  .ciclos-segunda .notas-ciclo-seg.notas-ciclo-envios { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* 2ª fase → Ciclos: cartões de nota dos envios (botões) */
   button.nota-seg { font: inherit; color: inherit; text-align: left; border: 0; border-radius: 0; cursor: pointer; }
   button.nota-seg:hover { background-color: color-mix(in srgb, var(--cor) 8%, transparent); }
   button.nota-seg:focus-visible { outline: 2px solid var(--foco); outline-offset: -2px; }
@@ -4765,7 +4776,7 @@
         <h2>Ciclos</h2>
         <button id="btn-segunda-ciclos-atualizar" class="btn btn-fantasma btn-pequeno" type="button">Atualizar</button>
       </div>
-      <p class="item-meta envios-regra">Notas das provas enviadas na aba Envios, de 0 a 10 em cada matéria (a soma das 10 questões, cada uma de 0,0 a 1,0). Toque numa nota para ver a prova corrigida.</p>
+      <p class="item-meta envios-regra">Matemática, Física e Química: as provas enviadas na aba Envios (a soma das 10 questões, cada uma de 0,0 a 1,0); toque numa delas para ver a prova corrigida. Fase 1, Português e Redação: lançadas pela correção.</p>
       <p id="segunda-ciclos-status" class="item-meta" role="status"></p>
       <div id="segunda-ciclos-lista" class="ciclos-segunda"></div>
     </section>
@@ -5067,6 +5078,20 @@
         <div id="adm-envios-filtro" class="segmento adm-envios-filtro" role="tablist" aria-label="Ciclo"></div>
         <p id="adm-envios-status" class="item-meta adm-status" role="status"></p>
         <ul id="adm-envios" class="adm-lista" aria-label="Envios"></ul>
+      </div>
+      <!-- Notas que o admin lança à mão em cada ciclo, estudante por estudante -->
+      <div class="adm-painel adm-notas-ciclo">
+        <div class="adm-ciclos-topo">
+          <h3>Notas do ciclo: 1ª fase, Português e Redação</h3>
+        </div>
+        <p class="item-meta">1ª fase em acertos de 36, Português em acertos de 15, Redação de 0 a 10. Aparecem para o estudante na aba 2ª fase → Ciclos, junto com Matemática, Física e Química dos envios. Deixe vazio o que ainda não tem nota.</p>
+        <div id="adm-notas-ciclo-filtro" class="segmento adm-envios-filtro" role="tablist" aria-label="Ciclo das notas"></div>
+        <p id="adm-notas-ciclo-status" class="item-meta adm-status" role="status"></p>
+        <ul id="adm-notas-ciclo" class="adm-lista" aria-label="Notas do ciclo"></ul>
+        <div class="adm-notas-add">
+          <select id="adm-notas-ciclo-pessoa" class="campo" aria-label="Estudante para acrescentar"></select>
+          <button id="btn-adm-notas-ciclo-add" class="btn btn-fantasma btn-pequeno" type="button">+ Acrescentar estudante</button>
+        </div>
       </div>
     </section>
 
@@ -17292,6 +17317,22 @@ const Envios = (() => {
   let ocupado = false;
   let escolha = null;  // { ciclo, materia } do botão "Enviar PDF" clicado
   let filtroAdm = '';  // ciclo mostrado na lista do admin ('' = todos)
+  // Notas lançadas à mão pelo admin em cada ciclo: 1ª fase (acertos de 36), Português (acertos de 15), Redação (0 a 10)
+  let minhasNotas = null;     // as minhas (aba 2ª fase → Ciclos)
+  let notasAdm = null;        // Map id → nota, de todos (admin)
+  let cicloNotasAdm = '';     // ciclo mostrado no painel "Notas do ciclo"
+  const extrasAdm = new Set(); // estudantes acrescentados à mão no painel (uid_ciclo), antes de ter nota
+  const EXTRAS = [
+    { id: 'f1', nome: '1ª fase', max: 36, inteiro: true, dica: 'acertos de 36' },
+    { id: 'port', nome: 'Português', max: 15, inteiro: true, dica: 'acertos de 15' },
+    { id: 'red', nome: 'Redação', max: 10, inteiro: false, dica: 'nota de 0 a 10' }
+  ];
+  const valorOk = (v, max, inteiro) => typeof v === 'number' && v >= 0 && v <= max && (!inteiro || Number.isInteger(v));
+  function limparNotaCiclo(id, x) {
+    const r = { id, uid: String(x.uid || ''), ciclo: String(x.ciclo || '') };
+    EXTRAS.forEach(c => { r[c.id] = valorOk(x[c.id], c.max, c.inteiro) ? x[c.id] : null; });
+    return r;
+  }
 
   // ---------- Ciclos (Ciclo 1, Ciclo 2…), criados pelo admin ----------
   const numCiclo = id => Number(String(id).slice(1)) || 0;
@@ -17740,8 +17781,13 @@ const Envios = (() => {
   async function carregarMeus() {
     const u = Conta.usuario;
     const { mod, db } = await firestore();
-    const snap = await mod.getDocs(mod.query(mod.collection(db, 'envios'), mod.where('uid', '==', u.uid), mod.limit(300)));
+    const [snap, snapNotas] = await Promise.all([
+      mod.getDocs(mod.query(mod.collection(db, 'envios'), mod.where('uid', '==', u.uid), mod.limit(300))),
+      // Sem o firestore.rules novo publicado, a leitura é recusada: segue só com os envios
+      mod.getDocs(mod.query(mod.collection(db, 'notasCiclo'), mod.where('uid', '==', u.uid), mod.limit(300))).catch(() => null)
+    ]);
     meus = snap.docs.map(d => limpar(d.id, d.data()));
+    minhasNotas = snapNotas ? snapNotas.docs.map(d => limparNotaCiclo(d.id, d.data())) : [];
     avisarMudou();
   }
   // A aba 2ª fase → Ciclos mostra as notas dos envios: avisa quando elas mudam
@@ -17757,8 +17803,11 @@ const Envios = (() => {
         const t = e && totalNotas(e.notas);
         materias[m.id] = e ? { envio: e, nota: t ? Math.round(t.soma * 10) / 100 : null, feitas: t ? t.feitas : 0 } : null;
       });
-      return { id: c.id, nome: c.nome, recebendo: recebendo(c.id), materias };
-    }).filter(c => c.recebendo || MATERIAS.some(m => c.materias[m.id]));
+      // 1ª fase, Português e Redação lançados pelo admin (acertos; a nota de 0 a 10 é calculada na aba)
+      const n = (minhasNotas || []).find(x => x.ciclo === c.id);
+      const extras = { f1: n ? n.f1 : null, port: n ? n.port : null, red: n ? n.red : null };
+      return { id: c.id, nome: c.nome, recebendo: recebendo(c.id), materias, extras };
+    }).filter(c => c.recebendo || MATERIAS.some(m => c.materias[m.id]) || EXTRAS.some(x => c.extras[x.id] !== null));
   }
   async function carregarNotas(forcar = false) {
     if (!Conta.usuario) return null;
@@ -17929,6 +17978,7 @@ const Envios = (() => {
     } catch (e) { status.textContent = erroTexto(e); }
     renderCiclosAdm();
     renderAdmin();
+    renderNotasCicloAdm();
     if (meus) render();
     avisarMudou();
   }
@@ -17982,20 +18032,139 @@ const Envios = (() => {
       return li;
     }));
   }
+  // ---------- Notas do ciclo (1ª fase, Português, Redação), lançadas pelo admin ----------
+  const rotuloPessoa = uid => { const n = nomes.get(uid); return n ? `@${n}` : `sem @usuário (${uid.slice(0, 6)}…)`; };
+  /** Lê o campo: '' = sem nota; número dentro do limite; undefined = inválido */
+  function lerExtra(texto, c) {
+    const t = String(texto).trim().replace(',', '.');
+    if (!t) return null;
+    const n = Number(t);
+    return valorOk(n, c.max, c.inteiro) ? (c.inteiro ? n : Math.round(n * 100) / 100) : undefined;
+  }
+  const mostrarExtra = (v, c) => (typeof v === 'number' ? (c.inteiro ? String(v) : numNota(v)) : '');
+  function renderNotasCicloAdm() {
+    const { ciclos } = cfgCiclos();
+    if (!ciclos.some(c => c.id === cicloNotasAdm)) cicloNotasAdm = ciclos[ciclos.length - 1].id; // o mais novo
+    $('adm-notas-ciclo-filtro').replaceChildren(...ciclos.slice().reverse().map(c => {
+      const b = criar('button', '', c.nome);
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.dataset.ciclo = c.id;
+      b.setAttribute('aria-selected', String(c.id === cicloNotasAdm));
+      return b;
+    }));
+    const status = $('adm-notas-ciclo-status');
+    if (!adm || !notasAdm) { status.textContent = adm ? 'Não foi possível ler as notas (o firestore.rules novo já foi publicado?).' : 'Carregando…'; $('adm-notas-ciclo').replaceChildren(); $('adm-notas-ciclo-pessoa').parentElement.hidden = true; return; }
+    const ciclo = cicloNotasAdm;
+    // Estudantes do ciclo: quem enviou PDF, quem já tem nota e quem foi acrescentado à mão
+    const uids = new Set();
+    adm.filter(e => e.ciclo === ciclo).forEach(e => uids.add(e.uid));
+    notasAdm.forEach(n => { if (n.ciclo === ciclo) uids.add(n.uid); });
+    extrasAdm.forEach(k => { const [uid, c] = k.split('|'); if (c === ciclo) uids.add(uid); });
+    const lista = [...uids].sort((a, b) => rotuloPessoa(a).localeCompare(rotuloPessoa(b), 'pt-BR'));
+    status.textContent = lista.length ? `${plural(lista.length, 'estudante', 'estudantes')} no ${nomeCiclo(ciclo)}` : `Ninguém no ${nomeCiclo(ciclo)} ainda. Acrescente um estudante abaixo.`;
+    $('adm-notas-ciclo').replaceChildren(...lista.map(uid => linhaNotasCiclo(uid, ciclo)));
+    // Quem pode ser acrescentado: contas com @usuário que ainda não estão na lista
+    const sel = $('adm-notas-ciclo-pessoa');
+    const opcoes = [...nomes].filter(([uid, n]) => n && !uids.has(uid)).sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'));
+    sel.replaceChildren(criar('option', '', opcoes.length ? 'Escolha um estudante…' : 'Todos já estão na lista'), ...opcoes.map(([uid, n]) => { const o = criar('option', '', `@${n}`); o.value = uid; return o; }));
+    sel.firstChild.value = '';
+    sel.parentElement.hidden = false;
+    $('btn-adm-notas-ciclo-add').disabled = !opcoes.length;
+  }
+  function linhaNotasCiclo(uid, ciclo) {
+    const id = `${uid}_${ciclo}`;
+    const salva = notasAdm.get(id) || null;
+    const li = criar('li', 'adm-item adm-nota-linha');
+    const texto = criar('div', 'adm-item-texto');
+    const quem = criar('div', 'adm-quem');
+    quem.append(criar('strong', nomes.get(uid) ? '' : 'adm-sem-nome', rotuloPessoa(uid)));
+    // As notas dos PDFs do mesmo ciclo, para conferir
+    MATERIAS.forEach(m => {
+      const e = adm.filter(x => x.uid === uid && x.ciclo === ciclo && x.materia === m.id).sort((a, b) => b.em - a.em)[0];
+      const t = e && totalNotas(e.notas);
+      quem.append(criar('span', t ? 'adm-selo envio-nota' : 'adm-selo', `${m.nome.slice(0, 3)}. ${t ? numNota(Math.round(t.soma * 10) / 100) : e ? 'sem nota' : '—'}`));
+    });
+    texto.append(quem);
+    const campos = criar('div', 'adm-nota-campos');
+    const inputs = {};
+    const botao = criar('button', 'btn btn-pequeno', 'Salvar');
+    botao.type = 'button';
+    const msgLinha = criar('p', 'msg adm-nota-msg', '');
+    const lerTodos = () => Object.fromEntries(EXTRAS.map(c => [c.id, lerExtra(inputs[c.id].value, c)]));
+    const atual = () => notasAdm.get(id) || null;
+    const conferir = () => {
+      const v = lerTodos();
+      const s = atual();
+      EXTRAS.forEach(c => inputs[c.id].parentElement.classList.toggle('invalida', v[c.id] === undefined));
+      botao.disabled = EXTRAS.some(c => v[c.id] === undefined) || EXTRAS.every(c => v[c.id] === (s ? s[c.id] : null));
+    };
+    EXTRAS.forEach(c => {
+      const rot = criar('label', 'adm-nota-campo');
+      const campo = criar('input', 'campo');
+      campo.type = 'text';
+      campo.inputMode = c.inteiro ? 'numeric' : 'decimal';
+      campo.autocomplete = 'off';
+      campo.placeholder = '—';
+      campo.value = mostrarExtra(salva ? salva[c.id] : null, c);
+      campo.title = c.dica;
+      campo.addEventListener('input', () => { msgLinha.textContent = ''; conferir(); });
+      campo.addEventListener('keydown', e => { if (e.key === 'Enter' && !botao.disabled) { e.preventDefault(); botao.click(); } });
+      inputs[c.id] = campo;
+      rot.append(`${c.nome} (${c.inteiro ? `/${c.max}` : '0–10'})`, campo);
+      campos.append(rot);
+    });
+    botao.addEventListener('click', async () => {
+      const v = lerTodos();
+      if (EXTRAS.some(c => v[c.id] === undefined)) return;
+      botao.disabled = true;
+      msgLinha.className = 'msg adm-nota-msg'; msgLinha.textContent = 'Salvando…';
+      try {
+        const { mod, db } = await firestore();
+        await mod.setDoc(mod.doc(db, 'notasCiclo', id), { uid, ciclo, f1: v.f1, port: v.port, red: v.red, em: mod.serverTimestamp() });
+        const nova = { id, uid, ciclo, ...v };
+        notasAdm.set(id, nova);
+        // Se for a minha própria conta, a aba 2ª fase já mostra
+        if (minhasNotas && Conta.usuario && uid === Conta.usuario.uid) { minhasNotas = minhasNotas.filter(x => x.id !== id).concat(nova); avisarMudou(); }
+        msgLinha.className = 'msg msg-ok adm-nota-msg'; msgLinha.textContent = 'Salvo.';
+      } catch (e) { msgLinha.className = 'msg msg-erro adm-nota-msg'; msgLinha.textContent = erroTexto(e); }
+      conferir();
+    });
+    conferir();
+    li.append(texto, campos, botao, msgLinha);
+    return li;
+  }
+  $('adm-notas-ciclo-filtro').addEventListener('click', e => {
+    const b = e.target.closest('button[data-ciclo]');
+    if (!b) return;
+    cicloNotasAdm = b.dataset.ciclo;
+    renderNotasCicloAdm();
+  });
+  $('btn-adm-notas-ciclo-add').addEventListener('click', () => {
+    const uid = $('adm-notas-ciclo-pessoa').value;
+    if (!uid) { $('adm-notas-ciclo-pessoa').focus(); return; }
+    extrasAdm.add(`${uid}|${cicloNotasAdm}`);
+    renderNotasCicloAdm();
+    const linha = [...$('adm-notas-ciclo').children].find(li => li.textContent.includes(rotuloPessoa(uid)));
+    if (linha) { linha.querySelector('input').focus(); }
+  });
+
   async function abrirAdmin(forcar = false) {
     if (!ehSuperadmin()) return;
     $('adm-envios-aberto').checked = aberto();
     textoConfig();
     renderCiclosAdm();
-    if (adm && !forcar) { renderAdmin(); return; }
+    if (adm && !forcar) { renderAdmin(); renderNotasCicloAdm(); return; }
     $('adm-envios-status').textContent = 'Carregando…';
     try {
       const { mod, db } = await firestore();
-      const [snap, pessoas, cfg] = await Promise.all([
+      const [snap, pessoas, cfg, snapNotas] = await Promise.all([
         mod.getDocs(mod.query(mod.collection(db, 'envios'), mod.orderBy('em', 'desc'), mod.limit(300))),
         Admin.pessoas().catch(() => ({ porUid: new Map() })),
-        mod.getDoc(mod.doc(db, 'config', 'envios'))
+        mod.getDoc(mod.doc(db, 'config', 'envios')),
+        mod.getDocs(mod.query(mod.collection(db, 'notasCiclo'), mod.limit(1000))).catch(() => null)
       ]);
+      notasAdm = snapNotas ? new Map(snapNotas.docs.map(d => [d.id, limparNotaCiclo(d.id, d.data())])) : null;
       guardarConfig(cfg);
       $('adm-envios-aberto').checked = aberto();
       textoConfig();
@@ -18004,6 +18173,7 @@ const Envios = (() => {
       adm = snap.docs.map(d => limpar(d.id, d.data()));
       renderCiclosAdm();
       renderAdmin();
+      renderNotasCicloAdm();
     } catch (e) { $('adm-envios-status').textContent = erroTexto(e); }
   }
   $('adm-envios-aberto').addEventListener('change', async () => {
@@ -18018,16 +18188,20 @@ const Envios = (() => {
   });
   $('btn-adm-envios-atualizar').addEventListener('click', () => abrirAdmin(true));
 
-  Conta.aoMudar(u => { meus = null; adm = null; atualizarAcesso(); avisarMudou(); if (u) lerConfig(); });
+  Conta.aoMudar(u => { meus = null; adm = null; minhasNotas = null; notasAdm = null; extrasAdm.clear(); atualizarAcesso(); avisarMudou(); if (u) lerConfig(); });
   atualizarAcesso();
 
   /** Só para testes locais: mostra dados prontos sem ler a nuvem */
-  function exibir(m, a, n, blobs, ciclosTeste) {
+  function exibir(m, a, n, blobs, ciclosTeste, notas) {
     if (ciclosTeste) guardarCiclos(ciclosTeste);
     if (blobs) for (const [envio, blob] of blobs) cache.set(`${envio.id}:${envio.em}`, blob);
     if (n) nomes = n;
+    if (notas) {
+      notasAdm = new Map(notas.map(x => [x.id, limparNotaCiclo(x.id, x)]));
+      minhasNotas = notas.filter(x => Conta.usuario && x.uid === Conta.usuario.uid).map(x => limparNotaCiclo(x.id, x));
+    }
     if (m) { meus = m; render(); avisarMudou(); }
-    if (a) { adm = a; renderCiclosAdm(); renderAdmin(); }
+    if (a) { adm = a; renderCiclosAdm(); renderAdmin(); renderNotasCicloAdm(); }
   }
   const aoMudarNotas = fn => ouvintes.add(fn);
   return { pode, abrir, abrirAdmin, exibir, validar, carregarNotas, notasPorCiclo, aoMudarNotas, ver, MATERIAS };
@@ -18075,7 +18249,6 @@ const SegundaCiclos = (() => {
   }
   $('btn-segunda-ciclos-atualizar').addEventListener('click', () => carregar(true));
 
-  const fmt = v => formatarNotaSegunda(v, 2);
   function render() {
     const lista = Envios.notasPorCiclo();
     const status = $('segunda-ciclos-status');
@@ -18086,51 +18259,86 @@ const SegundaCiclos = (() => {
       $('segunda-ciclos-lista').replaceChildren(criar('p', 'vazio', 'Nenhum ciclo ainda. Envie suas provas na aba Envios.'));
       return;
     }
-    const blocos = lista.slice().reverse().map(c => bloco(c.nome, c.recebendo ? 'recebendo envios' : '', c.materias));
-    // Média de cada matéria entre os ciclos (só as notas já dadas)
+    const valores = lista.map(valoresDoCiclo);
+    const blocos = lista.map((c, i) => bloco(c.nome, c.recebendo ? 'recebendo envios' : '', valores[i])).reverse();
+    // Média de cada parte entre os ciclos (só as notas já dadas)
     if (lista.length > 1) {
       const medias = {};
-      Envios.MATERIAS.forEach(m => {
-        const notas = lista.map(c => c.materias[m.id]).filter(x => x && x.nota !== null).map(x => x.nota);
-        medias[m.id] = notas.length ? { nota: notas.reduce((a, b) => a + b, 0) / notas.length, feitas: 10, media: notas.length } : null;
+      PARTES.forEach(p => {
+        const notas = valores.map(v => v[p.id].nota).filter(n => n !== null);
+        medias[p.id] = { nota: notas.length ? notas.reduce((a, b) => a + b, 0) / notas.length : null, sub: '', title: notas.length ? `Média de ${plural(notas.length, 'ciclo', 'ciclos')}` : '' };
       });
+      medias.media = mediaGeral(medias);
+      medias.incompleta = false;
       blocos.push(bloco(`Média de cada (${lista.length})`, '', medias, 'resumo-seg'));
     }
     $('segunda-ciclos-lista').replaceChildren(...blocos);
   }
-  function bloco(titulo, sub, materias, classe = '') {
+  // As mesmas 7 notas da aba "Provas antigas": Fase 1 e Português vêm de acertos (de 36 e de 15);
+  // Linguagens = média de Português e Redação; Média geral = (Fase 1 + Mat. + Fís. + Quí. + Linguagens) / 5.
+  const PARTES = [
+    { id: 'f1', nome: 'Fase 1', cor: 'var(--chip)', casas: 2 },
+    { id: 'mat', nome: 'Matemática', cor: CORES.mat, casas: 2 },
+    { id: 'fis', nome: 'Física', cor: CORES.fis, casas: 2 },
+    { id: 'qui', nome: 'Química', cor: CORES.qui, casas: 2 },
+    { id: 'port', nome: 'Português', cor: 'var(--serie-4)', casas: 2 },
+    { id: 'red', nome: 'Redação', cor: 'var(--serie-7, #9085e9)', casas: 1 },
+    { id: 'ling', nome: 'Linguagens', cor: 'var(--serie-5)', casas: 2 }
+  ];
+  function mediaGeral(v) {
+    const partes = ['f1', 'mat', 'fis', 'qui', 'ling'].map(k => v[k].nota);
+    return partes.every(n => n === null) ? null : partes.reduce((a, n) => a + (n || 0), 0) / 5;
+  }
+  function valoresDoCiclo(c) {
+    const v = {};
+    let incompleta = false;
+    Envios.MATERIAS.forEach(m => {
+      const x = c.materias[m.id];
+      const temNota = x && x.nota !== null;
+      const parcial = temNota && x.feitas < 10;
+      if (!temNota || parcial) incompleta = true;
+      v[m.id] = {
+        nota: temNota ? x.nota : null, parcial, envio: x ? x.envio : null,
+        sub: x ? (temNota ? (parcial ? `${x.feitas}/10 corrigidas` : 'corrigida') : 'aguardando correção') : 'não enviada',
+        title: x ? (!temNota ? 'Enviada, ainda sem correção · ver a prova' : `${parcial ? `${x.feitas} de 10 questões corrigidas · ` : ''}ver a prova corrigida`) : ''
+      };
+    });
+    const e = c.extras || {};
+    const acertos = (a, de) => (a === null || a === undefined ? null : (a / de) * 10);
+    v.f1 = { nota: acertos(e.f1, 36), sub: e.f1 != null ? `${e.f1}/36 acertos` : 'sem nota', title: 'Nota de 0 a 10 · acertos de 36' };
+    v.port = { nota: acertos(e.port, 15), sub: e.port != null ? `${e.port}/15 acertos` : 'sem nota', title: 'Nota de 0 a 10 · acertos de 15' };
+    v.red = { nota: e.red != null ? e.red : null, sub: e.red != null ? '' : 'sem nota', title: 'Nota de 0 a 10' };
+    v.ling = { nota: v.port.nota === null && v.red.nota === null ? null : ((v.port.nota || 0) + (v.red.nota || 0)) / 2, sub: '', title: 'Média de Português e Redação' };
+    if ([v.f1, v.port, v.red].some(x => x.nota === null)) incompleta = true;
+    v.media = mediaGeral(v);
+    v.incompleta = incompleta;
+    return v;
+  }
+  function bloco(titulo, sub, v, classe = '') {
     const sec = criar('section', `ciclo-seg ${classe}`.trim());
     const cab = criar('header', 'cabeca-ciclo-seg');
     const tit = criar('div', 'titulo-ciclo-seg');
-    const dadas = Envios.MATERIAS.map(m => materias[m.id]).filter(x => x && x.nota !== null);
-    const mediaGeral = dadas.length ? dadas.reduce((a, x) => a + x.nota, 0) / Envios.MATERIAS.length : null;
-    const incompleto = dadas.length < Envios.MATERIAS.length || dadas.some(x => x.feitas < 10);
     const mg = criar('div', 'media-ciclo-seg');
-    mg.append(criar('small', '', 'Média'), criar('strong', '', fmt(mediaGeral) + (mediaGeral !== null && incompleto ? '*' : '')));
-    if (mediaGeral !== null && incompleto) mg.title = 'Incompleta: o que ainda não tem nota conta 0';
+    const marca = v.media !== null && v.incompleta;
+    mg.append(criar('small', '', 'Média geral'), criar('strong', '', formatarNotaSegunda(v.media, 2) + (marca ? '*' : '')));
+    if (marca) mg.title = 'Incompleta: o que ainda não tem nota conta 0';
     tit.append(criar('h3', '', titulo), mg);
     if (sub) tit.append(criar('span', 'sub-ciclo-seg', sub));
     cab.append(tit);
-    const grade = criar('div', 'notas-ciclo-seg notas-ciclo-envios');
-    grade.append(...Envios.MATERIAS.map(m => {
-      const x = materias[m.id];
-      const temNota = x && x.nota !== null;
-      const cartao = criar(x && x.envio ? 'button' : 'div', `nota-seg${temNota ? '' : ' vazia'}`);
-      cartao.style.setProperty('--cor', CORES[m.id]);
+    const grade = criar('div', 'notas-ciclo-seg');
+    grade.append(...PARTES.map(p => {
+      const x = v[p.id];
+      const temNota = x.nota !== null;
+      const cartao = criar(x.envio ? 'button' : 'div', `nota-seg${temNota ? '' : ' vazia'}`);
+      cartao.style.setProperty('--cor', p.cor);
       const nome = criar('span', 'nome-nota-seg');
-      nome.append(criar('span', 'ponto-materia'), m.nome);
-      const parcial = temNota && x.feitas < 10;
-      cartao.append(nome, criar('strong', 'valor-nota-seg', temNota ? fmt(x.nota) + (parcial ? '*' : '') : '—'));
-      if (x && x.envio) {
+      nome.append(criar('span', 'ponto-materia'), p.nome);
+      cartao.append(nome, criar('strong', 'valor-nota-seg', temNota ? formatarNotaSegunda(x.nota, p.casas) + (x.parcial ? '*' : '') : '—'));
+      if (x.title) cartao.title = x.title;
+      if (x.sub && !classe) cartao.append(criar('span', 'sub-nota-envio', x.sub));
+      if (x.envio) {
         cartao.type = 'button';
-        cartao.title = !temNota ? 'Enviada, ainda sem correção · ver a prova'
-          : `${parcial ? `${x.feitas} de 10 questões corrigidas · ` : ''}ver a prova corrigida`;
-        cartao.append(criar('span', 'sub-nota-envio', temNota ? (parcial ? `${x.feitas}/10 corrigidas` : 'corrigida') : 'aguardando correção'));
-        cartao.addEventListener('click', () => Envios.ver(x.envio, `${m.nome} · ${titulo}`, `${m.nome} - ${titulo}.pdf`, cartao));
-      } else if (x && x.media) {
-        cartao.title = `Média de ${plural(x.media, 'ciclo', 'ciclos')}`;
-      } else if (!x && !classe) {
-        cartao.append(criar('span', 'sub-nota-envio', 'não enviada'));
+        cartao.addEventListener('click', () => Envios.ver(x.envio, `${p.nome} · ${titulo}`, `${p.nome} - ${titulo}.pdf`, cartao));
       }
       return cartao;
     }));
