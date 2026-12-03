@@ -3878,6 +3878,16 @@
   .comunicado-visto:hover { background: color-mix(in srgb, var(--cor) 30%, transparent); }
   .comunicado-visto:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
   .adm-item-acoes { flex-wrap: wrap; }
+  .adm-membros {
+    list-style: none; margin: 4px 0 0; padding: 4px; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px;
+    max-height: 280px; overflow: auto; border: 1px solid var(--hoje-linha); border-radius: 12px;
+  }
+  .adm-membro { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 9px; cursor: pointer; font-size: .9rem; min-width: 0; }
+  .adm-membro span:not(.adm-selo) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .adm-membro:hover { background: color-mix(in srgb, var(--texto) 6%, transparent); }
+  .adm-membro .adm-selo { margin-left: auto; flex: none; }
+  .grupos-ranking { margin-bottom: 10px; flex-wrap: wrap; }
+  .grupos-ranking[hidden] { display: none; }
   .adm-vistos { flex-basis: 100%; padding-top: 8px; border-top: 1px solid var(--hoje-linha); }
   .adm-vistos p { margin: 0 0 6px; }
   .adm-vistos-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 260px; overflow: auto; }
@@ -4860,6 +4870,7 @@
       </div>
 
       <div id="ranking-conteudo" hidden>
+        <div id="grupos-ranking" class="segmento grupos-desempenho grupos-ranking" role="tablist" aria-label="Grupo" hidden></div>
         <div id="materias-ranking" class="segmento grupos-desempenho materias-ranking" role="tablist" aria-label="Matéria"></div>
         <p id="ranking-aviso-exemplo" class="item-meta" hidden>Perfil Exemplo: ranking fictício, só para mostrar como funciona.</p>
         <div id="ranking-voce" class="ranking-voce" role="status"></div>
@@ -4890,7 +4901,34 @@
       <button type="button" role="tab" data-adm="usuarios" aria-selected="true">Usuários</button>
       <button type="button" role="tab" data-adm="livros" aria-selected="false" tabindex="-1">Livros</button>
       <button type="button" role="tab" data-adm="comunicados" aria-selected="false" tabindex="-1">Comunicados</button>
+      <button type="button" role="tab" data-adm="grupos" aria-selected="false" tabindex="-1">Grupos</button>
     </div>
+
+    <!-- GRUPOS: cada membro vê, na aba Ranking, um ranking só com os membros do grupo -->
+    <section id="adm-sec-grupos" class="adm-moldura" hidden>
+      <div class="adm-topo">
+        <h2>Grupos do ranking</h2>
+        <button id="btn-adm-grupo-novo" class="btn btn-pequeno" type="button">+ Novo grupo</button>
+      </div>
+      <form id="adm-form-grupo" class="adm-painel adm-form" hidden novalidate>
+        <h3 id="adm-titulo-form-grupo">Novo grupo</h3>
+        <label class="rotulo" for="adm-grupo-nome">Nome do grupo</label>
+        <input id="adm-grupo-nome" class="campo" type="text" maxlength="40" autocomplete="off" placeholder="ex.: Turma ITA 2027">
+        <label class="rotulo" for="adm-grupo-busca">Membros <span id="adm-grupo-contagem" class="item-meta"></span></label>
+        <input id="adm-grupo-busca" class="campo" type="search" autocomplete="off" placeholder="Buscar @usuário">
+        <ul id="adm-grupo-membros" class="adm-membros" aria-label="Contas"></ul>
+        <p class="item-meta">Só entram no ranking do grupo os membros que participam do ranking (os outros ficam guardados e aparecem quando entrarem).</p>
+        <p id="adm-grupo-msg" class="msg msg-erro" role="alert"></p>
+        <div class="linha adm-acoes">
+          <button id="btn-adm-grupo-cancelar" class="btn btn-fantasma btn-pequeno" type="button">Cancelar</button>
+          <button class="btn btn-pequeno" type="submit">Salvar</button>
+        </div>
+      </form>
+      <div class="adm-painel">
+        <p id="adm-grupos-status" class="item-meta adm-status" role="status"></p>
+        <ul id="adm-grupos" class="adm-lista" aria-label="Grupos"></ul>
+      </div>
+    </section>
 
     <!-- LIVROS: aparecem na aba Edital → Livros de todo mundo quando publicados -->
     <section id="adm-sec-livros" class="adm-moldura" hidden>
@@ -15665,9 +15703,54 @@ const Ranking = (() => {
     const f = lerJSON(CHAVE_FILTRO);
     return {
       periodo: f && ['hoje', 'semana', '30'].includes(f.periodo) ? f.periodo : 'hoje',
-      materia: f && MATERIAS.some(m => m.id === f.materia) ? f.materia : 'total'
+      materia: f && MATERIAS.some(m => m.id === f.materia) ? f.materia : 'total',
+      grupo: f && typeof f.grupo === 'string' ? f.grupo.slice(0, 30) : '' // '' = Geral
     };
   })();
+  const CHAVE_GRUPOS = 'cronometro-simulado:ranking-grupos'; // { uid, lista: [{ id, nome, membros }] }
+
+  // ---------- Grupos (criados pelo superadministrador) ----------
+  function limparGrupo(id, x) {
+    if (!x || typeof id !== 'string' || typeof x.nome !== 'string' || !x.nome.trim() || !Array.isArray(x.membros)) return null;
+    return { id, nome: x.nome.trim().slice(0, 40), membros: x.membros.filter(m => typeof m === 'string').slice(0, 300) };
+  }
+  /** Grupos desta conta (guardados no aparelho; a lista vem da nuvem ao abrir a aba) */
+  function grupos() {
+    const u = Conta.usuario;
+    const g = lerJSON(CHAVE_GRUPOS);
+    if (!u || exemplo() || !g || g.uid !== u.uid || !Array.isArray(g.lista)) return [];
+    return g.lista.map(x => limparGrupo(x && x.id, x)).filter(Boolean);
+  }
+  function grupoAtual() { return filtro.grupo ? grupos().find(g => g.id === filtro.grupo) || null : null; }
+  async function lerGrupos() {
+    const u = Conta.usuario;
+    if (!u) return;
+    const { mod, db } = await firestore();
+    const col = mod.collection(db, 'grupos');
+    // O superadministrador vê todos; os outros, só os grupos em que estão
+    const q = ehSuperadmin() ? mod.query(col, mod.limit(30)) : mod.query(col, mod.where('membros', 'array-contains', u.uid), mod.limit(30));
+    const snap = await mod.getDocs(q);
+    const lista = snap.docs.map(d => limparGrupo(d.id, d.data())).filter(Boolean)
+      .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    gravar(CHAVE_GRUPOS, { uid: u.uid, lista });
+  }
+  function renderGrupos() {
+    const lista = grupos();
+    const caixa = $('grupos-ranking');
+    caixa.hidden = !lista.length;
+    if (filtro.grupo && !lista.some(g => g.id === filtro.grupo)) filtro.grupo = ''; // saiu do grupo ou o grupo foi apagado
+    if (!lista.length) { caixa.replaceChildren(); return; }
+    caixa.replaceChildren(...[{ id: '', nome: 'Geral' }, ...lista].map(g => {
+      const b = criar('button', '', g.nome);
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.dataset.grupo = g.id;
+      const ativo = g.id === filtro.grupo;
+      b.setAttribute('aria-selected', String(ativo));
+      b.tabIndex = ativo ? 0 : -1;
+      return b;
+    }));
+  }
   let cache = null;        // { em: ms, lista: [{ uid, nome, dias }] }
   let carregandoLista = null;
   let temporizador = null;
@@ -15912,9 +15995,12 @@ const Ranking = (() => {
       $('ranking-atualizado').textContent = '';
       return;
     }
+    renderGrupos();
     renderFiltros();
-    const lista = ehExemplo ? listaExemplo() : (cache ? cache.lista : null);
-    if (!lista) { $('ranking-status').textContent = 'Carregando o ranking…'; return; }
+    const grupo = grupoAtual();
+    const base = ehExemplo ? listaExemplo() : (cache ? cache.lista : null);
+    if (!base) { $('ranking-status').textContent = 'Carregando o ranking…'; return; }
+    const lista = grupo ? base.filter(p => grupo.membros.includes(p.uid)) : base;
     $('ranking-status').textContent = '';
     const meuUid = ehExemplo ? 'eu' : u.uid;
     const dias = diasDoPeriodo(filtro.periodo);
@@ -16085,7 +16171,7 @@ const Ranking = (() => {
         if (!(await conferirParticipacao(u.uid))) { render(); return; }
       }
       await publicar();
-      await lerLista(forcar);
+      await Promise.all([lerLista(forcar), lerGrupos().catch(() => { /* regras antigas ou sem conexão: fica com os guardados */ })]);
       if (painelVisivel()) render();
     } catch (e) {
       $('ranking-status').textContent = textoErro(e);
@@ -16104,6 +16190,13 @@ const Ranking = (() => {
     const b = e.target.closest('[data-materia]');
     if (!b) return;
     filtro.materia = b.dataset.materia;
+    gravar(CHAVE_FILTRO, filtro);
+    render();
+  });
+  $('grupos-ranking').addEventListener('click', e => {
+    const b = e.target.closest('[data-grupo]');
+    if (!b) return;
+    filtro.grupo = b.dataset.grupo;
     gravar(CHAVE_FILTRO, filtro);
     render();
   });
@@ -16321,7 +16414,10 @@ const Admin = (() => {
   /** uid → { nome, total } das contas (usa a mesma leitura da lista de usuários, com cache de 2 min) */
   async function pessoas() {
     const c = await carregar();
-    return { porUid: new Map(c.lista.map(p => [p.uid, p.nome])), total: c.nRegistros };
+    return {
+      porUid: new Map(c.lista.map(p => [p.uid, p.nome])), total: c.nRegistros,
+      lista: c.lista.filter(p => p.nome).map(p => ({ uid: p.uid, nome: p.nome, ranking: !!p.dias }))
+    };
   }
 
   return { abrir, exibir, pessoas };
@@ -16489,11 +16585,130 @@ const AdminConteudo = (() => {
       b.setAttribute('aria-selected', String(ativa));
       b.tabIndex = ativa ? 0 : -1;
     });
-    ['usuarios', 'livros', 'comunicados'].forEach(s => { $(`adm-sec-${s}`).hidden = s !== secao; });
+    ['usuarios', 'livros', 'comunicados', 'grupos'].forEach(s => { $(`adm-sec-${s}`).hidden = s !== secao; });
     if (secao === 'usuarios') Admin.abrir();
     if (secao === 'livros') carregarLivros();
     if (secao === 'comunicados') carregarComs();
+    if (secao === 'grupos') carregarGrupos();
   }
+
+  // ---------- Grupos do ranking ----------
+  let grupos = null;              // [{ id, nome, membros }]
+  let pessoas = null;             // [{ uid, nome, ranking }] contas com @usuário
+  let editandoGrupo = null;
+  let selecionados = new Set();
+
+  async function carregarGrupos(forcar = false) {
+    if (grupos && pessoas && !forcar) { renderGrupos(); return; }
+    $('adm-grupos-status').textContent = 'Carregando…';
+    try {
+      const { mod, db } = await firestore();
+      const [snap, p] = await Promise.all([
+        mod.getDocs(mod.collection(db, 'grupos')),
+        Admin.pessoas()
+      ]);
+      pessoas = p.lista;
+      grupos = snap.docs.map(d => {
+        const x = d.data();
+        return { id: d.id, nome: String(x.nome || ''), membros: Array.isArray(x.membros) ? x.membros.filter(m => typeof m === 'string') : [] };
+      }).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+      renderGrupos();
+    } catch (e) { $('adm-grupos-status').textContent = erroTexto(e); }
+  }
+  const pessoaDe = uid => (pessoas || []).find(p => p.uid === uid);
+  const rotuloDe = uid => { const p = pessoaDe(uid); return p ? `@${p.nome}` : `conta sem @usuário (${uid.slice(0, 6)}…)`; };
+
+  function renderGrupos() {
+    if (!grupos) return;
+    $('adm-grupos-status').textContent = grupos.length ? plural(grupos.length, 'grupo', 'grupos') : 'Nenhum grupo ainda. Sem grupo, todo mundo vê só o ranking Geral.';
+    $('adm-grupos').replaceChildren(...grupos.map(g => {
+      const li = criar('li', 'adm-item adm-item-acoes');
+      const noRanking = g.membros.filter(uid => { const p = pessoaDe(uid); return p && p.ranking; }).length;
+      const info = criar('div', 'adm-quem');
+      info.append(criar('strong', '', g.nome));
+      const texto = criar('div', 'adm-item-texto');
+      texto.append(info, criar('span', 'adm-sub', `${plural(g.membros.length, 'membro', 'membros')} · ${noRanking} no ranking`));
+      if (g.membros.length) {
+        const nomes = g.membros.map(rotuloDe).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+        texto.append(criar('span', 'adm-sub', nomes.slice(0, 8).join(', ') + (nomes.length > 8 ? ` e mais ${nomes.length - 8}` : '')));
+      }
+      const acoes = criar('div', 'adm-item-botoes');
+      const botao = (r, fn, extra = '') => { const b = criar('button', `btn btn-fantasma btn-pequeno ${extra}`, r); b.type = 'button'; b.addEventListener('click', fn); acoes.append(b); };
+      botao('Editar', () => abrirFormGrupo(g));
+      botao('Apagar', () => apagarGrupo(g), 'adm-perigo');
+      li.append(texto, acoes);
+      return li;
+    }));
+  }
+
+  function renderMembros() {
+    const busca = $('adm-grupo-busca').value.trim().toLowerCase().replace(/^@/, '');
+    // Contas com @usuário + membros que não estão mais na lista (não somem sem você ver)
+    const todos = [...(pessoas || [])];
+    selecionados.forEach(uid => { if (!pessoaDe(uid)) todos.push({ uid, nome: '', ranking: false }); });
+    const visiveis = todos
+      .filter(p => !busca || (p.nome || '').toLowerCase().includes(busca))
+      .sort((a, b) => (selecionados.has(b.uid) - selecionados.has(a.uid)) || (!a.nome - !b.nome) || (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
+    $('adm-grupo-contagem').textContent = `(${selecionados.size} selecionado${selecionados.size === 1 ? '' : 's'})`;
+    $('adm-grupo-membros').replaceChildren(...(visiveis.length ? visiveis.map(p => {
+      const li = criar('li');
+      const rotulo = criar('label', 'adm-membro');
+      const caixa = criar('input');
+      caixa.type = 'checkbox';
+      caixa.checked = selecionados.has(p.uid);
+      caixa.addEventListener('change', () => {
+        if (caixa.checked) selecionados.add(p.uid); else selecionados.delete(p.uid);
+        $('adm-grupo-contagem').textContent = `(${selecionados.size} selecionado${selecionados.size === 1 ? '' : 's'})`;
+      });
+      rotulo.append(caixa, criar('span', p.nome ? '' : 'adm-sem-nome', p.nome ? `@${p.nome}` : rotuloDe(p.uid)));
+      if (!p.ranking) rotulo.append(criar('span', 'adm-selo', 'fora do ranking'));
+      li.append(rotulo);
+      return li;
+    }) : [criar('li', 'adm-sub', busca ? 'Ninguém com esse @usuário.' : 'Nenhuma conta com @usuário ainda.')]));
+  }
+
+  function abrirFormGrupo(g) {
+    editandoGrupo = g ? g.id : null;
+    selecionados = new Set(g ? g.membros : []);
+    $('adm-titulo-form-grupo').textContent = g ? 'Editar grupo' : 'Novo grupo';
+    $('adm-grupo-nome').value = g ? g.nome : '';
+    $('adm-grupo-busca').value = '';
+    $('adm-grupo-msg').textContent = '';
+    $('adm-form-grupo').hidden = false;
+    renderMembros();
+    $('adm-grupo-nome').focus();
+  }
+  function fecharFormGrupo() { $('adm-form-grupo').hidden = true; editandoGrupo = null; selecionados = new Set(); }
+
+  async function apagarGrupo(g) {
+    if (!(await confirmar(`Apagar o grupo "${g.nome}"? Os membros voltam a ver só o ranking Geral (ninguém sai do ranking).`, 'Apagar'))) return;
+    try {
+      const { mod, db } = await firestore();
+      await mod.deleteDoc(mod.doc(db, 'grupos', g.id));
+      await carregarGrupos(true);
+    } catch (e) { $('adm-grupos-status').textContent = erroTexto(e); }
+  }
+
+  $('btn-adm-grupo-novo').addEventListener('click', () => abrirFormGrupo(null));
+  $('btn-adm-grupo-cancelar').addEventListener('click', fecharFormGrupo);
+  $('adm-grupo-busca').addEventListener('input', renderMembros);
+  $('adm-form-grupo').addEventListener('submit', async e => {
+    e.preventDefault();
+    const msg = $('adm-grupo-msg');
+    msg.textContent = '';
+    const nome = $('adm-grupo-nome').value.replace(/\s+/g, ' ').trim();
+    if (!nome) { msg.textContent = 'Dê um nome ao grupo.'; $('adm-grupo-nome').focus(); return; }
+    if (!selecionados.size) { msg.textContent = 'Escolha pelo menos um membro.'; return; }
+    if (selecionados.size > 300) { msg.textContent = 'No máximo 300 membros por grupo.'; return; }
+    try {
+      const { mod, db } = await firestore();
+      await mod.setDoc(mod.doc(db, 'grupos', editandoGrupo || `g${idAleatorio(12)}`), {
+        nome, membros: [...selecionados], em: mod.serverTimestamp()
+      });
+      fecharFormGrupo();
+      await carregarGrupos(true);
+    } catch (err) { msg.textContent = erroTexto(err); }
+  });
   $('adm-secoes').addEventListener('click', e => {
     const b = e.target.closest('[data-adm]');
     if (!b || b.dataset.adm === secao) return;
@@ -16785,10 +17000,12 @@ const AdminConteudo = (() => {
     } catch (err) { msg.textContent = erroTexto(err); }
   });
 
-  Conta.aoMudar(() => { if (!ehSuperadmin()) { livros = null; coms = null; fecharFormLivro(); fecharFormCom(); } });
+  Conta.aoMudar(() => { if (!ehSuperadmin()) { livros = null; coms = null; grupos = null; pessoas = null; fecharFormLivro(); fecharFormCom(); fecharFormGrupo(); } });
   /** Só para testes locais: mostra listas sem ler a nuvem */
-  function exibir(l, c, v) {
+  function exibir(l, c, v, g, p) {
     if (v) Object.entries(v).forEach(([id, x]) => vistos.set(id, x));
+    if (p) pessoas = p;
+    if (g) { grupos = g; renderGrupos(); }
     if (l) { livros = l; renderLivros(); } if (c) { coms = c; renderComs(); }
   }
   return { abrir, exibir };
