@@ -3935,17 +3935,36 @@
   .visor-nota-valor { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
   .visor-nota-max { color: var(--texto-suave); font-size: .86rem; }
   .visor-nota-q { margin-left: auto; color: var(--texto-suave); font-size: .8rem; }
-  .visor-nota .visor-nota-campo { width: 76px; padding: 5px 10px; text-align: center; font-size: 1rem; font-variant-numeric: tabular-nums; border-radius: 999px; }
+  .visor-nota-editar { padding: 3px 10px; font-size: .76rem; }
+  /* Folha de correção: as 10 questões fixas no alto do visualizador */
+  .visor-folha { flex: none; padding: 10px 14px 8px; border-bottom: 1px solid var(--borda); background: var(--hoje-moldura); }
+  .visor-folha[hidden] { display: none; }
+  .visor-folha-grade { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+  .visor-folha-q {
+    display: grid; justify-items: center; gap: 3px; padding: 5px 4px 6px; min-width: 0;
+    border: 1px solid var(--hoje-linha); border-radius: 12px; background: var(--hoje-painel); box-shadow: var(--hoje-sombra-leve);
+  }
+  .visor-folha-q.atual { border-color: var(--foco); box-shadow: 0 0 0 1px var(--foco); }
+  .visor-folha-q.invalida { border-color: var(--erro); box-shadow: 0 0 0 1px var(--erro); }
+  .visor-folha-rot { font-size: .72rem; font-weight: 800; letter-spacing: .04em; color: var(--texto-suave); cursor: pointer; }
+  .visor-folha-q.atual .visor-folha-rot { color: var(--foco); }
+  .visor-folha .visor-folha-campo { width: 100%; min-width: 0; padding: 5px 2px; text-align: center; font-size: 1rem; font-weight: 600; font-variant-numeric: tabular-nums; border-radius: 8px; }
+  .visor-folha-dica { margin: 6px 0 0; font-size: .72rem; color: var(--texto-suave); text-align: center; }
+  @media (max-width: 640px) {
+    .visor-folha { padding: 8px 10px 6px; }
+    .visor-folha-grade { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+    .visor-folha-dica { display: none; }
+  }
   .visor-pagina .visor-pdf-n { margin-top: 0; }
   @media (max-width: 640px) {
     .visor-pdf-topo { flex-wrap: wrap; }
     .visor-pdf-topo .visor-pdf-nome { flex-basis: calc(100% - 50px); }
     #visor-pdf-fechar { order: 1; }
-    .visor-pdf-total, #visor-pdf-salvar, #visor-pdf-baixar { order: 2; }
+    .visor-pdf-total, #visor-pdf-salvar, .visor-pdf-zoom, #visor-pdf-baixar { order: 2; }
     .visor-pdf-total { margin-right: auto; }
   }
   .visor-pdf .visor-pdf-caixa {
-    width: min(100%, 900px); height: calc(100vh - 32px); height: calc(100dvh - 32px);
+    width: min(100%, 1280px); height: calc(100vh - 32px); height: calc(100dvh - 32px);
     padding: 0; overflow: hidden; display: flex; flex-direction: column;
   }
   .visor-pdf-topo { display: flex; align-items: center; gap: 10px; padding: 12px 14px 12px 18px; border-bottom: 1px solid var(--borda); }
@@ -3957,6 +3976,13 @@
     background: color-mix(in srgb, var(--texto) 6%, var(--bg));
   }
   .visor-pdf-paginas canvas { display: block; max-width: 100%; height: auto; background: #fff; border-radius: 4px; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); }
+  /* Com zoom acima de 100% a página passa da largura: rola para os lados (começando da esquerda) */
+  .visor-pdf-paginas.ampliado { justify-items: start; }
+  .visor-pdf-paginas.ampliado .visor-pagina { margin-inline: auto; }
+  .visor-pdf-paginas.ampliado .visor-pagina, .visor-pdf-paginas.ampliado canvas { max-width: none; }
+  .visor-pdf-zoom { display: flex; align-items: center; gap: 2px; flex: none; }
+  .visor-pdf-zoom .btn { min-width: 34px; padding-inline: 8px; font-variant-numeric: tabular-nums; }
+  #visor-pdf-zoom-valor { min-width: 58px; }
   .visor-pdf-paginas .item-meta { margin: 0; text-align: center; }
   .visor-pdf-paginas .visor-pdf-n { margin-top: -8px; font-size: .78rem; }
   @media (max-width: 640px) {
@@ -4739,7 +4765,7 @@
         <h2>Ciclos</h2>
         <button id="btn-segunda-ciclos-atualizar" class="btn btn-fantasma btn-pequeno" type="button">Atualizar</button>
       </div>
-      <p class="item-meta envios-regra">Notas das provas enviadas na aba Envios, de 0 a 10 em cada matéria (a soma das 10 questões dividida por 10). Toque numa nota para ver a prova corrigida.</p>
+      <p class="item-meta envios-regra">Notas das provas enviadas na aba Envios, de 0 a 10 em cada matéria (a soma das 10 questões, cada uma de 0,0 a 1,0). Toque numa nota para ver a prova corrigida.</p>
       <p id="segunda-ciclos-status" class="item-meta" role="status"></p>
       <div id="segunda-ciclos-lista" class="ciclos-segunda"></div>
     </section>
@@ -5572,10 +5598,16 @@
       <div class="visor-pdf-nome"><h2 id="visor-pdf-titulo">PDF</h2><span id="visor-pdf-sub" class="item-meta"></span></div>
       <span id="visor-pdf-total" class="visor-pdf-total" aria-live="polite"></span>
       <button id="visor-pdf-salvar" class="btn btn-pequeno" type="button" hidden disabled>Salvar notas</button>
+      <div class="visor-pdf-zoom" role="group" aria-label="Zoom">
+        <button id="visor-pdf-menos" class="btn btn-fantasma btn-pequeno" type="button" aria-label="Diminuir">−</button>
+        <button id="visor-pdf-zoom-valor" class="btn btn-fantasma btn-pequeno" type="button" title="Voltar a 100% (largura da tela)">100%</button>
+        <button id="visor-pdf-mais" class="btn btn-fantasma btn-pequeno" type="button" aria-label="Aumentar">+</button>
+      </div>
       <button id="visor-pdf-baixar" class="btn btn-fantasma btn-pequeno" type="button">Baixar</button>
       <button id="visor-pdf-fechar" class="btn-x" type="button" aria-label="Fechar">×</button>
     </header>
     <p id="visor-pdf-status" class="msg visor-pdf-status" role="status"></p>
+    <div id="visor-pdf-folha" class="visor-folha" role="group" aria-label="Notas das questões" hidden></div>
     <div id="visor-pdf-paginas" class="visor-pdf-paginas" tabindex="0"></div>
   </div>
 </div>
@@ -15436,6 +15468,48 @@ const FIREBASE_CONFIG = {
   appId: '1:528550145300:web:3614c36fc9fbedf9692601'
 };
 const VERSAO_FIREBASE = '13.4.0';
+// Emuladores do Firebase: só liga em localhost abrindo a página com ?emulador (lembra na aba; ?emulador=0 desliga).
+// Na porta 8770 (servidor "simulado-emulador") o modo emulador é sempre ligado, com ou sem ?emulador.
+const PORTA_SEMPRE_EMULADOR = '8770';
+const EMULADOR_FIREBASE = (() => {
+  if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return false; // GitHub Pages: nunca
+  if (location.port === PORTA_SEMPRE_EMULADOR) return true; // ?emulador=0 não desliga aqui
+  const p = new URLSearchParams(location.search).get('emulador');
+  try {
+    if (p !== null) { if (p === '0') sessionStorage.removeItem('emulador'); else sessionStorage.setItem('emulador', '1'); }
+    return sessionStorage.getItem('emulador') === '1';
+  } catch (e) { return p !== null && p !== '0'; }
+})();
+// No modo emulador o app usa um projeto "demo-" (os emuladores o tratam como só local; nada vai à nuvem).
+// O mesmo ID vai no comando: firebase emulators:start --project demo-local
+const PROJETO_EMULADOR = 'demo-local';
+const EMULADOR_HOST = '127.0.0.1';
+const EMULADOR_PORTAS = { auth: 9099, firestore: 8080 };
+const CONFIG_EMULADOR = {
+  apiKey: 'demo-api-key',
+  authDomain: `${PROJETO_EMULADOR}.firebaseapp.com`,
+  projectId: PROJETO_EMULADOR,
+  storageBucket: `${PROJETO_EMULADOR}.appspot.com`,
+  messagingSenderId: '000000000000',
+  appId: '1:000000000000:web:0000000000000000000000'
+};
+// Os dois emuladores precisam responder antes de o SDK ser iniciado: se estiverem desligados, o modo
+// de desenvolvimento falha (e tenta de novo depois) em vez de recorrer ao Firebase de produção.
+async function emuladoresNoAr() {
+  const testar = async porta => {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 2500);
+    try { await fetch(`http://${EMULADOR_HOST}:${porta}/`, { mode: 'no-cors', cache: 'no-store', signal: ctl.signal }); }
+    finally { clearTimeout(t); }
+  };
+  try { await Promise.all([testar(EMULADOR_PORTAS.auth), testar(EMULADOR_PORTAS.firestore)]); }
+  catch (e) {
+    const erro = new Error('Emuladores do Firebase desligados. Rode: firebase emulators:start --project ' + PROJETO_EMULADOR);
+    erro.code = 'emulador/desligado';
+    console.error('[emulador]', erro.message);
+    throw erro;
+  }
+}
 // App Check (reCAPTCHA v3): bloqueia robôs que imitam o app. Vazio = desligado.
 // Para ligar: crie a chave em google.com/recaptcha/admin (v3, domínio do site), cole a "chave do site" aqui
 // e registre a "chave secreta" no Firebase → App Check. Só depois ative a "aplicação" (enforce) lá.
@@ -15465,8 +15539,9 @@ const Conta = (() => {
           import(`${base}/firebase-app.js`),
           import(`${base}/firebase-auth.js`)
         ]);
-        const app = initializeApp(FIREBASE_CONFIG);
-        if (RECAPTCHA_V3_CHAVE_SITE) {
+        if (EMULADOR_FIREBASE) await emuladoresNoAr();
+        const app = initializeApp(EMULADOR_FIREBASE ? CONFIG_EMULADOR : FIREBASE_CONFIG);
+        if (!EMULADOR_FIREBASE && RECAPTCHA_V3_CHAVE_SITE) {
           // App Check antes de qualquer acesso ao banco
           const ac = await import(`${base}/firebase-app-check.js`);
           ac.initializeAppCheck(app, {
@@ -15475,6 +15550,14 @@ const Conta = (() => {
           });
         }
         const auth = mod.getAuth(app);
+        if (EMULADOR_FIREBASE) {
+          // Conecta Auth e Firestore aos emuladores ANTES de qualquer uso. Todo o resto do app pega o
+          // Firestore por getFirestore(app) depois de Conta.carregar(), ou seja, esta mesma instância já ligada.
+          mod.connectAuthEmulator(auth, `http://${EMULADOR_HOST}:${EMULADOR_PORTAS.auth}`, { disableWarnings: true });
+          const fsMod = await import(`${base}/firebase-firestore.js`);
+          fsMod.connectFirestoreEmulator(fsMod.getFirestore(app), EMULADOR_HOST, EMULADOR_PORTAS.firestore);
+          console.info(`[emulador] projeto ${PROJETO_EMULADOR}: Auth :${EMULADOR_PORTAS.auth}, Firestore :${EMULADOR_PORTAS.firestore}`);
+        }
         auth.languageCode = 'pt-BR';
         mod.onAuthStateChanged(auth, u => {
           usuario = u ? { uid: u.uid, nome: u.displayName || '', email: u.email || '', foto: u.photoURL || '' } : null;
@@ -17248,9 +17331,14 @@ const Envios = (() => {
       tamanho: Number(x.tamanho) || 0, partes: Number(x.partes) || 0, em: ms(x.em),
       notas: Array.isArray(x.notas) ? Array.from({ length: PAGINAS }, (_, i) => (typeof x.notas[i] === 'number' ? x.notas[i] : null)) : null };
   }
-  // ---------- Notas (uma por página = questão, de 0 a 10) ----------
+  // ---------- Notas (uma por página = questão) ----------
+  // Cada questão vale de 0,0 a 1,0; a prova toda, de 0 a 10 (a soma das 10).
+  // Na nuvem a nota da questão fica guardada ×10 (0 a 10, como sempre foi): 0,7 → 7. Assim as notas
+  // antigas e o firestore.rules continuam valendo sem migração.
   const numNota = n => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
-  /** { soma, feitas } ou null se nenhuma questão tem nota */
+  /** Nota da questão para mostrar: 7 → "0,7" */
+  const numQuestao = n => (n / 10).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+  /** { soma (0 a 100, ×10), feitas } ou null se nenhuma questão tem nota */
   function totalNotas(notas) {
     const dadas = (notas || []).filter(n => typeof n === 'number');
     return dadas.length ? { soma: Math.round(dadas.reduce((a, b) => a + b, 0) * 100) / 100, feitas: dadas.length } : null;
@@ -17258,14 +17346,16 @@ const Envios = (() => {
   function textoTotal(notas) {
     const t = totalNotas(notas);
     if (!t) return '';
-    return `Nota ${numNota(t.soma)} / ${PAGINAS * 10}${t.feitas < PAGINAS ? ` (${t.feitas} de ${PAGINAS} corrigidas)` : ''}`;
+    return `Nota ${numNota(Math.round(t.soma * 10) / 100)} / 10${t.feitas < PAGINAS ? ` (${t.feitas} de ${PAGINAS} corrigidas)` : ''}`;
   }
-  /** Lê o campo: '' = sem nota; senão número de 0 a 10 (aceita vírgula). undefined = inválido */
+  /** Lê o campo (0,0 a 1,0; aceita vírgula ou ponto): '' = sem nota; senão o valor guardado (×10). undefined = inválido.
+   *  Número inteiro sem vírgula é em décimos: 4 → 0,4 · 10 → 1,0 · 0 → 0,0 */
   function lerNota(texto) {
     const t = String(texto).trim().replace(',', '.');
     if (!t) return null;
-    const n = Number(t);
-    return Number.isFinite(n) && n >= 0 && n <= 10 ? Math.round(n * 100) / 100 : undefined;
+    if (/^\d{1,2}$/.test(t)) { const d = Number(t); return d <= 10 ? d : undefined; }
+    const n = Number(t.startsWith('.') ? `0${t}` : t);
+    return Number.isFinite(n) && n >= 0 && n <= 1 ? Math.round(n * 1000) / 100 : undefined;
   }
   function erroTexto(e) {
     const c = (e && e.code) || '';
@@ -17405,34 +17495,90 @@ const Envios = (() => {
     const validas = notas.map(n => (n === undefined ? null : n));
     $('visor-pdf-total').textContent = textoTotal(validas) || (visor.editar ? 'Sem notas ainda' : 'Ainda não corrigida');
     if (visor.editar) {
-      visor.campos.forEach((c, i) => c.closest('.visor-nota').classList.toggle('invalida', notas[i] === undefined));
+      visor.campos.forEach((c, i) => {
+        c.closest('.visor-folha-q').classList.toggle('invalida', notas[i] === undefined);
+        // O painel NOTA da página acompanha o que se digita na folha
+        const v = visor.valores[i];
+        if (v) {
+          v.textContent = typeof notas[i] === 'number' ? numQuestao(notas[i]) : '—';
+          v.closest('.visor-nota').classList.toggle('invalida', notas[i] === undefined);
+        }
+      });
       $('visor-pdf-salvar').disabled = !notasMudaram();
     }
   }
-  /** Painel "NOTA:" que fica acima de cada página */
-  function painelNota(i) {
-    const painel = criar('div', 'visor-nota');
-    const rotulo = criar('label', 'visor-nota-rotulo', 'NOTA:');
-    painel.append(rotulo);
-    const nota = visor.envio.notas ? visor.envio.notas[i] : null;
-    if (visor.editar) {
-      const campo = criar('input', 'campo visor-nota-campo');
+  /** Rola o PDF até a página da questão i (0 a 9) */
+  function irParaQuestao(i, suave = false) {
+    const bloco = $('visor-pdf-paginas').querySelector(`.visor-pagina[data-q="${i}"]`);
+    if (!bloco) return;
+    const area = $('visor-pdf-paginas');
+    const top = area.scrollTop + bloco.getBoundingClientRect().top - area.getBoundingClientRect().top - 8;
+    area.scrollTo({ top, behavior: suave ? 'smooth' : 'auto' });
+  }
+  function marcarQuestaoAtual(i) {
+    if (!visor || !visor.editar) return;
+    visor.campos.forEach((c, k) => c.closest('.visor-folha-q').classList.toggle('atual', k === i));
+  }
+  /** Folha de correção: as 10 questões juntas, fixas no alto do visualizador (não rola com o PDF) */
+  function montarFolha() {
+    const folha = $('visor-pdf-folha');
+    folha.replaceChildren();
+    folha.hidden = !visor.editar;
+    if (!visor.editar) return;
+    const grade = criar('div', 'visor-folha-grade');
+    for (let i = 0; i < PAGINAS; i++) {
+      const nota = visor.salvo[i];
+      const q = criar('div', 'visor-folha-q');
+      const rot = criar('label', 'visor-folha-rot', `Q${i + 1}`);
+      const campo = criar('input', 'campo visor-folha-campo');
       campo.type = 'text';
       campo.inputMode = 'decimal';
       campo.autocomplete = 'off';
       campo.placeholder = '—';
-      campo.id = `visor-nota-${i}`;
-      rotulo.htmlFor = campo.id;
-      campo.setAttribute('aria-label', `Nota da questão ${i + 1} (0 a 10)`);
-      campo.value = typeof nota === 'number' ? numNota(nota) : '';
+      campo.id = `visor-folha-${i}`;
+      rot.htmlFor = campo.id;
+      rot.title = `Ir para a questão ${i + 1}`;
+      campo.setAttribute('aria-label', `Nota da questão ${i + 1}, de 0,0 a 1,0`);
+      campo.value = typeof nota === 'number' ? numQuestao(nota) : '';
       campo.addEventListener('input', atualizarTotalVisor);
+      // Ao sair do campo, mostra no formato certo: 4 → 0,4
+      campo.addEventListener('blur', () => { const n = lerNota(campo.value); if (typeof n === 'number') campo.value = numQuestao(n); });
+      // Ao entrar numa questão, o PDF vai até a página dela
+      campo.addEventListener('focus', () => { marcarQuestaoAtual(i); irParaQuestao(i); campo.select(); });
       campo.addEventListener('keydown', e => {
-        if (e.key === 'Enter') { e.preventDefault(); const prox = visor.campos[i + 1]; if (prox) { prox.focus(); prox.select(); } else salvarNotas(); }
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const prox = visor.campos[i + 1];
+          if (prox && !e.shiftKey) prox.focus(); else if (e.shiftKey && visor.campos[i - 1]) visor.campos[i - 1].focus(); else salvarNotas();
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          // ↑/↓ sobem ou descem 0,1 (de 0,0 a 1,0)
+          e.preventDefault();
+          const atual = lerNota(campo.value);
+          const base = typeof atual === 'number' ? atual : (e.key === 'ArrowUp' ? -1 : 11);
+          const novo = Math.min(10, Math.max(0, Math.round(base + (e.key === 'ArrowUp' ? 1 : -1))));
+          campo.value = numQuestao(novo);
+          atualizarTotalVisor();
+        }
       });
       visor.campos[i] = campo;
-      painel.append(campo, criar('span', 'visor-nota-max', '/ 10'));
-    } else {
-      painel.append(criar('strong', 'visor-nota-valor', typeof nota === 'number' ? numNota(nota) : '—'), criar('span', 'visor-nota-max', '/ 10'));
+      q.append(rot, campo);
+      grade.append(q);
+    }
+    folha.append(grade, criar('p', 'visor-folha-dica', 'Cada questão de 0,0 a 1,0 (digitar 4 = 0,4; 10 = 1,0) · Enter vai para a próxima · ↑ ↓ mudam 0,1 · tocar na questão leva à página dela'));
+  }
+  /** Painel "NOTA:" que fica acima de cada página (na correção ele mostra o que está na folha) */
+  function painelNota(i) {
+    const painel = criar('div', 'visor-nota');
+    painel.append(criar('span', 'visor-nota-rotulo', 'NOTA:'));
+    const nota = visor.editar ? lerNota(visor.campos[i] ? visor.campos[i].value : '') : (visor.envio.notas ? visor.envio.notas[i] : null);
+    const valor = criar('strong', 'visor-nota-valor', typeof nota === 'number' ? numQuestao(nota) : '—');
+    painel.append(valor, criar('span', 'visor-nota-max', '/ 1,0'));
+    if (visor.editar) {
+      visor.valores[i] = valor;
+      const editar = criar('button', 'btn btn-fantasma btn-pequeno visor-nota-editar', 'Dar nota');
+      editar.type = 'button';
+      editar.addEventListener('click', () => { const c = visor.campos[i]; if (c) c.focus({ preventScroll: true }); });
+      painel.append(editar);
     }
     painel.append(criar('span', 'visor-nota-q', `Questão ${i + 1}`));
     return painel;
@@ -17443,7 +17589,7 @@ const Envios = (() => {
     const ruim = notas.findIndex(n => n === undefined);
     const status = $('visor-pdf-status');
     if (ruim >= 0) {
-      status.textContent = `Questão ${ruim + 1}: a nota precisa ser de 0 a 10.`;
+      status.textContent = `Questão ${ruim + 1}: a nota precisa ser de 0,0 a 1,0.`;
       status.className = 'msg msg-erro visor-pdf-status';
       visor.campos[ruim].focus();
       return;
@@ -17474,6 +17620,7 @@ const Envios = (() => {
     geracaoVisor++;
     $('visor-pdf').hidden = true;
     $('visor-pdf-paginas').replaceChildren();
+    $('visor-pdf-folha').replaceChildren();
     const v = visor; visor = null;
     if (v && v.doc) v.doc.destroy();
     if (v && v.voltar && document.contains(v.voltar)) v.voltar.focus();
@@ -17481,8 +17628,9 @@ const Envios = (() => {
   async function ver(envio, titulo, nomeArquivo, voltar, editar = false) {
     const geracao = ++geracaoVisor;
     editar = editar && ehSuperadmin();
-    visor = { envio, nome: nomeArquivo, doc: null, voltar, editar, campos: [],
+    visor = { envio, nome: nomeArquivo, doc: null, voltar, editar, campos: [], valores: [],
       salvo: Array.from({ length: PAGINAS }, (_, i) => (envio.notas ? envio.notas[i] : null)) };
+    montarFolha();
     const area = $('visor-pdf-paginas');
     $('visor-pdf-titulo').textContent = titulo;
     $('visor-pdf-sub').textContent = `${envio.arquivo} · ${mb(envio.tamanho)} · ${dataHora(envio.em)}`;
@@ -17499,33 +17647,87 @@ const Envios = (() => {
       const doc = await lib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), isEvalSupported: false }).promise;
       if (geracao !== geracaoVisor) { doc.destroy(); return; }
       visor.doc = doc;
-      area.replaceChildren();
-      const largura = Math.min(area.clientWidth - 32, 860);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      for (let i = 1; i <= doc.numPages; i++) {
-        const pagina = await doc.getPage(i);
-        if (geracao !== geracaoVisor) return;
-        const base = pagina.getViewport({ scale: 1 });
-        const vp = pagina.getViewport({ scale: (Math.max(largura, 260) / base.width) * dpr });
-        const canvas = criar('canvas');
-        canvas.width = Math.floor(vp.width);
-        canvas.height = Math.floor(vp.height);
-        canvas.style.width = `${Math.floor(vp.width / dpr)}px`;
-        canvas.setAttribute('aria-label', `Página ${i} de ${doc.numPages}`);
-        const bloco = criar('div', 'visor-pagina');
-        bloco.style.width = canvas.style.width;
-        if (i <= PAGINAS) bloco.append(painelNota(i - 1));
-        bloco.append(canvas, criar('p', 'item-meta visor-pdf-n', `${i} / ${doc.numPages}`));
-        area.append(bloco);
-        if (i <= PAGINAS) atualizarTotalVisor();
-        await pagina.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-      }
+      await desenharPaginas();
     } catch (e) {
       if (geracao !== geracaoVisor) return;
       area.replaceChildren(criar('p', 'msg msg-erro', e && e.name && /PDF|Password/.test(e.name)
         ? 'Não foi possível mostrar este PDF aqui. Use "Baixar".' : erroTexto(e)));
     }
   }
+  // ---------- Zoom: 100% = a página ocupa toda a largura do visualizador ----------
+  const CHAVE_ZOOM = 'cronometro-simulado:visor-zoom';
+  const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3];
+  let zoomVisor = ZOOMS.includes(Number(lerTexto(CHAVE_ZOOM))) ? Number(lerTexto(CHAVE_ZOOM)) : 1;
+  let desenhoVisor = 0; // para parar um desenho antigo quando o zoom muda no meio
+  function mostrarZoom() {
+    $('visor-pdf-zoom-valor').textContent = `${Math.round(zoomVisor * 100)}%`;
+    $('visor-pdf-menos').disabled = zoomVisor <= ZOOMS[0];
+    $('visor-pdf-mais').disabled = zoomVisor >= ZOOMS[ZOOMS.length - 1];
+  }
+  /** Página que está no alto da tela e quanto dela já passou (0 a 1), para manter o lugar ao mudar o zoom */
+  function lugarAtual() {
+    const area = $('visor-pdf-paginas');
+    const topo = area.getBoundingClientRect().top;
+    const blocos = [...area.querySelectorAll('.visor-pagina')];
+    const i = blocos.findIndex(b => b.getBoundingClientRect().bottom > topo + 1);
+    if (i < 0) return null;
+    const r = blocos[i].getBoundingClientRect();
+    return { i, fracao: Math.min(1, Math.max(0, (topo - r.top) / r.height)), x: area.scrollLeft / Math.max(1, area.scrollWidth) };
+  }
+  async function desenharPaginas(lugar = null) {
+    const v = visor, doc = v && v.doc;
+    if (!doc) return;
+    const desenho = ++desenhoVisor;
+    const area = $('visor-pdf-paginas');
+    area.replaceChildren();
+    area.classList.toggle('ampliado', zoomVisor > 1);
+    v.valores = [];
+    const folga = window.matchMedia('(max-width: 640px)').matches ? 16 : 32;
+    const largura = Math.max(Math.max(area.clientWidth - folga, 260) * zoomVisor, 160);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const blocos = [];
+    for (let i = 1; i <= doc.numPages; i++) {
+      const pagina = await doc.getPage(i);
+      if (desenho !== desenhoVisor || visor !== v) return;
+      const base = pagina.getViewport({ scale: 1 });
+      // Nitidez: o desenho não passa de 4096 px de largura (memória do celular)
+      const escala = Math.min((largura / base.width) * dpr, 4096 / base.width);
+      const vp = pagina.getViewport({ scale: escala });
+      const canvas = criar('canvas');
+      canvas.width = Math.floor(vp.width);
+      canvas.height = Math.floor(vp.height);
+      canvas.style.width = `${Math.floor(largura)}px`;
+      canvas.setAttribute('aria-label', `Página ${i} de ${doc.numPages}`);
+      const bloco = criar('div', 'visor-pagina');
+      bloco.style.width = canvas.style.width;
+      if (i <= PAGINAS) bloco.dataset.q = String(i - 1);
+      if (i <= PAGINAS) bloco.append(painelNota(i - 1));
+      bloco.append(canvas, criar('p', 'item-meta visor-pdf-n', `${i} / ${doc.numPages}`));
+      area.append(bloco);
+      blocos.push(bloco);
+      if (i <= PAGINAS) atualizarTotalVisor();
+      // Volta para o mesmo lugar assim que a página onde se estava existir
+      if (lugar && blocos.length === lugar.i + 1) {
+        const topo = area.scrollTop + bloco.getBoundingClientRect().top - area.getBoundingClientRect().top;
+        area.scrollTop = topo + bloco.getBoundingClientRect().height * lugar.fracao;
+        area.scrollLeft = lugar.x * area.scrollWidth;
+      }
+      await pagina.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+    }
+  }
+  function mudarZoom(passo) {
+    const k = ZOOMS.indexOf(zoomVisor);
+    const novo = ZOOMS[Math.min(ZOOMS.length - 1, Math.max(0, (k < 0 ? 2 : k) + passo))];
+    if (novo === zoomVisor) return;
+    zoomVisor = novo;
+    gravar(CHAVE_ZOOM, String(novo));
+    mostrarZoom();
+    if (visor && visor.doc) desenharPaginas(lugarAtual());
+  }
+  $('visor-pdf-menos').addEventListener('click', () => mudarZoom(-1));
+  $('visor-pdf-mais').addEventListener('click', () => mudarZoom(1));
+  $('visor-pdf-zoom-valor').addEventListener('click', () => { if (zoomVisor !== 1) { const l = lugarAtual(); zoomVisor = 1; gravar(CHAVE_ZOOM, '1'); mostrarZoom(); if (visor && visor.doc) desenharPaginas(l); } });
+  mostrarZoom();
   $('visor-pdf-fechar').addEventListener('click', pedirFecharVisor);
   $('visor-pdf').addEventListener('click', e => { if (e.target === e.currentTarget) pedirFecharVisor(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('visor-pdf').hidden && el.modal.hidden) { e.preventDefault(); pedirFecharVisor(); } });
@@ -18482,7 +18684,24 @@ $('btn-excluir-conta').addEventListener('click', async () => {
    PWA — etapa 6: service worker (abrir sem internet) e "Instalar o app".
    O sw.js fica ao lado do index.html; sem ele (ex.: arquivo aberto direto do disco) nada muda.
    ================================================================ */
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+if (EMULADOR_FIREBASE) {
+  // Modo emulador (só em localhost): sem service worker nem cache, para nunca abrir uma cópia velha
+  // da página (que poderia estar sem o modo emulador e mandar o login para a produção).
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
+  }
+  if (window.caches) caches.keys().then(ns => ns.filter(n => n.startsWith('simulado-')).forEach(n => caches.delete(n))).catch(() => {});
+  window.addEventListener('load', () => {
+    const selo = document.createElement('div');
+    selo.textContent = `Emulador · ${PROJETO_EMULADOR}`;
+    selo.title = `Auth ${EMULADOR_HOST}:${EMULADOR_PORTAS.auth} · Firestore ${EMULADOR_HOST}:${EMULADOR_PORTAS.firestore} (nada vai para a produção)`;
+    selo.setAttribute('role', 'status');
+    selo.style.cssText = 'position:fixed;left:50%;bottom:6px;transform:translateX(-50%);z-index:2147483647;'
+      + 'padding:2px 10px;border-radius:999px;font:600 11px/1.6 system-ui,sans-serif;pointer-events:none;'
+      + 'background:var(--erro);color:var(--bg-2);opacity:.92';
+    document.body.appendChild(selo);
+  });
+} else if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(() => { /* sem sw.js nesta pasta: segue como site comum */ });
   });
