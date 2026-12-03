@@ -3847,7 +3847,7 @@
   .adm-acoes { justify-content: flex-end; gap: 8px; margin-top: 4px; }
   .adm-datas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .adm-item-acoes { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; }
-  .adm-item-texto { display: grid; gap: 3px; min-width: 0; }
+  .adm-item-texto { display: grid; gap: 3px; min-width: 0; flex: 1 1 220px; }
   .adm-com-texto { white-space: pre-line; }
   .adm-item-botoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; flex: none; }
   .adm-perigo { color: var(--erro); }
@@ -3869,12 +3869,19 @@
     color: var(--texto); background: color-mix(in srgb, var(--cor) 28%, transparent);
   }
   .comunicado-corpo p { margin: 4px 0 0; color: var(--texto-suave); font-size: .9rem; white-space: pre-line; overflow-wrap: anywhere; }
-  .comunicado-fechar {
-    flex: none; width: 28px; height: 28px; border: 0; border-radius: 9px; background: transparent; color: var(--texto-suave);
-    font-size: 1.2rem; line-height: 1; cursor: pointer;
+  .comunicado { align-items: center; }
+  .comunicado-visto {
+    flex: none; padding: 6px 12px; border-radius: 999px; font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer;
+    color: var(--texto); border: 1px solid color-mix(in srgb, var(--cor) 55%, var(--borda));
+    background: color-mix(in srgb, var(--cor) 18%, transparent);
   }
-  .comunicado-fechar:hover { background: color-mix(in srgb, var(--texto) 8%, transparent); color: var(--texto); }
-  .comunicado-fechar:focus-visible { outline: 2px solid var(--foco); }
+  .comunicado-visto:hover { background: color-mix(in srgb, var(--cor) 30%, transparent); }
+  .comunicado-visto:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+  .adm-item-acoes { flex-wrap: wrap; }
+  .adm-vistos { flex-basis: 100%; padding-top: 8px; border-top: 1px solid var(--hoje-linha); }
+  .adm-vistos p { margin: 0 0 6px; }
+  .adm-vistos-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 260px; overflow: auto; }
+  .adm-vistos-lista li { display: flex; justify-content: space-between; gap: 10px; font-size: .88rem; }
   @media (max-width: 520px) {
     .adm-datas { grid-template-columns: 1fr; }
     .adm-item-acoes { flex-direction: column; align-items: stretch; }
@@ -16311,8 +16318,13 @@ const Admin = (() => {
 
   /** Mostra dados prontos (para testar a tela sem Firebase; o banco continua protegido pelas regras) */
   function exibir(dados) { cache = montar(dados); render(); }
+  /** uid → { nome, total } das contas (usa a mesma leitura da lista de usuários, com cache de 2 min) */
+  async function pessoas() {
+    const c = await carregar();
+    return { porUid: new Map(c.lista.map(p => [p.uid, p.nome])), total: c.nRegistros };
+  }
 
-  return { abrir, exibir };
+  return { abrir, exibir, pessoas };
 })();
 
 /* ================================================================
@@ -16321,7 +16333,8 @@ const Admin = (() => {
    e guarda a última leitura no aparelho, para abrir já pronto e funcionar offline.
    ================================================================ */
 const CHAVE_COMUNICADOS = 'cronometro-simulado:comunicados';                 // [{ id, titulo, texto, tipo, inicio, fim }] (ms)
-const CHAVE_COMUNICADOS_FECHADOS = 'cronometro-simulado:comunicados-fechados'; // ids que você fechou
+const CHAVE_COMUNICADOS_FECHADOS = 'cronometro-simulado:comunicados-fechados'; // ids que você marcou como vistos
+const CHAVE_COMUNICADOS_VISTOS_ENVIADOS = 'cronometro-simulado:comunicados-vistos-enviados'; // "uid:id" já avisados à nuvem
 const TIPOS_COMUNICADO = { aviso: 'Aviso', manutencao: 'Manutenção', novidade: 'Novidade' };
 
 const Conteudo = (() => {
@@ -16361,19 +16374,45 @@ const Conteudo = (() => {
       topo.append(criar('span', 'comunicado-tipo', TIPOS_COMUNICADO[c.tipo]), criar('strong', '', c.titulo));
       corpo.append(topo);
       if (c.texto) corpo.append(criar('p', '', c.texto));
-      const fechar = criar('button', 'comunicado-fechar', '×');
+      const fechar = criar('button', 'comunicado-visto', '✓ Visto');
       fechar.type = 'button';
-      fechar.setAttribute('aria-label', `Fechar o comunicado: ${c.titulo}`);
-      fechar.title = 'Fechar';
+      fechar.setAttribute('aria-label', `Marcar como visto: ${c.titulo}`);
+      fechar.title = 'Marcar como visto (some da tela)';
       fechar.addEventListener('click', () => {
         // Guarda só ids de comunicados que ainda existem (a lista não cresce para sempre)
         const ids = new Set(comunicados().map(x => x.id));
         gravar(CHAVE_COMUNICADOS_FECHADOS, [...fechados().filter(id => ids.has(id)), c.id]);
         renderComunicados();
+        enviarVistos();
       });
       caixa.append(corpo, fechar);
       return caixa;
     }));
+  }
+
+  /** Avisa a nuvem dos comunicados marcados como vistos que ainda não foram enviados (por conta).
+   *  Sem conexão, tenta de novo na próxima leitura. */
+  let enviando = null;
+  async function enviarVistos() {
+    const u = Conta.usuario;
+    if (!u || !navigator.onLine || enviando) return;
+    enviando = (async () => {
+      const existentes = new Set(comunicados().map(x => x.id));
+      const lista = lerJSON(CHAVE_COMUNICADOS_VISTOS_ENVIADOS);
+      const enviados = new Set((Array.isArray(lista) ? lista : []).filter(x => typeof x === 'string' && existentes.has(x.split(':')[1])));
+      const faltam = fechados().filter(id => existentes.has(id) && !enviados.has(`${u.uid}:${id}`));
+      if (faltam.length) {
+        const { mod, db } = await firestore();
+        for (const id of faltam) {
+          try {
+            await mod.setDoc(mod.doc(db, 'comunicados', id, 'vistos', u.uid), { em: mod.serverTimestamp() });
+            enviados.add(`${u.uid}:${id}`);
+          } catch (e) { if (e && e.code === 'not-found') enviados.add(`${u.uid}:${id}`); /* senão tenta depois */ }
+        }
+      }
+      gravar(CHAVE_COMUNICADOS_VISTOS_ENVIADOS, [...enviados]);
+    })();
+    try { await enviando; } catch (e) { /* tenta depois */ } finally { enviando = null; }
   }
 
   /** Lê livros publicados e comunicados. forcar: ignora o intervalo de 15 min */
@@ -16405,6 +16444,7 @@ const Conteudo = (() => {
       }
     })();
     try { await lendo; } catch (e) { /* sem conexão ou regras antigas: fica com a última leitura */ } finally { lendo = null; }
+    enviarVistos();
   }
 
   renderComunicados();
@@ -16423,6 +16463,8 @@ const AdminConteudo = (() => {
   let coms = null;          // [{ id, titulo, texto, tipo, inicio, fim }]
   let editandoLivro = null; // id do livro no formulário (null = novo)
   let editandoCom = null;
+  const vistos = new Map(); // id do comunicado → { n, quem: [{ uid, nome, em }] | null, total, erro }
+  let vistosAberto = null;
 
   async function firestore() {
     const { app } = await Conta.carregar();
@@ -16597,8 +16639,55 @@ const AdminConteudo = (() => {
       const { mod, db } = await firestore();
       const snap = await mod.getDocs(mod.query(mod.collection(db, 'comunicados'), mod.orderBy('fim', 'desc'), mod.limit(20)));
       coms = snap.docs.map(d => { const x = d.data(); return { id: d.id, titulo: String(x.titulo || ''), texto: String(x.texto || ''), tipo: x.tipo, inicio: ms(x.inicio), fim: ms(x.fim) }; });
+      vistos.clear();
+      renderComs();
+      // Quantos marcaram como visto (contagem no servidor: barata, não baixa a lista)
+      const contagens = await Promise.allSettled(coms.map(c => mod.getCountFromServer(mod.collection(db, 'comunicados', c.id, 'vistos'))));
+      contagens.forEach((r, i) => { if (r.status === 'fulfilled') vistos.set(coms[i].id, { n: r.value.data().count, quem: null }); });
       renderComs();
     } catch (e) { $('adm-com-status').textContent = erroTexto(e); }
+  }
+
+  /** Abre/fecha a lista de quem viu um comunicado (lê na hora) */
+  async function alternarVistos(c) {
+    if (vistosAberto === c.id) { vistosAberto = null; renderComs(); return; }
+    vistosAberto = c.id;
+    const v = vistos.get(c.id) || { n: 0, quem: null };
+    vistos.set(c.id, v);
+    v.erro = '';
+    renderComs();
+    try {
+      const { mod, db } = await firestore();
+      const [snap, pessoas] = await Promise.all([
+        mod.getDocs(mod.query(mod.collection(db, 'comunicados', c.id, 'vistos'), mod.orderBy('em', 'desc'))),
+        Admin.pessoas().catch(() => ({ porUid: new Map(), total: 0 }))
+      ]);
+      v.quem = snap.docs.map(d => ({ uid: d.id, nome: pessoas.porUid.get(d.id) || '', em: ms(d.data().em) }));
+      v.n = v.quem.length;
+      v.total = pessoas.total;
+    } catch (e) { v.erro = erroTexto(e); }
+    renderComs();
+  }
+
+  function blocoVistos(c) {
+    const v = vistos.get(c.id);
+    const caixa = criar('div', 'adm-vistos');
+    if (v && v.erro) { caixa.append(criar('p', 'adm-sub', v.erro)); return caixa; }
+    if (!v || !v.quem) { caixa.append(criar('p', 'adm-sub', 'Carregando…')); return caixa; }
+    caixa.append(criar('p', 'adm-sub', v.total
+      ? `${plural(v.quem.length, 'conta viu', 'contas viram')} de ${v.total} na nuvem.`
+      : `${plural(v.quem.length, 'conta viu', 'contas viram')}.`));
+    if (v.quem.length) {
+      const ul = criar('ul', 'adm-vistos-lista');
+      v.quem.forEach(p => {
+        const li = criar('li');
+        li.append(criar('strong', p.nome ? '' : 'adm-sem-nome', p.nome ? `@${p.nome}` : `sem @usuário (${p.uid.slice(0, 6)}…)`),
+                  criar('span', 'adm-sub', p.em ? dataHora(p.em) : '—'));
+        ul.append(li);
+      });
+      caixa.append(ul);
+    }
+    return caixa;
   }
 
   function renderComs() {
@@ -16614,10 +16703,19 @@ const AdminConteudo = (() => {
       if (c.texto) texto.append(criar('span', 'adm-sub adm-com-texto', c.texto));
       const acoes = criar('div', 'adm-item-botoes');
       const botao = (r, fn, extra = '') => { const b = criar('button', `btn btn-fantasma btn-pequeno ${extra}`, r); b.type = 'button'; b.addEventListener('click', fn); acoes.append(b); };
+      const v = vistos.get(c.id);
+      const nVistos = v ? (v.quem ? v.quem.length : v.n) : null;
+      const bv = criar('button', 'btn btn-fantasma btn-pequeno', nVistos == null ? 'Vistos' : `✓ ${nVistos} ${nVistos === 1 ? 'visto' : 'vistos'}`);
+      bv.type = 'button';
+      bv.setAttribute('aria-expanded', String(vistosAberto === c.id));
+      bv.title = 'Quem marcou como visto';
+      bv.addEventListener('click', () => alternarVistos(c));
+      acoes.append(bv);
       if (Date.now() < c.fim) botao('Encerrar agora', () => encerrarCom(c));
       botao('Editar', () => abrirFormCom(c));
       botao('Apagar', () => apagarCom(c), 'adm-perigo');
       li.append(texto, acoes);
+      if (vistosAberto === c.id) { li.classList.add('adm-com-aberto'); li.append(blocoVistos(c)); }
       return li;
     }));
   }
@@ -16654,6 +16752,13 @@ const AdminConteudo = (() => {
     if (!(await confirmar(`Apagar o comunicado "${c.titulo}"?`, 'Apagar'))) return;
     try {
       const { mod, db } = await firestore();
+      // Apaga também a lista de quem viu (subcoleção não some sozinha)
+      const vs = await mod.getDocs(mod.collection(db, 'comunicados', c.id, 'vistos'));
+      for (let i = 0; i < vs.docs.length; i += 400) {
+        const lote = mod.writeBatch(db);
+        vs.docs.slice(i, i + 400).forEach(d => lote.delete(d.ref));
+        await lote.commit();
+      }
       await mod.deleteDoc(mod.doc(db, 'comunicados', c.id));
       await carregarComs(true);
       Conteudo.atualizar(true);
@@ -16682,7 +16787,10 @@ const AdminConteudo = (() => {
 
   Conta.aoMudar(() => { if (!ehSuperadmin()) { livros = null; coms = null; fecharFormLivro(); fecharFormCom(); } });
   /** Só para testes locais: mostra listas sem ler a nuvem */
-  function exibir(l, c) { if (l) { livros = l; renderLivros(); } if (c) { coms = c; renderComs(); } }
+  function exibir(l, c, v) {
+    if (v) Object.entries(v).forEach(([id, x]) => vistos.set(id, x));
+    if (l) { livros = l; renderLivros(); } if (c) { coms = c; renderComs(); }
+  }
   return { abrir, exibir };
 })();
 
