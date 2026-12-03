@@ -3870,6 +3870,8 @@
   }
   .comunicado-corpo p { margin: 4px 0 0; color: var(--texto-suave); font-size: .9rem; white-space: pre-line; overflow-wrap: anywhere; }
   .comunicado { align-items: center; }
+  .comunicado-link { color: var(--texto); font-weight: 600; text-decoration: underline; text-decoration-color: var(--cor); text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .comunicado-link:hover { text-decoration-thickness: 2px; }
   .comunicado-visto {
     flex: none; padding: 6px 12px; border-radius: 999px; font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer;
     color: var(--texto); border: 1px solid color-mix(in srgb, var(--cor) 55%, var(--borda));
@@ -16456,6 +16458,26 @@ const Conteudo = (() => {
   function comunicados() { const l = lerJSON(CHAVE_COMUNICADOS); return (Array.isArray(l) ? l : []).map(limparComunicado).filter(Boolean); }
   function fechados() { const l = lerJSON(CHAVE_COMUNICADOS_FECHADOS); return Array.isArray(l) ? l.filter(x => typeof x === 'string') : []; }
 
+  /** Parágrafo com os endereços https:// viram links clicáveis (montado com nós de texto: nada de HTML do texto) */
+  function textoComLinks(texto) {
+    const p = criar('p');
+    const re = /https:\/\/[^\s<>"']+/g;
+    let i = 0, m;
+    while ((m = re.exec(texto))) {
+      const url = m[0].replace(/[.,;:!?)\]]+$/, ''); // pontuação no fim da frase não faz parte do link
+      if (m.index > i) p.append(texto.slice(i, m.index));
+      const a = criar('a', 'comunicado-link', url.replace(/^https:\/\//, '').replace(/\/$/, ''));
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      p.append(a);
+      i = m.index + url.length;
+      re.lastIndex = i;
+    }
+    if (i < texto.length) p.append(texto.slice(i));
+    return p;
+  }
+
   /** Faixa(s) na tela inicial: só os que estão no período e que você não fechou */
   function renderComunicados() {
     const agora = Date.now();
@@ -16469,7 +16491,7 @@ const Conteudo = (() => {
       const topo = criar('div', 'comunicado-topo');
       topo.append(criar('span', 'comunicado-tipo', TIPOS_COMUNICADO[c.tipo]), criar('strong', '', c.titulo));
       corpo.append(topo);
-      if (c.texto) corpo.append(criar('p', '', c.texto));
+      if (c.texto) corpo.append(textoComLinks(c.texto));
       const fechar = criar('button', 'comunicado-visto', '✓ Visto');
       fechar.type = 'button';
       fechar.setAttribute('aria-label', `Marcar como visto: ${c.titulo}`);
