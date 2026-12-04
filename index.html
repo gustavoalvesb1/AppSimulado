@@ -4159,6 +4159,20 @@
     :is(:root, :root[data-tema]) #tela-prova .rodape .btn { flex: none; padding-top: 8px; padding-bottom: 8px; }
     :is(:root, :root[data-tema]) #tela-prova .logo-pequena { height: 24px; }
   }
+  /* "Começar Prova" mais brilhante: halo na cor do tema (filter segue o formato do botão e não briga com as sombras do modo celular) */
+  :is(:root, :root[data-tema]) #btn-ir-prova:not(:disabled),
+  :is(:root, :root[data-tema]) #btn-principal:not(:disabled) {
+    filter: brightness(1.08) saturate(1.15)
+      drop-shadow(0 0 6px color-mix(in srgb, var(--chip) 70%, transparent))
+      drop-shadow(0 0 18px color-mix(in srgb, var(--chip) 45%, transparent));
+    transition: filter .2s, transform .08s;
+  }
+  :is(:root, :root[data-tema]) #btn-ir-prova:not(:disabled):hover,
+  :is(:root, :root[data-tema]) #btn-principal:not(:disabled):hover {
+    filter: brightness(1.16) saturate(1.25)
+      drop-shadow(0 0 8px color-mix(in srgb, var(--chip) 85%, transparent))
+      drop-shadow(0 0 26px color-mix(in srgb, var(--chip) 60%, transparent));
+  }
 </style>
 </head>
 <body>
