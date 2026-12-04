@@ -8313,7 +8313,7 @@ function renderHistorico(lista) {
       'Nenhum resultado ainda. Depois da prova, registre o resultado na aba "Registrar" — ou veja um exemplo.');
     if (!resultados.length && PERFIL_ATIVO !== ID_PERFIL_EXEMPLO) {
       const acoes = criar('div', 'vazio-acoes');
-      const exemplo = criar('button', 'btn btn-fantasma btn-pequeno', 'Ver exemplo');
+      const exemplo = criar('button', 'btn btn-pequeno', 'Ver exemplo');
       exemplo.type = 'button';
       exemplo.addEventListener('click', verExemplo);
       acoes.append(exemplo);
