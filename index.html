@@ -4076,6 +4076,28 @@
   .portao-campo input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--texto); font: inherit; font-size: 1rem; }
   .portao-regra { margin: 0; color: var(--texto-suave); font-size: .78rem; line-height: 1.4; }
   .portao-botao.portao-botao-chip { border-color: var(--chip); background: var(--chip); color: var(--chip-texto); margin-top: 4px; }
+  .portao-link { margin-top: 14px; padding: 4px 8px; border: 0; background: none; color: var(--texto-suave); font: inherit; font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .portao-link:hover { color: var(--texto); }
+  .portao-link[hidden] { display: none; }
+  .portao-usuario .portao-link { margin-top: 0; justify-self: center; }
+  /* Modo corretor: só a correção dos envios */
+  :root[data-corretor] #lateral .item-lateral:not([data-ir="envios"]):not(.item-tema),
+  :root[data-corretor] #lateral .secao-lateral,
+  :root[data-corretor] #lateral .dica-esc,
+  :root[data-corretor] #abas-tela,
+  :root[data-corretor] #btn-resultados-voltar,
+  :root[data-corretor] #painel-envios > section.cartao { display: none !important; }
+  :root[data-corretor] #adm-sec-envios .adm-form,
+  :root[data-corretor] #adm-sec-envios .adm-ciclos,
+  :root[data-corretor] #adm-sec-envios .adm-corretores,
+  :root[data-corretor] #adm-sec-envios .adm-notas-ciclo { display: none !important; }
+  .adm-corretor-form { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+  .adm-corretor-form .campo { flex: 1 1 160px; min-width: 0; }
+  #adm-corretores-status { margin: 0 0 8px; font-size: .85rem; }
+  #adm-corretores-status:empty { display: none; }
+  .corretor-topo { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 12px; }
+  .corretor-topo .item-meta { margin: 0 auto 0 0; }
+  .corretor-topo[hidden] { display: none; }
   /* Provas antigas: quadro com os anos (um clique mostra só aquele ano) */
   .anos-provas {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px;
@@ -4320,7 +4342,21 @@
       <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
       <span>Entrar com Google</span>
     </button>
+    <!-- Corretor: entra com usuário e senha (criados na Administração) -->
+    <form id="portao-corretor" class="portao-usuario" hidden novalidate>
+      <label for="portao-corretor-usuario">Usuário do corretor</label>
+      <div class="portao-campo">
+        <input id="portao-corretor-usuario" type="text" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="usuário">
+      </div>
+      <label for="portao-corretor-senha">Senha</label>
+      <div class="portao-campo">
+        <input id="portao-corretor-senha" type="password" autocomplete="current-password" placeholder="senha">
+      </div>
+      <button id="portao-corretor-entrar" class="portao-botao portao-botao-chip" type="submit">Entrar como corretor</button>
+      <button id="portao-corretor-voltar" class="portao-link" type="button">Voltar para o login com Google</button>
+    </form>
     <p id="portao-status" class="portao-status" role="status" aria-live="polite">Verificando…</p>
+    <button id="portao-corretor-abrir" class="portao-link" type="button">Sou corretor</button>
   </div>
 </div>
 
@@ -5055,6 +5091,13 @@
 
   <!-- ABA: ENVIOS (provas da 2ª fase em PDF; liberada pelo superadministrador) -->
   <div id="painel-envios" role="tabpanel" aria-label="Envios" hidden>
+    <!-- Modo corretor: quem está conectado + Sair; a lista de envios (da Administração) vem para cá -->
+    <div id="corretor-topo" class="corretor-topo" hidden>
+      <p id="corretor-quem" class="item-meta"></p>
+      <button id="btn-corretor-sair" class="btn btn-fantasma btn-pequeno" type="button">Sair</button>
+    </div>
+    <p id="corretor-aviso" class="msg msg-erro" role="status" hidden></p>
+    <div id="corretor-area"></div>
     <section class="cartao">
       <div class="titulo-tela compacto"><h2>Envios</h2></div>
       <p id="envios-aviso-teste" class="adm-nota" hidden>Aba em teste: só você (administrador) está vendo. Libere para todos em Administração → Envios.</p>
@@ -5094,6 +5137,19 @@
         <p class="item-meta">Os estudantes só enviam nos ciclos marcados como "Recebendo envios". Nos encerrados, eles só veem e baixam o que já enviaram.</p>
         <p id="adm-ciclos-status" class="item-meta adm-status" role="status"></p>
         <ul id="adm-ciclos" class="adm-lista" aria-label="Ciclos"></ul>
+      </div>
+      <!-- Corretores: contas de usuário e senha que só corrigem os envios -->
+      <div class="adm-painel adm-corretores">
+        <div class="adm-ciclos-topo"><h3>Corretores</h3></div>
+        <p class="item-meta">Contas de usuário e senha que só veem esta lista de provas para corrigir (cada estudante aparece só pela matrícula). Eles entram pelo link "Sou corretor" na tela de login.</p>
+        <form id="adm-corretor-form" class="adm-corretor-form" novalidate>
+          <input id="adm-corretor-usuario" class="campo" type="text" placeholder="usuário (ex.: corretor.mat)" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Usuário do corretor">
+          <input id="adm-corretor-nome" class="campo" type="text" placeholder="nome (opcional)" maxlength="60" autocomplete="off" aria-label="Nome do corretor">
+          <input id="adm-corretor-senha" class="campo" type="password" placeholder="senha (mínimo 6)" autocomplete="new-password" aria-label="Senha do corretor">
+          <button id="btn-adm-corretor-criar" class="btn btn-pequeno" type="submit">+ Criar corretor</button>
+        </form>
+        <p id="adm-corretores-status" class="msg" role="status"></p>
+        <ul id="adm-corretores" class="adm-lista" aria-label="Corretores"></ul>
       </div>
       <div class="adm-painel">
         <div id="adm-envios-filtro" class="segmento adm-envios-filtro" role="tablist" aria-label="Ciclo"></div>
@@ -7183,7 +7239,9 @@ const el = {
 };
 let chipsEls = [];
 
+var modoCorretorAtivo = false; // true com um corretor conectado (ligado pelo ModoCorretor)
 function mostrarTela(qual) {
+  if (modoCorretorAtivo && qual !== 'resultados') { trocarAbaTela('envios'); return; } // corretor: só a correção
   el.telaConfig.hidden = qual !== 'config';
   el.telaProva.hidden = qual !== 'prova';
   el.telaResultados.hidden = qual !== 'resultados';
@@ -9286,6 +9344,8 @@ document.querySelectorAll('.janela').forEach(janela => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !e.defaultPrevented && el.modal.hidden) fecharJanelas(); });
 
 function trocarAbaTela(aba) {
+  // Corretor: só a aba Envios
+  if (modoCorretorAtivo) aba = 'envios';
   // Histórico e Perfil: abre a janela e deixa a aba como estava
   if (JANELAS.includes(aba)) { abrirJanela(aba); return; }
   if (!ABAS_TELA.includes(aba)) aba = 'desempenho';
@@ -15593,7 +15653,12 @@ const Conta = (() => {
   let carregando = null;   // promessa do carregamento (só uma vez)
   let usuario = null;      // { uid, nome, email, foto } ou null
   let pronto = false;      // já sabemos se há alguém conectado?
+  let corretor = null;     // { uid, usuario, nome } quando quem entrou é um corretor (usuário e senha)
   const ouvintes = new Set();
+  // O login do corretor é por usuário; por baixo, o Firebase usa um e-mail que nunca recebe nada
+  const DOMINIO_CORRETOR = 'corretor.cronometro-simulado.invalid';
+  const emailDoUsuario = usuario => `${String(usuario || '').trim().toLowerCase().replace(/^@/, '')}@${DOMINIO_CORRETOR}`;
+  const usuarioDoEmail = email => String(email || '').split('@')[0];
 
   function avisar() { ouvintes.forEach(f => { try { f(usuario); } catch (e) { /* segue */ } }); }
 
@@ -15626,6 +15691,10 @@ const Conta = (() => {
         }
         auth.languageCode = 'pt-BR';
         mod.onAuthStateChanged(auth, u => {
+          // Conta de usuário e senha (sem Google) = corretor: não é "usuário" do app (sem nuvem, @usuário, ranking…)
+          const senha = !!u && u.providerData.some(p => p.providerId === 'password') && !u.providerData.some(p => p.providerId === 'google.com');
+          corretor = senha ? { uid: u.uid, usuario: usuarioDoEmail(u.email), nome: u.displayName || '' } : null;
+          u = senha ? null : u;
           usuario = u ? { uid: u.uid, nome: u.displayName || '', email: u.email || '', foto: u.photoURL || '' } : null;
           pronto = true;
           avisar();
@@ -15658,6 +15727,11 @@ const Conta = (() => {
   async function sair() {
     const { auth, mod } = await carregar();
     await mod.signOut(auth);
+  }
+  /** Entrada do corretor: usuário e senha */
+  async function entrarCorretor(usuarioDigitado, senha) {
+    const { auth, mod } = await carregar();
+    await mod.signInWithEmailAndPassword(auth, emailDoUsuario(usuarioDigitado), senha);
   }
   /** Confirma de novo com o Google (feito ANTES de apagar qualquer coisa, logo depois do toque da pessoa) */
   async function reautenticar() {
@@ -15701,8 +15775,9 @@ const Conta = (() => {
   function aoMudar(ouvinte) { ouvintes.add(ouvinte); return () => ouvintes.delete(ouvinte); }
 
   return {
-    carregar, entrar, sair, excluirUsuario, reautenticar, contaAindaExiste, aoMudar,
+    carregar, entrar, sair, excluirUsuario, reautenticar, contaAindaExiste, aoMudar, entrarCorretor, emailDoUsuario,
     get usuario() { return usuario; },
+    get corretor() { return corretor; },
     get pronto() { return pronto; },
     get sdk() { return sdk; }
   };
@@ -15966,12 +16041,16 @@ const Portao = (() => {
   const botaoUsuario = $('portao-salvar-usuario');
   function passoGoogle() {
     formUsuario.hidden = true;
+    $('portao-corretor').hidden = true;
+    $('portao-corretor-abrir').hidden = false;
     botao.hidden = false;
     $('portao-texto').hidden = false;
   }
   function passoUsuario(u) {
     travar(true);
     $('portao-texto').hidden = true;
+    $('portao-corretor').hidden = true;
+    $('portao-corretor-abrir').hidden = true;
     botao.hidden = true;
     formUsuario.hidden = false;
     botaoUsuario.disabled = false;
@@ -16006,7 +16085,42 @@ const Portao = (() => {
     }
   });
 
+  // Login do corretor (usuário e senha)
+  const formCorretor = $('portao-corretor');
+  function mostrarFormCorretor(sim) {
+    formCorretor.hidden = !sim;
+    $('portao-corretor-abrir').hidden = sim;
+    botao.hidden = sim;
+    $('portao-texto').hidden = sim;
+    mostrar('');
+    if (sim) $('portao-corretor-usuario').focus();
+  }
+  $('portao-corretor-abrir').addEventListener('click', () => mostrarFormCorretor(true));
+  $('portao-corretor-voltar').addEventListener('click', () => mostrarFormCorretor(false));
+  formCorretor.addEventListener('submit', async e => {
+    e.preventDefault();
+    const usuario = $('portao-corretor-usuario').value.trim();
+    const senha = $('portao-corretor-senha').value;
+    if (!usuario || !senha) { mostrar('Preencha o usuário e a senha.', true); return; }
+    const b = $('portao-corretor-entrar');
+    b.disabled = true;
+    mostrar('Entrando…');
+    try {
+      await Conta.entrarCorretor(usuario, senha);
+      $('portao-corretor-senha').value = '';
+      mostrar('');
+    } catch (err) {
+      const c = (err && err.code) || '';
+      mostrar(['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-email', 'auth/invalid-login-credentials'].includes(c)
+        ? 'Usuário ou senha incorretos.'
+        : c === 'auth/too-many-requests' ? 'Muitas tentativas. Espere um pouco e tente de novo.'
+        : c === 'auth/operation-not-allowed' ? 'O login com senha ainda não foi ativado no Firebase.'
+        : textoErroConta(err) || 'Não foi possível entrar.', true);
+    } finally { b.disabled = false; }
+  });
+
   Conta.aoMudar(u => {
+    if (!u && Conta.corretor) { mostrarFormCorretor(false); passoGoogle(); if (!liberado()) travar(false); return; }
     if (u) {
       gravar(CHAVE_CONTA_UID, u.uid);
       if (NomeUsuario.local(u.uid)) {
@@ -17516,7 +17630,10 @@ const Envios = (() => {
 
   // ---------- Quem vê a aba ----------
   function aberto() { return lerTexto(CHAVE_ABERTO) === '1'; }
-  function pode() { return !!Conta.usuario && (ehSuperadmin() || aberto()); }
+  function pode() { return (!!Conta.usuario && (ehSuperadmin() || aberto())) || !!Conta.corretor; }
+  /** Quem corrige: o superadmin e os corretores */
+  function podeCorrigir() { return ehSuperadmin() || !!Conta.corretor; }
+  const corretor = () => !!Conta.corretor;
   function painelVisivel() { return !$('painel-envios').hidden && !el.telaResultados.hidden; }
   function atualizarAcesso() {
     $('item-lateral-envios').hidden = !pode();
@@ -17775,13 +17892,13 @@ const Envios = (() => {
   }
   async function ver(envio, titulo, nomeArquivo, voltar, editar = false) {
     const geracao = ++geracaoVisor;
-    editar = editar && ehSuperadmin();
+    editar = editar && podeCorrigir();
     visor = { envio, nome: nomeArquivo, doc: null, voltar, editar, campos: [], valores: [],
       salvo: Array.from({ length: PAGINAS }, (_, i) => (envio.notas ? envio.notas[i] : null)) };
     montarFolha();
     const area = $('visor-pdf-paginas');
     $('visor-pdf-titulo').textContent = titulo;
-    $('visor-pdf-sub').textContent = `${envio.arquivo} · ${mb(envio.tamanho)} · ${dataHora(envio.em)}`;
+    $('visor-pdf-sub').textContent = corretor() ? `${mb(envio.tamanho)} · ${dataHora(envio.em)}` : `${envio.arquivo} · ${mb(envio.tamanho)} · ${dataHora(envio.em)}`;
     $('visor-pdf-salvar').hidden = !editar;
     $('visor-pdf-status').textContent = '';
     $('visor-pdf-status').className = 'msg visor-pdf-status';
@@ -18012,6 +18129,7 @@ const Envios = (() => {
   });
 
   async function abrir() {
+    if (corretor()) { abrirAdmin(); return; } // o corretor vê a lista de envios para corrigir
     if (!pode()) return;
     render();
     await lerConfig(); // ciclos podem ter mudado
@@ -18115,23 +18233,30 @@ const Envios = (() => {
     $('adm-envios-status').textContent = lista.length ? `${plural(lista.length, 'envio', 'envios')} (mais recentes primeiro)` : 'Nenhum envio ainda.';
     $('adm-envios').replaceChildren(...lista.map(e => {
       const li = criar('li', 'adm-item adm-item-acoes');
-      const nome = nomes.get(e.uid) || '';
+      const mat = matriculasAdm.get(e.uid) || '';
+      // O corretor vê o estudante só pela matrícula (correção sem saber quem é)
+      const nome = corretor() ? (mat ? `Matrícula ${mat}` : '') : (nomes.get(e.uid) || '');
+      const rotulo = corretor() ? (nome || `Estudante ${e.uid.slice(0, 6)}…`) : nome ? `@${nome}` : `sem @usuário (${e.uid.slice(0, 6)}…)`;
       const info = criar('div', 'adm-quem');
-      info.append(criar('strong', nome ? '' : 'adm-sem-nome', nome ? `@${nome}` : `sem @usuário (${e.uid.slice(0, 6)}…)`),
+      info.append(criar('strong', nome ? '' : 'adm-sem-nome', rotulo));
+      if (mat && !corretor()) info.append(criar('span', 'adm-selo adm-matricula', mat));
+      info.append(
                   criar('span', 'adm-selo', `${nomeMateria(e.materia)} · ${nomeCiclo(e.ciclo)}`),
                   criar('span', totalNotas(e.notas) ? 'adm-selo envio-nota' : 'adm-selo', textoTotal(e.notas) || 'sem nota'));
       const texto = criar('div', 'adm-item-texto');
-      texto.append(info, criar('span', 'adm-sub', `${dataHora(e.em)} · ${e.arquivo} · ${mb(e.tamanho)}`));
+      // O nome original do arquivo pode ter o nome do estudante: o corretor não vê
+      texto.append(info, criar('span', 'adm-sub', corretor() ? `${dataHora(e.em)} · ${mb(e.tamanho)}` : `${dataHora(e.em)} · ${e.arquivo} · ${mb(e.tamanho)}`));
       const acoes = criar('div', 'adm-item-botoes');
       const botao = (r, fn, extra = '') => { const b = criar('button', `btn btn-fantasma btn-pequeno ${extra}`, r); b.type = 'button'; b.addEventListener('click', fn); acoes.append(b); return b; };
-      const nomeArquivo = `${nome || e.uid.slice(0, 6)} - ${nomeMateria(e.materia)} - ${nomeCiclo(e.ciclo)}.pdf`;
-      const bVer = botao(totalNotas(e.notas) ? 'Ver / corrigir' : 'Corrigir', () => ver(e, `${nome ? `@${nome}` : 'Sem @usuário'} · ${nomeMateria(e.materia)} · ${nomeCiclo(e.ciclo)}`, nomeArquivo, bVer, true));
+      const nomeArquivo = `${(corretor() ? mat : nome) || e.uid.slice(0, 6)} - ${nomeMateria(e.materia)} - ${nomeCiclo(e.ciclo)}.pdf`;
+      const titulo = corretor() ? rotulo : nome ? `@${nome}` : 'Sem @usuário';
+      const bVer = botao(totalNotas(e.notas) ? 'Ver / corrigir' : 'Corrigir', () => ver(e, `${titulo} · ${nomeMateria(e.materia)} · ${nomeCiclo(e.ciclo)}`, nomeArquivo, bVer, true));
       bVer.classList.remove('btn-fantasma'); // botão principal da linha
       botao('Baixar', async () => {
         try { await baixar(e, nomeArquivo); }
         catch (err) { $('adm-envios-status').textContent = erroTexto(err); }
       });
-      botao('Apagar', async () => {
+      if (ehSuperadmin()) botao('Apagar', async () => {
         if (!(await confirmar(`Apagar o envio de ${nome ? `@${nome}` : 'esta conta'} (${nomeMateria(e.materia)}, ${nomeCiclo(e.ciclo)})? Não dá para desfazer.`, 'Apagar'))) return;
         try { await apagar(e.id); await abrirAdmin(true); } catch (err) { $('adm-envios-status').textContent = erroTexto(err); }
       }, 'adm-perigo');
@@ -18446,19 +18571,22 @@ const Envios = (() => {
   });
 
   async function abrirAdmin(forcar = false) {
-    if (!ehSuperadmin()) return;
+    if (!podeCorrigir()) return;
     $('adm-envios-aberto').checked = aberto();
     textoConfig();
     renderCiclosAdm();
-    if (adm && !forcar) { renderAdmin(); renderNotasCicloAdm(); return; }
+    if (adm && !forcar) { renderAdmin(); renderNotasCicloAdm(); if (ehSuperadmin()) { try { AdminCorretores.carregar(); } catch (e) { /* segue */ } } return; }
     $('adm-envios-status').textContent = 'Carregando…';
     try {
       const { mod, db } = await firestore();
+      // O corretor não vê nomes nem notas do ciclo: só a matrícula de cada estudante
       const [snap, pessoas, cfg, snapNotas] = await Promise.all([
         mod.getDocs(mod.query(mod.collection(db, 'envios'), mod.orderBy('em', 'desc'), mod.limit(300))),
-        Admin.pessoas().catch(() => ({ porUid: new Map() })),
+        corretor()
+          ? Matricula.todas().then(m => ({ porUid: new Map(), matriculas: m })).catch(() => ({ porUid: new Map() }))
+          : Admin.pessoas().catch(() => ({ porUid: new Map() })),
         mod.getDoc(mod.doc(db, 'config', 'envios')),
-        mod.getDocs(mod.query(mod.collection(db, 'notasCiclo'), mod.limit(1000))).catch(() => null)
+        corretor() ? Promise.resolve(null) : mod.getDocs(mod.query(mod.collection(db, 'notasCiclo'), mod.limit(1000))).catch(() => null)
       ]);
       notasAdm = snapNotas ? new Map(snapNotas.docs.map(d => [d.id, limparNotaCiclo(d.id, d.data())])) : null;
       guardarConfig(cfg);
@@ -18472,6 +18600,7 @@ const Envios = (() => {
       renderAdmin();
       renderNotasCicloAdm();
     } catch (e) { $('adm-envios-status').textContent = erroTexto(e); }
+    if (ehSuperadmin()) { try { AdminCorretores.carregar(); } catch (e) { /* ainda carregando */ } }
   }
   $('adm-envios-aberto').addEventListener('change', async () => {
     const caixa = $('adm-envios-aberto');
@@ -18502,6 +18631,170 @@ const Envios = (() => {
   }
   const aoMudarNotas = fn => ouvintes.add(fn);
   return { pode, abrir, abrirAdmin, exibir, validar, carregarNotas, notasPorCiclo, aoMudarNotas, ver, MATERIAS };
+})();
+
+/* Modo corretor: conta de usuário e senha que só vê a aba Envios, com a lista de provas para corrigir
+   (a mesma da Administração, sem liberar aba, ciclos, notas do ciclo nem apagar). */
+const ModoCorretor = (() => {
+  const secao = $('adm-sec-envios');
+  const lugar = document.createComment(' lugar da seção Envios da Administração ');
+  secao.before(lugar);
+  async function aplicar() {
+    const c = Conta.corretor;
+    modoCorretorAtivo = !!c;
+    if (c) {
+      document.documentElement.dataset.corretor = '1';
+      $('corretor-area').append(secao);
+      secao.hidden = false;
+      $('corretor-topo').hidden = false;
+      $('corretor-quem').textContent = `Corretor: ${c.nome || c.usuario} (${c.usuario})`;
+      $('corretor-aviso').hidden = true;
+      $('item-lateral-envios').hidden = false;
+      trocarAbaTela('envios');
+      // Confere se a conta ainda está cadastrada (o administrador pode ter tirado o acesso)
+      try {
+        const { app } = await Conta.carregar();
+        const mod = await import(`https://www.gstatic.com/firebasejs/${VERSAO_FIREBASE}/firebase-firestore.js`);
+        const d = await mod.getDoc(mod.doc(mod.getFirestore(app), 'corretores', c.uid));
+        if (Conta.corretor !== c) return;
+        if (d.exists()) {
+          const nome = typeof d.data().nome === 'string' && d.data().nome.trim() ? d.data().nome.trim() : c.usuario;
+          $('corretor-quem').textContent = `Corretor: ${nome} (${c.usuario})`;
+        } else {
+          secao.hidden = true;
+          $('corretor-aviso').hidden = false;
+          $('corretor-aviso').textContent = 'Esta conta não está liberada como corretor. Fale com o administrador.';
+        }
+      } catch (e) { /* sem conexão: a lista mostra o erro */ }
+    } else {
+      delete document.documentElement.dataset.corretor;
+      if (secao.parentElement === $('corretor-area')) {
+        lugar.after(secao);
+        const b = document.querySelector('#adm-secoes [data-adm="envios"]');
+        secao.hidden = !b || b.getAttribute('aria-selected') !== 'true';
+      }
+      $('corretor-topo').hidden = true;
+      $('corretor-aviso').hidden = true;
+    }
+  }
+  $('btn-corretor-sair').addEventListener('click', async () => {
+    if (!(await confirmar('Sair da conta de corretor?', 'Sair'))) return;
+    try { await Conta.sair(); } catch (e) { /* segue */ }
+  });
+  Conta.aoMudar(aplicar);
+  return { aplicar };
+})();
+
+/* Administração → Envios → Corretores: criar (usuário + senha) e tirar o acesso.
+   A conta de login é criada numa instância separada do Firebase, para o administrador continuar conectado. */
+const AdminCorretores = (() => {
+  const REGRA = /^[a-z0-9_.]{3,20}$/;
+  let lista = null;
+  const status = (t, tipo = '') => { const s = $('adm-corretores-status'); s.className = `msg ${tipo}`; s.textContent = t; };
+  async function firestore() {
+    const { app } = await Conta.carregar();
+    const mod = await import(`https://www.gstatic.com/firebasejs/${VERSAO_FIREBASE}/firebase-firestore.js`);
+    return { mod, db: mod.getFirestore(app) };
+  }
+  /** Auth numa instância à parte (não troca quem está conectado no app) */
+  async function authSeparado() {
+    const base = `https://www.gstatic.com/firebasejs/${VERSAO_FIREBASE}`;
+    const { app } = await Conta.carregar();
+    const [fa, au] = await Promise.all([import(`${base}/firebase-app.js`), import(`${base}/firebase-auth.js`)]);
+    const existente = fa.getApps().find(a => a.name === 'corretores');
+    const app2 = existente || fa.initializeApp(app.options, 'corretores');
+    const auth2 = au.getAuth(app2);
+    if (!existente && EMULADOR_FIREBASE) au.connectAuthEmulator(auth2, `http://${EMULADOR_HOST}:${EMULADOR_PORTAS.auth}`, { disableWarnings: true });
+    return { auth2, au };
+  }
+  async function carregar() {
+    if (!ehSuperadmin()) return;
+    if (!lista) status('Carregando…');
+    try {
+      const { mod, db } = await firestore();
+      const snap = await mod.getDocs(mod.query(mod.collection(db, 'corretores'), mod.limit(100)));
+      lista = snap.docs.map(d => ({ uid: d.id, usuario: String(d.data().usuario || ''), nome: String(d.data().nome || '') }))
+        .sort((a, b) => a.usuario.localeCompare(b.usuario, 'pt-BR'));
+      if ($('adm-corretores-status').textContent === 'Carregando…') status('');
+    } catch (e) {
+      status(e && e.code === 'permission-denied' ? 'Sem permissão (o firestore.rules novo já foi publicado?).' : 'Não foi possível carregar os corretores.', 'msg-erro');
+    }
+    render();
+  }
+  function render() {
+    const ul = $('adm-corretores');
+    if (!lista) { ul.replaceChildren(); return; }
+    if (!lista.length) { ul.replaceChildren(criar('li', 'adm-item item-meta', 'Nenhum corretor ainda.')); return; }
+    ul.replaceChildren(...lista.map(c => {
+      const li = criar('li', 'adm-item adm-item-acoes');
+      const texto = criar('div', 'adm-item-texto');
+      const quem = criar('div', 'adm-quem');
+      quem.append(criar('strong', '', c.usuario), criar('span', 'adm-selo', 'corretor'));
+      texto.append(quem, criar('span', 'adm-sub', c.nome || 'sem nome'));
+      const acoes = criar('div', 'adm-item-botoes');
+      const b = criar('button', 'btn btn-fantasma btn-pequeno adm-perigo', 'Tirar acesso');
+      b.type = 'button';
+      b.addEventListener('click', async () => {
+        if (!(await confirmar(`Tirar o acesso do corretor ${c.usuario}? Ele não vai mais ver os envios. Para voltar, crie de novo com o mesmo usuário e a mesma senha.`, 'Tirar acesso'))) return;
+        b.disabled = true;
+        try {
+          const { mod, db } = await firestore();
+          await mod.deleteDoc(mod.doc(db, 'corretores', c.uid));
+          status(`Acesso de ${c.usuario} retirado.`, 'msg-ok');
+          await carregar();
+        } catch (e) { b.disabled = false; status('Não foi possível tirar o acesso.', 'msg-erro'); }
+      });
+      acoes.append(b);
+      li.append(texto, acoes);
+      return li;
+    }));
+  }
+  $('adm-corretor-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!ehSuperadmin()) return;
+    const usuario = $('adm-corretor-usuario').value.trim().toLowerCase().replace(/^@/, '');
+    const nome = $('adm-corretor-nome').value.trim().slice(0, 60);
+    const senha = $('adm-corretor-senha').value;
+    if (!REGRA.test(usuario)) { status('Usuário: 3 a 20 caracteres (letras minúsculas, números, ponto ou _).', 'msg-erro'); $('adm-corretor-usuario').focus(); return; }
+    if (senha.length < 6) { status('A senha precisa ter pelo menos 6 caracteres.', 'msg-erro'); $('adm-corretor-senha').focus(); return; }
+    const botao = $('btn-adm-corretor-criar');
+    botao.disabled = true;
+    status('Criando…');
+    let auth2 = null, au = null;
+    try {
+      ({ auth2, au } = await authSeparado());
+      const email = Conta.emailDoUsuario(usuario);
+      let cred;
+      try {
+        cred = await au.createUserWithEmailAndPassword(auth2, email, senha);
+        if (nome) await au.updateProfile(cred.user, { displayName: nome });
+      } catch (err) {
+        // Já existe (ex.: acesso retirado antes): com a senha certa, só devolve o acesso
+        if (!err || err.code !== 'auth/email-already-in-use') throw err;
+        try { cred = await au.signInWithEmailAndPassword(auth2, email, senha); }
+        catch (e2) { throw Object.assign(new Error('existe'), { code: 'existe' }); }
+      }
+      const uid = cred.user.uid;
+      await au.signOut(auth2);
+      const { mod, db } = await firestore();
+      await mod.setDoc(mod.doc(db, 'corretores', uid), { usuario, nome, em: mod.serverTimestamp() });
+      $('adm-corretor-usuario').value = '';
+      $('adm-corretor-nome').value = '';
+      $('adm-corretor-senha').value = '';
+      status(`Corretor ${usuario} criado. Ele entra pelo link "Sou corretor" com esse usuário e a senha.`, 'msg-ok');
+      await carregar();
+    } catch (err) {
+      const c = (err && err.code) || '';
+      status(c === 'existe' ? 'Esse usuário já existe com outra senha. Escolha outro usuário.'
+        : c === 'auth/operation-not-allowed' ? 'Ative o login por "E-mail/senha" no Firebase (Authentication → Método de login).'
+        : c === 'auth/weak-password' ? 'Senha fraca: use pelo menos 6 caracteres.'
+        : c === 'permission-denied' ? 'Sem permissão (o firestore.rules novo já foi publicado?).'
+        : `Não foi possível criar o corretor${c ? ` (${c})` : ''}.`, 'msg-erro');
+      try { if (auth2 && au) await au.signOut(auth2); } catch (e2) { /* segue */ }
+    } finally { botao.disabled = false; }
+  });
+  Conta.aoMudar(() => { if (!ehSuperadmin()) { lista = null; render(); status(''); } });
+  return { carregar };
 })();
 
 /* ================================================================
