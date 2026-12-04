@@ -2775,7 +2775,7 @@
   #tela-config .acoes #btn-ir-prova { grid-area: botao; }
   /* Cartão em duas camadas: a moldura (título + botão) e, dentro dela, o painel elevado (número + lista) */
   /* Cores e sombras do visual "painel" (quadro Hoje e tela de Estudos) */
-  .hoje-plano, .dash, .lateral, .cartoes-materias, .total-materias, .menu-temas, .provas-cartoes, .bloco-escolha-prova, .moldura-motivos, .cenarios, .fim-prova, #painel-desempenho, #painel-edital, #painel-registrar, #painel-segunda, #painel-admin, .tutorial-cartao {
+  .hoje-plano, .dash, .lateral, .cartoes-materias, .total-materias, .menu-temas, .provas-cartoes, .bloco-escolha-prova, .moldura-motivos, .cenarios, .fim-prova, #painel-desempenho, #painel-edital, #painel-registrar, #painel-segunda, #painel-admin, #painel-envios2, #painel-correcao, .tutorial-cartao {
     --hoje-moldura: color-mix(in srgb, var(--texto) 3%, var(--bg));
     --hoje-painel: color-mix(in srgb, var(--texto) 2%, var(--bg-2));
     --hoje-linha: color-mix(in srgb, var(--borda) 70%, transparent);
@@ -2877,7 +2877,7 @@
   :is(:root[data-tema="editorial-claro"], :root[data-modo="claro"]) .check-hoje[aria-pressed="true"] { color: #fff; }
   .hoje-plano .vazio-hoje { margin: 0; padding: 10px 0 6px; color: var(--texto-suave); font-size: .88rem; }
   /* Temas claros: sombras mais suaves */
-  :is(:root[data-tema="editorial-claro"], :root[data-modo="claro"]) :is(.hoje-plano, .dash, .lateral, .cartoes-materias, .total-materias, .menu-temas, .provas-cartoes, .bloco-escolha-prova, .moldura-motivos, .cenarios, .fim-prova, #painel-desempenho, #painel-edital, #painel-registrar, #painel-segunda, #painel-admin, .tutorial-cartao) {
+  :is(:root[data-tema="editorial-claro"], :root[data-modo="claro"]) :is(.hoje-plano, .dash, .lateral, .cartoes-materias, .total-materias, .menu-temas, .provas-cartoes, .bloco-escolha-prova, .moldura-motivos, .cenarios, .fim-prova, #painel-desempenho, #painel-edital, #painel-registrar, #painel-segunda, #painel-admin, #painel-envios2, #painel-correcao, .tutorial-cartao) {
     --hoje-moldura: color-mix(in srgb, var(--texto) 3%, var(--bg));
     --hoje-painel: color-mix(in srgb, #fff 70%, var(--bg));
     --hoje-sombra: 0 1px 2px rgba(16, 24, 40, .05), 0 12px 32px -10px rgba(16, 24, 40, .14);
@@ -3909,6 +3909,71 @@
     .adm-detalhes dd { margin-bottom: 6px; }
   }
 
+  /* 2ª Fase: Ciclos (Admin), Corretores, Envios do aluno e login do corretor */
+  .portao-link {
+    margin-top: 14px; padding: 4px 8px; border: 0; background: none; color: var(--texto-suave);
+    font: inherit; font-size: .85rem; text-decoration: underline; cursor: pointer;
+  }
+  .portao-link:hover { color: var(--texto); }
+  .portao-link:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; border-radius: 6px; }
+  .portao-link[hidden] { display: none; }
+  /* Corretor: só a aba Correção (a conta não é Google; o resto do app não se aplica) */
+  :root[data-papel="corretor"] #lateral .item-lateral:not([data-ir="correcao"]):not(.item-tema),
+  :root[data-papel="corretor"] #lateral .secao-lateral,
+  :root[data-papel="corretor"] #abas-tela,
+  :root[data-papel="corretor"] #btn-resultados-voltar { display: none; }
+  .corr-topo, .env2-topo { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; padding: 8px 10px 12px 14px; }
+  .corr-topo h2, .env2-topo h2 { margin: 0; font-size: .98rem; font-weight: 600; letter-spacing: -.005em; }
+  .env2-moldura, .corr-moldura {
+    padding: 6px; border: 1px solid var(--hoje-linha); border-radius: 22px;
+    background: var(--hoje-moldura); box-shadow: var(--hoje-sombra);
+  }
+  .env2-info { margin: 0 0 12px; padding: 0 4px; }
+  .env2-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+  .env2-cartao {
+    display: grid; align-content: start; gap: 8px; padding: 16px; border: 1px solid var(--hoje-linha); border-radius: 17px;
+    background: var(--hoje-painel); box-shadow: var(--hoje-sombra-leve);
+  }
+  .env2-cartao h3 { margin: 0; font-size: 1rem; }
+  .env2-estado { margin: 0; font-size: .9rem; font-weight: 600; }
+  .env2-estado[data-tipo="ok"] { color: var(--ok); }
+  .env2-estado[data-tipo="aviso"] { color: var(--aviso); }
+  .env2-estado[data-tipo="erro"] { color: var(--erro); }
+  .env2-acoes { display: flex; flex-wrap: wrap; gap: 6px; }
+  .env2-barra { height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--texto) 10%, transparent); overflow: hidden; }
+  .env2-barra > i { display: block; height: 100%; width: 0; background: var(--chip); transition: width .2s; }
+  .env2-barra[hidden] { display: none; }
+  .env2-recibo { margin: 0; padding: 8px 10px; border: 1px solid var(--hoje-linha); border-radius: 12px; background: var(--hoje-moldura); font-size: .82rem; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 10px; }
+  .env2-recibo dt { color: var(--texto-suave); }
+  .env2-recibo dd { margin: 0; overflow-wrap: anywhere; }
+  .env2-notas { margin-top: 12px; }
+  .env2-notas table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .env2-notas th, .env2-notas td { padding: 6px 8px; border-bottom: 1px solid var(--hoje-linha); text-align: left; }
+  .adm-sub-ciclo { margin-top: 12px; display: grid; gap: 10px; }
+  .adm-sub-ciclo[hidden] { display: none; }
+  .adm-toggle { display: flex; align-items: center; gap: 10px; padding: 8px 4px; font-size: .92rem; cursor: pointer; }
+  .adm-toggle small { color: var(--texto-suave); }
+  .adm-tabela { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  .adm-tabela th, .adm-tabela td { padding: 6px 8px; border-bottom: 1px solid var(--hoje-linha); text-align: left; }
+  .adm-tabela td.num, .adm-tabela th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .adm-senha { padding: 8px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--ok) 45%, var(--borda)); background: color-mix(in srgb, var(--ok) 9%, transparent); font-size: .88rem; overflow-wrap: anywhere; }
+  .adm-senha[hidden] { display: none; }
+  .adm-senha code { font-size: .95rem; font-weight: 700; }
+  .seg2-rolagem { overflow-x: auto; }
+  .seg2-origem { display: block; font-size: .72rem; color: var(--texto-suave); font-weight: 400; }
+  .seg2-pend { color: var(--aviso); font-weight: 600; }
+  .seg2-erro { color: var(--erro); }
+  .corr-detalhe { margin-top: 14px; display: grid; gap: 10px; padding: 14px; border: 1px solid var(--hoje-linha); border-radius: 17px; background: var(--hoje-painel); box-shadow: var(--hoje-sombra-leve); }
+  .corr-detalhe h3, .corr-detalhe h4 { margin: 0; }
+  .corr-detalhe[hidden] { display: none; }
+  .corr-bloco { display: grid; gap: 8px; padding-top: 6px; border-top: 1px solid var(--hoje-linha); }
+  .corr-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .corr-form .campo { width: 7rem; }
+  .corr-estado[data-tipo="ok"] { color: var(--ok); font-weight: 600; }
+  .corr-estado[data-tipo="aviso"] { color: var(--aviso); font-weight: 600; }
+  .corr-estado[data-tipo="erro"] { color: var(--erro); font-weight: 600; }
+  .corr-linha-aberta td { background: color-mix(in srgb, var(--chip) 10%, transparent); }
+
   /* Tela de login obrigatório */
   .portao {
     position: fixed; inset: 0; z-index: 100000; display: grid; place-items: center; padding: 24px 16px; overflow-y: auto;
@@ -4184,6 +4249,20 @@
       <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
       <span>Entrar com Google</span>
     </button>
+    <!-- Corretor: usuário e senha individuais (criados pelo superadministrador) -->
+    <form id="portao-corretor" class="portao-usuario" hidden novalidate>
+      <label for="portao-corr-usuario">Usuário do corretor</label>
+      <div class="portao-campo">
+        <input id="portao-corr-usuario" type="text" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="text" placeholder="usuario">
+      </div>
+      <label for="portao-corr-senha">Senha</label>
+      <div class="portao-campo">
+        <input id="portao-corr-senha" type="password" maxlength="128" autocomplete="current-password">
+      </div>
+      <button id="portao-corr-entrar" class="portao-botao portao-botao-chip" type="submit">Entrar como corretor</button>
+      <button id="portao-corr-voltar" class="portao-link" type="button">Voltar ao login com Google</button>
+    </form>
+    <button id="portao-sou-corretor" class="portao-link" type="button">Sou corretor</button>
     <p id="portao-status" class="portao-status" role="status" aria-live="polite">Verificando…</p>
   </div>
 </div>
@@ -4226,6 +4305,12 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M7.5 9l1.5 1.5L11.5 8M7.5 15l1.5 1.5 2.5-2.5M14 9.5h3M14 15.5h3"/></svg><span>Edital</span></button></li>
     <li><button class="item-lateral" type="button" data-ir="ranking" title="Ranking">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1.5A3 3 0 0 0 8 10.5M16 6h3v1.5a3 3 0 0 1-3 3M12 13v3.5M8.5 20h7M9.5 20l.5-3.5h4l.5 3.5"/></svg><span>Ranking</span></button></li>
+    <!-- 2ª Fase: só para quem tem papel aluno (ou o superadministrador); quem protege de verdade são as regras do Firestore -->
+    <li id="item-lateral-envios2" hidden><button class="item-lateral" type="button" data-ir="envios2" title="Envios 2ª Fase">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/></svg><span>Envios 2ª Fase</span></button></li>
+    <!-- Só para a conta de corretor (login por usuário e senha) -->
+    <li id="item-lateral-correcao" hidden><button class="item-lateral" type="button" data-ir="correcao" title="Correção">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5V3h6v1.5M8.5 13l2 2 4-4.5"/></svg><span>Correção</span></button></li>
     <!-- Só para o superadministrador (UID_SUPERADMIN); quem protege de verdade são as regras do Firestore -->
     <li id="item-lateral-admin" hidden><button class="item-lateral" type="button" data-ir="admin" title="Administração">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Administração</span></button></li>
@@ -4904,7 +4989,66 @@
       <button type="button" role="tab" data-adm="livros" aria-selected="false" tabindex="-1">Livros</button>
       <button type="button" role="tab" data-adm="comunicados" aria-selected="false" tabindex="-1">Comunicados</button>
       <button type="button" role="tab" data-adm="grupos" aria-selected="false" tabindex="-1">Grupos</button>
+      <button type="button" role="tab" data-adm="ciclos" aria-selected="false" tabindex="-1">Ciclos</button>
+      <button type="button" role="tab" data-adm="corretores" aria-selected="false" tabindex="-1">Corretores</button>
     </div>
+
+    <!-- CICLOS DA 2ª FASE: liberações, alunos, atribuição aos corretores e acompanhamento -->
+    <section id="adm-sec-ciclos" class="adm-moldura" hidden>
+      <div class="adm-topo">
+        <h2>Ciclos da 2ª Fase</h2>
+        <div class="adm-item-botoes">
+          <button id="btn-adm-ciclo-atualizar" class="btn btn-fantasma btn-pequeno" type="button">Atualizar</button>
+          <button id="btn-adm-ciclo-novo" class="btn btn-pequeno" type="button">+ Novo ciclo</button>
+        </div>
+      </div>
+      <div class="adm-painel">
+        <p id="adm-ciclos-status" class="item-meta adm-status" role="status"></p>
+        <label class="rotulo" for="adm-ciclo-sel">Ciclo</label>
+        <select id="adm-ciclo-sel" class="campo" aria-label="Ciclo selecionado"></select>
+        <div id="adm-ciclo-abas" class="segmento grupos-desempenho adm-secoes" role="tablist" aria-label="Subseção do ciclo" hidden>
+          <button type="button" role="tab" data-cs="config" aria-selected="true">Configuração</button>
+          <button type="button" role="tab" data-cs="alunos" aria-selected="false" tabindex="-1">Alunos</button>
+          <button type="button" role="tab" data-cs="atribuicao" aria-selected="false" tabindex="-1">Atribuição</button>
+          <button type="button" role="tab" data-cs="acompanhamento" aria-selected="false" tabindex="-1">Acompanhamento</button>
+          <button type="button" role="tab" data-cs="segunda" aria-selected="false" tabindex="-1">2ª Fase</button>
+        </div>
+        <div id="adm-cs-config" class="adm-sub-ciclo" hidden></div>
+        <div id="adm-cs-alunos" class="adm-sub-ciclo" hidden></div>
+        <div id="adm-cs-atribuicao" class="adm-sub-ciclo" hidden></div>
+        <div id="adm-cs-acompanhamento" class="adm-sub-ciclo" hidden></div>
+        <!-- 2ª Fase: consolidação, importação, exportação e publicação das notas (só superadmin) -->
+        <div id="adm-ciclo-2fase" class="adm-sub-ciclo" hidden></div>
+      </div>
+    </section>
+
+    <!-- CORRETORES: contas de usuário e senha (e-mail sintético); o papel fica em papeis/{uid} -->
+    <section id="adm-sec-corretores" class="adm-moldura" hidden>
+      <div class="adm-topo">
+        <h2>Corretores</h2>
+        <button id="btn-adm-corretores-atualizar" class="btn btn-fantasma btn-pequeno" type="button">Atualizar</button>
+      </div>
+      <form id="adm-form-corretor" class="adm-painel adm-form" novalidate>
+        <h3>Novo corretor</h3>
+        <label class="rotulo" for="adm-corretor-usuario">Usuário</label>
+        <input id="adm-corretor-usuario" class="campo" type="text" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ex.: corretor.ana">
+        <label class="rotulo" for="adm-corretor-senha">Senha (mínimo 8 caracteres)</label>
+        <div class="linha">
+          <input id="adm-corretor-senha" class="campo" type="text" maxlength="64" autocomplete="off" spellcheck="false">
+          <button id="btn-adm-corretor-gerar" class="btn btn-fantasma btn-pequeno" type="button">Gerar</button>
+        </div>
+        <p class="item-meta">A senha só aparece agora; passe-a ao corretor. Ele poderá trocá-la depois.</p>
+        <p id="adm-corretor-msg" class="msg msg-erro" role="alert"></p>
+        <div id="adm-corretor-senha-criada" class="adm-senha" hidden></div>
+        <div class="linha adm-acoes">
+          <button class="btn btn-pequeno" type="submit">Criar corretor</button>
+        </div>
+      </form>
+      <div class="adm-painel">
+        <p id="adm-corretores-status" class="item-meta adm-status" role="status"></p>
+        <ul id="adm-corretores" class="adm-lista" aria-label="Corretores"></ul>
+      </div>
+    </section>
 
     <!-- GRUPOS: cada membro vê, na aba Ranking, um ranking só com os membros do grupo -->
     <section id="adm-sec-grupos" class="adm-moldura" hidden>
@@ -5024,6 +5168,46 @@
         </div>
         <p id="adm-status" class="item-meta adm-status" role="status"></p>
         <ul id="adm-lista" class="adm-lista" aria-label="Usuários"></ul>
+      </div>
+    </section>
+  </div>
+
+  <!-- ABA: ENVIOS 2ª FASE (aluno: três provas em PDF por ciclo) -->
+  <div id="painel-envios2" role="tabpanel" aria-label="Envios 2ª Fase" hidden>
+    <section class="env2-moldura">
+      <div class="env2-topo">
+        <h2>Envios 2ª Fase</h2>
+        <div class="adm-item-botoes">
+          <select id="env2-ciclo" class="campo" aria-label="Ciclo"></select>
+          <button id="btn-env2-atualizar" class="btn btn-fantasma btn-pequeno" type="button">Atualizar</button>
+        </div>
+      </div>
+      <p class="item-meta env2-info">Tamanho típico: 3 MB. Aceita de 1 a 10 páginas e até 5 MB.</p>
+      <p id="env2-status" class="item-meta adm-status" role="status"></p>
+      <div id="env2-cartoes" class="env2-cartoes"></div>
+      <div id="env2-notas" class="env2-notas adm-painel" hidden></div>
+    </section>
+  </div>
+
+  <!-- ABA: CORREÇÃO (corretor: fila das provas atribuídas, PDF, iniciar correção e nota) -->
+  <div id="painel-correcao" role="tabpanel" aria-label="Correção" hidden>
+    <section class="corr-moldura">
+      <div class="corr-topo">
+        <h2>Correção</h2>
+        <div class="adm-item-botoes">
+          <span id="corr-quem" class="item-meta"></span>
+          <button id="btn-corr-sair" class="btn btn-fantasma btn-pequeno" type="button">Sair</button>
+        </div>
+      </div>
+      <div class="adm-painel">
+        <p id="corr-status" class="item-meta" role="status"></p>
+        <div id="corr-controles" class="adm-item-botoes" hidden>
+          <label id="corr-ciclo-rotulo" class="rotulo" for="corr-ciclo" hidden>Ciclo</label>
+          <select id="corr-ciclo" class="campo" aria-label="Ciclo" hidden></select>
+          <button id="btn-corr-atualizar" class="btn btn-fantasma btn-pequeno" type="button">Atualizar</button>
+        </div>
+        <div id="corr-fila"></div>
+        <div id="corr-detalhe" class="corr-detalhe" hidden></div>
       </div>
     </section>
   </div>
@@ -9003,7 +9187,7 @@ function desenharGraficoDesempenho(lista, ordem, fx) {
 
 /* ---------- Abas da tela de Resultados ---------- */
 // Abas de Resultados. Histórico e Perfil e backup não são abas: abrem em janelas, como as Configurações
-const ABAS_TELA = ['desempenho', 'registrar', 'segunda', 'planejamento', 'edital', 'ranking', 'admin'];
+const ABAS_TELA = ['desempenho', 'registrar', 'segunda', 'planejamento', 'edital', 'ranking', 'admin', 'envios2', 'correcao'];
 const JANELAS = ['historico', 'perfil'];
 let abaTela = 'desempenho';
 let abriuJanela = null; // botão que abriu a janela (o foco volta para ele ao fechar)
@@ -9039,6 +9223,11 @@ function trocarAbaTela(aba) {
   if (JANELAS.includes(aba)) { abrirJanela(aba); return; }
   if (!ABAS_TELA.includes(aba)) aba = 'desempenho';
   if (aba === 'admin' && !ehSuperadmin()) aba = 'desempenho'; // ex.: ?abrir=admin em outra conta
+  // 2ª Fase: o corretor (login por usuário e senha) só vê a Correção; Envios é de aluno ou superadmin
+  let corretor = false, podeEnvios2 = false;
+  try { corretor = !!Conta.sessao && !Conta.sessao.ehGoogle; podeEnvios2 = Papeis.podeEnvios2(); } catch (e) { /* o login ainda não iniciou */ }
+  if (corretor) aba = 'correcao';
+  else if (aba === 'correcao' || (aba === 'envios2' && !podeEnvios2)) aba = 'desempenho';
   cancelarAvanco();
   fecharJanelas(); // ex.: "Ver questões" e "Editar" no Histórico levam para uma aba
   // Vindo de uma janela aberta na tela inicial: mostra a tela de Resultados
@@ -9062,6 +9251,8 @@ function trocarAbaTela(aba) {
   if (aba === 'edital') renderEdital();
   if (aba === 'ranking' && typeof Ranking !== 'undefined') Ranking.abrir();
   if (aba === 'admin') AdminConteudo.abrir();
+  if (aba === 'envios2') Envios2.abrir();
+  if (aba === 'correcao') CorrecaoCorretor.abrir();
 }
 
 /* Sem engrenagem nem Configurações: Tema, Histórico e Perfil e backup (com grupos e teste de som) ficam no rodapé da barra lateral. */
@@ -9080,7 +9271,7 @@ const CHAVE_LATERAL_RECOLHIDA = 'cronometro-simulado:lateral-recolhida'; // '1' 
 /** Marca o item da tela/seção aberta (inicio · estudos · desempenho…) e põe o nome da seção no título de Resultados */
 function atualizarLateral(aba) {
   // (dentro da função: pode ser chamada antes desta parte do código ter rodado)
-  const NOMES_SECOES = { desempenho: 'Desempenho', registrar: 'Registrar', segunda: '2ª fase', planejamento: 'Planejamento', edital: 'Edital', ranking: 'Ranking', admin: 'Administração' };
+  const NOMES_SECOES = { desempenho: 'Desempenho', registrar: 'Registrar', segunda: '2ª fase', planejamento: 'Planejamento', edital: 'Edital', ranking: 'Ranking', admin: 'Administração', envios2: 'Envios 2ª Fase', correcao: 'Correção' };
   document.querySelectorAll('#lateral .item-lateral').forEach(b => {
     if (b.dataset.ir === aba) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
@@ -9128,6 +9319,7 @@ MQ_GAVETA.addEventListener('change', aplicarModoLateral);
 
 /** "Início": sai de Resultados ou de Estudos (com prova em andamento, volta para a prova, como o antigo Voltar) */
 function irParaInicio() {
+  if (document.documentElement.dataset.papel === 'corretor') return; // o corretor só tem a aba Correção
   if (!el.telaResultados.hidden) voltarDosResultados();
   else if (!$('tela-estudos').hidden) voltarDosEstudos();
 }
@@ -15292,14 +15484,39 @@ function ehSuperadmin() { const u = Conta.usuario; return !!u && u.uid === UID_S
 // Contato do responsável (aparece no aviso de privacidade). Vazio = não mostra.
 const CONTATO_PRIVACIDADE = '';
 
+// Corretores entram por usuário + senha com um e-mail sintético (nunca recebe mensagem). Trocar aqui, se for preciso (ex.: '.test').
+const DOMINIO_CORRETOR = 'corretor.cronometro.invalid';
+function emailDoCorretor(usuario) { return `${String(usuario || '').trim().toLowerCase()}@${DOMINIO_CORRETOR}`; }
+
+/* Conta: duas visões da mesma sessão do Firebase.
+   · Conta.sessao  = qualquer login { uid, nome, email, foto, provedor, ehGoogle } (Google ou e-mail/senha do corretor);
+   · Conta.usuario = SÓ a sessão Google (null para o corretor). Todo o resto do app (Sync, @usuário, Ranking, Admin,
+     vagas, comunicados) usa Conta.usuario/aoMudar e por isso ignora sessões de corretor sem precisar de if próprio.
+   Quem precisa enxergar o corretor (portão de login, Papeis, aba Correção) usa Conta.sessao/aoMudarSessao. */
 const Conta = (() => {
   let sdk = null;          // { app, auth, mod } depois de carregar
   let carregando = null;   // promessa do carregamento (só uma vez)
-  let usuario = null;      // { uid, nome, email, foto } ou null
+  let sessao = null;       // { uid, nome, email, foto, provedor, ehGoogle } ou null (qualquer provedor)
+  let usuario = null;      // a mesma sessão, só se for Google (senão null)
   let pronto = false;      // já sabemos se há alguém conectado?
   const ouvintes = new Set();
+  const ouvintesSessao = new Set();
 
-  function avisar() { ouvintes.forEach(f => { try { f(usuario); } catch (e) { /* segue */ } }); }
+  // Provedor "de verdade": o do TOKEN (getIdTokenResult().signInProvider = firebase.sign_in_provider, o mesmo que as regras
+  // usam), nunca o providerData (que pode listar provedores vinculados). Só se o token não puder ser lido (sem internet e
+  // token vencido) cai para o providerData, apenas para a tela; as regras sempre decidem pelo token.
+  async function provedorDe(u) {
+    try {
+      const r = await u.getIdTokenResult();
+      if (r && typeof r.signInProvider === 'string' && r.signInProvider) return r.signInProvider;
+    } catch (e) { /* segue para o providerData */ }
+    const ids = (u.providerData || []).map(p => p && p.providerId).filter(Boolean);
+    return ids.includes('google.com') ? 'google.com' : (ids[0] || '');
+  }
+  function avisar() {
+    ouvintes.forEach(f => { try { f(usuario); } catch (e) { /* segue */ } });
+    ouvintesSessao.forEach(f => { try { f(sessao); } catch (e) { /* segue */ } });
+  }
 
   function carregar() {
     if (!carregando) {
@@ -15320,8 +15537,17 @@ const Conta = (() => {
         }
         const auth = mod.getAuth(app);
         auth.languageCode = 'pt-BR';
-        mod.onAuthStateChanged(auth, u => {
-          usuario = u ? { uid: u.uid, nome: u.displayName || '', email: u.email || '', foto: u.photoURL || '' } : null;
+        let rodada = 0; // a leitura do token é assíncrona: só vale a resposta da mudança mais recente
+        mod.onAuthStateChanged(auth, async u => {
+          const minha = ++rodada;
+          let nova = null;
+          if (u) {
+            const provedor = await provedorDe(u);
+            if (minha !== rodada) return;
+            nova = { uid: u.uid, nome: u.displayName || '', email: u.email || '', foto: u.photoURL || '', provedor, ehGoogle: provedor === 'google.com' };
+          }
+          sessao = nova;
+          usuario = sessao && sessao.ehGoogle ? sessao : null;
           pronto = true;
           avisar();
         });
@@ -15349,6 +15575,11 @@ const Conta = (() => {
       }
       throw e;
     }
+  }
+  /** Login do corretor: usuário + senha (e-mail sintético com DOMINIO_CORRETOR) */
+  async function entrarCorretor(nomeUsuario, senha) {
+    const { auth, mod } = await carregar();
+    await mod.signInWithEmailAndPassword(auth, emailDoCorretor(nomeUsuario), String(senha || ''));
   }
   async function sair() {
     const { auth, mod } = await carregar();
@@ -15394,10 +15625,15 @@ const Conta = (() => {
   }
   /** Ouve entradas e saídas: ouvinte(usuario ou null). Devolve a função que para de ouvir */
   function aoMudar(ouvinte) { ouvintes.add(ouvinte); return () => ouvintes.delete(ouvinte); }
+  /** Igual a aoMudar, mas recebe QUALQUER sessão (inclusive a do corretor) */
+  function aoMudarSessao(ouvinte) { ouvintesSessao.add(ouvinte); return () => ouvintesSessao.delete(ouvinte); }
 
   return {
-    carregar, entrar, sair, excluirUsuario, reautenticar, contaAindaExiste, aoMudar,
+    carregar, entrar, entrarCorretor, sair, excluirUsuario, reautenticar, contaAindaExiste, aoMudar, aoMudarSessao,
     get usuario() { return usuario; },
+    get sessao() { return sessao; },
+    get provedor() { return sessao ? sessao.provedor : ''; },
+    get ehGoogle() { return !!sessao && sessao.ehGoogle; },
     get pronto() { return pronto; },
     get sdk() { return sdk; }
   };
@@ -15409,18 +15645,22 @@ function textoErroConta(e) {
   if (codigo === 'auth/popup-closed-by-user' || codigo === 'auth/cancelled-popup-request') return '';
   if (codigo === 'auth/unauthorized-domain') return 'Este endereço ainda não está autorizado no Firebase (Authentication → Domínios autorizados).';
   if (codigo === 'auth/network-request-failed' || !navigator.onLine) return 'Sem conexão. Tente de novo quando estiver online.';
+  if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/invalid-email'].includes(codigo)) return 'Usuário ou senha incorretos.';
+  if (codigo === 'auth/too-many-requests') return 'Muitas tentativas. Espere alguns minutos e tente de novo.';
+  if (codigo === 'auth/user-disabled') return 'Esta conta foi desativada.';
+  if (codigo === 'auth/operation-not-allowed') return 'O login por usuário e senha ainda não foi ativado no Firebase (Authentication → Método de login → E-mail/senha).';
   if (!codigo) return 'Não foi possível carregar o login agora. Verifique a conexão e tente de novo.';
   return `Não foi possível entrar (${codigo}).`;
 }
 
 function renderConta() {
-  const u = Conta.usuario;
+  const u = Conta.sessao; // inclui o corretor (e-mail/senha)
   $('btn-conta-entrar').hidden = !!u;
   $('btn-conta-sair').hidden = !u;
-  $('btn-mudar-usuario').hidden = !u;
+  $('btn-mudar-usuario').hidden = !Conta.usuario; // @usuário só existe para contas Google
   const avatar = $('conta-avatar');
   if (u) {
-    const apelido = typeof NomeUsuario !== 'undefined' ? NomeUsuario.local(u.uid) : '';
+    const apelido = typeof NomeUsuario !== 'undefined' && u.ehGoogle ? NomeUsuario.local(u.uid) : '';
     $('conta-nome').textContent = apelido ? `@${apelido}` : (u.nome || u.email);
     $('conta-detalhe').textContent = apelido ? [u.nome, u.email].filter(Boolean).join(' · ') : (u.nome ? u.email : 'Conectado');
     if (u.foto) {
@@ -15436,7 +15676,7 @@ function renderConta() {
     avatar.textContent = '';
   }
 }
-Conta.aoMudar(renderConta);
+Conta.aoMudarSessao(renderConta);
 
 $('btn-conta-entrar').addEventListener('click', async () => {
   const botao = $('btn-conta-entrar');
@@ -15566,6 +15806,89 @@ $('btn-mudar-usuario').addEventListener('click', async () => {
   catch (e) { $('msg-conta').textContent = NomeUsuario.textoErro(e); }
 });
 
+/* ----- Papéis da 2ª Fase -----
+   Firestore: papeis/{uid} = { papel: 'aluno' | 'corretor', usuario?, ativo, em }. O superadministrador não precisa de
+   documento (é UID_SUPERADMIN). Guardado só em memória, com cache curto (nada vai para o localStorage).
+   Quem protege de verdade são as regras do Firestore; aqui só se decide o que mostrar. */
+const Papeis = (() => {
+  const TTL = 60 * 1000;
+  let cache = null;     // { uid, em, dado } — dado: { papel, ativo, usuario } ou null (sem documento)
+  let lendo = null;     // { uid, p }
+  let foiCorretor = false;
+  const ouvintes = new Set();
+
+  async function firestore() {
+    const { app } = await Conta.carregar();
+    const mod = await import(`https://www.gstatic.com/firebasejs/${VERSAO_FIREBASE}/firebase-firestore.js`);
+    return { mod, db: mod.getFirestore(app) };
+  }
+  function limpar(x) {
+    if (!x || typeof x !== 'object' || !['aluno', 'corretor'].includes(x.papel)) return null;
+    return { papel: x.papel, ativo: x.ativo === true, usuario: typeof x.usuario === 'string' ? x.usuario : '' };
+  }
+  /** Papel da sessão atual já lido (null = sem papel ou ainda não lido) */
+  function atual() {
+    const s = Conta.sessao;
+    return s && cache && cache.uid === s.uid ? cache.dado : null;
+  }
+  /** Lê papeis/{uid} da sessão atual (cache de 1 min). Sem conexão ou sem permissão: mantém o que havia */
+  async function buscar(forcar = false) {
+    const s = Conta.sessao;
+    if (!s) { cache = null; return null; }
+    if (!forcar && cache && cache.uid === s.uid && Date.now() - cache.em < TTL) return cache.dado;
+    if (lendo && lendo.uid === s.uid) return lendo.p;
+    const p = (async () => {
+      try {
+        const { mod, db } = await firestore();
+        const snap = await mod.getDoc(mod.doc(db, 'papeis', s.uid));
+        const dado = snap.exists() ? limpar(snap.data()) : null;
+        if (Conta.sessao && Conta.sessao.uid === s.uid) { cache = { uid: s.uid, em: Date.now(), dado }; avisar(); }
+        return dado;
+      } catch (e) {
+        return cache && cache.uid === s.uid ? cache.dado : null;
+      } finally { lendo = null; }
+    })();
+    lendo = { uid: s.uid, p };
+    return p;
+  }
+  function esquecer() { cache = null; avisar(); }
+  function ehAluno() { const d = atual(); return Conta.ehGoogle && !!d && d.papel === 'aluno' && d.ativo; }
+  function ehCorretor() { const d = atual(); return !!Conta.sessao && !Conta.ehGoogle && !!d && d.papel === 'corretor' && d.ativo; }
+  /** A aba "Envios 2ª Fase" é de quem tem papel aluno (ativo) e do superadministrador */
+  function podeEnvios2() { return Conta.ehGoogle && (ehSuperadmin() || ehAluno()); }
+  function aoMudar(f) { ouvintes.add(f); return () => ouvintes.delete(f); }
+  function avisar() { aplicar(); ouvintes.forEach(f => { try { f(atual()); } catch (e) { /* segue */ } }); }
+
+  /** Mostra/esconde os itens do menu e liga o modo "corretor" (só a aba Correção) */
+  function aplicar() {
+    const s = Conta.sessao;
+    const corretor = !!s && !s.ehGoogle;
+    if (corretor) document.documentElement.dataset.papel = 'corretor';
+    else delete document.documentElement.dataset.papel;
+    $('item-lateral-envios2').hidden = !podeEnvios2();
+    $('item-lateral-correcao').hidden = !corretor;
+    if (!podeEnvios2() && abaTela === 'envios2' && !el.telaResultados.hidden) trocarAbaTela('desempenho');
+  }
+  /** Corretor: abre a aba Correção (a única que ele vê) */
+  function irParaCorrecao() {
+    if (el.telaResultados.hidden || abaTela !== 'correcao') abrirResultados('correcao');
+  }
+
+  Conta.aoMudarSessao(s => {
+    if (!s) {
+      cache = null;
+      // Saiu um corretor: recarrega para não deixar a tela dele aberta atrás do login
+      if (foiCorretor && Conta.pronto) { foiCorretor = false; location.reload(); return; }
+      avisar();
+      return;
+    }
+    if (!s.ehGoogle) foiCorretor = true;
+    aplicar();
+    buscar(true).then(() => aplicar());
+  });
+  return { atual, buscar, esquecer, ehAluno, ehCorretor, podeEnvios2, aoMudar, aplicar, irParaCorrecao };
+})();
+
 const Portao = (() => {
   const raiz = $('portao-login');
   const botao = $('portao-entrar');
@@ -15583,7 +15906,7 @@ const Portao = (() => {
     if (!navigator.onLine) { botao.disabled = true; mostrar('Sem internet. Conecte-se para entrar pela primeira vez.', true); return; }
     mostrar('Verificando…');
     Conta.carregar()
-      .then(() => { if (!Conta.usuario) { botao.disabled = false; if (Conta.pronto) mostrar(''); } })
+      .then(() => { if (!Conta.sessao) { botao.disabled = false; if (Conta.pronto) mostrar(''); } })
       .catch(() => { botao.disabled = true; mostrar('Não foi possível carregar o login. Verifique a conexão.', true); });
   }
   botao.addEventListener('click', async () => {
@@ -15594,22 +15917,61 @@ const Portao = (() => {
     } catch (e) {
       mostrar(textoErroConta(e), true);
     } finally {
-      if (!Conta.usuario) { botao.disabled = false; if (status.textContent === 'Abrindo o Google…') mostrar(''); }
+      if (!Conta.sessao) { botao.disabled = false; if (status.textContent === 'Abrindo o Google…') mostrar(''); }
     }
   });
   // Passo 2: nome de usuário
   const formUsuario = $('portao-usuario');
   const campoUsuario = $('portao-campo-usuario');
   const botaoUsuario = $('portao-salvar-usuario');
+  // Corretor: usuário e senha (link "Sou corretor")
+  const formCorretor = $('portao-corretor');
+  const linkCorretor = $('portao-sou-corretor');
+  const campoCorrUsuario = $('portao-corr-usuario');
+  const campoCorrSenha = $('portao-corr-senha');
+  const botaoCorr = $('portao-corr-entrar');
   function passoGoogle() {
     formUsuario.hidden = true;
+    formCorretor.hidden = true;
     botao.hidden = false;
+    linkCorretor.hidden = false;
     $('portao-texto').hidden = false;
+    campoCorrSenha.value = '';
   }
+  function passoCorretor() {
+    $('portao-texto').hidden = true;
+    botao.hidden = true;
+    formUsuario.hidden = true;
+    linkCorretor.hidden = true;
+    formCorretor.hidden = false;
+    botaoCorr.disabled = false;
+    mostrar('');
+    campoCorrUsuario.focus();
+  }
+  linkCorretor.addEventListener('click', passoCorretor);
+  $('portao-corr-voltar').addEventListener('click', () => { passoGoogle(); mostrar(''); });
+  formCorretor.addEventListener('submit', async e => {
+    e.preventDefault();
+    const nome = campoCorrUsuario.value.trim().toLowerCase();
+    if (!nome || !campoCorrSenha.value) { mostrar('Digite o usuário e a senha.', true); return; }
+    if (!navigator.onLine) { mostrar('Sem conexão. Tente de novo quando estiver online.', true); return; }
+    botaoCorr.disabled = true;
+    mostrar('Entrando…');
+    try {
+      await Conta.entrarCorretor(nome, campoCorrSenha.value);
+      campoCorrSenha.value = '';
+      mostrar('');
+    } catch (err) {
+      mostrar(textoErroConta(err) || 'Não foi possível entrar.', true);
+      botaoCorr.disabled = false;
+      campoCorrSenha.select();
+    }
+  });
   function passoUsuario(u) {
     travar(true);
     $('portao-texto').hidden = true;
     botao.hidden = true;
+    linkCorretor.hidden = true;
     formUsuario.hidden = false;
     botaoUsuario.disabled = false;
     if (!campoUsuario.value) campoUsuario.value = NomeUsuario.sugestao(u);
@@ -15643,7 +16005,16 @@ const Portao = (() => {
     }
   });
 
-  Conta.aoMudar(u => {
+  Conta.aoMudarSessao(u => {
+    if (u && !u.ehGoogle) {
+      // Corretor (usuário e senha): sem @usuário nem sincronização; vai direto para a aba Correção
+      gravar(CHAVE_CONTA_UID, u.uid);
+      passoGoogle();
+      if (!liberado()) travar(false);
+      renderConta();
+      Papeis.irParaCorrecao();
+      return;
+    }
     if (u) {
       gravar(CHAVE_CONTA_UID, u.uid);
       if (NomeUsuario.local(u.uid)) {
@@ -16246,9 +16617,17 @@ const Admin = (() => {
   function montar(dados) {
     const porUid = new Map();
     const pessoa = uid => {
-      if (!porUid.has(uid)) porUid.set(uid, { uid, nome: '', em: 0, visto: 0, nuvem: false, perfis: 0, rankingEm: 0, dias: null });
+      if (!porUid.has(uid)) porUid.set(uid, { uid, nome: '', em: 0, visto: 0, nuvem: false, perfis: 0, rankingEm: 0, dias: null, papel: '', ativo: false, matricula: '' });
       return porUid.get(uid);
     };
+    // 2ª Fase: papel (papeis/{uid}) e matrícula (matriculas/{uid}; só o superadministrador lê)
+    (dados.papeis || []).forEach(({ id, d }) => {
+      if (!['aluno', 'corretor'].includes(d.papel)) return;
+      const p = pessoa(id);
+      p.papel = d.papel; p.ativo = d.ativo === true;
+      if (d.papel === 'corretor' && typeof d.usuario === 'string') p.nome = d.usuario; // corretor não tem @usuário (contas/nomes)
+    });
+    (dados.matriculas || []).forEach(({ id, d }) => { if (typeof d.m === 'string') pessoa(id).matricula = d.m; });
     dados.registros.forEach(({ id, d }) => { const p = pessoa(id); p.nuvem = true; p.em = ms(d.em); p.visto = ms(d.visto); });
     dados.contas.forEach(({ id, d }) => { if (typeof d.nome === 'string') pessoa(id).nome = d.nome; });
     dados.usuarios.forEach(({ id, d }) => { pessoa(id).perfis = Array.isArray(d.perfis) ? d.perfis.length : 0; });
@@ -16273,15 +16652,19 @@ const Admin = (() => {
     carregando = (async () => {
       const { mod, db } = await firestore();
       const docs = snap => snap.docs.map(x => ({ id: x.id, d: x.data() || {} }));
-      const [registros, contas, usuarios, ranking, contagem] = await Promise.all([
+      // papeis e matriculas são da 2ª Fase: se as regras novas ainda não foram publicadas, a lista abre sem eles
+      const opcional = ref => mod.getDocs(mod.collection(db, ref)).then(docs, () => []);
+      const [registros, contas, usuarios, ranking, contagem, papeis, matriculas] = await Promise.all([
         mod.getDocs(mod.collection(db, 'registros')),
         mod.getDocs(mod.collection(db, 'contas')),
         mod.getDocs(mod.collection(db, 'usuarios')),
         mod.getDocs(mod.query(mod.collection(db, 'ranking'), mod.limit(300))), // as regras exigem limite ≤ 300
-        mod.getDoc(mod.doc(db, 'meta', 'contagem'))
+        mod.getDoc(mod.doc(db, 'meta', 'contagem')),
+        opcional('papeis'),
+        opcional('matriculas')
       ]);
       cache = montar({
-        registros: docs(registros), contas: docs(contas), usuarios: docs(usuarios), ranking: docs(ranking),
+        registros: docs(registros), contas: docs(contas), usuarios: docs(usuarios), ranking: docs(ranking), papeis, matriculas,
         contagem: contagem.exists() ? Number(contagem.data().n) || 0 : 0
       });
       return cache;
@@ -16308,6 +16691,63 @@ const Admin = (() => {
     return s;
   }
 
+  // ---------- Papel e matrícula (2ª Fase) ----------
+  function erroEscrita(e) {
+    const c = (e && e.code) || '';
+    if (c === 'matricula-em-uso') return 'Essa matrícula já pertence a outra conta.';
+    if (c === 'permission-denied') return 'Sem permissão: publique o firestore.rules novo no console do Firebase.';
+    if (!navigator.onLine || c === 'unavailable') return 'Sem conexão. Tente de novo quando a internet voltar.';
+    return 'Não deu certo. Tente de novo.';
+  }
+  /** Define a conta como aluno (ativo ou não). O corretor nasce na seção Corretores */
+  async function mudarPapel(p, ativo) {
+    if (!ativo && !(await confirmar(`Desativar ${p.nome ? `@${p.nome}` : 'esta conta'} como aluno da 2ª Fase? Os envios já feitos ficam guardados.`, 'Desativar'))) return;
+    try {
+      const { mod, db } = await firestore();
+      await mod.setDoc(mod.doc(db, 'papeis', p.uid), { papel: 'aluno', ativo, em: mod.serverTimestamp() });
+      p.papel = 'aluno'; p.ativo = ativo;
+      render();
+    } catch (e) { $('adm-status').textContent = erroEscrita(e); }
+  }
+  /** Grava a matrícula (string de dígitos; zeros à esquerda ficam) no par matriculas/{uid} + porMatricula/{m}, soltando a anterior */
+  async function mudarMatricula(p, remover = false) {
+    let nova = '';
+    if (remover) {
+      if (!(await confirmar('Remover a matrícula desta conta?', 'Remover'))) return;
+    } else {
+      const v = await pedirTexto('Matrícula (só dígitos, de 1 a 12; zeros à esquerda são mantidos):', p.matricula, 'Salvar',
+        x => (/^[0-9]{1,12}$/.test(x) ? null : 'Use de 1 a 12 dígitos (só números).'));
+      if (v === false) return;
+      nova = v;
+      if (nova === p.matricula) { $('adm-status').textContent = `A matrícula já é ${nova}: nada foi regravado.`; return; }
+    }
+    try {
+      const { mod, db } = await firestore();
+      const resultado = await mod.runTransaction(db, async t => {
+        const refM = mod.doc(db, 'matriculas', p.uid);
+        const atual = await t.get(refM);
+        const antiga = atual.exists() && typeof atual.data().m === 'string' ? atual.data().m : '';
+        let refNova = null;
+        if (nova) {
+          refNova = mod.doc(db, 'porMatricula', nova);
+          const dono = await t.get(refNova);
+          if (dono.exists() && dono.data().uid !== p.uid) throw Object.assign(new Error('matricula-em-uso'), { code: 'matricula-em-uso' });
+          // Mesma matrícula de novo (já gravada no par): nada a regravar (não toca em porMatricula nem em matriculas)
+          if (antiga === nova && dono.exists() && dono.data().uid === p.uid) return 'igual';
+        }
+        let refAntiga = null, docAntigo = null;
+        if (antiga && antiga !== nova) { refAntiga = mod.doc(db, 'porMatricula', antiga); docAntigo = await t.get(refAntiga); }
+        if (nova) { t.set(refM, { m: nova, em: mod.serverTimestamp() }); t.set(refNova, { uid: p.uid }); }
+        else if (atual.exists()) t.delete(refM);
+        if (docAntigo && docAntigo.exists() && docAntigo.data().uid === p.uid) t.delete(refAntiga);
+        return 'gravada';
+      });
+      p.matricula = nova;
+      render();
+      if (resultado === 'igual') $('adm-status').textContent = `A matrícula já é ${nova}: nada foi regravado.`;
+    } catch (e) { $('adm-status').textContent = erroEscrita(e); }
+  }
+
   // ---------- Tela ----------
   function ordenar(lista, ordem) {
     // Sem @usuário vai para o fim
@@ -16328,6 +16768,7 @@ const Admin = (() => {
     if (eu) quem.append(criar('span', 'adm-selo adm-selo-voce', 'você'));
     if (p.nuvem) quem.append(criar('span', 'adm-selo', 'nuvem'));
     if (p.dias) quem.append(criar('span', 'adm-selo', 'ranking'));
+    if (p.papel) quem.append(criar('span', 'adm-selo', p.papel === 'corretor' ? (p.ativo ? 'corretor' : 'corretor (inativo)') : (p.ativo ? 'aluno' : 'aluno (inativo)')));
     const quando = criar('span', 'adm-quando');
     quando.append(criar('span', '', p.visto ? `visto ${haQuanto(p.visto)}` : 'sem último acesso'),
                   criar('span', 'adm-sub', p.em ? `na nuvem desde ${data(p.em)}` : 'sem vaga na nuvem'));
@@ -16355,6 +16796,30 @@ const Admin = (() => {
         item('Ranking atualizado', p.rankingEm ? `${data(p.rankingEm)} (${haQuanto(p.rankingEm)})` : '—');
         item('Horas (7 / 30 dias)', `${formatarHorasEstudo(Math.round(horasNosUltimos(p.dias, 7)))} / ${formatarHorasEstudo(Math.round(horasNosUltimos(p.dias, 30)))}`);
       } else item('Ranking', 'não participa');
+      // 2ª Fase: papel e matrícula (a matrícula só existe nesta tela do superadministrador)
+      const acoesPapel = criar('span', 'adm-uid');
+      acoesPapel.append(criar('span', '', p.papel ? `${p.papel === 'corretor' ? 'Corretor' : 'Aluno'}${p.ativo ? '' : ' (inativo)'}` : 'sem papel'));
+      const botaoAcao = (rotulo, fn) => { const b = criar('button', 'btn btn-fantasma btn-pequeno', rotulo); b.type = 'button'; b.addEventListener('click', fn); acoesPapel.append(b); };
+      if (p.papel !== 'corretor') {
+        if (p.papel !== 'aluno') botaoAcao('Definir como aluno', () => mudarPapel(p, true));
+        else botaoAcao(p.ativo ? 'Desativar aluno' : 'Reativar aluno', () => mudarPapel(p, !p.ativo));
+      }
+      item('Papel (2ª Fase)', acoesPapel);
+      if (p.papel !== 'corretor') {
+        const acoesMat = criar('span', 'adm-uid');
+        acoesMat.append(criar('code', '', p.matricula || '—'));
+        const bm = criar('button', 'btn btn-fantasma btn-pequeno', p.matricula ? 'Alterar' : 'Definir');
+        bm.type = 'button';
+        bm.addEventListener('click', () => mudarMatricula(p));
+        acoesMat.append(bm);
+        if (p.matricula) {
+          const br = criar('button', 'btn btn-fantasma btn-pequeno adm-perigo', 'Remover');
+          br.type = 'button';
+          br.addEventListener('click', () => mudarMatricula(p, true));
+          acoesMat.append(br);
+        }
+        item('Matrícula', acoesMat);
+      }
       li.append(det);
     }
     return li;
@@ -16418,11 +16883,13 @@ const Admin = (() => {
     const c = await carregar();
     return {
       porUid: new Map(c.lista.map(p => [p.uid, p.nome])), total: c.nRegistros,
-      lista: c.lista.filter(p => p.nome).map(p => ({ uid: p.uid, nome: p.nome, ranking: !!p.dias }))
+      lista: c.lista.filter(p => p.nome && p.papel !== 'corretor').map(p => ({ uid: p.uid, nome: p.nome, ranking: !!p.dias })),
+      papeis: new Map(c.lista.filter(p => p.papel).map(p => [p.uid, { papel: p.papel, ativo: p.ativo, usuario: p.papel === 'corretor' ? p.nome : '' }]))
     };
   }
 
-  return { abrir, exibir, pessoas };
+  function invalidar() { cache = null; }
+  return { abrir, exibir, pessoas, invalidar };
 })();
 
 /* ================================================================
@@ -16607,7 +17074,9 @@ const AdminConteudo = (() => {
       b.setAttribute('aria-selected', String(ativa));
       b.tabIndex = ativa ? 0 : -1;
     });
-    ['usuarios', 'livros', 'comunicados', 'grupos'].forEach(s => { $(`adm-sec-${s}`).hidden = s !== secao; });
+    ['usuarios', 'livros', 'comunicados', 'grupos', 'ciclos', 'corretores'].forEach(s => { $(`adm-sec-${s}`).hidden = s !== secao; });
+    if (secao === 'ciclos') CiclosAdmin.abrir();
+    if (secao === 'corretores') CorretoresAdmin.abrir();
     if (secao === 'usuarios') Admin.abrir();
     if (secao === 'livros') carregarLivros();
     if (secao === 'comunicados') carregarComs();
@@ -17031,6 +17500,2630 @@ const AdminConteudo = (() => {
     if (l) { livros = l; renderLivros(); } if (c) { coms = c; renderComs(); }
   }
   return { abrir, exibir };
+})();
+
+/* ==== ValidadorPdf:início ==== */
+/* Validação de PDF no navegador, sem biblioteca (a página de contagem/versão/criptografia não dá para validar nas regras do Firestore).
+   ValidadorPdf.validar(arquivo | Uint8Array | ArrayBuffer) → { ok, paginas, tamanho, sha256, erro }.
+   Confere: tamanho (1..5.000.000 bytes, ANTES de ler), cabeçalho %PDF-, %%EOF e startxref no fim, criptografia (/Encrypt),
+   objetos (inclusive os dentro de ObjStm comprimidos com Flate) e a árvore de páginas a partir de /Root → /Pages → /Kids
+   (conta as folhas e compara com /Count). 1 a 10 páginas. SHA-256 por crypto.subtle. */
+const ValidadorPdf = (() => {
+  const LIMITE_BYTES = 5000000;
+  const MAX_PAGINAS = 10;
+  const MAX_DESCOMPRIMIDO = 64 * 1024 * 1024; // contra "bomba" de compressão
+  class Recusa extends Error {}
+  const recusar = mensagem => { throw new Recusa(mensagem); };
+  const MSG_CORROMPIDO = 'O PDF parece corrompido ou fora do padrão e não pôde ser verificado. Gere o arquivo de novo (ex.: "Imprimir" → "Salvar como PDF").';
+
+  const numeroBR = (n, casas = 2) => n.toLocaleString('pt-BR', { maximumFractionDigits: casas });
+
+  /** Bytes → texto latin1 (1 caractere por byte: os índices do texto são os índices do arquivo) */
+  function latin1(u8) {
+    let s = '';
+    for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
+    return s;
+  }
+  /** Tira comentários (%…) e decodifica nomes com #xx, para as buscas por /Chave */
+  function limparDict(t) {
+    return t.replace(/%[^\r\n]*/g, ' ').replace(/#([0-9A-Fa-f]{2})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+  }
+  async function sha256Hex(u8) {
+    const h = await crypto.subtle.digest('SHA-256', u8);
+    return Array.from(new Uint8Array(h), b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  /** Todos os "N G obj … endobj" do arquivo, em ordem. Não olha dentro do corpo de um objeto (streams binários) */
+  function listarObjetos(texto) {
+    const lista = [];
+    const re = /(^|[^0-9A-Za-z])(\d{1,10})\s+(\d{1,5})\s+obj\b/g;
+    let m;
+    while ((m = re.exec(texto))) {
+      const ini = m.index + m[0].length;
+      let fim = texto.indexOf('endobj', ini);
+      if (fim < 0) fim = texto.length;
+      lista.push({ num: Number(m[2]), ini, fim });
+      re.lastIndex = Math.max(ini, fim + 6);
+    }
+    return lista;
+  }
+
+  /** Separa o dicionário do corpo e acha onde começam os bytes do stream (se houver) */
+  function partirObjeto(texto, o) {
+    const corpo = texto.slice(o.ini, o.fim);
+    const m = />>\s*stream(\r\n|\n|\r)/.exec(corpo);
+    if (!m) return { dict: corpo, dadosIni: -1 };
+    return { dict: corpo.slice(0, m.index + 2), dadosIni: o.ini + m.index + m[0].length };
+  }
+
+  function nomesDeFiltro(dict) {
+    const m = /\/Filter\s*(\[[^\]]*\]|\/[A-Za-z0-9]+)/.exec(dict);
+    return m ? (m[1].match(/\/[A-Za-z0-9]+/g) || []) : [];
+  }
+
+  /** Bytes do stream de um objeto (usa /Length, direto ou indireto; senão corta em "endstream") */
+  function bytesDoStream(u8, texto, o, dict, dadosIni, tabelaBruta) {
+    const fimStream = texto.indexOf('endstream', dadosIni);
+    if (fimStream < 0) recusar(MSG_CORROMPIDO);
+    let len = -1;
+    const m = /\/Length\s+(\d+)(\s+\d+\s+R)?/.exec(dict);
+    if (m) {
+      if (!m[2]) len = Number(m[1]);
+      else {
+        const ref = tabelaBruta.get(Number(m[1]));
+        const mm = ref && /^\s*(\d+)/.exec(texto.slice(ref.ini, ref.fim));
+        if (mm) len = Number(mm[1]);
+      }
+    }
+    if (len >= 0 && dadosIni + len <= u8.length && /^\s*endstream/.test(texto.slice(dadosIni + len, dadosIni + len + 12))) {
+      return u8.subarray(dadosIni, dadosIni + len);
+    }
+    let fim = fimStream;
+    if (texto[fim - 1] === '\n') fim--;
+    if (texto[fim - 1] === '\r') fim--;
+    return u8.subarray(dadosIni, fim);
+  }
+
+  async function inflar(bytes) {
+    if (typeof DecompressionStream === 'undefined') recusar('Este navegador não consegue verificar PDFs compactados. Atualize o navegador ou gere o PDF de outro modo.');
+    const leitor = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
+    const partes = [];
+    let total = 0;
+    for (;;) {
+      const { done, value } = await leitor.read();
+      if (done) break;
+      total += value.length;
+      if (total > MAX_DESCOMPRIMIDO) { leitor.cancel().catch(() => {}); recusar(MSG_CORROMPIDO); }
+      partes.push(value);
+    }
+    const saida = new Uint8Array(total);
+    let pos = 0;
+    partes.forEach(p => { saida.set(p, pos); pos += p.length; });
+    return saida;
+  }
+
+  /** Desfaz o preditor PNG (Predictor ≥ 10) de um stream de 8 bits e 1 componente */
+  function desfazerPreditorPng(dados, colunas) {
+    const linha = colunas + 1;
+    const n = Math.floor(dados.length / linha);
+    const saida = new Uint8Array(n * colunas);
+    for (let r = 0; r < n; r++) {
+      const tipo = dados[r * linha];
+      for (let c = 0; c < colunas; c++) {
+        const x = dados[r * linha + 1 + c];
+        const a = c > 0 ? saida[r * colunas + c - 1] : 0;
+        const b = r > 0 ? saida[(r - 1) * colunas + c] : 0;
+        const cc = r > 0 && c > 0 ? saida[(r - 1) * colunas + c - 1] : 0;
+        let v;
+        if (tipo === 0) v = x;
+        else if (tipo === 1) v = x + a;
+        else if (tipo === 2) v = x + b;
+        else if (tipo === 3) v = x + ((a + b) >> 1);
+        else if (tipo === 4) {
+          const p = a + b - cc, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - cc);
+          v = x + (pa <= pb && pa <= pc ? a : (pb <= pc ? b : cc));
+        } else recusar(MSG_CORROMPIDO);
+        saida[r * colunas + c] = v & 255;
+      }
+    }
+    return saida;
+  }
+
+  /** Objetos de um ObjStm: lista de { num, texto } (texto do dicionário, já limpo) */
+  async function expandirObjStm(u8, texto, o, dict, dadosIni, tabelaBruta) {
+    const filtros = nomesDeFiltro(dict);
+    if (filtros.length !== 1 || !['/FlateDecode', '/Fl'].includes(filtros[0])) {
+      recusar('O PDF usa um tipo de compressão que o app não consegue verificar. Gere o arquivo de novo (ex.: "Imprimir" → "Salvar como PDF").');
+    }
+    let dados = await inflar(bytesDoStream(u8, texto, o, dict, dadosIni, tabelaBruta));
+    const pred = /\/Predictor\s+(\d+)/.exec(dict);
+    if (pred && Number(pred[1]) >= 10) {
+      const col = /\/Columns\s+(\d+)/.exec(dict);
+      dados = desfazerPreditorPng(dados, col ? Number(col[1]) : 1);
+    } else if (pred && Number(pred[1]) > 1) recusar(MSG_CORROMPIDO);
+    const n = /\/N\s+(\d+)/.exec(dict);
+    const primeiro = /\/First\s+(\d+)/.exec(dict);
+    if (!n || !primeiro) recusar(MSG_CORROMPIDO);
+    const total = Number(n[1]), first = Number(primeiro[1]);
+    if (total > 100000 || first > dados.length) recusar(MSG_CORROMPIDO);
+    const t = latin1(dados);
+    const pares = (t.slice(0, first).match(/\d+/g) || []).map(Number);
+    if (pares.length < total * 2) recusar(MSG_CORROMPIDO);
+    const saida = [];
+    for (let i = 0; i < total; i++) {
+      const num = pares[2 * i], ini = first + pares[2 * i + 1];
+      const fim = i + 1 < total ? first + pares[2 * i + 3] : t.length;
+      if (!(ini >= first && fim >= ini && fim <= t.length)) recusar(MSG_CORROMPIDO);
+      saida.push({ num, texto: limparDict(t.slice(ini, fim)) });
+    }
+    return saida;
+  }
+
+  const referencias = s => Array.from(s.matchAll(/(\d+)\s+\d+\s+R/g), x => Number(x[1]));
+
+  /** Núcleo: devolve o número de páginas ou lança Recusa */
+  async function contarPaginas(u8) {
+    const tamanho = u8.length;
+    const texto = latin1(u8);
+    // Cabeçalho, fim do arquivo e startxref
+    if (!/%PDF-(?:1\.\d|2\.0)/.test(texto.slice(0, 1024))) recusar('Este arquivo não é um PDF (o cabeçalho "%PDF-" não foi encontrado). Envie o PDF da prova.');
+    const cauda = texto.slice(Math.max(0, tamanho - 1024));
+    if (!cauda.includes('%%EOF')) recusar('O PDF está incompleto ou corrompido (o final do arquivo não foi encontrado). Gere o arquivo de novo.');
+    if (!texto.slice(Math.max(0, tamanho - 2048)).includes('startxref')) recusar('O PDF está incompleto ou corrompido (tabela de referências ausente). Gere o arquivo de novo.');
+
+    const objetos = listarObjetos(texto);
+    if (!objetos.length) recusar(MSG_CORROMPIDO);
+    const bruta = new Map(); // última definição de cada objeto (posição no arquivo)
+    objetos.forEach(o => bruta.set(o.num, o));
+
+    // Trailers (clássicos) e dicionários de XRef stream: raiz e criptografia
+    const candidatos = []; // { pos, texto }
+    const reTrailer = /trailer\s*<</g;
+    let mt;
+    while ((mt = reTrailer.exec(texto))) {
+      const fim = texto.indexOf('startxref', mt.index);
+      candidatos.push({ pos: mt.index, texto: limparDict(texto.slice(mt.index, fim < 0 ? mt.index + 4000 : Math.min(fim, mt.index + 4000))) });
+    }
+    const partidos = objetos.map(o => ({ o, ...partirObjeto(texto, o) }));
+    partidos.forEach(({ o, dict }) => {
+      const limpo = limparDict(dict);
+      o.limpo = limpo;
+      if (/\/Type\s*\/XRef(?![A-Za-z])/.test(limpo)) candidatos.push({ pos: o.ini, texto: limpo });
+    });
+    candidatos.sort((a, b) => a.pos - b.pos);
+    if (candidatos.some(c => /\/Encrypt(?![A-Za-z])/.test(c.texto))) {
+      recusar('O PDF está protegido por senha ou criptografado. Remova a proteção e envie de novo.');
+    }
+
+    // Tabela de objetos (a última definição vale; ObjStm entra na posição do objeto que o contém)
+    const tabela = new Map(); // num → { texto }
+    for (const { o, dict, dadosIni } of partidos) {
+      if (/\/Type\s*\/ObjStm(?![A-Za-z])/.test(o.limpo) && dadosIni >= 0) {
+        const dentro = await expandirObjStm(u8, texto, o, o.limpo, dadosIni, bruta);
+        dentro.forEach(x => tabela.set(x.num, { texto: x.texto }));
+      }
+      tabela.set(o.num, { texto: o.limpo });
+    }
+
+    // Raiz: o último /Root dos trailers/XRefs; sem ele, o último objeto /Type /Catalog
+    let raiz = null;
+    for (let i = candidatos.length - 1; i >= 0 && raiz === null; i--) {
+      const m = /\/Root\s+(\d+)\s+\d+\s+R/.exec(candidatos[i].texto);
+      if (m) raiz = Number(m[1]);
+    }
+    if (raiz === null) {
+      for (let i = objetos.length - 1; i >= 0 && raiz === null; i--) {
+        if (/\/Type\s*\/Catalog(?![A-Za-z])/.test(objetos[i].limpo)) raiz = objetos[i].num;
+      }
+    }
+    const catalogo = raiz !== null ? tabela.get(raiz) : null;
+    if (!catalogo) recusar('O PDF está corrompido (o catálogo do documento não foi encontrado). Gere o arquivo de novo.');
+    const pm = /\/Pages\s+(\d+)\s+\d+\s+R/.exec(catalogo.texto);
+    if (!pm || !tabela.get(Number(pm[1]))) recusar('O PDF está corrompido (a lista de páginas não foi encontrada). Gere o arquivo de novo.');
+
+    // Percorre a árvore de páginas contando as folhas
+    let folhas = 0, visitas = 0;
+    const caminho = new Set();
+    function filhos(t) {
+      const m = /\/Kids\s*\[([^\]]*)\]/.exec(t);
+      if (m) return referencias(m[1]);
+      const mi = /\/Kids\s+(\d+)\s+\d+\s+R/.exec(t);
+      if (mi) {
+        const ref = tabela.get(Number(mi[1]));
+        const mm = ref && /\[([^\]]*)\]/.exec(ref.texto);
+        if (!mm) recusar(MSG_CORROMPIDO);
+        return referencias(mm[1]);
+      }
+      return null;
+    }
+    function visitar(num, profundidade) {
+      if (profundidade > 32 || ++visitas > 20000 || folhas > 1000) recusar(MSG_CORROMPIDO);
+      if (caminho.has(num)) recusar('O PDF está corrompido (a lista de páginas tem um ciclo). Gere o arquivo de novo.');
+      const o = tabela.get(num);
+      if (!o) recusar('O PDF está corrompido (uma página aponta para um objeto que não existe). Gere o arquivo de novo.');
+      const kids = filhos(o.texto);
+      if (kids) {
+        caminho.add(num);
+        kids.forEach(k => visitar(k, profundidade + 1));
+        caminho.delete(num);
+      } else if (/\/Type\s*\/Page(?![A-Za-z])/.test(o.texto) || !/\/Type\s*\/Pages(?![A-Za-z])/.test(o.texto)) folhas++;
+    }
+    const raizPaginas = Number(pm[1]);
+    visitar(raizPaginas, 0);
+    const contagem = /\/Count\s+(-?\d+)/.exec(tabela.get(raizPaginas).texto);
+    if (contagem && Number(contagem[1]) !== folhas) {
+      recusar(`O PDF está corrompido (declara ${contagem[1]} páginas, mas foram encontradas ${folhas}). Gere o arquivo de novo.`);
+    }
+    return folhas;
+  }
+
+  async function validar(entrada) {
+    let tamanho = 0;
+    try {
+      if (!entrada) recusar('Nenhum arquivo selecionado.');
+      tamanho = typeof entrada.size === 'number' ? entrada.size : (typeof entrada.byteLength === 'number' ? entrada.byteLength : entrada.length);
+      if (!tamanho) recusar('O arquivo está vazio.');
+      if (tamanho > LIMITE_BYTES) recusar(`O arquivo tem ${tamanho.toLocaleString('pt-BR')} bytes e passa do limite de 5 MB (5.000.000 bytes). Reduza o tamanho do PDF e envie de novo.`);
+      const u8 = entrada instanceof Uint8Array ? entrada : (entrada instanceof ArrayBuffer ? new Uint8Array(entrada) : new Uint8Array(await entrada.arrayBuffer()));
+      const paginas = await contarPaginas(u8);
+      if (paginas < 1) recusar('O PDF não tem nenhuma página.');
+      if (paginas > MAX_PAGINAS) recusar(`O PDF tem ${paginas} páginas; o máximo é ${MAX_PAGINAS}. Reduza o número de páginas e envie de novo.`);
+      return { ok: true, paginas, tamanho, sha256: await sha256Hex(u8), erro: null };
+    } catch (e) {
+      return { ok: false, paginas: null, tamanho, sha256: null, erro: e instanceof Recusa ? e.message : MSG_CORROMPIDO };
+    }
+  }
+  return { validar, LIMITE_BYTES, MAX_PAGINAS };
+})();
+/* ==== ValidadorPdf:fim ==== */
+
+/* ================================================================
+   2ª FASE — Ciclos, Corretores, Envios do aluno e aba do corretor.
+   Firestore (ver firestore.rules):
+     papeis/{uid}                         { papel: 'aluno'|'corretor', usuario?, ativo, em }
+     matriculas/{uid}, porMatricula/{m}   só superadmin (veja Admin → Usuários)
+     fase2/{c}                            { nome, ordem, lib: { envio, verPdf, correcao, notas }, componentes: [...], em }
+     fase2/{c}/envios/{uid}_{p}           { uid, prova, codigo, ativa, versao, recibos: { '1': {...} }, n, em }   (p = mat|fis|qui)
+     fase2/{c}/provas/{codigo}            { prova, corretor, ativa: 'a'|'b'|null, versao, correcao: null|{...}, em }
+     fase2/{c}/provas/{codigo}/vagas/{a|b}        { envio, versao, tamanho, paginas, partes, sha256, nome, completo, em }
+     fase2/{c}/provas/{codigo}/vagas/{v}/partes/{0..6}  { d: Bytes (768000 por parte), envio }
+     fase2/{c}/notas/{codigo}, publicadas/{uid}   (notas dos corretores / retrato do aluno; usados em etapas seguintes)
+   ================================================================ */
+const PROVAS_2F = [{ id: 'mat', nome: 'Matemática' }, { id: 'fis', nome: 'Física' }, { id: 'qui', nome: 'Química' }];
+const NOME_PROVA_2F = Object.fromEntries(PROVAS_2F.map(p => [p.id, p.nome]));
+const LIBERACOES_2F = [
+  { id: 'envio', titulo: 'Envio de PDFs', ajuda: 'Os alunos podem enviar e substituir os PDFs das três provas.' },
+  { id: 'verPdf', titulo: 'Aluno vê o próprio PDF', ajuda: 'O aluno pode abrir o PDF que enviou.' },
+  { id: 'correcao', titulo: 'Corretores veem e corrigem', ajuda: 'Cada corretor vê e dá nota só às provas atribuídas a ele.' },
+  { id: 'notas', titulo: 'Notas para os alunos', ajuda: 'Os alunos veem as notas publicadas deles (o CSV do ranking nunca vai ao aluno).' }
+];
+// Componentes padrão da política de nota (média simples dos obrigatórios; detalhes na etapa de consolidação)
+const COMPONENTES_PADRAO_2F = [
+  { id: 'f1', nome: '1ª fase', origem: 'externa', obrigatorio: true },
+  { id: 'mat', nome: 'Matemática', origem: 'prova', obrigatorio: true },
+  { id: 'fis', nome: 'Física', origem: 'prova', obrigatorio: true },
+  { id: 'qui', nome: 'Química', origem: 'prova', obrigatorio: true },
+  { id: 'port', nome: 'Português', origem: 'externa', obrigatorio: true },
+  { id: 'red', nome: 'Redação', origem: 'externa', obrigatorio: true }
+];
+const TAMANHO_PARTE_PDF = 768000; // bytes por parte (as regras exigem exatamente isso, menos na última)
+
+let firestore2FCache = null;
+async function firestore2F() {
+  if (!firestore2FCache) {
+    const { app } = await Conta.carregar();
+    const mod = await import(`https://www.gstatic.com/firebasejs/${VERSAO_FIREBASE}/firebase-firestore.js`);
+    firestore2FCache = { mod, db: mod.getFirestore(app) };
+  }
+  return firestore2FCache;
+}
+/** n caracteres aleatórios de um alfabeto (sorteio sem viés) */
+function aleatorio2F(n, alfabeto = 'abcdefghijklmnopqrstuvwxyz0123456789') {
+  const limite = 256 - (256 % alfabeto.length);
+  let s = '';
+  while (s.length < n) {
+    crypto.getRandomValues(new Uint8Array(n * 2)).forEach(b => { if (s.length < n && b < limite) s += alfabeto[b % alfabeto.length]; });
+  }
+  return s;
+}
+/** Código opaco de uma prova: "{p}-{16 aleatórios [a-z0-9]}" */
+function novoCodigoProva2F(p, usados) {
+  let c;
+  do { c = `${p}-${aleatorio2F(16)}`; } while (usados && usados.has(c));
+  if (usados) usados.add(c);
+  return c;
+}
+/** Quem está usando: 'admin' (superadmin), 'corretor' (sessão e-mail/senha) ou 'aluno' (Google) — decide a mensagem de "sem permissão" */
+function papelDaTela2F() {
+  if (ehSuperadmin()) return 'admin';
+  const s = Conta.sessao;
+  return s && !s.ehGoogle ? 'corretor' : 'aluno';
+}
+function textoErro2F(e, papel) {
+  const c = (e && e.code) || '';
+  if (c === 'permission-denied') {
+    const quem = papel || papelDaTela2F();
+    // Só o superadmin pode agir sobre as regras publicadas; aluno e corretor recebem motivos que eles entendem
+    if (quem === 'aluno') return 'Sem permissão: o envio deste ciclo pode estar fechado, a correção desta prova pode já ter começado ou a sua conta pode não estar ativa como aluno. Atualize a página; se continuar, fale com a coordenação.';
+    if (quem === 'corretor') return 'Sem permissão: a correção pode estar fechada neste ciclo, a prova pode ter sido reatribuída ou a sua conta pode não estar ativa como corretor. Atualize a fila; se continuar, fale com a coordenação.';
+    return 'Sem permissão: confira se as regras do Firestore (firestore.rules) estão publicadas com a 2ª Fase e se a liberação do ciclo permite esta ação.';
+  }
+  if (!navigator.onLine || c === 'unavailable') return 'Sem conexão. Tente de novo quando a internet voltar.';
+  if (e && e.message && e.code && e.code.startsWith('app-')) return e.message;
+  return `Não deu certo${c ? ` (${c})` : ''}. Tente de novo.`;
+}
+const msDe2F = ts => (ts && typeof ts.toMillis === 'function' ? ts.toMillis() : 0);
+function dataHora2F(ts) { const ms = msDe2F(ts); return ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—'; }
+function limparCiclo2F(id, x) {
+  if (!x || typeof x !== 'object') return null;
+  const lib = x.lib && typeof x.lib === 'object' ? x.lib : {};
+  return {
+    id, nome: typeof x.nome === 'string' ? x.nome : id, ordem: Number(x.ordem) || 0,
+    lib: { envio: lib.envio === true, verPdf: lib.verPdf === true, correcao: lib.correcao === true, notas: lib.notas === true },
+    componentes: Array.isArray(x.componentes) ? x.componentes : []
+  };
+}
+function cabecalhoTabela(tabela, linha) { const h = criar('thead'); h.append(linha); tabela.append(h); }
+function ordenarCiclos2F(lista) { return lista.sort((a, b) => a.ordem - b.ordem || a.id.localeCompare(b.id, 'pt-BR', { numeric: true })); }
+
+/* ================================================================
+   ADMIN → CORRETORES: cria a conta (e-mail sintético + senha) por um app secundário, para não
+   derrubar a sessão do superadministrador, e grava papeis/{uid} pela instância principal.
+   ================================================================ */
+const CorretoresAdmin = (() => {
+  const USUARIO_OK = /^[a-z0-9][a-z0-9._]{2,19}$/;
+  let lista = null; // [{ uid, usuario, ativo, em }]
+
+  function gerarSenha() { return aleatorio2F(12, 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'); }
+  function erroCriar(e) {
+    const c = (e && e.code) || '';
+    if (c === 'auth/email-already-in-use') return 'Usuário já existe; escolha outro nome.';
+    if (c === 'auth/weak-password') return 'Senha fraca: use pelo menos 8 caracteres.';
+    if (c === 'auth/operation-not-allowed') return 'O login por e-mail/senha ainda não foi ativado no Firebase (Authentication → Método de login).';
+    if (c === 'auth/network-request-failed') return 'Sem conexão. Tente de novo quando a internet voltar.';
+    if (e && e.code === 'app-papel') return e.message;
+    return textoErro2F(e);
+  }
+
+  async function carregar() {
+    const { mod, db } = await firestore2F();
+    const snap = await mod.getDocs(mod.collection(db, 'papeis'));
+    lista = snap.docs.map(d => ({ uid: d.id, ...d.data() })).filter(x => x.papel === 'corretor')
+      .map(x => ({ uid: x.uid, usuario: typeof x.usuario === 'string' ? x.usuario : x.uid.slice(0, 6), ativo: x.ativo === true, em: msDe2F(x.em) }))
+      .sort((a, b) => a.usuario.localeCompare(b.usuario, 'pt-BR'));
+    return lista;
+  }
+
+  function render() {
+    const ul = $('adm-corretores');
+    if (!lista) return;
+    $('adm-corretores-status').textContent = lista.length ? plural(lista.length, 'corretor', 'corretores') : 'Nenhum corretor ainda.';
+    ul.replaceChildren(...lista.map(c => {
+      const li = criar('li', 'adm-item adm-item-acoes');
+      const texto = criar('div', 'adm-item-texto');
+      const quem = criar('div', 'adm-quem');
+      quem.append(criar('strong', '', c.usuario), criar('span', 'adm-selo', c.ativo ? 'ativo' : 'inativo'));
+      texto.append(quem, criar('span', 'adm-sub', `UID ${c.uid}`));
+      const botoes = criar('div', 'adm-item-botoes');
+      const b = criar('button', `btn btn-fantasma btn-pequeno ${c.ativo ? 'adm-perigo' : ''}`, c.ativo ? 'Desativar' : 'Reativar');
+      b.type = 'button';
+      b.addEventListener('click', () => mudarAtivo(c, !c.ativo));
+      botoes.append(b);
+      li.append(texto, botoes);
+      return li;
+    }));
+  }
+
+  async function abrir(forcar = false) {
+    if (!ehSuperadmin()) return;
+    if (lista) render();
+    if (lista && !forcar) return;
+    $('adm-corretores-status').textContent = 'Carregando…';
+    try { await carregar(); render(); }
+    catch (e) { $('adm-corretores-status').textContent = textoErro2F(e); }
+  }
+
+  async function mudarAtivo(c, ativo) {
+    if (!ativo && !(await confirmar(`Desativar o corretor "${c.usuario}"? Ele perde o acesso às provas na hora (as provas atribuídas continuam com ele, mas ele não consegue abri-las).`, 'Desativar'))) return;
+    try {
+      const { mod, db } = await firestore2F();
+      await mod.setDoc(mod.doc(db, 'papeis', c.uid), { papel: 'corretor', usuario: c.usuario, ativo, em: mod.serverTimestamp() });
+      c.ativo = ativo;
+      Admin.invalidar();
+      render();
+    } catch (e) { $('adm-corretores-status').textContent = textoErro2F(e); }
+  }
+
+  /** Cria a conta pelo app secundário (a sessão do superadministrador não muda) e devolve o uid */
+  async function provisionar(usuario, senha) {
+    const base = `https://www.gstatic.com/firebasejs/${VERSAO_FIREBASE}`;
+    const [appMod, mod] = await Promise.all([import(`${base}/firebase-app.js`), import(`${base}/firebase-auth.js`)]);
+    const appSec = appMod.initializeApp(FIREBASE_CONFIG, 'provisionar-' + Date.now());
+    try {
+      const authSec = mod.initializeAuth(appSec, { persistence: mod.inMemoryPersistence });
+      // Sem "recuperação": se o e-mail já existe, o Firebase recusa (auth/email-already-in-use) e o erro sobe como está.
+      // Nunca se entra numa conta existente com a senha digitada (poderia ser a de outra pessoa/outro papel).
+      const credencial = await mod.createUserWithEmailAndPassword(authSec, emailDoCorretor(usuario), senha);
+      const uid = credencial.user.uid;
+      await mod.signOut(authSec);
+      return { uid };
+    } finally {
+      try { await appMod.deleteApp(appSec); } catch (e) { /* segue */ }
+    }
+  }
+
+  async function criarCorretor(usuario, senha) {
+    const { uid } = await provisionar(usuario, senha);
+    const { mod, db } = await firestore2F();
+    await mod.setDoc(mod.doc(db, 'papeis', uid), { papel: 'corretor', usuario, ativo: true, em: mod.serverTimestamp() });
+    return uid;
+  }
+
+  // A senha forte gerada é o padrão: o campo já abre preenchido (o superadmin pode trocar à mão)
+  function novaSenhaPadrao() { $('adm-corretor-senha').value = gerarSenha(); }
+  novaSenhaPadrao();
+  $('btn-adm-corretor-gerar').addEventListener('click', novaSenhaPadrao);
+  $('btn-adm-corretores-atualizar').addEventListener('click', () => abrir(true));
+  $('adm-form-corretor').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!ehSuperadmin()) return;
+    const msg = $('adm-corretor-msg');
+    const caixa = $('adm-corretor-senha-criada');
+    msg.textContent = '';
+    caixa.hidden = true;
+    const usuario = $('adm-corretor-usuario').value.trim().toLowerCase();
+    const senha = $('adm-corretor-senha').value;
+    if (!USUARIO_OK.test(usuario)) { msg.textContent = 'Usuário: de 3 a 20 caracteres (letras minúsculas, números, ponto ou _), começando por letra ou número.'; $('adm-corretor-usuario').focus(); return; }
+    if (senha.length < 8) { msg.textContent = 'A senha precisa ter pelo menos 8 caracteres (use "Gerar").'; $('adm-corretor-senha').focus(); return; }
+    if (!navigator.onLine) { msg.textContent = 'Sem conexão. Tente de novo quando a internet voltar.'; return; }
+    if (lista && lista.some(c => c.usuario === usuario)) { msg.textContent = 'Usuário já existe; escolha outro nome.'; return; }
+    const botao = e.submitter || $('adm-form-corretor').querySelector('[type="submit"]');
+    botao.disabled = true;
+    try {
+      await criarCorretor(usuario, senha);
+      caixa.replaceChildren('Corretor criado. Usuário: ', criar('code', '', usuario), ' · Senha: ', criar('code', '', senha), ' — anote agora: ela não aparece de novo.');
+      caixa.hidden = false;
+      $('adm-corretor-usuario').value = '';
+      novaSenhaPadrao();
+      Admin.invalidar();
+      await abrir(true);
+    } catch (err) { msg.textContent = erroCriar(err); }
+    finally { botao.disabled = false; }
+  });
+  return { abrir, carregar, get lista() { return lista; } };
+})();
+
+/* ================================================================
+   ADMIN → CICLOS: criar ciclos, 4 liberações, sincronizar alunos, atribuir provas e acompanhar.
+   ================================================================ */
+const CiclosAdmin = (() => {
+  let ciclos = null;        // [{ id, nome, ordem, lib, componentes }]
+  let cicloId = null;
+  let sub = 'config';
+  let dados = null;         // { c, envios: Map, provas: Map, notas: Set, papeis: [{ uid, papel, ativo, usuario }], nomes: Map }
+  let ocupado = false;
+
+  const cicloAtual = () => (ciclos || []).find(c => c.id === cicloId) || null;
+  const SUBS = ['config', 'alunos', 'atribuicao', 'acompanhamento', 'segunda'];
+  const painelDe = s => $(s === 'segunda' ? 'adm-ciclo-2fase' : `adm-cs-${s}`);
+  function status(texto) { $('adm-ciclos-status').textContent = texto || ''; }
+
+  async function carregarCiclos() {
+    const { mod, db } = await firestore2F();
+    const snap = await mod.getDocs(mod.collection(db, 'fase2'));
+    ciclos = ordenarCiclos2F(snap.docs.map(d => limparCiclo2F(d.id, d.data())).filter(Boolean));
+    if (!ciclos.some(c => c.id === cicloId)) cicloId = ciclos.length ? ciclos[ciclos.length - 1].id : null;
+  }
+  /** Dados do ciclo selecionado: envios, provas, notas e papeis (um getDocs de cada) */
+  async function carregarDados() {
+    const c = cicloAtual();
+    if (!c) { dados = null; return; }
+    const { mod, db } = await firestore2F();
+    const col = nome => mod.getDocs(mod.collection(db, 'fase2', c.id, nome));
+    const [envios, provas, notas, papeis] = await Promise.all([col('envios'), col('provas'), col('notas'), mod.getDocs(mod.collection(db, 'papeis'))]);
+    let nomes = new Map();
+    try { nomes = (await Admin.pessoas()).porUid; } catch (e) { /* sem nomes: mostra o início do UID */ }
+    dados = {
+      c: c.id,
+      envios: new Map(envios.docs.map(d => [d.id, d.data()])),
+      provas: new Map(provas.docs.map(d => [d.id, d.data()])),
+      notas: new Set(notas.docs.map(d => d.id)),
+      papeis: papeis.docs.map(d => ({ uid: d.id, ...d.data() })).filter(x => ['aluno', 'corretor'].includes(x.papel)),
+      nomes
+    };
+  }
+  const alunosAtivos = () => (dados ? dados.papeis.filter(p => p.papel === 'aluno' && p.ativo === true) : []);
+  const corretoresAtivos = () => (dados ? dados.papeis.filter(p => p.papel === 'corretor' && p.ativo === true)
+    .sort((a, b) => String(a.usuario).localeCompare(String(b.usuario), 'pt-BR')) : []);
+  const rotuloAluno = uid => { const n = dados && dados.nomes.get(uid); return n ? `@${n}` : `conta ${uid.slice(0, 6)}…`; };
+  const rotuloCorretor = uid => { const p = dados && dados.papeis.find(x => x.uid === uid); return p && p.usuario ? p.usuario : `corretor ${String(uid).slice(0, 6)}…`; };
+
+  function renderSeletor() {
+    const sel = $('adm-ciclo-sel');
+    sel.replaceChildren(...(ciclos || []).map(c => { const o = criar('option', '', c.nome); o.value = c.id; return o; }));
+    if (cicloId) sel.value = cicloId;
+    sel.disabled = !ciclos || !ciclos.length;
+    $('adm-ciclo-abas').hidden = !cicloAtual();
+    SUBS.forEach(s => { painelDe(s).hidden = !cicloAtual() || s !== sub; });
+    document.querySelectorAll('#adm-ciclo-abas [data-cs]').forEach(b => {
+      const ativa = b.dataset.cs === sub;
+      b.setAttribute('aria-selected', String(ativa));
+      b.tabIndex = ativa ? 0 : -1;
+    });
+  }
+
+  // ---------- Configuração ----------
+  function renderConfig() {
+    const p = $('adm-cs-config');
+    const c = cicloAtual();
+    if (!c) { p.replaceChildren(); return; }
+    const itens = [criar('p', 'item-meta', `Ciclo "${c.nome}" (${c.id}). As quatro liberações são independentes.`)];
+    LIBERACOES_2F.forEach(l => {
+      const rotulo = criar('label', 'adm-toggle');
+      const caixa = criar('input');
+      caixa.type = 'checkbox';
+      caixa.checked = c.lib[l.id];
+      const texto = criar('span');
+      texto.append(criar('strong', '', l.titulo), document.createElement('br'), criar('small', '', l.ajuda));
+      rotulo.append(caixa, texto);
+      caixa.addEventListener('change', async () => {
+        caixa.disabled = true;
+        try {
+          const { mod, db } = await firestore2F();
+          await mod.updateDoc(mod.doc(db, 'fase2', c.id), { [`lib.${l.id}`]: caixa.checked, em: mod.serverTimestamp() });
+          c.lib[l.id] = caixa.checked;
+          status(`${l.titulo}: ${caixa.checked ? 'liberado' : 'fechado'}.`);
+        } catch (e) { caixa.checked = c.lib[l.id]; status(textoErro2F(e)); }
+        finally { caixa.disabled = false; }
+        // Ao liberar o envio, inclui no ciclo os alunos ativos que ainda faltam (idempotente)
+        if (l.id === 'envio' && c.lib.envio) sincronizarAlunos();
+      });
+      itens.push(rotulo);
+    });
+    const tabela = criar('table', 'adm-tabela');
+    const cab = criar('tr');
+    ['Componente', 'Origem', 'Obrigatório'].forEach(t => cab.append(criar('th', '', t)));
+    cabecalhoTabela(tabela, cab);
+    const corpo = criar('tbody');
+    (c.componentes.length ? c.componentes : []).forEach(x => {
+      const tr = criar('tr');
+      tr.append(criar('td', '', String(x.nome || x.id || '?')), criar('td', '', x.origem === 'prova' ? 'prova corrigida no app' : 'nota externa (importação)'), criar('td', '', x.obrigatorio === false ? 'não' : 'sim'));
+      corpo.append(tr);
+    });
+    tabela.append(corpo);
+    itens.push(criar('h3', '', 'Componentes da nota'), tabela);
+    p.replaceChildren(...itens);
+  }
+
+  // ---------- Alunos (sincronizar) ----------
+  function renderAlunos() {
+    const p = $('adm-cs-alunos');
+    if (!dados) { p.replaceChildren(criar('p', 'item-meta', 'Carregando…')); return; }
+    const alunos = alunosAtivos();
+    const esperados = alunos.length * PROVAS_2F.length;
+    const feitos = alunos.reduce((s, a) => s + PROVAS_2F.filter(x => dados.envios.has(`${a.uid}_${x.id}`)).length, 0);
+    const info = criar('p', 'item-meta', `${plural(alunos.length, 'aluno ativo', 'alunos ativos')} (papel aluno, em Usuários). ` +
+      `${feitos} de ${esperados} envios criados neste ciclo (${PROVAS_2F.length} provas por aluno).`);
+    const botao = criar('button', 'btn btn-pequeno', 'Sincronizar alunos');
+    botao.type = 'button';
+    botao.disabled = ocupado || !alunos.length;
+    botao.addEventListener('click', sincronizarAlunos);
+    p.replaceChildren(info,
+      criar('p', 'item-meta', 'Cria, para cada aluno ativo, os 3 envios e as 3 provas com código anônimo. Pode repetir: o que já existe é mantido.'),
+      botao);
+  }
+
+  async function sincronizarAlunos() {
+    const c = cicloAtual();
+    if (!c || ocupado || !ehSuperadmin()) return;
+    ocupado = true;
+    renderAlunos();
+    let criadosEnvios = 0, criadasProvas = 0;
+    try {
+      await carregarDados();
+      const alunos = alunosAtivos();
+      const { mod, db } = await firestore2F();
+      const usados = new Set([...dados.provas.keys(), ...[...dados.envios.values()].map(e => e.codigo).filter(Boolean)]);
+      let i = 0;
+      for (const a of alunos) {
+        i++;
+        status(`Sincronizando ${i}/${alunos.length}…`);
+        const feitos = await mod.runTransaction(db, async t => {
+          const refsE = PROVAS_2F.map(x => mod.doc(db, 'fase2', c.id, 'envios', `${a.uid}_${x.id}`));
+          const snapsE = await Promise.all(refsE.map(r => t.get(r)));
+          const codigos = snapsE.map((s, k) => (s.exists() && typeof s.data().codigo === 'string' ? s.data().codigo : novoCodigoProva2F(PROVAS_2F[k].id, usados)));
+          const refsP = codigos.map(cod => mod.doc(db, 'fase2', c.id, 'provas', cod));
+          const snapsP = await Promise.all(refsP.map((r, k) => (snapsE[k].exists() ? t.get(r) : Promise.resolve(null))));
+          let novosE = 0, novasP = 0;
+          PROVAS_2F.forEach((x, k) => {
+            if (!snapsE[k].exists()) {
+              t.set(refsE[k], { uid: a.uid, prova: x.id, codigo: codigos[k], ativa: null, versao: 0, recibos: {}, n: 0, em: mod.serverTimestamp() });
+              novosE++;
+            }
+            if (!snapsP[k] || !snapsP[k].exists()) {
+              t.set(refsP[k], { prova: x.id, corretor: null, ativa: null, versao: 0, correcao: null, em: mod.serverTimestamp() });
+              novasP++;
+            }
+          });
+          return { novosE, novasP };
+        });
+        criadosEnvios += feitos.novosE; criadasProvas += feitos.novasP;
+      }
+      status(criadosEnvios || criadasProvas
+        ? `Pronto: ${plural(criadosEnvios, 'envio criado', 'envios criados')} e ${plural(criadasProvas, 'prova criada', 'provas criadas')}.`
+        : 'Tudo já estava sincronizado: nada a criar.');
+    } catch (e) { status(`${textoErro2F(e)} (${criadosEnvios} envios e ${criadasProvas} provas criados antes do erro; pode repetir sem duplicar.)`); }
+    finally { ocupado = false; try { await carregarDados(); } catch (e) { /* segue */ } renderAba(); }
+  }
+
+  // ---------- Atribuição ----------
+  const estadoProva = (cod, pv) => {
+    if (!pv || !pv.ativa) return 'sem-envio';
+    if (dados.notas.has(cod) && pv.correcao) return 'corrigida';
+    if (pv.correcao) return 'em-correcao';
+    return pv.corretor ? 'atribuida' : 'sem-corretor';
+  };
+  const ROTULO_ESTADO = { 'sem-envio': 'Sem envio', 'sem-corretor': 'Enviada, sem corretor', atribuida: 'Com corretor', 'em-correcao': 'Em correção', corrigida: 'Corrigida' };
+
+  /** Linhas da tabela: uma por prova (código) com o aluno dono, a partir de envios/ */
+  function linhasProvas() {
+    const linhas = [];
+    dados.envios.forEach((e, id) => {
+      if (typeof e.codigo !== 'string') return;
+      const pv = dados.provas.get(e.codigo);
+      if (!pv) return;
+      linhas.push({ id, uid: e.uid, prova: e.prova, codigo: e.codigo, pv, estado: estadoProva(e.codigo, pv) });
+    });
+    return linhas.sort((a, b) => a.prova.localeCompare(b.prova) || rotuloAluno(a.uid).localeCompare(rotuloAluno(b.uid), 'pt-BR'));
+  }
+
+  async function atribuir(linha, novoUid, seletor) {
+    const c = cicloAtual();
+    if (!c || ocupado) return;
+    const antes = linha.pv.corretor || '';
+    if ((novoUid || '') === antes) return;
+    const zerar = !!linha.pv.correcao;
+    if (zerar && !(await confirmar('A correção desta prova já começou. Trocar o corretor ZERA a correção e retira a nota atual da prova; a nota e o histórico dela ficam GUARDADOS numa cópia (notas/…/arquivadas) e o novo corretor começa do zero. Continuar?', 'Reatribuir e zerar'))) {
+      seletor.value = antes;
+      return;
+    }
+    ocupado = true;
+    let arquivou = false;
+    try {
+      const { mod, db } = await firestore2F();
+      const provaRef = mod.doc(db, 'fase2', c.id, 'provas', linha.codigo);
+      const notaRef = mod.doc(db, 'fase2', c.id, 'notas', linha.codigo);
+      // Transação: lê a nota, grava a cópia imutável (id = ms do "em" da nota), apaga a nota e zera a correção, tudo junto.
+      // As regras só deixam apagar a nota se a cópia idêntica existir na mesma gravação; se a nota mudou no meio, a gravação falha.
+      await mod.runTransaction(db, async t => {
+        if (zerar) {
+          const sn = await t.get(notaRef);
+          if (sn.exists()) {
+            const nota = sn.data();
+            if (!nota.em || typeof nota.em.toMillis !== 'function') throw Object.assign(new Error('A nota atual não tem data: não dá para arquivá-la.'), { code: 'app-nota' });
+            t.set(mod.doc(notaRef, 'arquivadas', String(nota.em.seconds * 1000 + Math.floor(nota.em.nanoseconds / 1e6))), { ...nota, arquivadaEm: mod.serverTimestamp() });
+            t.delete(notaRef);
+            arquivou = true;
+          }
+          t.update(provaRef, { corretor: novoUid || null, correcao: null });
+        } else {
+          t.update(provaRef, { corretor: novoUid || null });
+        }
+      });
+      linha.pv.corretor = novoUid || null;
+      if (zerar) { linha.pv.correcao = null; dados.notas.delete(linha.codigo); }
+      status((novoUid ? `Atribuída a ${rotuloCorretor(novoUid)}.` : 'Atribuição removida.') + (arquivou ? ' A nota anterior ficou arquivada.' : ''));
+    } catch (e) { seletor.value = antes; status(e && e.code === 'permission-denied' ? 'O servidor recusou a troca (a nota pode ter mudado agora há pouco, ou o corretor escolhido não está ativo). Atualize e tente de novo.' : textoErro2F(e)); }
+    finally { ocupado = false; renderAba(); }
+  }
+
+  async function rodizio(incluirSemEnvio) {
+    const c = cicloAtual();
+    if (!c || ocupado) return;
+    const cors = corretoresAtivos();
+    if (!cors.length) { status('Não há corretores ativos. Crie um em Admin → Corretores.'); return; }
+    const linhas = linhasProvas();
+    const carga = new Map(cors.map(x => [x.uid, 0]));
+    linhas.forEach(l => { if (l.pv.corretor && carga.has(l.pv.corretor)) carga.set(l.pv.corretor, carga.get(l.pv.corretor) + 1); });
+    const pendentes = linhas.filter(l => !l.pv.corretor && (incluirSemEnvio || l.pv.ativa));
+    if (!pendentes.length) { status('Nenhuma prova sem corretor para distribuir.'); return; }
+    if (!(await confirmar(`Distribuir ${plural(pendentes.length, 'prova', 'provas')} entre ${plural(cors.length, 'corretor ativo', 'corretores ativos')}, equilibrando a carga?`, 'Distribuir'))) return;
+    ocupado = true;
+    try {
+      const { mod, db } = await firestore2F();
+      const decisoes = pendentes.map(l => {
+        const alvo = cors.reduce((m, x) => (carga.get(x.uid) < carga.get(m.uid) ? x : m), cors[0]);
+        carga.set(alvo.uid, carga.get(alvo.uid) + 1);
+        return { l, uid: alvo.uid };
+      });
+      for (let i = 0; i < decisoes.length; i += 400) {
+        const lote = mod.writeBatch(db);
+        decisoes.slice(i, i + 400).forEach(({ l, uid }) => lote.update(mod.doc(db, 'fase2', c.id, 'provas', l.codigo), { corretor: uid }));
+        await lote.commit();
+      }
+      decisoes.forEach(({ l, uid }) => { l.pv.corretor = uid; });
+      status(`${plural(decisoes.length, 'prova atribuída', 'provas atribuídas')}.`);
+    } catch (e) { status(textoErro2F(e)); await carregarDados().catch(() => {}); }
+    finally { ocupado = false; renderAba(); }
+  }
+
+  function renderAtribuicao() {
+    const p = $('adm-cs-atribuicao');
+    if (!dados) { p.replaceChildren(criar('p', 'item-meta', 'Carregando…')); return; }
+    const cors = corretoresAtivos();
+    const linhas = linhasProvas();
+    const topo = criar('div', 'adm-item-botoes');
+    const rotuloCheck = criar('label', 'adm-check');
+    const check = criar('input');
+    check.type = 'checkbox';
+    rotuloCheck.append(check, 'incluir provas ainda sem envio');
+    const btn = criar('button', 'btn btn-pequeno', 'Rodízio entre corretores ativos');
+    btn.type = 'button';
+    btn.disabled = ocupado || !cors.length || !linhas.length;
+    btn.addEventListener('click', () => rodizio(check.checked));
+    topo.append(rotuloCheck, btn);
+    const info = criar('p', 'item-meta', `${plural(cors.length, 'corretor ativo', 'corretores ativos')} · ${plural(linhas.length, 'prova', 'provas')} neste ciclo. ` +
+      'Cada prova tem um único corretor. Só dá para trocar sem perder nada enquanto a correção não começou.');
+    if (!linhas.length) { p.replaceChildren(info, criar('p', 'item-meta', 'Nenhuma prova ainda: use "Sincronizar alunos" na aba Alunos.')); return; }
+    const tabela = criar('table', 'adm-tabela');
+    const cab = criar('tr');
+    ['Prova', 'Aluno', 'Código', 'Estado', 'Corretor'].forEach(t => cab.append(criar('th', '', t)));
+    cabecalhoTabela(tabela, cab);
+    const corpo = criar('tbody');
+    linhas.forEach(l => {
+      const tr = criar('tr');
+      const sel = criar('select', 'campo');
+      sel.setAttribute('aria-label', `Corretor de ${NOME_PROVA_2F[l.prova] || l.prova} de ${rotuloAluno(l.uid)}`);
+      const opcoes = [{ uid: '', nome: '— sem corretor —' }, ...cors.map(x => ({ uid: x.uid, nome: x.usuario || x.uid }))];
+      if (l.pv.corretor && !cors.some(x => x.uid === l.pv.corretor)) opcoes.push({ uid: l.pv.corretor, nome: `${rotuloCorretor(l.pv.corretor)} (inativo)` });
+      sel.replaceChildren(...opcoes.map(o => { const op = criar('option', '', o.nome); op.value = o.uid; return op; }));
+      sel.value = l.pv.corretor || '';
+      sel.disabled = ocupado;
+      sel.addEventListener('change', () => atribuir(l, sel.value, sel));
+      const tdSel = criar('td');
+      tdSel.append(sel);
+      tr.append(criar('td', '', NOME_PROVA_2F[l.prova] || l.prova), criar('td', '', rotuloAluno(l.uid)), criar('td', '', l.codigo.slice(0, 8)),
+        criar('td', '', ROTULO_ESTADO[l.estado]), tdSel);
+      corpo.append(tr);
+    });
+    tabela.append(corpo);
+    p.replaceChildren(info, topo, tabela);
+  }
+
+  // ---------- Acompanhamento ----------
+  function renderAcompanhamento() {
+    const p = $('adm-cs-acompanhamento');
+    if (!dados) { p.replaceChildren(criar('p', 'item-meta', 'Carregando…')); return; }
+    const linhas = linhasProvas();
+    const estados = Object.keys(ROTULO_ESTADO);
+    const tabela = criar('table', 'adm-tabela');
+    const cab = criar('tr');
+    cab.append(criar('th', '', 'Estado'));
+    PROVAS_2F.forEach(x => cab.append(criar('th', 'num', x.nome)));
+    cab.append(criar('th', 'num', 'Total'));
+    cabecalhoTabela(tabela, cab);
+    const corpo = criar('tbody');
+    estados.forEach(est => {
+      const tr = criar('tr');
+      tr.append(criar('td', '', ROTULO_ESTADO[est]));
+      let total = 0;
+      PROVAS_2F.forEach(x => {
+        const n = linhas.filter(l => l.prova === x.id && l.estado === est).length;
+        total += n;
+        tr.append(criar('td', 'num', String(n)));
+      });
+      tr.append(criar('td', 'num', String(total)));
+      corpo.append(tr);
+    });
+    tabela.append(corpo);
+    // Por corretor
+    const porCor = criar('table', 'adm-tabela');
+    const cab2 = criar('tr');
+    ['Corretor', 'Atribuídas', 'Em correção', 'Corrigidas'].forEach((t, i) => { const th = criar('th', i ? 'num' : '', t); cab2.append(th); });
+    cabecalhoTabela(porCor, cab2);
+    const corpo2 = criar('tbody');
+    const uids = [...new Set(linhas.map(l => l.pv.corretor).filter(Boolean))];
+    uids.sort((a, b) => rotuloCorretor(a).localeCompare(rotuloCorretor(b), 'pt-BR')).forEach(uid => {
+      const minhas = linhas.filter(l => l.pv.corretor === uid);
+      const tr = criar('tr');
+      tr.append(criar('td', '', rotuloCorretor(uid)), criar('td', 'num', String(minhas.length)),
+        criar('td', 'num', String(minhas.filter(l => l.estado === 'em-correcao').length)),
+        criar('td', 'num', String(minhas.filter(l => l.estado === 'corrigida').length)));
+      corpo2.append(tr);
+    });
+    porCor.append(corpo2);
+    p.replaceChildren(criar('p', 'item-meta', `${plural(linhas.length, 'prova', 'provas')} neste ciclo.`), tabela,
+      criar('h3', '', 'Por corretor'), uids.length ? porCor : criar('p', 'item-meta', 'Nenhuma prova atribuída ainda.'));
+  }
+
+  // ---------- 2ª Fase (consolidação, importação, exportação e publicação: SegundaFaseAdmin) ----------
+  function renderSegunda() { SegundaFaseAdmin.mostrar(cicloAtual(), $('adm-ciclo-2fase')); }
+
+  function renderAba() {
+    renderSeletor();
+    const c = cicloAtual();
+    if (!c) {
+      ['config', 'alunos', 'atribuicao', 'acompanhamento'].forEach(s => painelDe(s).replaceChildren());
+      return;
+    }
+    if (sub === 'config') renderConfig();
+    if (sub === 'alunos') renderAlunos();
+    if (sub === 'atribuicao') renderAtribuicao();
+    if (sub === 'acompanhamento') renderAcompanhamento();
+    if (sub === 'segunda') renderSegunda();
+  }
+
+  async function atualizar() {
+    if (!ehSuperadmin()) return;
+    status('Carregando…');
+    try {
+      await carregarCiclos();
+      renderAba();
+      if (cicloAtual() && sub !== 'config' && sub !== 'segunda') { await carregarDados(); renderAba(); }
+      status(ciclos.length ? plural(ciclos.length, 'ciclo', 'ciclos') : 'Nenhum ciclo ainda. Crie o primeiro em "+ Novo ciclo".');
+    } catch (e) { status(textoErro2F(e)); }
+  }
+  function abrir() { if (ehSuperadmin()) { renderAba(); atualizar(); } }
+
+  async function novoCiclo() {
+    if (!ehSuperadmin() || ocupado) return;
+    const nome = await pedirTexto('Nome do novo ciclo (ex.: Ciclo 1):', `Ciclo ${(ciclos ? ciclos.length : 0) + 1}`, 'Criar', v => (v.trim() ? null : 'Dê um nome ao ciclo.'));
+    if (nome === false) return;
+    ocupado = true;
+    try {
+      await carregarCiclos();
+      const { mod, db } = await firestore2F();
+      let criado = null;
+      for (let tentativa = 0; tentativa < 3 && !criado; tentativa++) {
+        // id c + o menor número livre a partir de 1
+        const existentes = new Set(ciclos.map(x => x.id));
+        let n = 1;
+        while (existentes.has(`c${n}`)) n++;
+        if (n > 999) throw Object.assign(new Error('Limite de 999 ciclos.'), { code: 'app-limite' });
+        const id = `c${n}`;
+        const ordem = ciclos.reduce((m, x) => Math.max(m, x.ordem), 0) + 1;
+        const ok = await mod.runTransaction(db, async t => {
+          const ref = mod.doc(db, 'fase2', id);
+          if ((await t.get(ref)).exists()) return false;
+          t.set(ref, {
+            nome: nome.trim().slice(0, 60), ordem,
+            lib: { envio: false, verPdf: false, correcao: false, notas: false },
+            componentes: COMPONENTES_PADRAO_2F, em: mod.serverTimestamp()
+          });
+          return true;
+        });
+        if (ok) criado = id; else await carregarCiclos();
+      }
+      if (!criado) throw Object.assign(new Error('Não foi possível reservar um id de ciclo livre.'), { code: 'app-id' });
+      await carregarCiclos();
+      cicloId = criado;
+      dados = null;
+      sub = 'config';
+      renderAba();
+      status(`Ciclo criado (${criado}). Todas as liberações começam fechadas.`);
+    } catch (e) { status(textoErro2F(e)); }
+    finally { ocupado = false; }
+  }
+
+  $('btn-adm-ciclo-novo').addEventListener('click', novoCiclo);
+  $('btn-adm-ciclo-atualizar').addEventListener('click', atualizar);
+  $('adm-ciclo-sel').addEventListener('change', async () => {
+    cicloId = $('adm-ciclo-sel').value;
+    dados = null;
+    renderAba();
+    if (sub !== 'config' && sub !== 'segunda') { try { await carregarDados(); } catch (e) { status(textoErro2F(e)); } renderAba(); }
+  });
+  $('adm-ciclo-abas').addEventListener('click', async e => {
+    const b = e.target.closest('[data-cs]');
+    if (!b || b.dataset.cs === sub) return;
+    sub = b.dataset.cs;
+    renderAba();
+    if (sub !== 'config' && sub !== 'segunda' && (!dados || dados.c !== cicloId)) {
+      try { await carregarDados(); } catch (err) { status(textoErro2F(err)); }
+      renderAba();
+    }
+  });
+  Conta.aoMudar(() => { if (!ehSuperadmin()) { ciclos = null; cicloId = null; dados = null; SegundaFaseAdmin.limpar(); } });
+  return { abrir };
+})();
+
+/* ================================================================
+   ARQUIVOS DE TABELA (sem dependência): CSV e XLSX, leitura e escrita.
+   Só funções puras (sem DOM); o app e os testes em Node usam o mesmo código.
+   Leitura devolve linhas de células { t: texto, num: veio de célula numérica? }.
+   ================================================================ */
+// ==== ArquivosTabela:inicio
+const ArquivosTabela = (() => {
+  class ErroTabela extends Error {}
+  const falhar = m => { throw new ErroTabela(m); };
+  const LIMITE_LINHAS = 5000;
+  const LIMITE_DESCOMPRIMIDO = 30 * 1024 * 1024;
+  const MSG_XLS = 'Este arquivo parece ser uma planilha antiga (.xls) ou protegida por senha. Salve como .xlsx (sem senha) ou como CSV.';
+
+  // ---------- CSV ----------
+  function decodificar(bytes) {
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+    catch (e) { return new TextDecoder('windows-1252').decode(bytes); }
+  }
+  /** Separador mais usado na primeira linha (fora de aspas): ';' (padrão), tab ou ',' */
+  function detectarSeparador(texto) {
+    const cont = { ';': 0, '\t': 0, ',': 0 };
+    let aspas = false;
+    for (let i = 0; i < texto.length; i++) {
+      const ch = texto[i];
+      if (ch === '"') aspas = !aspas;
+      else if (!aspas && (ch === '\n' || ch === '\r')) break;
+      else if (!aspas && ch in cont) cont[ch]++;
+    }
+    return [';', '\t', ','].reduce((m, s) => (cont[s] > cont[m] ? s : m), ';');
+  }
+  /** Texto CSV → linhas de células. Remove BOM, aceita RFC 4180 e o formato ="000123" do Excel */
+  function lerCsvTexto(texto) {
+    texto = String(texto).replace(/^﻿/, '');
+    const sep = detectarSeparador(texto);
+    const linhas = [];
+    let linha = [], campo = '', aspas = false;
+    const fechar = () => { linha.push(campo); campo = ''; };
+    for (let i = 0; i < texto.length; i++) {
+      const ch = texto[i];
+      if (aspas) {
+        if (ch === '"') { if (texto[i + 1] === '"') { campo += '"'; i++; } else aspas = false; } else campo += ch;
+      } else if (ch === '"' && campo === '') aspas = true;
+      else if (ch === sep) fechar();
+      else if (ch === '\r' || ch === '\n') {
+        if (ch === '\r' && texto[i + 1] === '\n') i++;
+        fechar(); linhas.push(linha); linha = [];
+      } else campo += ch;
+    }
+    if (aspas) falhar('O CSV tem aspas que não foram fechadas.');
+    if (campo !== '' || linha.length) { fechar(); linhas.push(linha); }
+    const limpas = linhas
+      .map(l => l.map(c => { const t = c.trim(); const m = /^="(.*)"$/.exec(t); return { t: m ? m[1] : t, num: false }; }))
+      .filter(l => l.some(c => c.t !== ''));
+    if (limpas.length > LIMITE_LINHAS) falhar(`O arquivo tem linhas demais (limite: ${LIMITE_LINHAS}).`);
+    return limpas;
+  }
+  function lerCsv(bytes) { return lerCsvTexto(decodificar(bytes)); }
+
+  // ---------- Escrita CSV ----------
+  function celulaCsv(v) {
+    if (v === null || v === undefined) return '';
+    if (typeof v === 'number') return Number.isFinite(v) ? String(v).replace('.', ',') : '';
+    let s = String(v);
+    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; // evita fórmula ao abrir no Excel
+    return /[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }
+  /** Linhas (arrays de string/número/null) → CSV com BOM, ';' e vírgula decimal. A matrícula entra como texto puro */
+  function escreverCsv(linhas) {
+    return `﻿${linhas.map(l => l.map(celulaCsv).join(';')).join('\r\n')}\r\n`;
+  }
+
+  // ---------- ZIP ----------
+  const u16 = (d, o) => d[o] | (d[o + 1] << 8);
+  const u32 = (d, o) => (d[o] | (d[o + 1] << 8) | (d[o + 2] << 16) | (d[o + 3] << 24)) >>> 0;
+  let tabelaCrc = null;
+  function crc32(d) {
+    if (!tabelaCrc) {
+      tabelaCrc = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; tabelaCrc[n] = c >>> 0; }
+    }
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < d.length; i++) c = tabelaCrc[(c ^ d[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  /** ZIP sem compressão (método 0). arquivos: [{ nome, dados: Uint8Array }] */
+  function criarZip(arquivos) {
+    const enc = new TextEncoder();
+    const locais = [], centrais = [];
+    let deslocamento = 0;
+    const p16 = n => [n & 255, (n >> 8) & 255];
+    const p32 = n => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+    arquivos.forEach(a => {
+      const nome = enc.encode(a.nome);
+      const crc = crc32(a.dados);
+      const base = [...p16(20), ...p16(0x0800), ...p16(0), ...p16(0), ...p16(0x0021), ...p32(crc), ...p32(a.dados.length), ...p32(a.dados.length), ...p16(nome.length), ...p16(0)];
+      const local = new Uint8Array([...p32(0x04034b50), ...base, ...nome]);
+      locais.push(local, a.dados);
+      centrais.push(new Uint8Array([...p32(0x02014b50), ...p16(20), ...base, ...p16(0), ...p16(0), ...p16(0), ...p32(0), ...p32(deslocamento), ...nome]));
+      deslocamento += local.length + a.dados.length;
+    });
+    const tamCentral = centrais.reduce((s, c) => s + c.length, 0);
+    const fim = new Uint8Array([...p32(0x06054b50), ...p16(0), ...p16(0), ...p16(arquivos.length), ...p16(arquivos.length), ...p32(tamCentral), ...p32(deslocamento), ...p16(0)]);
+    const partes = [...locais, ...centrais, fim];
+    const saida = new Uint8Array(partes.reduce((s, p) => s + p.length, 0));
+    let o = 0;
+    partes.forEach(p => { saida.set(p, o); o += p.length; });
+    return saida;
+  }
+  function indexarZip(d) {
+    if (d.length >= 8 && d[0] === 0xD0 && d[1] === 0xCF && d[2] === 0x11 && d[3] === 0xE0) falhar(MSG_XLS);
+    if (d.length < 22 || d[0] !== 0x50 || d[1] !== 0x4B) falhar('O arquivo não é uma planilha .xlsx válida.');
+    let eocd = -1;
+    for (let i = d.length - 22; i >= Math.max(0, d.length - 22 - 65535); i--) if (u32(d, i) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) falhar('O arquivo .xlsx está corrompido (fim do ZIP não encontrado).');
+    const total = u16(d, eocd + 10);
+    const inicioCentral = u32(d, eocd + 16);
+    if (total === 0xFFFF || inicioCentral === 0xFFFFFFFF) falhar('ZIP64 não é suportado.');
+    const mapa = new Map();
+    let p = inicioCentral;
+    for (let k = 0; k < total; k++) {
+      if (p + 46 > d.length || u32(d, p) !== 0x02014b50) falhar('O arquivo .xlsx está corrompido (diretório do ZIP).');
+      const nl = u16(d, p + 28), el = u16(d, p + 30), cl = u16(d, p + 32);
+      const nome = new TextDecoder().decode(d.subarray(p + 46, p + 46 + nl));
+      mapa.set(nome, { flags: u16(d, p + 8), metodo: u16(d, p + 10), csize: u32(d, p + 20), usize: u32(d, p + 24), off: u32(d, p + 42) });
+      p += 46 + nl + el + cl;
+    }
+    return mapa;
+  }
+  async function inflarRaw(dados) {
+    if (typeof DecompressionStream !== 'function') falhar('Este navegador não consegue ler .xlsx. Use CSV.');
+    const fluxo = new Blob([dados]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(fluxo).arrayBuffer());
+  }
+  async function extrair(d, mapa, nome) {
+    const e = mapa.get(nome);
+    if (!e) return null;
+    if (e.flags & 1) falhar(MSG_XLS);
+    if (e.usize > LIMITE_DESCOMPRIMIDO) falhar('A planilha é grande demais.');
+    if (u32(d, e.off) !== 0x04034b50) falhar('O arquivo .xlsx está corrompido (cabeçalho local).');
+    const ini = e.off + 30 + u16(d, e.off + 26) + u16(d, e.off + 28);
+    const bruto = d.subarray(ini, ini + e.csize);
+    let saida;
+    try {
+      if (e.metodo === 0) saida = bruto;
+      else if (e.metodo === 8) saida = await inflarRaw(bruto);
+      else falhar('Compressão do .xlsx não suportada.');
+    } catch (err) { if (err instanceof ErroTabela) throw err; falhar('O arquivo .xlsx está corrompido (não foi possível descomprimir).'); }
+    if (saida.length > LIMITE_DESCOMPRIMIDO) falhar('A planilha é grande demais.');
+    return saida;
+  }
+
+  // ---------- XML (só o que o XLSX usa; sem DOMParser, para rodar também em Node) ----------
+  const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+  function desescapar(s) {
+    return s.replace(/&(#[xX][0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g, (m, e) => {
+      if (e[0] !== '#') return ENT[e];
+      const cp = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      try { return String.fromCodePoint(cp); } catch (err) { return ''; }
+    });
+  }
+  const escaparXml = s => String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g, '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  function atributos(texto) {
+    const a = {};
+    const re = /([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+    let m;
+    while ((m = re.exec(texto))) a[m[1]] = desescapar(m[2] !== undefined ? m[2] : m[3]);
+    return a;
+  }
+  function textosT(xml) {
+    let s = '';
+    const re = /<(?:\w+:)?t(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?t>/g;
+    let m;
+    while ((m = re.exec(xml))) s += desescapar(m[1]);
+    return s;
+  }
+  function lerStringsCompartilhadas(xml) {
+    const lista = [];
+    if (!xml) return lista;
+    const re = /<(?:\w+:)?si\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?si>)/g;
+    let m;
+    while ((m = re.exec(xml))) lista.push(textosT((m[1] || '').replace(/<(?:\w+:)?rPh\b[\s\S]*?<\/(?:\w+:)?rPh>/g, '')));
+    return lista;
+  }
+  /** Por estilo (índice de cellXfs): quantos zeros o formato personalizado exige (ex.: "000000" → 6); 0 = nenhum */
+  function lerFormatosZeros(xml) {
+    const porEstilo = [];
+    if (!xml) return porEstilo;
+    const codigos = {};
+    const reF = /<(?:\w+:)?numFmt\b([^>]*?)\/?>/g;
+    let m;
+    while ((m = reF.exec(xml))) { const a = atributos(m[1]); if (a.numFmtId) codigos[a.numFmtId] = a.formatCode || ''; }
+    const bloco = /<(?:\w+:)?cellXfs\b[^>]*>([\s\S]*?)<\/(?:\w+:)?cellXfs>/.exec(xml);
+    if (!bloco) return porEstilo;
+    const reX = /<(?:\w+:)?xf\b([^>]*?)\/?>/g;
+    while ((m = reX.exec(bloco[1]))) {
+      const cod = codigos[atributos(m[1]).numFmtId];
+      porEstilo.push(cod && /^0{2,}$/.test(cod) ? cod.length : 0);
+    }
+    return porEstilo;
+  }
+  function indiceColuna(ref) {
+    const m = /^([A-Za-z]+)/.exec(ref || '');
+    if (!m) return -1;
+    let n = 0;
+    for (const ch of m[1].toUpperCase()) n = n * 26 + (ch.charCodeAt(0) - 64);
+    return n - 1;
+  }
+  function lerPlanilha(xml, textos, zeros) {
+    const linhas = [];
+    const reL = /<(?:\w+:)?row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?row>)/g;
+    let m, seq = 0;
+    while ((m = reL.exec(xml))) {
+      const numLinha = Number(atributos(m[1]).r) || seq + 1;
+      seq = numLinha;
+      const celulas = [];
+      const reC = /<(?:\w+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g;
+      let c, seqCol = -1;
+      while ((c = reC.exec(m[2] || ''))) {
+        const a = atributos(c[1]);
+        const col = a.r ? indiceColuna(a.r) : seqCol + 1;
+        seqCol = col;
+        if (col < 0 || col > 200) continue;
+        const corpo = c[2] || '';
+        const v = /<(?:\w+:)?v>([\s\S]*?)<\/(?:\w+:)?v>/.exec(corpo);
+        const valor = v ? desescapar(v[1]) : '';
+        let cel;
+        if (a.t === 's') cel = { t: textos[Number(valor)] !== undefined ? textos[Number(valor)] : '', num: false };
+        else if (a.t === 'inlineStr') cel = { t: textosT(corpo), num: false };
+        else if (a.t === 'str') cel = { t: valor, num: false };
+        else if (a.t === 'b') cel = { t: valor === '1' ? 'VERDADEIRO' : 'FALSO', num: false };
+        else if (a.t === 'e') cel = { t: valor || '#ERRO', num: false };
+        else {
+          const z = zeros[Number(a.s)] || 0;
+          if (z && /^\d+$/.test(valor) && valor.length <= z) cel = { t: valor.padStart(z, '0'), num: false };
+          else cel = { t: valor, num: valor !== '' };
+        }
+        celulas[col] = cel;
+      }
+      for (let i = 0; i < celulas.length; i++) if (!celulas[i]) celulas[i] = { t: '', num: false };
+      linhas[numLinha - 1] = celulas;
+      if (numLinha > LIMITE_LINHAS + 50) falhar(`O arquivo tem linhas demais (limite: ${LIMITE_LINHAS}).`);
+    }
+    return Array.from(linhas, l => l || []).filter(l => l.some(c => c.t.trim() !== ''))
+      .map(l => l.map(c => ({ t: c.t.trim(), num: c.num })));
+  }
+  async function lerXlsx(bytes) {
+    const d = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    const mapa = indexarZip(d);
+    const texto = async nome => { const x = await extrair(d, mapa, nome); return x ? new TextDecoder().decode(x) : null; };
+    const wb = await texto('xl/workbook.xml');
+    if (!wb) falhar('O arquivo não parece uma planilha do Excel (.xlsx).');
+    const reS = /<(?:\w+:)?sheet\b([^>]*?)\/?>/.exec(wb);
+    if (!reS) falhar('A planilha não tem nenhuma aba.');
+    const rid = atributos(reS[1])['r:id'];
+    const rels = (await texto('xl/_rels/workbook.xml.rels')) || '';
+    let alvo = null;
+    const reR = /<(?:\w+:)?Relationship\b([^>]*?)\/?>/g;
+    let m;
+    while ((m = reR.exec(rels))) { const a = atributos(m[1]); if (a.Id === rid) alvo = a.Target; }
+    if (!alvo) alvo = 'worksheets/sheet1.xml';
+    const caminho = alvo.startsWith('/') ? alvo.slice(1) : `xl/${alvo}`;
+    const folha = await texto(caminho);
+    if (!folha) falhar('Não foi possível ler a primeira aba da planilha.');
+    return lerPlanilha(folha, lerStringsCompartilhadas(await texto('xl/sharedStrings.xml')), lerFormatosZeros(await texto('xl/styles.xml')));
+  }
+
+  /** Lê um arquivo (Uint8Array) pelo nome: .csv/.txt ou .xlsx. Devolve linhas de células { t, num } */
+  async function lerArquivo(nome, bytes) {
+    const n = String(nome || '').toLowerCase();
+    if (n.endsWith('.xlsx') || (bytes.length > 3 && bytes[0] === 0x50 && bytes[1] === 0x4B && !n.endsWith('.csv'))) return lerXlsx(bytes);
+    if (n.endsWith('.xls')) falhar(MSG_XLS);
+    if (bytes.length > 4 && bytes[0] === 0xD0 && bytes[1] === 0xCF) falhar(MSG_XLS);
+    return lerCsv(bytes);
+  }
+
+  // ---------- Escrita XLSX ----------
+  const letraColuna = i => { let s = ''; for (let n = i + 1; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + ((n - 1) % 26)) + s; return s; };
+  /** cabecalho: [texto]; linhas: [[texto|número|null]]. Textos viram células de texto (matrícula com zeros fica intacta) */
+  function escreverXlsx(cabecalho, linhas, nomeAba = 'Planilha') {
+    const enc = new TextEncoder();
+    const celula = (v, i, r, estilo) => {
+      const ref = `${letraColuna(i)}${r}`;
+      if (v === null || v === undefined || v === '') return '';
+      if (typeof v === 'number') return Number.isFinite(v) ? `<c r="${ref}"${estilo ? ` s="${estilo}"` : ''}><v>${v}</v></c>` : '';
+      return `<c r="${ref}" s="${estilo || 1}" t="inlineStr"><is><t xml:space="preserve">${escaparXml(v)}</t></is></c>`;
+    };
+    const xmlLinhas = [cabecalho, ...linhas].map((l, k) => `<row r="${k + 1}">${l.map((v, i) => celula(v, i, k + 1, k === 0 ? 2 : 0)).join('')}</row>`).join('');
+    const cab = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    const ns = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+    const arquivos = [
+      ['[Content_Types].xml', `${cab}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+      ['_rels/.rels', `${cab}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+      ['xl/workbook.xml', `${cab}<workbook xmlns="${ns}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${escaparXml(nomeAba)}" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+      ['xl/_rels/workbook.xml.rels', `${cab}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+      ['xl/styles.xml', `${cab}<styleSheet xmlns="${ns}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="49" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+      ['xl/worksheets/sheet1.xml', `${cab}<worksheet xmlns="${ns}"><sheetData>${xmlLinhas}</sheetData></worksheet>`]
+    ];
+    return criarZip(arquivos.map(([nome, xml]) => ({ nome, dados: enc.encode(xml) })));
+  }
+
+  async function sha256Hex(entrada) {
+    const d = typeof entrada === 'string' ? new TextEncoder().encode(entrada) : entrada;
+    const h = await crypto.subtle.digest('SHA-256', d);
+    return Array.from(new Uint8Array(h), b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  return { ErroTabela, lerCsv, lerCsvTexto, lerXlsx, lerArquivo, escreverCsv, escreverXlsx, criarZip, crc32, sha256Hex };
+})();
+// ==== ArquivosTabela:fim
+
+/* ================================================================
+   POLÍTICA DE NOTA DA 2ª FASE (objeto único; só funções puras).
+   PREMISSAS (sem regra institucional publicada; validar antes do uso oficial):
+   1. Fórmula = a da planilha "2ª Fase" do app (seção 15): 1ª fase = acertos/36·10; Português = acertos/15·10;
+      Linguagens = (Português + Redação)/2; final = (1ª fase + Mat + Fís + Quí + Linguagens)/5 (pesos iguais).
+   2. Obrigatórios: 1ª fase, Mat, Fís, Quí, Português e Redação. Faltou um → "pendente": o aluno aparece na exportação
+      administrativa, mas FICA FORA do ranking (diferente da planilha pessoal, que conta a nota que falta como 0).
+   3. Unidades guardadas: Mat/Fís/Quí/Redação em décimos inteiros (0–100 = 0,0 a 10,0); 1ª fase e Português em acertos
+      (0–36 e 0–15). Nada de ponto flutuante na comparação.
+   4. Empate exato com inteiros: K = 500·f1 + 180·(mat+fis+qui) + 600·port + 90·red; nota final = K/9000.
+   5. Ordem: K decrescente. Empatados dividem a posição (1, 1, 3…). Dentro do empate, a ordem das linhas é
+      estável pela matrícula crescente (valor numérico sem zeros à esquerda; depois mais curta; depois texto).
+   6. Exibição: Mat/Fís/Quí/Redação com 1 casa; 1ª fase, Português e final com 4 casas (arredondamento "meio para cima").
+   7. Nota única por prova (0,0 a 10,0), a do corretor; as questões são opcionais e não entram na conta.
+   ================================================================ */
+// ==== PoliticaNota2Fase:inicio
+const PoliticaNota2Fase = (() => {
+  const COMPONENTES = [
+    { id: 'mat', nome: 'Matemática', origem: 'prova' },
+    { id: 'fis', nome: 'Física', origem: 'prova' },
+    { id: 'qui', nome: 'Química', origem: 'prova' },
+    { id: 'f1', nome: '1ª fase', origem: 'externa' },
+    { id: 'port', nome: 'Português', origem: 'externa' },
+    { id: 'red', nome: 'Redação', origem: 'externa' }
+  ];
+  // Faixa de cada valor guardado (inteiros): décimos para mat/fis/qui/red, acertos para f1/port
+  const MAXIMO = { mat: 100, fis: 100, qui: 100, f1: 36, port: 15, red: 100 };
+  const CASAS = { mat: 1, fis: 1, qui: 1, red: 1, f1: 4, port: 4, final: 4 };
+  const valido = (id, v) => Number.isInteger(v) && v >= 0 && v <= MAXIMO[id];
+
+  /** Número guardado → nota na escala 0–10 (arredondada em 4 casas, sem ponto flutuante acumulado) */
+  function nota10(id, v) {
+    if (id === 'f1') return Math.round(v * 100000 / 36) / 10000;
+    if (id === 'port') return Math.round(v * 20000 / 3) / 10000;
+    return v / 10;
+  }
+  /** valores: { mat, fis, qui, f1, port, red } (inteiros guardados ou null/undefined = pendente) */
+  function consolidar(valores) {
+    const v = valores || {};
+    const pendentes = COMPONENTES.filter(c => !valido(c.id, v[c.id])).map(c => c.id);
+    const notas = {};
+    COMPONENTES.forEach(c => { notas[c.id] = valido(c.id, v[c.id]) ? nota10(c.id, v[c.id]) : null; });
+    if (pendentes.length) return { completo: false, pendentes, K: null, final: null, notas };
+    const K = 500 * v.f1 + 180 * (v.mat + v.fis + v.qui) + 600 * v.port + 90 * v.red;
+    return { completo: true, pendentes, K, final: Math.round(K * 10000 / 9000) / 10000, notas };
+  }
+  function compararMatricula(a, b) {
+    a = String(a || ''); b = String(b || '');
+    const na = a.replace(/^0+/, ''), nb = b.replace(/^0+/, '');
+    if (na.length !== nb.length) return na.length - nb.length;
+    if (na !== nb) return na < nb ? -1 : 1;
+    if (a.length !== b.length) return a.length - b.length;
+    return a < b ? -1 : a > b ? 1 : 0;
+  }
+  /** itens: [{ matricula, K|null, ... }] → só os completos, ordenados, com .posicao (empate mantém a posição) */
+  function ranquear(itens) {
+    const lista = itens.filter(i => i.K !== null && i.K !== undefined)
+      .sort((x, y) => (y.K - x.K) || compararMatricula(x.matricula, y.matricula));
+    let anterior = null, pos = 0;
+    return lista.map((it, i) => {
+      if (anterior === null || it.K !== anterior) pos = i + 1;
+      anterior = it.K;
+      return { ...it, posicao: pos };
+    });
+  }
+  /** Número → texto pt-BR com casas fixas (vazio/pendente → "pendente") */
+  function formatar(id, n) {
+    if (n === null || n === undefined) return 'pendente';
+    return n.toFixed(CASAS[id] !== undefined ? CASAS[id] : 4).replace('.', ',');
+  }
+  /** Retrato que o aluno vê (publicadas/{uid}); sem posição, sem K, sem matrícula */
+  function retrato(r) {
+    return {
+      mat: r.notas.mat, fis: r.notas.fis, qui: r.notas.qui, f1: r.notas.f1, port: r.notas.port, red: r.notas.red,
+      final: r.final, completo: r.completo
+    };
+  }
+  return { COMPONENTES, MAXIMO, CASAS, consolidar, compararMatricula, ranquear, formatar, retrato, nota10 };
+})();
+// ==== PoliticaNota2Fase:fim
+
+/* ================================================================
+   IMPORTAÇÃO DE NOTAS EXTERNAS (análise pura): tabela lida → prévia por linha.
+   Colunas: matricula, f1 (acertos 0–36), port (acertos 0–15), red (nota 0,0–10,0). "usuario" é ignorada.
+   Célula vazia = não alterar. Qualquer erro bloqueia a gravação.
+   ================================================================ */
+// ==== ImportacaoNotas:inicio
+const ImportacaoNotas = (() => {
+  const CAMPOS = ['f1', 'port', 'red'];
+  const semAcento = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const ALIAS = { matricula: 'matricula', f1: 'f1', port: 'port', red: 'red', usuario: 'usuario' };
+
+  /** valor texto → inteiro guardado, ou { erro } */
+  function converter(campo, texto) {
+    const t = String(texto).trim();
+    if (/^-/.test(t)) return { erro: `${campo}: "${t.slice(0, 20)}" é negativo` };
+    if (!/^\d+([.,]\d+)?$/.test(t)) return { erro: `${campo}: "${t.slice(0, 20)}" não é um número` };
+    const x = Number(t.replace(',', '.'));
+    if (campo === 'red') {
+      if (x < 0 || x > 10) return { erro: `red: ${t} fora da faixa (0,0 a 10,0)` };
+      const dec = Math.round(x * 10);
+      if (Math.abs(x * 10 - dec) > 1e-6) return { erro: `red: ${t} tem mais de uma casa decimal` };
+      return { valor: dec };
+    }
+    const max = campo === 'f1' ? 36 : 15;
+    if (!Number.isInteger(x)) return { erro: `${campo}: ${t} deve ser inteiro (número de acertos)` };
+    if (x < 0 || x > max) return { erro: `${campo}: ${t} fora da faixa (0 a ${max})` };
+    return { valor: x };
+  }
+  const formatarValor = (campo, v) => (v === null || v === undefined ? '—' : campo === 'red' ? (v / 10).toFixed(1).replace('.', ',') : String(v));
+
+  /** tabela: linhas de células { t, num }. ctx: { uidDe: Map(matrícula→uid), alunos: Set(uid ativos), atual: Map(uid→{f1,port,red}) } */
+  function analisar(tabela, ctx) {
+    const res = { errosArquivo: [], colunas: [], linhas: [], mudancas: [], erros: 0, iguais: 0 };
+    if (!tabela.length) { res.errosArquivo.push('O arquivo está vazio.'); res.erros = 1; return res; }
+    const cab = tabela[0].map(c => semAcento(c.t));
+    const idx = {};
+    cab.forEach((nome, i) => {
+      if (nome === '') return;
+      const campo = ALIAS[nome];
+      if (!campo) { res.errosArquivo.push(`Coluna desconhecida: "${tabela[0][i].t.slice(0, 30)}". Use matricula, f1, port e red.`); return; }
+      if (campo in idx) { res.errosArquivo.push(`Coluna repetida: "${campo}".`); return; }
+      idx[campo] = i;
+    });
+    if (!('matricula' in idx)) res.errosArquivo.push('Falta a coluna "matricula".');
+    res.colunas = CAMPOS.filter(c => c in idx);
+    if (!res.colunas.length) res.errosArquivo.push('Nenhuma coluna de nota (f1, port ou red) encontrada.');
+    if (res.errosArquivo.length) { res.erros = res.errosArquivo.length; return res; }
+
+    const vistas = new Map(); // matrícula → primeira linha
+    tabela.slice(1).forEach((cels, k) => {
+      const nLinha = k + 2;
+      const cel = i => (cels[i] ? cels[i] : { t: '', num: false });
+      const mat = cel(idx.matricula);
+      const linha = { n: nLinha, matricula: mat.t, uid: null, erros: [], campos: {}, duplicadaCom: null };
+      if (mat.t === '') linha.erros.push('matrícula vazia');
+      else if (mat.num) linha.erros.push('matrícula veio como número (zeros à esquerda podem ter sido perdidos): formate a coluna como Texto');
+      else if (!/^[0-9]{1,12}$/.test(mat.t)) linha.erros.push('matrícula inválida (use de 1 a 12 dígitos)');
+      else if (!ctx.uidDe.has(mat.t)) linha.erros.push('matrícula não encontrada (confira os zeros à esquerda)');
+      else if (!ctx.alunos.has(ctx.uidDe.get(mat.t))) linha.erros.push('essa matrícula não é de um aluno ativo');
+      else linha.uid = ctx.uidDe.get(mat.t);
+      if (mat.t !== '') {
+        if (vistas.has(mat.t)) { linha.erros.push(`matrícula duplicada (linha ${vistas.get(mat.t).n})`); linha.duplicadaCom = vistas.get(mat.t).n; vistas.get(mat.t).erros.push(`matrícula duplicada (linha ${nLinha})`); }
+        else vistas.set(mat.t, linha);
+      }
+      const atual = (linha.uid && ctx.atual.get(linha.uid)) || {};
+      res.colunas.forEach(campo => {
+        const c = cel(idx[campo]);
+        if (c.t === '') { linha.campos[campo] = { estado: 'vazio' }; return; }
+        const r = converter(campo, c.t);
+        if (r.erro) { linha.erros.push(r.erro); linha.campos[campo] = { estado: 'erro', bruto: c.t }; return; }
+        const de = atual[campo] === undefined ? null : atual[campo];
+        const estado = de === null ? 'novo' : de === r.valor ? 'igual' : 'alterado';
+        linha.campos[campo] = { estado, de, para: r.valor };
+      });
+      res.linhas.push(linha);
+    });
+    res.linhas.forEach(l => {
+      if (l.erros.length) { res.erros++; return; }
+      Object.entries(l.campos).forEach(([campo, c]) => {
+        if (c.estado === 'novo' || c.estado === 'alterado') res.mudancas.push({ uid: l.uid, matricula: l.matricula, campo, de: c.de, para: c.para });
+        else if (c.estado === 'igual') res.iguais++;
+      });
+    });
+    if (!res.linhas.length) { res.errosArquivo.push('O arquivo não tem nenhuma linha de dados.'); res.erros++; }
+    return res;
+  }
+  /** Texto canônico do lote (independe de ordem das linhas/colunas, separador, vírgula/ponto): base do SHA-256 */
+  function textoCanonico(res) {
+    return res.linhas.map(l => {
+      const v = CAMPOS.map(c => { const x = l.campos[c]; return x && x.para !== undefined ? String(x.para) : ''; });
+      return `${l.matricula}|${v.join('|')}`;
+    }).sort().join('\n');
+  }
+  /** Modelo para baixar: cabeçalho + uma linha por aluno (matrícula, campos vazios; usuario informativo é ignorada) */
+  function modelo(matriculas) {
+    return [['matricula', ...CAMPOS], ...matriculas.map(m => [m, '', '', ''])];
+  }
+  return { CAMPOS, analisar, textoCanonico, modelo, formatarValor, converter };
+})();
+// ==== ImportacaoNotas:fim
+
+/* ================================================================
+   ADMIN → CICLOS → 2ª FASE (só superadministrador): consolidação por aluno, importação de notas externas
+   (CSV/XLSX), exportações (CSV/XLSX administrativos e CSV do ranking) e publicação das notas.
+   Firestore: fase2/{c}/{envios,provas,notas,externas,importacoes,publicadas}, papeis, matriculas.
+   Nada daqui é alcançável pelo aluno ou pelo corretor: a seção só abre para o superadmin e as regras
+   (externas, importacoes, matriculas) só deixam o superadmin ler/gravar.
+   ================================================================ */
+const SegundaFaseAdmin = (() => {
+  const P = PoliticaNota2Fase;
+  const AT = ArquivosTabela;
+  const CHAVES_RETRATO = ['mat', 'fis', 'qui', 'f1', 'port', 'red', 'final', 'completo'];
+  const MIME_XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  const LIMITE_ARQUIVO = 5 * 1024 * 1024;
+  let est = null;        // { c, carregando, erro, linhas, publicadas: Map, importacoes: Map, uidDe: Map, externas: Map }
+  let previa = null;     // { nome, res, sha, jaEm, gravando }
+  let msg = null;        // { tipo: 'ok'|'erro', texto }
+  let ocupado = false;
+  let raiz = null;
+  let cicloAtual = null; // objeto do CiclosAdmin ({ id, nome, lib, ... })
+  let carga = 0;
+
+  const rotulo = l => (l.usuario ? `@${l.usuario}` : `conta ${l.uid.slice(0, 6)}…`);
+
+  // ---------- Carga e consolidação ----------
+  async function carregar(c) {
+    const meu = ++carga;
+    est = { c: c.id, carregando: true, erro: '', linhas: [], publicadas: new Map(), importacoes: new Map(), uidDe: new Map(), externas: new Map() };
+    renderizar();
+    try {
+      const { mod, db } = await firestore2F();
+      const col = (...p) => mod.getDocs(mod.collection(db, 'fase2', c.id, ...p));
+      const [envios, provas, notas, externas, publicadas, importacoes, papeis, matriculas] = await Promise.all([
+        col('envios'), col('provas'), col('notas'), col('externas'), col('publicadas'), col('importacoes'),
+        mod.getDocs(mod.collection(db, 'papeis')), mod.getDocs(mod.collection(db, 'matriculas'))
+      ]);
+      let nomes = new Map();
+      try { nomes = (await Admin.pessoas()).porUid; } catch (e) { /* sem @usuário: mostra o início do UID */ }
+      if (meu !== carga) return;
+      const matDe = new Map(matriculas.docs.filter(d => typeof d.data().m === 'string').map(d => [d.id, d.data().m]));
+      const mapaEnv = new Map(envios.docs.map(d => [d.id, d.data()]));
+      const mapaProvas = new Map(provas.docs.map(d => [d.id, d.data()]));
+      const mapaNotas = new Map(notas.docs.map(d => [d.id, d.data()]));
+      const mapaExt = new Map(externas.docs.map(d => [d.id, d.data()]));
+      const alunos = papeis.docs.filter(d => d.data().papel === 'aluno' && d.data().ativo === true).map(d => d.id);
+      const linhas = alunos.map(uid => {
+        const valores = {}, origem = {}, desatualizada = {};
+        PROVAS_2F.forEach(pr => {
+          const cod = (mapaEnv.get(`${uid}_${pr.id}`) || {}).codigo;
+          const nota = cod ? mapaNotas.get(cod) : null;
+          valores[pr.id] = nota && Number.isInteger(nota.nota) ? nota.nota : null;
+          origem[pr.id] = valores[pr.id] === null ? null : 'Correção';
+          desatualizada[pr.id] = !!(nota && mapaProvas.get(cod) && Number(nota.versao) !== Number(mapaProvas.get(cod).versao));
+        });
+        const ext = (mapaExt.get(uid) || {}).valores || {};
+        ['f1', 'port', 'red'].forEach(k => { valores[k] = Number.isInteger(ext[k]) ? ext[k] : null; origem[k] = valores[k] === null ? null : 'Importação'; });
+        return { uid, usuario: nomes.get(uid) || '', matricula: matDe.get(uid) || '', valores, origem, desatualizada, r: P.consolidar(valores), posicao: null };
+      });
+      // Classificação: só alunos COMPLETOS e COM matrícula (a mesma regra do CSV do ranking); sem matrícula = sem posição
+      const rank = P.ranquear(linhas.filter(l => l.r.completo && l.matricula).map(l => ({ uid: l.uid, matricula: l.matricula, K: l.r.K })));
+      const posDe = new Map(rank.map(x => [x.uid, x.posicao]));
+      linhas.forEach(l => { l.posicao = posDe.get(l.uid) || null; });
+      linhas.sort((a, b) => (a.matricula && b.matricula ? P.compararMatricula(a.matricula, b.matricula) : a.matricula ? -1 : b.matricula ? 1 : a.uid.localeCompare(b.uid)));
+      est = {
+        c: c.id, carregando: false, erro: '', linhas,
+        publicadas: new Map(publicadas.docs.map(d => [d.id, d.data()])),
+        importacoes: new Map(importacoes.docs.map(d => [d.id, d.data()])),
+        uidDe: new Map([...matDe].map(([uid, m]) => [m, uid])),
+        externas: new Map(externas.docs.map(d => [d.id, d.data()]))
+      };
+    } catch (e) {
+      if (meu !== carga) return;
+      est = { c: c.id, carregando: false, erro: textoErro2F(e), linhas: [], publicadas: new Map(), importacoes: new Map(), uidDe: new Map(), externas: new Map() };
+    }
+    renderizar();
+  }
+
+  const retratoDe = l => P.retrato(l.r);
+  function mudouDesdePublicacao(l) {
+    const pub = est.publicadas.get(l.uid);
+    if (!pub) return true;
+    const ret = retratoDe(l);
+    return CHAVES_RETRATO.some(k => (pub[k] === undefined ? null : pub[k]) !== (ret[k] === undefined ? null : ret[k]));
+  }
+
+  // ---------- Exportação ----------
+  function baixar(nome, dados, mime) {
+    const blob = new Blob([dados], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = criar('a');
+    a.href = url; a.download = nome;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+  const nomeBase = () => `ciclo-${cicloAtual.id}`;
+  const situacao = l => (l.r.completo ? 'completo' : `pendente: ${l.r.pendentes.join(', ')}`) + (l.matricula ? '' : ' | sem matrícula');
+  const CAB_ADMIN = ['matricula', 'usuario', 'mat', 'fis', 'qui', 'f1', 'port', 'red', 'final', 'situacao', 'posicao',
+    'f1_acertos', 'port_acertos', 'origem_mat', 'origem_fis', 'origem_qui', 'origem_f1', 'origem_port', 'origem_red'];
+  /** csv: textos já com casas fixas e "pendente" explícito; xlsx: números de verdade */
+  function linhasAdmin(comoTexto) {
+    return est.linhas.map(l => {
+      const nota = id => (l.r.notas[id] === null ? 'pendente' : comoTexto ? P.formatar(id, l.r.notas[id]) : l.r.notas[id]);
+      return [l.matricula, l.usuario, nota('mat'), nota('fis'), nota('qui'), nota('f1'), nota('port'), nota('red'),
+        l.r.final === null ? 'pendente' : comoTexto ? P.formatar('final', l.r.final) : l.r.final,
+        situacao(l), l.posicao === null ? '' : (comoTexto ? String(l.posicao) : l.posicao),
+        l.valores.f1 === null ? 'pendente' : (comoTexto ? String(l.valores.f1) : l.valores.f1),
+        l.valores.port === null ? 'pendente' : (comoTexto ? String(l.valores.port) : l.valores.port),
+        ...['mat', 'fis', 'qui', 'f1', 'port', 'red'].map(id => l.origem[id] || 'pendente')];
+    });
+  }
+  function exportarAdmin(formato) {
+    if (!est || est.carregando) return;
+    if (formato === 'csv') baixar(`${nomeBase()}-notas.csv`, AT.escreverCsv([CAB_ADMIN, ...linhasAdmin(true)]), 'text/csv;charset=utf-8');
+    else baixar(`${nomeBase()}-notas.xlsx`, AT.escreverXlsx(CAB_ADMIN, linhasAdmin(false), 'Notas'), MIME_XLSX);
+    msg = { tipo: 'ok', texto: `Exportação administrativa (${formato.toUpperCase()}) baixada: ${plural(est.linhas.length, 'aluno', 'alunos')}, inclusive os pendentes. Contém matrículas: não compartilhe.` };
+    renderizar();
+  }
+  function exportarRanking() {
+    if (!est || est.carregando) return;
+    const itens = P.ranquear(est.linhas.filter(l => l.r.completo && l.matricula).map(l => ({ l, matricula: l.matricula, K: l.r.K })));
+    const semMatricula = est.linhas.filter(l => l.r.completo && !l.matricula).length;
+    const linhas = itens.map(({ l }) => ['mat', 'fis', 'qui', 'f1', 'port', 'red'].map(id => P.formatar(id, l.r.notas[id])));
+    const csv = AT.escreverCsv([['matricula', 'mat', 'fis', 'qui', 'f1', 'port', 'red', 'final'],
+      ...itens.map(({ l }, i) => [l.matricula, ...linhas[i], P.formatar('final', l.r.final)])]);
+    baixar(`${nomeBase()}-ranking.csv`, csv, 'text/csv;charset=utf-8');
+    const pend = est.linhas.filter(l => !l.r.completo).length;
+    msg = { tipo: 'ok', texto: `CSV do ranking baixado: ${plural(itens.length, 'aluno completo', 'alunos completos')}, ordenado por nota final (empates mantêm a posição). ` +
+      `${plural(pend, 'aluno pendente ficou', 'alunos pendentes ficaram')} de fora.${semMatricula ? ` ${plural(semMatricula, 'completo sem matrícula também ficou', 'completos sem matrícula também ficaram')} de fora.` : ''} Este arquivo é só seu: não vai para os alunos.` };
+    renderizar();
+  }
+  function baixarModelo(formato) {
+    if (!est) return;
+    const matriculas = est.linhas.map(l => l.matricula).filter(Boolean);
+    const m = ImportacaoNotas.modelo(matriculas);
+    if (formato === 'csv') baixar(`${nomeBase()}-modelo-importacao.csv`, AT.escreverCsv(m), 'text/csv;charset=utf-8');
+    else baixar(`${nomeBase()}-modelo-importacao.xlsx`, AT.escreverXlsx(m[0], m.slice(1), 'Modelo'), MIME_XLSX);
+  }
+
+  // ---------- Importação ----------
+  async function lerArquivoImportacao(arquivo) {
+    previa = null; msg = null;
+    if (!est || est.carregando) return;
+    try {
+      if (arquivo.size > LIMITE_ARQUIVO) throw new AT.ErroTabela('O arquivo é grande demais (limite: 5 MB).');
+      const tabela = await AT.lerArquivo(arquivo.name, new Uint8Array(await arquivo.arrayBuffer()));
+      const ctx = {
+        uidDe: est.uidDe,
+        alunos: new Set(est.linhas.map(l => l.uid)),
+        atual: new Map([...est.externas].map(([uid, d]) => [uid, d.valores || {}]))
+      };
+      const res = ImportacaoNotas.analisar(tabela, ctx);
+      const sha = await AT.sha256Hex(ImportacaoNotas.textoCanonico(res));
+      const ja = est.importacoes.get(sha);
+      previa = { nome: arquivo.name, res, sha, jaEm: ja ? msDe2F(ja.em) : 0, gravando: false };
+    } catch (e) {
+      msg = { tipo: 'erro', texto: e instanceof AT.ErroTabela ? e.message : 'Não foi possível ler o arquivo.' };
+    }
+    renderizar();
+  }
+  async function gravarImportacao() {
+    if (!previa || previa.gravando || ocupado || !ehSuperadmin()) return;
+    const { res, sha } = previa;
+    if (res.erros > 0) return;
+    const porUid = new Map();
+    res.mudancas.forEach(m => { if (!porUid.has(m.uid)) porUid.set(m.uid, {}); porUid.get(m.uid)[m.campo] = m.para; });
+    if (!porUid.size) { msg = { tipo: 'ok', texto: '0 alterações: nada foi gravado.' }; previa = null; renderizar(); return; }
+    if (porUid.size > 450) { msg = { tipo: 'erro', texto: 'Lote grande demais para uma gravação atômica (máx. 450 alunos). Divida o arquivo.' }; renderizar(); return; }
+    if (!(await confirmar(`Gravar ${plural(res.mudancas.length, 'alteração', 'alterações')} em ${plural(porUid.size, 'aluno', 'alunos')}? Cada mudança entra no histórico. As notas dos corretores não são tocadas.`, 'Gravar importação'))) return;
+    ocupado = true; previa.gravando = true; renderizar();
+    try {
+      const { mod, db } = await firestore2F();
+      const c = cicloAtual.id;
+      const uids = [...porUid.keys()];
+      const lote = sha.slice(0, 12);
+      const alteradas = await mod.runTransaction(db, async t => {
+        const refs = uids.map(uid => mod.doc(db, 'fase2', c, 'externas', uid));
+        const snaps = await Promise.all(refs.map(r => t.get(r)));
+        let total = 0;
+        uids.forEach((uid, i) => {
+          const atual = snaps[i].exists() ? snaps[i].data() : { valores: {}, n: 0, historico: {} };
+          const valores = { ...(atual.valores || {}) };
+          const historico = { ...(atual.historico || {}) };
+          let n = Number(atual.n) || 0;
+          let mudou = false;
+          Object.entries(porUid.get(uid)).forEach(([campo, novo]) => {
+            const antes = valores[campo] === undefined ? null : valores[campo];
+            if (antes === novo) return; // outro lote já pôs o mesmo valor
+            n++;
+            if (n > 500) throw Object.assign(new Error('Este aluno já tem 500 alterações de notas externas (limite das regras). Fale com o desenvolvimento.'), { code: 'app-limite' });
+            historico[String(n)] = { campo, de: antes, para: novo, lote, em: mod.serverTimestamp() };
+            valores[campo] = novo;
+            mudou = true; total++;
+          });
+          if (mudou) t.set(refs[i], { valores, n, historico, em: mod.serverTimestamp() });
+        });
+        if (total) t.set(mod.doc(db, 'fase2', c, 'importacoes', sha), { linhas: res.linhas.length, alteradas: total, em: mod.serverTimestamp() });
+        return total;
+      });
+      msg = { tipo: 'ok', texto: alteradas ? `Importação gravada: ${plural(alteradas, 'alteração', 'alterações')} em ${plural(porUid.size, 'aluno', 'alunos')}.` : '0 alterações: os valores já estavam gravados, nada foi alterado.' };
+      previa = null;
+      ocupado = false;
+      await carregar(cicloAtual);
+      return;
+    } catch (e) {
+      msg = { tipo: 'erro', texto: `${textoErro2F(e)} Nada foi gravado.` };
+      if (previa) previa.gravando = false;
+    }
+    ocupado = false;
+    renderizar();
+  }
+
+  // ---------- Publicação ----------
+  async function publicar() {
+    if (!est || est.carregando || ocupado || !ehSuperadmin()) return;
+    const mudadas = est.linhas.filter(mudouDesdePublicacao);
+    const completos = est.linhas.filter(l => l.r.completo).length;
+    const texto = `Publicar as notas de ${plural(est.linhas.length, 'aluno', 'alunos')} (${completos} completos; os pendentes veem "pendente" nos itens que faltam)? ` +
+      `${mudadas.length ? `${plural(mudadas.length, 'retrato será gravado', 'retratos serão gravados')}.` : 'Nenhum retrato mudou.'} ` +
+      `${cicloAtual.lib.notas ? '' : 'Isto também liga "Notas para os alunos" neste ciclo. '}O CSV do ranking não vai para os alunos.`;
+    if (!(await confirmar(texto, 'Publicar'))) return;
+    ocupado = true; msg = null; renderizar();
+    try {
+      const { mod, db } = await firestore2F();
+      const c = cicloAtual.id;
+      for (let i = 0; i < mudadas.length; i += 400) {
+        const lote = mod.writeBatch(db);
+        mudadas.slice(i, i + 400).forEach(l => lote.set(mod.doc(db, 'fase2', c, 'publicadas', l.uid), { ...retratoDe(l), em: mod.serverTimestamp() }));
+        await lote.commit();
+      }
+      if (!cicloAtual.lib.notas) { await mod.updateDoc(mod.doc(db, 'fase2', c), { 'lib.notas': true, em: mod.serverTimestamp() }); cicloAtual.lib.notas = true; }
+      msg = { tipo: 'ok', texto: `Publicado: ${plural(mudadas.length, 'retrato gravado', 'retratos gravados')}. Os alunos já veem as próprias notas.` };
+      ocupado = false;
+      await carregar(cicloAtual);
+      return;
+    } catch (e) { msg = { tipo: 'erro', texto: textoErro2F(e) }; }
+    ocupado = false;
+    renderizar();
+  }
+  async function despublicar() {
+    if (!est || ocupado || !ehSuperadmin() || !cicloAtual.lib.notas) return;
+    if (!(await confirmar('Despublicar: desligar "Notas para os alunos" neste ciclo? Os alunos deixam de ver as notas (os retratos ficam guardados).', 'Despublicar'))) return;
+    ocupado = true; msg = null; renderizar();
+    try {
+      const { mod, db } = await firestore2F();
+      await mod.updateDoc(mod.doc(db, 'fase2', cicloAtual.id), { 'lib.notas': false, em: mod.serverTimestamp() });
+      cicloAtual.lib.notas = false;
+      msg = { tipo: 'ok', texto: 'Notas despublicadas: os alunos não veem mais.' };
+    } catch (e) { msg = { tipo: 'erro', texto: textoErro2F(e) }; }
+    ocupado = false;
+    renderizar();
+  }
+
+  // ---------- Interface ----------
+  function botao(texto, fn, { fantasma = false, desligado = false, titulo = '' } = {}) {
+    const b = criar('button', fantasma ? 'btn btn-fantasma btn-pequeno' : 'btn btn-pequeno', texto);
+    b.type = 'button';
+    b.disabled = desligado || ocupado;
+    if (titulo) b.title = titulo;
+    b.addEventListener('click', fn);
+    return b;
+  }
+  function celulaNota(l, id) {
+    const td = criar('td', 'num');
+    const n = l.r.notas[id];
+    if (n === null) { td.append(criar('span', 'seg2-pend', 'pendente')); return td; }
+    td.append(document.createTextNode(P.formatar(id, n)));
+    td.append(criar('small', 'seg2-origem', l.origem[id] + (l.desatualizada[id] ? ' · desatualizada' : '')));
+    return td;
+  }
+  function blocoConsolidacao() {
+    const caixa = criar('div');
+    const completos = est.linhas.filter(l => l.r.completo).length;
+    caixa.append(criar('h3', '', 'Consolidação por aluno'),
+      criar('p', 'item-meta', `${plural(est.linhas.length, 'aluno ativo', 'alunos ativos')} · ${plural(completos, 'completo', 'completos')} · ${est.linhas.length - completos} pendente(s) (ficam fora do ranking). Sem matrícula também fica sem posição (igual ao CSV do ranking). ` +
+        'Nota final = (1ª fase + Mat + Fís + Quí + (Português + Redação)/2) / 5, com pesos iguais; mat/fís/quí vêm da correção, 1ª fase/português/redação da importação.'));
+    if (!est.linhas.length) { caixa.append(criar('p', 'item-meta', 'Nenhum aluno ativo neste ciclo (papel aluno em Usuários).')); return caixa; }
+    const tabela = criar('table', 'adm-tabela');
+    const cab = criar('tr');
+    ['Aluno', 'Matrícula', 'Mat', 'Fís', 'Quí', '1ª fase', 'Port', 'Red', 'Final', 'Pos.'].forEach((t, i) => cab.append(criar('th', i >= 2 ? 'num' : '', t)));
+    cabecalhoTabela(tabela, cab);
+    const corpo = criar('tbody');
+    est.linhas.forEach(l => {
+      const tr = criar('tr');
+      tr.append(criar('td', '', rotulo(l)), criar('td', '', l.matricula || '—'));
+      ['mat', 'fis', 'qui', 'f1', 'port', 'red'].forEach(id => tr.append(celulaNota(l, id)));
+      const fin = criar('td', 'num');
+      if (l.r.final === null) fin.append(criar('span', 'seg2-pend', 'pendente'));
+      else fin.append(criar('strong', '', P.formatar('final', l.r.final)));
+      tr.append(fin, criar('td', 'num', l.posicao === null ? '—' : String(l.posicao)));
+      corpo.append(tr);
+    });
+    tabela.append(corpo);
+    const rolagem = criar('div', 'seg2-rolagem');
+    rolagem.append(tabela);
+    caixa.append(rolagem);
+    return caixa;
+  }
+  function blocoPublicacao() {
+    const caixa = criar('div');
+    const mudadas = est.linhas.filter(mudouDesdePublicacao).length;
+    const jaPublicou = est.publicadas.size > 0;
+    caixa.append(criar('h3', '', 'Publicação para os alunos'));
+    caixa.append(criar('p', 'item-meta', cicloAtual.lib.notas
+      ? `Notas publicadas (liberação "Notas para os alunos" ligada). ${est.publicadas.size} retrato(s) gravado(s).`
+      : (jaPublicou ? 'Despublicado: a liberação "Notas para os alunos" está desligada (os retratos ficam guardados).' : 'Nada publicado ainda.')));
+    if ((cicloAtual.lib.notas || jaPublicou) && mudadas) {
+      const aviso = criar('p', 'msg msg-erro', `Alterações não publicadas: ${plural(mudadas, 'aluno tem', 'alunos têm')} nota diferente da que o aluno vê. Publique de novo para atualizar.`);
+      aviso.setAttribute('role', 'status');
+      caixa.append(aviso);
+    }
+    const botoes = criar('div', 'adm-item-botoes');
+    botoes.append(botao(jaPublicou && cicloAtual.lib.notas ? 'Republicar alterações' : 'Publicar notas', publicar, { desligado: !est.linhas.length || (cicloAtual.lib.notas && !mudadas) }),
+      botao('Despublicar', despublicar, { fantasma: true, desligado: !cicloAtual.lib.notas }));
+    caixa.append(botoes);
+    return caixa;
+  }
+  function blocoExportacao() {
+    const caixa = criar('div');
+    caixa.append(criar('h3', '', 'Exportar (só superadministrador)'),
+      criar('p', 'item-meta', 'Uma linha por aluno, inclusive pendentes (escritos "pendente"), com matrícula e a origem de cada componente. ' +
+        'No Excel, abra o XLSX (a matrícula fica como texto) ou use Dados → De Texto/CSV e marque a coluna da matrícula como Texto, senão os zeros à esquerda se perdem. Estes arquivos têm matrículas: não compartilhe.'));
+    const b = criar('div', 'adm-item-botoes');
+    const vazio = !est.linhas.length;
+    b.append(botao('Exportar CSV', () => exportarAdmin('csv'), { desligado: vazio }), botao('Exportar XLSX', () => exportarAdmin('xlsx'), { desligado: vazio }),
+      botao('CSV do ranking', exportarRanking, { desligado: vazio, titulo: 'matricula;mat;fis;qui;f1;port;red;final, só alunos completos, ordenado' }));
+    caixa.append(b);
+    return caixa;
+  }
+  function textoCampo(c) {
+    if (c.estado === 'vazio') return '—';
+    if (c.estado === 'erro') return c.bruto;
+    return null;
+  }
+  function blocoPrevia() {
+    const caixa = criar('div');
+    const { res } = previa;
+    const titulo = criar('p', 'item-meta', `Prévia de "${previa.nome}": ${plural(res.linhas.length, 'linha', 'linhas')}, ${res.erros} com erro, ` +
+      `${plural(res.mudancas.length, 'alteração', 'alterações')} (novos ou alterados), ${res.iguais} valor(es) igual(is).`);
+    caixa.append(titulo);
+    res.errosArquivo.forEach(e => caixa.append(criar('p', 'msg msg-erro', e)));
+    if (res.erros === 0 && previa.jaEm) caixa.append(criar('p', 'item-meta', `Este mesmo lote já foi aplicado em ${dataHora2F({ toMillis: () => previa.jaEm })}.${res.mudancas.length ? ' Os valores atuais diferem dele (houve mudanças depois): gravar de novo vai reaplicá-lo.' : ''}`));
+    if (res.linhas.length) {
+      const tabela = criar('table', 'adm-tabela');
+      const cab = criar('tr');
+      ['Linha', 'Matrícula', 'Aluno', ...res.colunas, 'Situação'].forEach(t => cab.append(criar('th', '', t)));
+      cabecalhoTabela(tabela, cab);
+      const corpo = criar('tbody');
+      res.linhas.slice(0, 500).forEach(l => {
+        const tr = criar('tr');
+        const aluno = est.linhas.find(x => x.uid === l.uid);
+        tr.append(criar('td', '', String(l.n)), criar('td', '', l.matricula || '—'), criar('td', '', aluno ? rotulo(aluno) : '—'));
+        res.colunas.forEach(campo => {
+          const c = l.campos[campo];
+          const td = criar('td');
+          if (!c || c.estado === 'vazio' || c.estado === 'erro') td.append(document.createTextNode(c ? textoCampo(c) : '—'));
+          else if (c.estado === 'novo') td.append(document.createTextNode(`novo: ${ImportacaoNotas.formatarValor(campo, c.para)}`));
+          else if (c.estado === 'igual') td.append(document.createTextNode(`igual (${ImportacaoNotas.formatarValor(campo, c.para)})`));
+          else td.append(document.createTextNode(`${ImportacaoNotas.formatarValor(campo, c.de)} → ${ImportacaoNotas.formatarValor(campo, c.para)}`));
+          if (c && c.estado === 'erro') td.className = 'seg2-erro';
+          tr.append(td);
+        });
+        const sit = criar('td', l.erros.length ? 'seg2-erro' : '', l.erros.length ? l.erros.join('; ') : 'ok');
+        tr.append(sit);
+        corpo.append(tr);
+      });
+      tabela.append(corpo);
+      const rolagem = criar('div', 'seg2-rolagem');
+      rolagem.append(tabela);
+      caixa.append(rolagem);
+      if (res.linhas.length > 500) caixa.append(criar('p', 'item-meta', `Mostrando as 500 primeiras linhas de ${res.linhas.length}.`));
+    }
+    const b = criar('div', 'adm-item-botoes');
+    if (res.erros > 0) caixa.append(criar('p', 'msg msg-erro', 'Há erros: a gravação está bloqueada. Corrija o arquivo e escolha-o de novo.'));
+    else if (!res.mudancas.length) caixa.append(criar('p', 'msg msg-ok', '0 alterações: tudo já está gravado; nada a fazer.'));
+    b.append(botao(res.mudancas.length ? `Gravar ${plural(res.mudancas.length, 'alteração', 'alterações')}` : '0 alterações', gravarImportacao, { desligado: res.erros > 0 || !res.mudancas.length || previa.gravando }),
+      botao('Descartar prévia', () => { previa = null; renderizar(); }, { fantasma: true }));
+    caixa.append(b);
+    return caixa;
+  }
+  function blocoImportacao() {
+    const caixa = criar('div');
+    caixa.append(criar('h3', '', 'Importar notas externas (CSV ou XLSX)'),
+      criar('p', 'item-meta', 'Colunas: matricula; f1 (acertos da 1ª fase, 0 a 36); port (acertos de Português, 0 a 15); red (Redação, 0,0 a 10,0 com 1 casa). Célula vazia = não alterar. ' +
+        'A matrícula tem de ser texto (com os zeros à esquerda). Nada é gravado antes da prévia e da confirmação; as notas dos corretores não são tocadas.'));
+    const b = criar('div', 'adm-item-botoes');
+    b.append(botao('Modelo CSV', () => baixarModelo('csv'), { fantasma: true, desligado: !est.linhas.length }), botao('Modelo XLSX', () => baixarModelo('xlsx'), { fantasma: true, desligado: !est.linhas.length }));
+    const arquivo = criar('input');
+    arquivo.type = 'file'; arquivo.accept = '.csv,.txt,.xlsx,text/csv'; arquivo.id = 'seg2-arquivo';
+    arquivo.setAttribute('aria-label', 'Arquivo CSV ou XLSX com as notas externas');
+    arquivo.disabled = ocupado;
+    arquivo.addEventListener('change', () => { const f = arquivo.files && arquivo.files[0]; if (f) lerArquivoImportacao(f); });
+    b.append(arquivo);
+    caixa.append(b);
+    if (previa) caixa.append(blocoPrevia());
+    return caixa;
+  }
+
+  function renderizar() {
+    if (!raiz || !cicloAtual || !est || est.c !== cicloAtual.id) return;
+    const itens = [];
+    const topo = criar('div', 'adm-item-botoes');
+    topo.append(botao('Atualizar', () => { previa = null; msg = null; carregar(cicloAtual); }, { fantasma: true, desligado: est.carregando }));
+    itens.push(topo);
+    if (msg) { const m = criar('p', msg.tipo === 'erro' ? 'msg msg-erro' : 'msg msg-ok', msg.texto); m.setAttribute('role', msg.tipo === 'erro' ? 'alert' : 'status'); itens.push(m); }
+    if (est.carregando) itens.push(criar('p', 'item-meta', 'Carregando…'));
+    else if (est.erro) itens.push(criar('p', 'msg msg-erro', est.erro));
+    else itens.push(blocoPublicacao(), blocoConsolidacao(), blocoImportacao(), blocoExportacao());
+    raiz.replaceChildren(...itens);
+  }
+
+  /** Chamada pelo CiclosAdmin ao mostrar a subaba "2ª Fase" */
+  function mostrar(ciclo, painel) {
+    if (!ehSuperadmin() || !ciclo) { if (painel) painel.replaceChildren(); return; }
+    raiz = painel; cicloAtual = ciclo;
+    if (!est || est.c !== ciclo.id) { previa = null; msg = null; carregar(ciclo); } else renderizar();
+  }
+  function limpar() { est = null; previa = null; msg = null; cicloAtual = null; carga++; if (raiz) raiz.replaceChildren(); }
+  return { mostrar, limpar };
+})();
+
+/* ================================================================
+   ENVIOS 2ª FASE (aluno): um cartão por prova do ciclo escolhido.
+   Envio: validar → exigir online → transação que (re)inicia a vaga inativa → partes de 768000 bytes
+   em sequência (3 tentativas) → marcar a vaga completa → transação de ativação (prova + envio + recibo)
+   → apagar as partes da vaga antiga. Se algo falhar antes da ativação, o PDF anterior continua ativo.
+   ================================================================ */
+const Envios2 = (() => {
+  let ciclos = null;      // [{ id, nome, ordem, lib }]
+  let cicloId = null;
+  let est = {};           // p → { envio, prova, enviando: {pct, texto}|null, msg: {tipo, texto}|null, todos: bool }
+  let publicada = null;   // doc fase2/{c}/publicadas/{uid} (ou null)
+  let notasAbertas = false;
+  let carga = 0;          // evita que uma leitura antiga sobrescreva uma mais nova
+
+  const libAtual = () => { const c = (ciclos || []).find(x => x.id === cicloId); return c ? c.lib : { envio: false, verPdf: false, correcao: false, notas: false }; };
+  const nomeArquivoCurto = n => String(n || 'arquivo.pdf').replace(/[\u0000-\u001f]/g, '').slice(0, 120);
+  function mb(n) { return `${(n / 1000000).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} MB`; }
+
+  function recibosOrdenados(envio) {
+    const r = envio && envio.recibos && typeof envio.recibos === 'object' ? envio.recibos : {};
+    return Object.keys(r).map(Number).filter(Number.isFinite).sort((a, b) => b - a).map(n => ({ n, ...r[String(n)] }));
+  }
+
+  function estadoDoCartao(p) {
+    const e = est[p];
+    if (e.enviando) return { tipo: 'aviso', texto: `${e.enviando.texto} ${e.enviando.pct}%` };
+    if (!e.envio) {
+      if (!Papeis.ehAluno()) return { tipo: 'aviso', texto: ehSuperadmin()
+        ? 'Sua conta (superadmin) não tem papel de aluno. Para testar o envio, marque-se como aluno em Administração → Usuários e depois use "Sincronizar alunos" no ciclo.'
+        : 'Sua conta não tem papel de aluno ativo. Fale com o administrador.' };
+      if (!libAtual().envio) return { tipo: '', texto: 'Ainda não disponível: aguarde a liberação do ciclo.' };
+      return { tipo: 'aviso', texto: 'Sua conta ainda não foi incluída neste ciclo. Peça ao administrador para usar "Sincronizar alunos".' };
+    }
+    if (!e.envio.ativa) return { tipo: '', texto: 'Sem envio' };
+    const nota = publicada && libAtual().notas && publicada[p] !== undefined && publicada[p] !== null;
+    if (nota) return { tipo: 'ok', texto: 'Nota publicada' };
+    if (e.prova && e.prova.correcao) return { tipo: 'aviso', texto: `Em correção (versão ${e.prova.correcao.versao})` };
+    return { tipo: 'ok', texto: `Enviado · versão ${e.envio.versao}` };
+  }
+
+  function blocoRecibo(r) {
+    const dl = criar('dl', 'env2-recibo');
+    const linha = (t, v) => dl.append(criar('dt', '', t), criar('dd', '', v));
+    linha('Versão', String(r.n));
+    linha('Arquivo', nomeArquivoCurto(r.nome));
+    linha('Tamanho', `${mb(Number(r.tamanho) || 0)} (${(Number(r.tamanho) || 0).toLocaleString('pt-BR')} bytes)`);
+    linha('Páginas', String(r.paginas));
+    linha('SHA-256', `${String(r.sha256 || '').slice(0, 12)}…`);
+    linha('Enviado em', dataHora2F(r.em));
+    return dl;
+  }
+
+  function renderCartao(pr) {
+    const p = pr.id;
+    const e = est[p];
+    const lib = libAtual();
+    const cartao = criar('article', 'env2-cartao');
+    cartao.append(criar('h3', '', pr.nome));
+    const s = estadoDoCartao(p);
+    const estado = criar('p', 'env2-estado', s.texto);
+    if (s.tipo) estado.dataset.tipo = s.tipo;
+    cartao.append(estado);
+    const barra = criar('div', 'env2-barra');
+    barra.hidden = !e.enviando;
+    barra.setAttribute('role', 'progressbar');
+    barra.setAttribute('aria-valuemin', '0'); barra.setAttribute('aria-valuemax', '100');
+    if (e.enviando) { barra.setAttribute('aria-valuenow', String(e.enviando.pct)); const i = criar('i'); i.style.width = `${e.enviando.pct}%`; barra.append(i); }
+    cartao.append(barra);
+    if (e.msg) { const m = criar('p', e.msg.tipo === 'erro' ? 'msg msg-erro' : 'msg msg-ok', e.msg.texto); m.setAttribute('role', e.msg.tipo === 'erro' ? 'alert' : 'status'); cartao.append(m); }
+
+    const acoes = criar('div', 'env2-acoes');
+    const tem = !!(e.envio && e.envio.ativa);
+    const emCorrecao = !!(e.prova && e.prova.correcao);
+    const enviar = criar('button', 'btn btn-pequeno', tem ? 'Substituir' : 'Enviar');
+    enviar.type = 'button';
+    enviar.disabled = !e.envio || !!e.enviando || !lib.envio || emCorrecao;
+    enviar.title = !e.envio ? 'Ainda não disponível' : (!lib.envio ? 'O envio está fechado neste ciclo' : (emCorrecao ? 'A correção desta prova já começou' : 'Escolher o PDF'));
+    const arquivo = criar('input');
+    arquivo.type = 'file'; arquivo.accept = 'application/pdf,.pdf'; arquivo.hidden = true;
+    arquivo.addEventListener('change', () => { const f = arquivo.files && arquivo.files[0]; arquivo.value = ''; if (f) enviarPdf(p, f); });
+    enviar.addEventListener('click', () => arquivo.click());
+    acoes.append(enviar, arquivo);
+    const recibos = recibosOrdenados(e.envio);
+    if (recibos.length) {
+      const b = criar('button', 'btn btn-fantasma btn-pequeno', e.todos ? 'Ocultar comprovante' : 'Comprovante');
+      b.type = 'button';
+      b.addEventListener('click', () => { e.todos = !e.todos; renderCartoes(); });
+      acoes.append(b);
+    }
+    if (lib.verPdf && tem) {
+      const b = criar('button', 'btn btn-fantasma btn-pequeno', 'Ver PDF');
+      b.type = 'button';
+      b.disabled = !!e.enviando;
+      b.addEventListener('click', () => verPdf(p));
+      acoes.append(b);
+    }
+    if (lib.notas) {
+      const b = criar('button', 'btn btn-fantasma btn-pequeno', 'Notas');
+      b.type = 'button';
+      b.addEventListener('click', abrirNotas);
+      acoes.append(b);
+    }
+    cartao.append(acoes);
+    if (recibos.length) {
+      cartao.append(blocoRecibo(recibos[0]));
+      if (e.todos && recibos.length > 1) {
+        const ant = criar('details');
+        ant.open = true;
+        ant.append(criar('summary', 'item-meta', 'Versões anteriores'));
+        recibos.slice(1).forEach(r => ant.append(blocoRecibo(r)));
+        cartao.append(ant);
+      }
+    }
+    return cartao;
+  }
+  function renderCartoes() {
+    const caixa = $('env2-cartoes');
+    caixa.replaceChildren(...(cicloId ? PROVAS_2F.map(renderCartao) : []));
+    renderNotas();
+  }
+
+  function fmtNota(v) {
+    if (v === null || v === undefined || Number.isNaN(Number(v))) return 'pendente';
+    return Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 4 });
+  }
+  function renderNotas() {
+    const caixa = $('env2-notas');
+    caixa.hidden = !notasAbertas;
+    if (!notasAbertas) return;
+    if (!publicada) { caixa.replaceChildren(criar('p', 'item-meta', 'As suas notas ainda não foram publicadas neste ciclo.')); return; }
+    const tabela = criar('table');
+    const corpo = criar('tbody');
+    [['mat', 'Matemática'], ['fis', 'Física'], ['qui', 'Química'], ['f1', '1ª fase'], ['port', 'Português'], ['red', 'Redação'], ['final', 'Nota final']].forEach(([k, nome]) => {
+      const tr = criar('tr');
+      const th = criar('th', '', nome); th.scope = 'row';
+      tr.append(th, criar('td', '', fmtNota(publicada[k])));
+      corpo.append(tr);
+    });
+    tabela.append(corpo);
+    caixa.replaceChildren(criar('h3', '', 'Suas notas'), tabela,
+      criar('p', 'item-meta', publicada.completo === false ? 'Há componentes pendentes: a nota final ainda não é definitiva.' : ''));
+  }
+
+  async function abrirNotas() {
+    if (!libAtual().notas || !cicloId) return;
+    const u = Conta.usuario;
+    if (!u) return;
+    notasAbertas = true;
+    try {
+      const { mod, db } = await firestore2F();
+      const snap = await mod.getDoc(mod.doc(db, 'fase2', cicloId, 'publicadas', u.uid));
+      publicada = snap.exists() ? snap.data() : null;
+    } catch (e) {
+      publicada = null;
+      if (!e || e.code !== 'permission-denied') $('env2-status').textContent = textoErro2F(e);
+    }
+    renderCartoes();
+  }
+
+  async function carregarCiclo() {
+    const meu = ++carga;
+    const u = Conta.usuario;
+    est = {};
+    PROVAS_2F.forEach(p => { est[p.id] = { envio: null, prova: null, enviando: null, msg: null, todos: false }; });
+    publicada = null; notasAbertas = false;
+    renderCartoes();
+    if (!u || !cicloId) return;
+    const { mod, db } = await firestore2F();
+    try {
+      const snapC = await mod.getDoc(mod.doc(db, 'fase2', cicloId));
+      if (snapC.exists()) { const c = ciclos.find(x => x.id === cicloId); const novo = limparCiclo2F(cicloId, snapC.data()); if (c && novo) c.lib = novo.lib; }
+    } catch (e) { /* usa a lista */ }
+    await Promise.all(PROVAS_2F.map(async pr => {
+      try {
+        const se = await mod.getDoc(mod.doc(db, 'fase2', cicloId, 'envios', `${u.uid}_${pr.id}`));
+        if (!se.exists()) return;
+        const envio = se.data();
+        est[pr.id].envio = envio;
+        if (typeof envio.codigo === 'string') {
+          try { const sp = await mod.getDoc(mod.doc(db, 'fase2', cicloId, 'provas', envio.codigo)); if (sp.exists()) est[pr.id].prova = sp.data(); }
+          catch (e) { /* sem a prova: não sabemos se a correção começou; o servidor decide no envio */ }
+        }
+      } catch (e) { /* sem envio disponível */ }
+    }));
+    if (meu !== carga) return;
+    if (libAtual().notas) { try { const sp = await mod.getDoc(mod.doc(db, 'fase2', cicloId, 'publicadas', u.uid)); publicada = sp.exists() ? sp.data() : null; } catch (e) { /* ainda sem notas */ } }
+    renderCartoes();
+  }
+
+  async function carregarLista() {
+    const { mod, db } = await firestore2F();
+    const snap = await mod.getDocs(mod.collection(db, 'fase2'));
+    ciclos = ordenarCiclos2F(snap.docs.map(d => limparCiclo2F(d.id, d.data())).filter(Boolean));
+    // padrão: o ciclo mais recente em que o aluno está inscrito (de preferência com envio liberado); senão, o mais recente
+    if (!ciclos.some(c => c.id === cicloId)) {
+      const u = Conta.usuario;
+      const inscrito = await Promise.all(ciclos.map(c => (u
+        ? mod.getDoc(mod.doc(db, 'fase2', c.id, 'envios', `${u.uid}_${PROVAS_2F[0].id}`)).then(s => s.exists(), () => false)
+        : Promise.resolve(false))));
+      const meus = ciclos.filter((c, i) => inscrito[i]);
+      cicloId = ((meus.filter(c => c.lib && c.lib.envio).pop() || meus.pop() || ciclos[ciclos.length - 1]) || {}).id || null;
+    }
+    const sel = $('env2-ciclo');
+    sel.replaceChildren(...ciclos.map(c => { const o = criar('option', '', c.nome); o.value = c.id; return o; }));
+    sel.hidden = !ciclos.length;
+    if (cicloId) sel.value = cicloId;
+  }
+
+  async function abrir() {
+    const st = $('env2-status');
+    if (!Papeis.podeEnvios2()) return;
+    st.textContent = 'Carregando…';
+    try {
+      await carregarLista();
+      st.textContent = ciclos.length ? '' : 'Nenhum ciclo disponível ainda.';
+      await carregarCiclo();
+    } catch (e) { st.textContent = textoErro2F(e); }
+  }
+
+  // ---------- Envio ----------
+  function pausa(ms) { return new Promise(r => setTimeout(r, ms)); }
+  async function comTentativas(fn, tentativas = 3) {
+    let ultimo;
+    for (let t = 1; t <= tentativas; t++) {
+      try {
+        return await Promise.race([fn(), new Promise((_, rej) => setTimeout(() => rej(Object.assign(new Error('tempo-esgotado'), { code: 'tempo-esgotado' })), 90000))]);
+      } catch (e) {
+        ultimo = e;
+        if (e && e.code === 'permission-denied') throw e;
+        if (t < tentativas) await pausa(700 * t);
+      }
+    }
+    throw ultimo;
+  }
+  const erroApp = (code, message) => Object.assign(new Error(message), { code });
+  const MSG_CICLO_FECHADO = 'O envio deste ciclo está fechado: não é possível enviar nem substituir PDFs agora.';
+  const MSG_CORRECAO = 'A correção desta prova já começou: não é mais possível substituir o PDF.';
+
+  /** Por que o servidor recusou? Confere ciclo e prova de novo para dar uma mensagem clara */
+  async function motivoDaRecusa(p) {
+    try {
+      const { mod, db } = await firestore2F();
+      const u = Conta.usuario;
+      const sc = await mod.getDoc(mod.doc(db, 'fase2', cicloId));
+      if (!sc.exists() || sc.data().lib?.envio !== true) return MSG_CICLO_FECHADO;
+      const envio = est[p].envio;
+      if (envio && envio.codigo) {
+        const sp = await mod.getDoc(mod.doc(db, 'fase2', cicloId, 'provas', envio.codigo));
+        if (sp.exists() && sp.data().correcao) return MSG_CORRECAO;
+      }
+    } catch (e) { /* segue */ }
+    return 'O servidor recusou o envio. Atualize a página e tente de novo.';
+  }
+  function progresso(p, pct, texto) {
+    est[p].enviando = { pct: Math.max(0, Math.min(100, Math.round(pct))), texto };
+    renderCartoes();
+  }
+
+  async function enviarPdf(p, arquivo) {
+    const e = est[p];
+    const u = Conta.usuario;
+    if (!u || !e || e.enviando || !e.envio) return;
+    const cicloDoEnvio = cicloId;
+    e.msg = null;
+    const anterior = e.envio.ativa ? Number(e.envio.versao) || 0 : 0;
+    const preservou = anterior ? ` O PDF anterior (versão ${anterior}) continua ativo.` : ' Nenhum PDF foi ativado; tente de novo.';
+    // 1) Validar o PDF neste aparelho
+    progresso(p, 0, 'Verificando o PDF…');
+    let bytes = null;
+    let r;
+    try {
+      if (arquivo.size > 0 && arquivo.size <= ValidadorPdf.LIMITE_BYTES) bytes = new Uint8Array(await arquivo.arrayBuffer());
+      r = await ValidadorPdf.validar(bytes || arquivo);
+    } catch (err) { r = { ok: false, erro: 'Não foi possível ler o arquivo.' }; }
+    if (!r.ok) { e.enviando = null; e.msg = { tipo: 'erro', texto: `${r.erro}${preservou}` }; renderCartoes(); return; }
+    // 2) Exigir online
+    if (!navigator.onLine) { e.enviando = null; e.msg = { tipo: 'erro', texto: `Sem conexão. Conecte-se à internet para enviar.${preservou}` }; renderCartoes(); return; }
+    if (anterior && !(await confirmar(`Substituir o PDF atual (versão ${anterior}) por "${nomeArquivoCurto(arquivo.name)}"? O novo só vale depois que o envio terminar sem erro.`, 'Substituir'))) {
+      e.enviando = null; renderCartoes(); return;
+    }
+    try {
+      const { mod, db } = await firestore2F();
+      const envioRef = mod.doc(db, 'fase2', cicloDoEnvio, 'envios', `${u.uid}_${p}`);
+      const provaRef = mod.doc(db, 'fase2', cicloDoEnvio, 'provas', e.envio.codigo);
+      const cicloRef = mod.doc(db, 'fase2', cicloDoEnvio);
+      const vagaRef = v => mod.doc(provaRef, 'vagas', v);
+      const parteRef = (v, i) => mod.doc(vagaRef(v), 'partes', String(i));
+      const partes = Math.ceil(r.tamanho / TAMANHO_PARTE_PDF);
+      const token = aleatorio2F(20);
+
+      // 3) Transação: (re)inicia a vaga inativa
+      progresso(p, 2, 'Preparando o envio…');
+      const ini = await mod.runTransaction(db, async t => {
+        const [sc, sp] = await Promise.all([t.get(cicloRef), t.get(provaRef)]);
+        const lib = sc.exists() && sc.data().lib ? sc.data().lib : {};
+        if (lib.envio !== true) throw erroApp('app-ciclo-fechado', MSG_CICLO_FECHADO);
+        if (!sp.exists()) throw erroApp('app-sem-prova', 'A prova ainda não foi preparada para você. Fale com a coordenação.');
+        const prova = sp.data();
+        if (prova.correcao) throw erroApp('app-correcao', MSG_CORRECAO);
+        const ativa = prova.ativa === 'a' || prova.ativa === 'b' ? prova.ativa : null;
+        const v = ativa === 'a' ? 'b' : 'a';
+        const nv = (Number(prova.versao) || 0) + 1;
+        let partesAntigas = 0, tokenAntigo = null;
+        if (ativa) {
+          const sv = await t.get(vagaRef(ativa));
+          if (sv.exists()) { partesAntigas = Number(sv.data().partes) || 0; tokenAntigo = typeof sv.data().envio === 'string' ? sv.data().envio : null; }
+        }
+        // seq: só cresce em cada vaga (1 na primeira vez, +1 a cada reinício); as regras exigem exatamente isso e que
+        // cada parte carregue o mesmo seq. A vaga NÃO leva o nome do arquivo (ele fica só no recibo do aluno).
+        const svNova = await t.get(vagaRef(v));
+        const seq = svNova.exists() && Number.isInteger(svNova.data().seq) ? svNova.data().seq + 1 : 1;
+        t.set(vagaRef(v), {
+          envio: token, seq, versao: nv, tamanho: r.tamanho, paginas: r.paginas, partes, sha256: r.sha256,
+          completo: false, em: mod.serverTimestamp()
+        });
+        return { v, nv, seq, ativaAntes: ativa, partesAntigas, tokenAntigo };
+      });
+
+      // 4) Partes em sequência
+      for (let i = 0; i < partes; i++) {
+        const fatia = bytes.subarray(i * TAMANHO_PARTE_PDF, Math.min(r.tamanho, (i + 1) * TAMANHO_PARTE_PDF));
+        progresso(p, 5 + (i / partes) * 85, `Enviando parte ${i + 1} de ${partes}…`);
+        await comTentativas(() => mod.setDoc(parteRef(ini.v, i), { d: mod.Bytes.fromUint8Array(fatia), envio: token, seq: ini.seq }));
+      }
+      // 5) Vaga completa
+      progresso(p, 92, 'Concluindo…');
+      await comTentativas(() => mod.updateDoc(vagaRef(ini.v), { completo: true }));
+      // 6) Ativação: prova + envio + recibo, numa transação
+      await mod.runTransaction(db, async t => {
+        const [sc, sp, se] = await Promise.all([t.get(cicloRef), t.get(provaRef), t.get(envioRef)]);
+        if (!(sc.exists() && sc.data().lib && sc.data().lib.envio === true)) throw erroApp('app-ciclo-fechado', MSG_CICLO_FECHADO);
+        const prova = sp.data();
+        if (prova.correcao) throw erroApp('app-correcao', MSG_CORRECAO);
+        if ((Number(prova.versao) || 0) !== ini.nv - 1) throw erroApp('app-concorrencia', 'Outro envio desta prova aconteceu ao mesmo tempo. Tente de novo.');
+        const antigo = se.data();
+        const n = (Number(antigo.n) || 0) + 1;
+        t.update(provaRef, { ativa: ini.v, versao: ini.nv, em: mod.serverTimestamp() });
+        t.update(envioRef, {
+          ativa: ini.v, versao: ini.nv,
+          recibos: { ...(antigo.recibos || {}), [String(n)]: { tamanho: r.tamanho, paginas: r.paginas, sha256: r.sha256, nome: nomeArquivoCurto(arquivo.name), em: mod.serverTimestamp() } },
+          n, em: mod.serverTimestamp()
+        });
+      });
+      // 7) Limpeza da vaga antiga (falha aqui não é erro para quem enviou). Só apaga se a vaga ainda for a MESMA que
+      //    esta limpeza ia limpar (mesmo token "envio"): se outro envio (outro aparelho/aba) já reiniciou essa vaga, as
+      //    partes são do envio novo e não podem ser apagadas. Relê a vaga imediatamente antes de apagar.
+      if (ini.ativaAntes && ini.tokenAntigo) {
+        const total = Math.min(Math.max(ini.partesAntigas, 0) || 7, 7);
+        (async () => {
+          const sv = await mod.getDoc(vagaRef(ini.ativaAntes));
+          if (!sv.exists() || sv.data().envio !== ini.tokenAntigo) return;
+          await Promise.allSettled(Array.from({ length: total }, (_, i) => mod.deleteDoc(parteRef(ini.ativaAntes, i))));
+        })().catch(() => {});
+      }
+      e.enviando = null;
+      e.msg = { tipo: 'ok', texto: `PDF enviado: versão ${ini.nv}, ${r.paginas} ${r.paginas === 1 ? 'página' : 'páginas'}, ${mb(r.tamanho)}. O comprovante está abaixo.` };
+      await recarregarCartao(p);
+    } catch (err) {
+      e.enviando = null;
+      let motivo;
+      if (err && typeof err.code === 'string' && err.code.startsWith('app-')) motivo = err.message;
+      else if (err && err.code === 'permission-denied') motivo = await motivoDaRecusa(p);
+      else if (!navigator.onLine || (err && err.code === 'unavailable')) motivo = 'A conexão caiu durante o envio.';
+      else if (err && err.code === 'tempo-esgotado') motivo = 'O envio demorou demais (conexão lenta).';
+      else motivo = `Não foi possível concluir o envio${err && err.code ? ` (${err.code})` : ''}.`;
+      e.msg = { tipo: 'erro', texto: `${motivo}${preservou}` };
+      renderCartoes();
+      recarregarCartao(p).catch(() => {});
+    }
+  }
+  /** Relê o envio e a prova de um cartão (depois de enviar ou de falhar) sem apagar a mensagem */
+  async function recarregarCartao(p) {
+    const u = Conta.usuario;
+    const e = est[p];
+    if (!u || !e) { renderCartoes(); return; }
+    try {
+      const { mod, db } = await firestore2F();
+      const se = await mod.getDoc(mod.doc(db, 'fase2', cicloId, 'envios', `${u.uid}_${p}`));
+      if (se.exists()) {
+        e.envio = se.data();
+        const sp = await mod.getDoc(mod.doc(db, 'fase2', cicloId, 'provas', e.envio.codigo));
+        if (sp.exists()) e.prova = sp.data();
+      }
+    } catch (err) { /* mantém o que havia */ }
+    renderCartoes();
+  }
+
+  // ---------- Ver PDF (só com lib.verPdf) ----------
+  async function verPdf(p) {
+    const u = Conta.usuario;
+    const e = est[p];
+    if (!u || !e || !e.envio || !e.envio.ativa || !libAtual().verPdf) return;
+    const janela = window.open('', '_blank'); // abre já, dentro do toque, para o navegador permitir
+    e.msg = null;
+    try {
+      const { mod, db } = await firestore2F();
+      const vagaRef = mod.doc(db, 'fase2', cicloId, 'provas', e.envio.codigo, 'vagas', e.envio.ativa);
+      const sv = await mod.getDoc(vagaRef);
+      if (!sv.exists()) throw erroApp('app-sem-pdf', 'O PDF não foi encontrado.');
+      const vaga = sv.data();
+      const snaps = await Promise.all(Array.from({ length: Number(vaga.partes) || 0 }, (_, i) => mod.getDoc(mod.doc(vagaRef, 'partes', String(i)))));
+      if (!snaps.length || snaps.some(s => !s.exists())) throw erroApp('app-sem-pdf', 'O PDF está incompleto na nuvem. Envie de novo.');
+      const blob = new Blob(snaps.map(s => s.data().d.toUint8Array()), { type: 'application/pdf' });
+      if (blob.size !== Number(vaga.tamanho)) throw erroApp('app-sem-pdf', 'O PDF baixado não confere com o enviado. Tente de novo.');
+      const url = URL.createObjectURL(blob);
+      if (janela && !janela.closed) janela.location.href = url;
+      else {
+        const a = criar('a');
+        // o nome original só existe no recibo (a vaga não o guarda)
+        const rec = recibosOrdenados(e.envio)[0];
+        a.href = url; a.download = nomeArquivoCurto(rec && rec.nome); a.rel = 'noopener';
+        document.body.append(a); a.click(); a.remove();
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 10 * 60 * 1000);
+    } catch (err) {
+      if (janela) janela.close();
+      e.msg = { tipo: 'erro', texto: err && err.code === 'permission-denied' ? 'O servidor não liberou o PDF (a visualização pode estar fechada neste ciclo).' : (err && err.message && String(err.code).startsWith('app-') ? err.message : textoErro2F(err)) };
+      renderCartoes();
+    }
+  }
+
+  $('env2-ciclo').addEventListener('change', () => { cicloId = $('env2-ciclo').value; carregarCiclo().catch(err => { $('env2-status').textContent = textoErro2F(err); }); });
+  $('btn-env2-atualizar').addEventListener('click', abrir);
+  Conta.aoMudar(() => { ciclos = null; cicloId = null; est = {}; publicada = null; });
+  return { abrir };
+})();
+
+/* ================================================================
+   CORREÇÃO (corretor): fila das provas atribuídas à conta, PDF da vaga ativa (com conferência do SHA-256),
+   "Iniciar correção" e nota de 0,0 a 10,0 (décimos inteiros) com histórico.
+   Firestore: fase2 (lista de ciclos), fase2/{c}/provas (consulta where corretor == uid), .../vagas/{v} e
+   .../vagas/{v}/partes/{i}, fase2/{c}/notas/{codigo}. Nada do aluno aparece aqui: só código curto e prova.
+   ================================================================ */
+const CorrecaoCorretor = (() => {
+  let ciclos = null;      // só os ciclos com lib.correcao
+  let cicloId = null;
+  let fila = [];          // [{ cod, pv, nota, estado }]
+  let aberta = null;      // código da prova aberta
+  let pdf = null;         // { cod, estado: 'carregando'|'pronto'|'erro', url, nome, aviso, erro }
+  let msg = null;         // { tipo, texto } da prova aberta
+  let ocupado = false;
+  let carga = 0;
+  const ROTULO = { 'sem-envio': 'Sem envio', aguardando: 'Aguardando correção', 'em-correcao': 'Em correção', corrigida: 'Corrigida', desatualizada: 'Nota desatualizada' };
+  const TIPO = { corrigida: 'ok', 'em-correcao': 'aviso', desatualizada: 'erro' };
+  const uidAtual = () => { const s = Conta.sessao; return s && !s.ehGoogle ? s.uid : null; };
+  const codCurto = cod => cod.slice(0, 8);
+
+  function estadoDe(pv, nota) {
+    if (!pv.ativa) return 'sem-envio';
+    if (nota && Number(nota.versao) !== Number(pv.versao)) return 'desatualizada';
+    if (nota) return 'corrigida';
+    if (pv.correcao) return 'em-correcao';
+    return 'aguardando';
+  }
+  const fmtNota = n => (n / 10).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  /** "7,5" / "7.5" / "10" → décimos inteiros (75), ou null se inválido (só 1 casa, 0,0 a 10,0) */
+  function lerNota(texto) {
+    const t = String(texto).trim();
+    if (!/^\d{1,2}([.,]\d)?$/.test(t)) return null;
+    const x = Math.round(Number(t.replace(',', '.')) * 10);
+    return x >= 0 && x <= 100 ? x : null;
+  }
+  function soltarPdf() {
+    if (pdf && pdf.url) URL.revokeObjectURL(pdf.url);
+    pdf = null;
+  }
+
+  // ---------- Carga ----------
+  async function carregarCiclos() {
+    const { mod, db } = await firestore2F();
+    const snap = await mod.getDocs(mod.collection(db, 'fase2'));
+    ciclos = ordenarCiclos2F(snap.docs.map(d => limparCiclo2F(d.id, d.data())).filter(c => c && c.lib.correcao));
+    if (!ciclos.some(c => c.id === cicloId)) cicloId = ciclos.length ? ciclos[ciclos.length - 1].id : null;
+    const sel = $('corr-ciclo');
+    sel.replaceChildren(...ciclos.map(c => { const o = criar('option', '', c.nome); o.value = c.id; return o; }));
+    sel.hidden = !ciclos.length;
+    $('corr-ciclo-rotulo').hidden = !ciclos.length;
+    if (cicloId) sel.value = cicloId;
+  }
+  async function carregarFila() {
+    const meu = ++carga;
+    const uid = uidAtual();
+    soltarPdf(); aberta = null; msg = null;
+    if (!uid || !cicloId) { fila = []; renderFila(); return; }
+    const { mod, db } = await firestore2F();
+    const snap = await mod.getDocs(mod.query(mod.collection(db, 'fase2', cicloId, 'provas'), mod.where('corretor', '==', uid)));
+    const itens = snap.docs.map(d => ({ cod: d.id, pv: d.data(), nota: null, estado: 'sem-envio' }));
+    for (let i = 0; i < itens.length; i += 10) {
+      await Promise.all(itens.slice(i, i + 10).map(async it => {
+        if (!it.pv.ativa && !it.pv.correcao) return;
+        try { const s = await mod.getDoc(mod.doc(db, 'fase2', cicloId, 'notas', it.cod)); it.nota = s.exists() ? s.data() : null; } catch (e) { /* sem nota legível */ }
+      }));
+    }
+    if (meu !== carga) return;
+    itens.forEach(it => { it.estado = estadoDe(it.pv, it.nota); });
+    fila = itens.sort((a, b) => a.pv.prova.localeCompare(b.pv.prova) || a.cod.localeCompare(b.cod));
+    renderFila();
+  }
+  let abrindo = false;
+  async function abrir() {
+    const s = Conta.sessao;
+    if (!s || s.ehGoogle || abrindo) return;
+    abrindo = true;
+    try { await abrirFila(s); } finally { abrindo = false; }
+  }
+  async function abrirFila(s) {
+    const papel = Papeis.atual();
+    $('corr-quem').textContent = papel && papel.usuario ? papel.usuario : '';
+    const d = await Papeis.buscar();
+    $('corr-quem').textContent = d && d.usuario ? d.usuario : '';
+    if (!(d && d.papel === 'corretor' && d.ativo)) {
+      $('corr-status').textContent = 'Esta conta não está ativa como corretor. Fale com a coordenação.';
+      $('corr-controles').hidden = true; $('corr-fila').replaceChildren(); $('corr-detalhe').hidden = true;
+      return;
+    }
+    $('corr-controles').hidden = false;
+    $('corr-status').textContent = 'Carregando…';
+    try {
+      await carregarCiclos();
+      $('corr-status').textContent = ciclos.length ? '' : 'Nenhum ciclo está com a correção liberada agora.';
+      await carregarFila();
+    } catch (e) { $('corr-status').textContent = textoErro2F(e); }
+  }
+
+  // ---------- Interface ----------
+  function renderFila() {
+    const caixa = $('corr-fila');
+    if (!cicloId) { caixa.replaceChildren(); renderDetalhe(); return; }
+    if (!fila.length) { caixa.replaceChildren(criar('p', 'item-meta', 'Nenhuma prova atribuída a você neste ciclo.')); renderDetalhe(); return; }
+    const resumo = criar('p', 'item-meta', `${plural(fila.length, 'prova atribuída', 'provas atribuídas')} · ` +
+      `${fila.filter(f => f.estado === 'corrigida').length} corrigida(s) · ${fila.filter(f => f.estado === 'aguardando').length} aguardando · ${fila.filter(f => f.estado === 'em-correcao').length} em correção.`);
+    const tabela = criar('table', 'adm-tabela');
+    const cab = criar('tr');
+    ['Código', 'Prova', 'Estado', 'Nota', ''].forEach(t => cab.append(criar('th', '', t)));
+    cabecalhoTabela(tabela, cab);
+    const corpo = criar('tbody');
+    fila.forEach(f => {
+      const tr = criar('tr');
+      if (f.cod === aberta) tr.className = 'corr-linha-aberta';
+      const est = criar('td');
+      const e = criar('span', 'corr-estado', ROTULO[f.estado]);
+      if (TIPO[f.estado]) e.dataset.tipo = TIPO[f.estado];
+      est.append(e);
+      const b = criar('button', 'btn btn-fantasma btn-pequeno', f.cod === aberta ? 'Fechar' : 'Abrir');
+      b.type = 'button';
+      b.setAttribute('aria-label', `${f.cod === aberta ? 'Fechar' : 'Abrir'} prova ${NOME_PROVA_2F[f.pv.prova] || f.pv.prova} ${codCurto(f.cod)}`);
+      b.disabled = f.estado === 'sem-envio';
+      b.addEventListener('click', () => { if (aberta === f.cod) fechar(); else abrirProva(f.cod); });
+      const tdb = criar('td'); tdb.append(b);
+      tr.append(criar('td', '', codCurto(f.cod)), criar('td', '', NOME_PROVA_2F[f.pv.prova] || f.pv.prova), est,
+        criar('td', 'num', f.nota ? fmtNota(f.nota.nota) : '—'), tdb);
+      corpo.append(tr);
+    });
+    tabela.append(corpo);
+    const rolagem = criar('div', 'seg2-rolagem');
+    rolagem.append(tabela);
+    caixa.replaceChildren(resumo, rolagem);
+    renderDetalhe();
+  }
+  function fechar() { soltarPdf(); aberta = null; msg = null; renderFila(); }
+  function abrirProva(cod) { soltarPdf(); aberta = cod; msg = null; renderFila(); }
+
+  function blocoPdf(item) {
+    const caixa = criar('div', 'corr-bloco');
+    caixa.append(criar('h4', '', 'PDF da prova'));
+    if (!pdf || pdf.cod !== item.cod) {
+      const b = criar('button', 'btn btn-pequeno', 'Carregar PDF');
+      b.type = 'button';
+      b.disabled = ocupado;
+      b.addEventListener('click', () => carregarPdf(item));
+      caixa.append(criar('p', 'item-meta', 'O arquivo é montado a partir das partes guardadas e conferido (SHA-256, estrutura e número de páginas) antes de abrir.'), b);
+      return caixa;
+    }
+    if (pdf.estado === 'carregando') { caixa.append(criar('p', 'item-meta', pdf.texto || 'Carregando o PDF…')); return caixa; }
+    if (pdf.estado === 'erro') { const p = criar('p', 'msg msg-erro', pdf.erro); p.setAttribute('role', 'alert'); caixa.append(p); return caixa; }
+    if (pdf.aviso) { const p = criar('p', 'msg msg-erro', pdf.aviso); p.setAttribute('role', 'alert'); caixa.append(p); }
+    else caixa.append(criar('p', 'msg msg-ok', 'Arquivo conferido: o SHA-256 e a estrutura do PDF (número de páginas) conferem com o envio.'));
+    const acoes = criar('div', 'adm-item-botoes');
+    const abrirA = criar('a', 'btn btn-pequeno', 'Abrir em nova aba');
+    abrirA.href = pdf.url; abrirA.target = '_blank'; abrirA.rel = 'noopener';
+    const baixarA = criar('a', 'btn btn-fantasma btn-pequeno', 'Baixar');
+    baixarA.href = pdf.url; baixarA.download = pdf.nome;
+    acoes.append(abrirA, baixarA);
+    caixa.append(acoes, criar('p', 'item-meta', `${pdf.paginas} página(s), ${(pdf.tamanho / 1000000).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} MB. No iPhone/iPad, use "Baixar" se a nova aba não abrir.`));
+    return caixa;
+  }
+  function blocoNota(item) {
+    const caixa = criar('div', 'corr-bloco');
+    caixa.append(criar('h4', '', 'Nota'));
+    const pv = item.pv;
+    if (!pv.correcao) {
+      const b = criar('button', 'btn btn-pequeno', 'Iniciar correção');
+      b.type = 'button';
+      b.disabled = ocupado || !pv.ativa;
+      b.addEventListener('click', () => iniciar(item));
+      caixa.append(criar('p', 'item-meta', 'Ao iniciar, a versão atual do PDF fica fixada: o aluno não poderá mais substituí-la.'), b);
+      return caixa;
+    }
+    caixa.append(criar('p', 'item-meta', `Correção iniciada em ${dataHora2F(pv.correcao.em)} sobre a versão ${pv.correcao.versao} do PDF.`));
+    const form = criar('form', 'corr-form');
+    const rotulo = criar('label', 'rotulo', 'Nota (0,0 a 10,0)');
+    rotulo.htmlFor = 'corr-nota-campo';
+    const campo = criar('input', 'campo');
+    campo.id = 'corr-nota-campo'; campo.type = 'text'; campo.inputMode = 'decimal'; campo.autocomplete = 'off'; campo.maxLength = 4;
+    campo.placeholder = 'ex.: 7,5';
+    if (item.nota) campo.value = (item.nota.nota / 10).toFixed(1).replace('.', ',');
+    const salvar = criar('button', 'btn btn-pequeno', item.nota ? 'Atualizar nota' : 'Salvar nota');
+    salvar.type = 'submit';
+    salvar.disabled = ocupado;
+    form.append(rotulo, campo, salvar);
+    form.addEventListener('submit', ev => { ev.preventDefault(); salvarNota(item, campo.value); });
+    caixa.append(form);
+    if (item.nota) caixa.append(blocoHistorico(item.nota));
+    return caixa;
+  }
+  function blocoHistorico(nota) {
+    const uid = uidAtual();
+    const h = nota.historico && typeof nota.historico === 'object' ? nota.historico : {};
+    const chaves = Object.keys(h).map(Number).filter(Number.isFinite).sort((a, b) => b - a);
+    const det = criar('details');
+    det.open = true;
+    det.append(criar('summary', 'item-meta', `Histórico (${chaves.length})`));
+    const tabela = criar('table', 'adm-tabela');
+    const cab = criar('tr');
+    ['#', 'Nota', 'Autor', 'Data', 'Versão'].forEach(t => cab.append(criar('th', '', t)));
+    cabecalhoTabela(tabela, cab);
+    const corpo = criar('tbody');
+    chaves.forEach(k => {
+      const e = h[String(k)] || {};
+      const tr = criar('tr');
+      tr.append(criar('td', '', String(k)), criar('td', '', Number.isInteger(e.nota) ? fmtNota(e.nota) : '—'),
+        criar('td', '', e.por === uid ? 'Você' : 'Administração'), criar('td', '', dataHora2F(e.em)), criar('td', '', String(e.versao)));
+      corpo.append(tr);
+    });
+    tabela.append(corpo);
+    det.append(tabela);
+    return det;
+  }
+  function renderDetalhe() {
+    const caixa = $('corr-detalhe');
+    const item = aberta && fila.find(f => f.cod === aberta);
+    caixa.hidden = !item;
+    if (!item) { caixa.replaceChildren(); return; }
+    const itens = [criar('h3', '', `${NOME_PROVA_2F[item.pv.prova] || item.pv.prova} · ${codCurto(item.cod)}`)];
+    const e = criar('p', 'env2-estado', ROTULO[item.estado]);
+    if (TIPO[item.estado]) e.dataset.tipo = TIPO[item.estado];
+    itens.push(e);
+    if (item.estado === 'desatualizada') itens.push(criar('p', 'item-meta', 'A nota é de uma versão anterior do PDF (a versão mudou depois). Confira com a coordenação.'));
+    if (msg) { const m = criar('p', msg.tipo === 'erro' ? 'msg msg-erro' : 'msg msg-ok', msg.texto); m.setAttribute('role', msg.tipo === 'erro' ? 'alert' : 'status'); itens.push(m); }
+    itens.push(blocoPdf(item), blocoNota(item));
+    caixa.replaceChildren(...itens);
+  }
+
+  // ---------- PDF ----------
+  async function sha256(u8) {
+    const h = await crypto.subtle.digest('SHA-256', u8);
+    return Array.from(new Uint8Array(h), b => b.toString(16).padStart(2, '0')).join('');
+  }
+  async function carregarPdf(item) {
+    soltarPdf();
+    pdf = { cod: item.cod, estado: 'carregando', texto: 'Carregando o PDF…' };
+    renderDetalhe();
+    try {
+      const { mod, db } = await firestore2F();
+      const provaRef = mod.doc(db, 'fase2', cicloId, 'provas', item.cod);
+      const sp = await mod.getDoc(provaRef);
+      if (!sp.exists() || !sp.data().ativa) throw Object.assign(new Error('Esta prova ainda não tem PDF.'), { code: 'app-sem-pdf' });
+      const vagaRef = mod.doc(provaRef, 'vagas', sp.data().ativa);
+      const sv = await mod.getDoc(vagaRef);
+      if (!sv.exists()) throw Object.assign(new Error('O PDF não foi encontrado.'), { code: 'app-sem-pdf' });
+      const vaga = sv.data();
+      const n = Number(vaga.partes) || 0;
+      if (vaga.completo !== true || n < 1 || n > 7) throw Object.assign(new Error('O PDF está incompleto na nuvem.'), { code: 'app-sem-pdf' });
+      const snaps = await Promise.all(Array.from({ length: n }, (_, i) => mod.getDoc(mod.doc(vagaRef, 'partes', String(i)))));
+      if (snaps.some(s => !s.exists())) throw Object.assign(new Error('O PDF está incompleto na nuvem.'), { code: 'app-sem-pdf' });
+      const pedacos = snaps.map(s => s.data().d.toUint8Array());
+      const total = pedacos.reduce((s, p) => s + p.length, 0);
+      const bytes = new Uint8Array(total);
+      let o = 0;
+      pedacos.forEach(p => { bytes.set(p, o); o += p.length; });
+      const hash = await sha256(bytes);
+      const confere = total === Number(vaga.tamanho) && hash === vaga.sha256;
+      // Revalidação da ESTRUTURA do PDF aqui, no aparelho do corretor (as regras do Firestore não conseguem conferir PDF).
+      // Não substitui a validação no servidor (Cloud Functions, plano Blaze), que continua pendente.
+      const avisos = [];
+      if (!confere) avisos.push('o tamanho ou o SHA-256 do PDF montado não bate com o registrado no envio');
+      let val;
+      try { val = await ValidadorPdf.validar(bytes); } catch (err) { val = { ok: false, erro: 'não foi possível validar o arquivo' }; }
+      if (!val.ok) avisos.push(`o PDF não passou na validação (${String(val.erro || 'arquivo inválido').replace(/\s+/g, ' ').slice(0, 220)})`);
+      else if (val.paginas !== Number(vaga.paginas)) avisos.push(`o PDF tem ${val.paginas} página(s), mas o envio registrou ${Number(vaga.paginas) || 0}`);
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      if (pdf && pdf.cod === item.cod) {
+        pdf = {
+          cod: item.cod, estado: 'pronto', url: URL.createObjectURL(blob), nome: `${item.cod}.pdf`, paginas: val.ok ? val.paginas : (Number(vaga.paginas) || 0), tamanho: total,
+          aviso: avisos.length ? `Atenção: ${avisos.join('; ')}. Não corrija este arquivo sem avisar a coordenação.` : ''
+        };
+      }
+    } catch (e) {
+      if (pdf && pdf.cod === item.cod) pdf = { cod: item.cod, estado: 'erro', erro: e && String(e.code).startsWith('app-') ? e.message : (e && e.code === 'permission-denied' ? 'O servidor não liberou o PDF (a correção pode ter sido fechada neste ciclo).' : textoErro2F(e)) };
+    }
+    renderDetalhe();
+  }
+
+  // ---------- Correção ----------
+  async function relerItem(item) {
+    const { mod, db } = await firestore2F();
+    const sp = await mod.getDoc(mod.doc(db, 'fase2', cicloId, 'provas', item.cod));
+    if (sp.exists()) item.pv = sp.data();
+    try { const sn = await mod.getDoc(mod.doc(db, 'fase2', cicloId, 'notas', item.cod)); item.nota = sn.exists() ? sn.data() : null; } catch (e) { /* mantém */ }
+    item.estado = estadoDe(item.pv, item.nota);
+  }
+  function erroRegras(e) {
+    if (e && String(e.code).startsWith('app-')) return e.message;
+    if (e && e.code === 'permission-denied') return 'O servidor recusou: a correção pode ter sido fechada ou a prova reatribuída. Atualize a fila.';
+    return textoErro2F(e);
+  }
+  async function iniciar(item) {
+    const uid = uidAtual();
+    if (!uid || ocupado) return;
+    if (!(await confirmar('Iniciar a correção desta prova? A versão atual do PDF fica fixada e o aluno não poderá mais substituí-la.', 'Iniciar correção'))) return;
+    ocupado = true; msg = null; renderDetalhe();
+    try {
+      const { mod, db } = await firestore2F();
+      const ref = mod.doc(db, 'fase2', cicloId, 'provas', item.cod);
+      await mod.runTransaction(db, async t => {
+        const s = await t.get(ref);
+        const pv = s.exists() ? s.data() : null;
+        if (!pv || pv.corretor !== uid) throw Object.assign(new Error('Esta prova não está mais atribuída a você.'), { code: 'app-atribuicao' });
+        if (!pv.ativa) throw Object.assign(new Error('O aluno ainda não enviou o PDF.'), { code: 'app-sem-pdf' });
+        if (pv.correcao) return; // já iniciada (outro aparelho): segue em frente
+        t.update(ref, { correcao: { iniciada: true, versao: Number(pv.versao), em: mod.serverTimestamp() } });
+      });
+      await relerItem(item);
+      msg = { tipo: 'ok', texto: 'Correção iniciada. Lance a nota abaixo.' };
+    } catch (e) { msg = { tipo: 'erro', texto: erroRegras(e) }; }
+    ocupado = false;
+    renderFila();
+  }
+  async function salvarNota(item, texto) {
+    const uid = uidAtual();
+    if (!uid || ocupado) return;
+    const nota = lerNota(texto);
+    if (nota === null) { msg = { tipo: 'erro', texto: 'Nota inválida: use de 0,0 a 10,0, com no máximo uma casa decimal (ex.: 7,5).' }; renderDetalhe(); return; }
+    ocupado = true; msg = null; renderDetalhe();
+    try {
+      const { mod, db } = await firestore2F();
+      const provaRef = mod.doc(db, 'fase2', cicloId, 'provas', item.cod);
+      const notaRef = mod.doc(db, 'fase2', cicloId, 'notas', item.cod);
+      const mudou = await mod.runTransaction(db, async t => {
+        const [sp, sn] = await Promise.all([t.get(provaRef), t.get(notaRef)]);
+        const pv = sp.exists() ? sp.data() : null;
+        if (!pv || pv.corretor !== uid) throw Object.assign(new Error('Esta prova não está mais atribuída a você.'), { code: 'app-atribuicao' });
+        if (!pv.correcao) throw Object.assign(new Error('Inicie a correção antes de lançar a nota.'), { code: 'app-sem-correcao' });
+        const versao = Number(pv.correcao.versao);
+        if (sn.exists() && sn.data().nota === nota && Number(sn.data().versao) === versao) return false;
+        const antiga = sn.exists() ? sn.data() : null;
+        const n = antiga ? (Number(antiga.n) || 0) + 1 : 1;
+        if (n > 200) throw Object.assign(new Error('Limite de alterações da nota atingido. Fale com a coordenação.'), { code: 'app-limite' });
+        const entrada = { nota, por: uid, versao, em: mod.serverTimestamp() };
+        const dados = {
+          prova: pv.prova, nota, versao, por: uid, em: mod.serverTimestamp(), n,
+          historico: { ...(antiga && antiga.historico ? antiga.historico : {}), [String(n)]: entrada }
+        };
+        if (antiga && antiga.questoes !== undefined) dados.questoes = antiga.questoes;
+        t.set(notaRef, dados);
+        return true;
+      });
+      await relerItem(item);
+      msg = { tipo: 'ok', texto: mudou ? `Nota ${fmtNota(nota)} gravada.` : 'Essa já é a nota gravada: nada mudou.' };
+    } catch (e) { msg = { tipo: 'erro', texto: erroRegras(e) }; }
+    ocupado = false;
+    renderFila();
+  }
+
+  $('btn-corr-sair').addEventListener('click', async () => {
+    try { await Conta.sair(); } catch (e) { $('corr-status').textContent = textoErroConta(e) || 'Não foi possível sair.'; }
+  });
+  $('btn-corr-atualizar').addEventListener('click', () => { abrir(); });
+  $('corr-ciclo').addEventListener('change', () => {
+    cicloId = $('corr-ciclo').value;
+    carregarFila().catch(e => { $('corr-status').textContent = textoErro2F(e); });
+  });
+  Papeis.aoMudar(() => { if (!$('painel-correcao').hidden) abrir(); });
+  Conta.aoMudar(() => { soltarPdf(); ciclos = null; cicloId = null; fila = []; aberta = null; msg = null; });
+  return { abrir };
 })();
 
 /* ================================================================
