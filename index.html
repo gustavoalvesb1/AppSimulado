@@ -3074,7 +3074,22 @@
   .item-lateral[aria-current="page"] svg { color: var(--chip); }
   :root[data-tema^="editorial"] .item-lateral[aria-current="page"] svg { color: var(--chip); }
   .lista-lateral + .secao-lateral { margin-top: 16px; }
-  .lateral-rodape { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--hoje-linha); }
+  .lateral-rodape { margin-top: auto; padding-top: 4px; }
+  .lateral-rodape .secao-lateral { margin-top: 12px; }
+  /* Visual da referência (Donezo): rótulos discretos, itens mais altos e barra de destaque encostada na borda */
+  .lateral { padding: 18px 10px 14px; }
+  .lateral .secao-lateral { margin: 20px 14px 8px; font-size: .66rem; letter-spacing: .1em; opacity: .85; }
+  .lateral .secao-lateral.secao-menu { margin-top: 10px; }
+  .lateral .lista-lateral { gap: 4px; }
+  .lateral .item-lateral { position: relative; gap: 14px; min-height: 44px; padding: 9px 14px; border-radius: 14px; font-size: .95rem; }
+  .lateral .item-lateral svg { width: 20px; height: 20px; }
+  .lateral .item-lateral[aria-current="page"] { border-color: transparent; color: var(--texto); font-weight: 650; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 6px 16px -6px rgba(0,0,0,.18); }
+  .lateral .item-lateral[aria-current="page"]::before {
+    content: ""; position: absolute; left: -11px; top: 50%; width: 5px; height: 26px; transform: translateY(-50%);
+    border-radius: 0 6px 6px 0; background: var(--chip);
+  }
+  .lateral-recolhida .lateral .item-lateral[aria-current="page"]::before { left: -9px; }
+  .lateral-recolhida .lateral .secao-lateral { height: 1px; margin: 12px 8px; font-size: 0; }
   .dica-esc { margin: 10px 12px 2px; color: var(--texto-suave); font-size: .74rem; white-space: nowrap; }
   .dica-esc kbd {
     display: inline-block; margin-right: 4px; padding: 1px 6px; border: 1px solid var(--hoje-linha); border-radius: 6px;
@@ -3928,14 +3943,87 @@
     padding: 6px; border: 1px solid var(--hoje-linha); border-radius: 22px;
     background: var(--hoje-moldura); box-shadow: var(--hoje-sombra);
   }
-  .env2-info { margin: 0 0 12px; padding: 0 4px; }
-  .env2-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-  .env2-cartao {
-    display: grid; align-content: start; gap: 8px; padding: 16px; border: 1px solid var(--hoje-linha); border-radius: 17px;
-    background: var(--hoje-painel); box-shadow: var(--hoje-sombra-leve);
+  /* Aba Envios 2ª Fase: fundo liso, título grande, barra de ciclos em retângulo arredondado e cartões com faixa colorida no topo */
+  .env2-moldura { padding: 0 4px; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  .env2-titulo { margin: 4px 0 18px; font-size: clamp(1.7rem, 4.2vw, 2.4rem); font-weight: 750; letter-spacing: -.02em; }
+  .env2-barra-ciclos {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px;
+    padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--texto) 28%, transparent); border-radius: 22px;
   }
-  .env2-cartao h3 { margin: 0; font-size: 1rem; }
-  .env2-estado { margin: 0; font-size: .9rem; font-weight: 600; }
+  .env2-resumo { color: var(--texto); font-size: 1rem; white-space: nowrap; }
+  .env2-cartao .btn:disabled { opacity: .5; box-shadow: none; }
+  /* ARENA (aba 2ª fase): ciclos criados pelo administrador */
+  .seg-topo { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 18px; margin-bottom: 14px; }
+  .seg-esq { display: grid; gap: 10px; min-width: 0; }
+  .seg-esq h2 { margin: 0; font-size: .98rem; font-weight: 600; }
+  .seg-esq .grupos-segunda { margin: 0; }
+  .arena { flex: 1; min-width: 180px; display: grid; gap: 8px; justify-items: center; align-self: center; }
+  .arena[hidden] { display: none; }
+  .arena-rotulo { color: var(--texto-suave); font-size: .68rem; font-weight: 700; letter-spacing: .14em; }
+  .arena-ciclos { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .arena-notas { margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--hoje-linha); border-radius: 17px; background: var(--hoje-painel); }
+  .arena-notas h3 { margin: 0 0 8px; font-size: .95rem; }
+  .arena-notas table { width: 100%; max-width: 420px; border-collapse: collapse; font-size: .9rem; }
+  .arena-notas th, .arena-notas td { padding: 6px 8px; border-bottom: 1px solid var(--hoje-linha); text-align: left; }
+  .env2-ciclos { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; }
+  .env2-ciclos[hidden] { display: none; }
+  .env2-ciclo-btn {
+    padding: 9px 18px; border: 1px solid transparent; border-radius: 14px; background: transparent;
+    color: var(--texto-suave); font: inherit; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background .15s, color .15s, border-color .15s;
+  }
+  .env2-ciclo-btn:hover { color: var(--texto); }
+  .env2-ciclo-btn.ativo { background: var(--chip); border-color: var(--chip); color: var(--chip-texto); }
+  .env2-ciclo-btn:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+  .env2-info { margin: 12px 0 18px; padding: 0 4px; }
+  .env2-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  /* Cartões por matéria: cor própria (azul, vermelho, verde) que clareia do canto superior para o resto */
+  .env2-cartao {
+    --cor-prova: var(--chip);
+    position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px; padding: 20px 18px 16px;
+    border: 1px solid color-mix(in srgb, var(--texto) 16%, transparent); border-top: 5px solid var(--cor-prova); border-radius: 22px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--cor-prova) 30%, var(--hoje-painel)) 0%, var(--hoje-painel) 70%);
+    box-shadow: var(--hoje-sombra-leve);
+  }
+  .env2-cartao[data-prova="mat"] { --cor-prova: #3b82f6; }
+  .env2-cartao[data-prova="fis"] { --cor-prova: #ef4444; }
+  .env2-cartao[data-prova="qui"] { --cor-prova: #22c55e; }
+  .env2-cartao h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.3rem; font-weight: 700; }
+  .env2-cartao h3::before { content: ""; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--cor-prova); }
+  .env2-estado { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.1rem; font-weight: 600; color: var(--texto-suave); }
+  .env2-cartao .env2-estado[data-tipo="ok"] { color: #22c55e; }
+  :is(:root[data-tema="editorial-claro"], :root[data-modo="claro"]) .env2-cartao .env2-estado[data-tipo="ok"] { color: #15803d; }
+  .env2-estado svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .env2-meta { margin: 0; color: var(--texto-suave); font-size: 1rem; }
+  .env2-corpo { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+  .env2-rodape { margin-top: 8px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--texto) 16%, transparent); text-align: center; color: var(--texto-suave); font-size: .95rem; }
+  .env2-acoes { margin-top: auto; flex-direction: column; align-items: stretch; gap: 8px; padding-top: 14px; }
+  .env2-acoes .btn { width: 100%; justify-content: center; min-height: 46px; border-radius: 14px; font-size: 1.05rem; font-weight: 700; }
+  /* "Enviar PDF" / "Substituir PDF": fundo suave, contorno e texto na cor da matéria, com ícone de arquivo + seta */
+  .env2-acoes .env2-principal, .env2-acoes .env2-principal.novo, .env2-acoes .env2-principal:hover:not(:disabled) {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    background: color-mix(in srgb, var(--cor-prova) 14%, transparent); border: 1.5px solid color-mix(in srgb, var(--cor-prova) 55%, transparent);
+    color: var(--cor-prova); box-shadow: none; transition: background .15s, border-color .15s;
+  }
+  .env2-acoes .env2-principal:hover:not(:disabled) { background: color-mix(in srgb, var(--cor-prova) 24%, transparent); border-color: var(--cor-prova); }
+  .env2-acoes .env2-principal:focus-visible { outline: 2px solid var(--cor-prova); outline-offset: 2px; }
+  .env2-acoes .env2-principal::before {
+    content: ""; flex: none; width: 22px; height: 22px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5M12 17v-6M9.5 13.2L12 10.8l2.5 2.4'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5M12 17v-6M9.5 13.2L12 10.8l2.5 2.4'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  /* "Ver PDF": botão discreto com ícone; ao passar o mouse ganha um tom suave da cor da matéria (nunca o bloco colorido do .btn) */
+  .env2-acoes .env2-link, .env2-acoes .env2-link:hover:not(:disabled) {
+    width: auto; align-self: center; min-height: 36px; gap: 8px; padding: 6px 16px; border: 1px solid transparent; border-radius: 999px;
+    background: transparent; box-shadow: none; color: var(--texto); font-size: .95rem; font-weight: 600; text-decoration: none;
+    display: inline-flex; align-items: center; transition: background .15s, border-color .15s;
+  }
+  .env2-acoes .env2-link::before {
+    content: ""; flex: none; width: 17px; height: 17px; background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5M9 13h6M9 17h4'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 3v5h5M9 13h6M9 17h4'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .env2-acoes .env2-link:hover:not(:disabled) { background: color-mix(in srgb, var(--cor-prova) 22%, transparent); border-color: color-mix(in srgb, var(--cor-prova) 55%, transparent); }
+  .env2-acoes .env2-link:focus-visible { outline: 2px solid var(--cor-prova); outline-offset: 2px; }
   .env2-estado[data-tipo="ok"] { color: var(--ok); }
   .env2-estado[data-tipo="aviso"] { color: var(--aviso); }
   .env2-estado[data-tipo="erro"] { color: var(--erro); }
@@ -3947,6 +4035,19 @@
   .env2-recibo dt { color: var(--texto-suave); }
   .env2-recibo dd { margin: 0; overflow-wrap: anywhere; }
   .env2-notas { margin-top: 12px; }
+  .seg2-cartao { border: 1px solid var(--borda); background: var(--sup-2); border-radius: 14px; padding: 16px 18px; margin-top: 16px; display: grid; gap: 10px; }
+  .seg2-cartao-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .seg2-cartao-cab h3 { margin: 0; }
+  .seg2-etiqueta { font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--texto-2, var(--texto)); border: 1px solid var(--borda); border-radius: 999px; padding: 2px 10px; }
+  .seg2-cartao .item-meta { margin: 0; }
+  .seg2-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .seg2-envio { flex: 1 1 260px; display: flex; align-items: center; border: 2px dashed var(--linha-forte, var(--borda)); border-radius: 12px; padding: 8px 12px; cursor: pointer; }
+  .seg2-envio:hover { background: var(--sup-3, var(--bg-2)); }
+  .seg2-envio input { width: 100%; font: inherit; color: var(--texto); cursor: pointer; }
+  .seg2-envio input::file-selector-button { font: inherit; font-weight: 600; margin-right: 10px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--borda); background: var(--sup-3, var(--bg-2)); color: var(--texto); cursor: pointer; }
+  .env2-comentarios { margin-top: 12px; }
+  .env2-comentarios summary { cursor: pointer; font-weight: 600; }
+  .env2-comentarios ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: .9rem; overflow-wrap: anywhere; }
   .env2-notas table { width: 100%; border-collapse: collapse; font-size: .9rem; }
   .env2-notas th, .env2-notas td { padding: 6px 8px; border-bottom: 1px solid var(--hoje-linha); text-align: left; }
   .adm-sub-ciclo { margin-top: 12px; display: grid; gap: 10px; }
@@ -3956,6 +4057,64 @@
   .adm-tabela { width: 100%; border-collapse: collapse; font-size: .88rem; }
   .adm-tabela th, .adm-tabela td { padding: 6px 8px; border-bottom: 1px solid var(--hoje-linha); text-align: left; }
   .adm-tabela td.num, .adm-tabela th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  /* Admin → Ciclos: cabeçalho, resumo, etapas e cartões (estilo Painel) */
+  .adm-cic-topo { flex-wrap: wrap; }
+  .adm-cic-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+  .adm-cic-controles .adm-cic-sel { width: auto; min-width: 9rem; max-width: 100%; }
+  .adm-cic-controles .adm-cic-sel[hidden], .adm-cic-vazio[hidden], .adm-cic-resumo[hidden], .adm-cic-etapas[hidden] { display: none; }
+  .adm-cic-vazio { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 28px 18px; border: 1px dashed var(--borda); border-radius: 17px; background: var(--hoje-moldura); }
+  .adm-cic-vazio h3, .adm-cic-vazio p { margin: 0; }
+  .adm-cic-vazio p { color: var(--texto-suave); max-width: 34rem; font-size: .92rem; }
+  .adm-cic-resumo { display: grid; gap: 8px; margin-bottom: 12px; }
+  .adm-cic-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .adm-cic-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; border: 1px solid var(--borda); background: var(--sup-2); color: var(--texto-suave); }
+  .adm-cic-chip::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--borda); }
+  .adm-cic-chip[data-on="true"] { color: var(--texto); border-color: color-mix(in srgb, var(--ok) 50%, var(--borda)); background: color-mix(in srgb, var(--ok) 12%, var(--hoje-painel)); }
+  .adm-cic-chip[data-on="true"]::before { background: var(--ok); }
+  .adm-cic-numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 6px; }
+  .adm-cic-card, .adm-cic-num-card { display: grid; gap: 6px; align-content: start; padding: 14px 16px; border: 1px solid var(--hoje-linha); border-radius: 17px; background: var(--hoje-moldura); box-shadow: var(--hoje-sombra-leve); min-width: 0; }
+  .adm-cic-num-card { gap: 2px; }
+  .adm-cic-num-card strong { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .adm-cic-card h3, .adm-cic-card h4 { margin: 0; }
+  .adm-cic-card .item-meta, .adm-cic-card p { margin: 0; }
+  .adm-cic-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 8px; align-items: start; }
+  .adm-cic-grade > * { min-width: 0; }
+  .adm-cic-grade > .adm-cic-largo { grid-column: 1 / -1; }
+  .adm-cic-etapas { display: flex; gap: 6px; margin: 0 0 12px; padding: 3px 3px 8px; overflow-x: auto; scrollbar-width: thin; }
+  .adm-cic-etapas button { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 8px; border: 1px solid var(--borda); border-radius: 999px; background: var(--sup-2); color: var(--texto); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .adm-cic-etapas button:hover { background: var(--sup-3, var(--sup-2)); }
+  .adm-cic-etapas button:focus-visible { outline: 2px solid var(--foco, var(--chip-texto)); outline-offset: 2px; }
+  .adm-cic-etapas button[aria-selected="true"] { background: var(--chip); color: var(--chip-texto); border-color: var(--chip-texto); }
+  .adm-cic-num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid currentColor; font-size: .74rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .adm-cic-etapas button[aria-selected="true"] .adm-cic-num { background: var(--chip-texto); color: var(--chip); border-color: var(--chip-texto); }
+  .adm-cic-lib { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 12px 16px; border: 1px solid var(--hoje-linha); border-radius: 15px; background: var(--hoje-moldura); box-shadow: var(--hoje-sombra-leve); cursor: pointer; }
+  .adm-cic-lib input { width: 20px; height: 20px; margin: 0; accent-color: var(--ok); cursor: pointer; }
+  .adm-cic-lib input:focus-visible { outline: 2px solid var(--foco, var(--chip-texto)); outline-offset: 2px; }
+  .adm-cic-lib:has(input:checked) { border-color: color-mix(in srgb, var(--ok) 50%, var(--hoje-linha)); background: color-mix(in srgb, var(--ok) 8%, var(--hoje-moldura)); }
+  .adm-cic-lib:has(input:focus-visible) { box-shadow: 0 0 0 2px var(--anel, var(--foco)); }
+  .adm-cic-lib small { display: block; color: var(--texto-suave); font-size: .82rem; }
+  .adm-cic-lib-estado { font-size: .74rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--texto-suave); }
+  .adm-cic-lib:has(input:checked) .adm-cic-lib-estado { color: var(--ok); }
+  .adm-cic-detalhes { border: 1px solid var(--hoje-linha); border-radius: 15px; background: var(--hoje-moldura); padding: 10px 16px; }
+  .adm-cic-detalhes summary { cursor: pointer; font-weight: 600; font-size: .92rem; }
+  .adm-cic-detalhes[open] summary { margin-bottom: 8px; }
+  .adm-cic-progresso { width: 100%; height: 10px; accent-color: var(--ok); }
+  .adm-cic-grande { font-size: 2.2rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1.1; }
+  .adm-cic-linhas { display: grid; gap: 8px; }
+  .adm-cic-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin: 0; font-size: .9rem; }
+  .adm-cic-linha .campo { width: auto; min-width: 11rem; max-width: 100%; }
+  .adm-cic-rolagem { overflow: auto; max-height: 28rem; border: 1px solid var(--hoje-linha); border-radius: 15px; background: var(--hoje-moldura); }
+  .adm-cic-rolagem .adm-tabela th { position: sticky; top: 0; z-index: 1; background: var(--hoje-painel); box-shadow: 0 1px 0 var(--hoje-linha); }
+  .adm-cic-vazio-msg { margin: 0; padding: 18px; text-align: center; border: 1px dashed var(--borda); border-radius: 15px; background: var(--hoje-moldura); }
+  .adm-cic-destaque { border-color: color-mix(in srgb, var(--ok) 40%, var(--hoje-linha)); background: color-mix(in srgb, var(--ok) 6%, var(--hoje-moldura)); }
+  #adm-ciclo-2fase .seg2-cartao { margin-top: 0; border: 1px solid var(--hoje-linha); border-radius: 17px; background: var(--hoje-moldura); box-shadow: var(--hoje-sombra-leve); }
+  #adm-ciclo-2fase .seg2-cartao.adm-cic-destaque { border-color: color-mix(in srgb, var(--ok) 40%, var(--hoje-linha)); background: color-mix(in srgb, var(--ok) 6%, var(--hoje-moldura)); }
+  @media (max-width: 560px) {
+    .adm-cic-lib { grid-template-columns: auto minmax(0, 1fr); }
+    .adm-cic-lib-estado { grid-column: 2; }
+    .adm-cic-controles { width: 100%; }
+    .adm-cic-controles .adm-cic-sel { flex: 1 1 100%; }
+  }
   .adm-senha { padding: 8px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--ok) 45%, var(--borda)); background: color-mix(in srgb, var(--ok) 9%, transparent); font-size: .88rem; overflow-wrap: anywhere; }
   .adm-senha[hidden] { display: none; }
   .adm-senha code { font-size: .95rem; font-weight: 700; }
@@ -3973,6 +4132,127 @@
   .corr-estado[data-tipo="aviso"] { color: var(--aviso); font-weight: 600; }
   .corr-estado[data-tipo="erro"] { color: var(--erro); font-weight: 600; }
   .corr-linha-aberta td { background: color-mix(in srgb, var(--chip) 10%, transparent); }
+  /* leitor de PDF + grade de notas por questão */
+  .corr-area { display: grid; gap: 12px; align-items: start; }
+  @media (min-width: 1000px) { .corr-area { grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); } }
+  .corr-area > .corr-bloco { min-width: 0; }
+  .corr-leitor { display: grid; gap: 8px; outline: none; }
+  .corr-leitor:focus-visible .corr-folha { outline: 2px solid var(--chip); outline-offset: 2px; }
+  .corr-leitor-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+  .corr-leitor-barra .btn { min-width: 44px; min-height: 40px; }
+  .corr-pagina { min-width: 8.5rem; text-align: center; font-variant-numeric: tabular-nums; }
+  .corr-folha { overflow: auto; max-height: 80vh; border: 1px solid var(--hoje-linha); border-radius: 12px; background: var(--hoje-moldura); padding: 6px; }
+  :root, :root[data-tema] { --corr-papel: #fff; } /* papel do PDF: branco nos dois temas (o PDF é desenhado para fundo branco) */
+  .corr-folha canvas { display: block; margin: 0 auto; background: var(--corr-papel); max-width: 100%; }
+  .corr-grade { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .corr-quad { display: grid; place-items: center; gap: 2px; min-height: 56px; min-width: 40px; padding: 6px 2px; border: 1px solid var(--hoje-linha); border-radius: 12px; background: var(--hoje-painel); color: var(--texto); font: inherit; cursor: pointer; }
+  .corr-quad small { font-size: .72rem; opacity: .8; }
+  .corr-quad strong { font-size: 1rem; font-variant-numeric: tabular-nums; }
+  .corr-quad[data-nota="1"] { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 16%, var(--hoje-painel)); }
+  .corr-quad[aria-pressed="true"] { outline: 3px solid var(--chip); outline-offset: 1px; background: color-mix(in srgb, var(--chip) 30%, var(--hoje-painel)); }
+  .corr-quad:focus-visible { outline: 3px solid var(--chip); outline-offset: 1px; }
+  .corr-bloco .btn, .corr-form .campo { min-height: 40px; }
+  .corr-total { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .corr-form .campo[aria-invalid="true"] { border-color: var(--erro); }
+  .corr-form .campo[disabled] { opacity: .6; }
+  /* tela de correção aberta (estilo Painel): esconde a fila e mostra cabeçalho + leitor + painel de notas */
+  .corr-aberta #corr-fila, .corr-aberta #corr-controles { display: none; }
+  .corr-aberta .corr-detalhe { margin-top: 0; padding: 0; border: 0; background: transparent; box-shadow: none; gap: 12px; }
+  .corr-voltar { justify-self: start; display: inline-flex; align-items: center; gap: 8px; }
+  .corr-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 12px 16px; border: 1px solid var(--hoje-linha); border-radius: 17px; background: var(--hoje-painel); box-shadow: var(--hoje-sombra-leve); }
+  .corr-cab h3 { font-size: 1.05rem; }
+  .corr-cab h3 span { font-weight: 400; color: var(--texto-suave); }
+  .corr-cab-dir { display: flex; align-items: center; gap: 10px; }
+  .corr-cab-dir .campo { min-height: 40px; }
+  .corr-chip { display: inline-block; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--hoje-linha); font-size: .85rem; font-weight: 600; white-space: nowrap; }
+  .corr-chip[data-tipo="ok"] { color: var(--ok); border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+  .corr-chip[data-tipo="aviso"] { color: var(--aviso); border-color: var(--aviso); background: color-mix(in srgb, var(--aviso) 12%, transparent); }
+  .corr-chip[data-tipo="erro"] { color: var(--erro); border-color: var(--erro); background: color-mix(in srgb, var(--erro) 12%, transparent); }
+  .corr-area > .corr-bloco { padding: 12px; border: 1px solid var(--hoje-linha); border-radius: 17px; background: var(--hoje-painel); box-shadow: var(--hoje-sombra-leve); align-content: start; }
+  @media (min-width: 1000px) { .corr-area { grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); } }
+  .corr-leitor { grid-template-columns: 84px minmax(0, 1fr); align-items: start; gap: 10px; }
+  .corr-minis { display: grid; gap: 8px; max-height: 80vh; overflow-y: auto; padding: 2px; align-content: start; }
+  .corr-mini { display: grid; justify-items: center; gap: 2px; padding: 4px; border: 1px solid var(--hoje-linha); border-radius: 10px; background: var(--hoje-moldura); color: var(--texto); font: inherit; font-size: .78rem; cursor: pointer; }
+  .corr-mini canvas { display: block; width: 64px; background: var(--corr-papel); border-radius: 3px; }
+  .corr-mini[aria-current="true"] { outline: 3px solid var(--chip); outline-offset: 0; }
+  .corr-mini:focus-visible { outline: 3px solid var(--chip); outline-offset: 1px; }
+  .corr-leitor-principal { display: grid; gap: 8px; min-width: 0; }
+  .corr-leitor-barra { justify-content: flex-start; }
+  .corr-leitor-barra .corr-esp { flex: 1; }
+  .corr-leitor-barra select.campo { min-height: 40px; width: 9.5rem; }
+  .corr-leitor:fullscreen { background: var(--bg); padding: 12px; }
+  .corr-leitor:fullscreen .corr-folha, .corr-leitor:fullscreen .corr-minis { max-height: calc(100vh - 80px); }
+  @media (max-width: 640px) {
+    .corr-leitor { grid-template-columns: minmax(0, 1fr); }
+    .corr-minis { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; overflow-y: hidden; max-height: none; order: 2; }
+  }
+  /* painel "Notas por questão" */
+  .corr-notas-sub { margin: 0; }
+  .corr-tab { width: 100%; border-collapse: collapse; border: 1px solid var(--hoje-linha); border-radius: 12px; overflow: hidden; }
+  .corr-tab th, .corr-tab td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--hoje-linha); }
+  .corr-tab thead th { background: var(--hoje-moldura); font-size: .88rem; }
+  .corr-tab tbody tr:last-child td { border-bottom: 0; }
+  .corr-tab .num { text-align: center; font-variant-numeric: tabular-nums; }
+  .corr-tab td:first-child { white-space: nowrap; }
+  .corr-leitor-barra .corr-pagina { min-width: 6.5rem; }
+  .corr-tab tr[data-sel="true"] td { background: color-mix(in srgb, var(--chip) 12%, transparent); }
+  .corr-tab .campo { width: 100%; min-width: 4.5rem; min-height: 40px; text-align: center; }
+  .corr-tab .campo[aria-invalid="true"] { border-color: var(--erro); }
+  .corr-tab .campo[disabled] { opacity: .6; }
+  .corr-total-linha { display: flex; justify-content: space-between; align-items: baseline; padding-top: 8px; border-top: 1px solid var(--hoje-linha); font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .corr-obs summary { cursor: pointer; padding: 10px 14px; border: 1px solid var(--hoje-linha); border-radius: 12px; font-weight: 600; }
+  .corr-obs textarea { width: 100%; min-height: 90px; margin-top: 8px; resize: vertical; }
+  .corr-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .corr-acoes .btn { min-height: 44px; }
+  .corr-dica { margin: 0; text-align: right; }
+  #tela-resultados.corr-larga { max-width: none; }
+  .corr-obs-btn { border: 1px solid transparent; border-radius: 8px; background: none; font-size: 1rem; line-height: 1; padding: 6px; cursor: pointer; opacity: .55; }
+  .corr-obs-btn:hover, .corr-obs-btn:focus-visible { opacity: 1; border-color: var(--hoje-linha); }
+  .corr-obs-btn[data-tem="true"] { opacity: 1; background: color-mix(in srgb, var(--chip) 22%, transparent); border-color: var(--chip); }
+  .corr-obs-linha td { padding: 6px 12px 10px; background: color-mix(in srgb, var(--chip) 6%, transparent); }
+  .corr-obs-linha textarea { width: 100%; resize: vertical; min-height: 64px; }
+  .corr-obs-linha[hidden] { display: none; }
+  @media (max-width: 999px) { .corr-folha { height: 70vh; max-height: none; } }
+  @media (min-width: 1000px) {
+    /* ocupa o espaço do título "Correção" e das molduras: o leitor ganha altura */
+    #tela-resultados.corr-larga { padding: 8px 12px; }
+    #tela-resultados.corr-larga .titulo-tela { display: none; }
+    .corr-aberta .corr-moldura, .corr-aberta .adm-painel { padding: 0; border: 0; background: none; box-shadow: none; }
+  }
+  .corr-pdf-rodape { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .corr-pdf-rodape .item-meta { flex: 1; min-width: 12rem; }
+  .corr-cab-esq { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .corr-sep { align-self: stretch; width: 1px; min-height: 24px; background: var(--hoje-linha); }
+  .corr-nav { display: flex; align-items: center; gap: 6px; }
+  .corr-nav .btn { min-width: 36px; }
+  .corr-progresso { height: 10px; border-radius: 99px; background: var(--hoje-moldura); overflow: hidden; }
+  .corr-progresso span { display: block; height: 100%; border-radius: 99px; background: var(--chip); transition: width .25s ease; }
+  .corr-tab tr[data-ok="true"] td:first-child::before { content: "✓"; color: var(--ok); font-weight: 700; margin-right: 6px; }
+  .corr-tab tr[data-ok="false"] td:first-child::before { content: "○"; color: var(--texto-suave); margin-right: 6px; }
+  .corr-tab .campo:focus { outline: 2px solid var(--chip); outline-offset: 0; }
+  .corr-atalhos { margin: 0; font-size: .78rem; }
+  .corr-linha-status { display: flex; justify-content: space-between; gap: 8px; min-height: 1.2em; font-size: .85rem; }
+  .corr-linha-status .item-meta { margin: 0; }
+  .corr-linha-status .corr-dica { text-align: left; }
+  @media (max-height: 949px) { .corr-aberta .corr-atalhos { display: none; } }
+  .corr-notas-rodape { display: grid; gap: 10px; }
+  @media (min-width: 1000px) {
+    /* tela de correção em tela cheia no computador: leitor e painel ocupam a altura da janela */
+    .corr-aberta .corr-topo { display: none; }
+    .corr-aberta .corr-detalhe { grid-template-rows: auto minmax(0, 1fr); min-height: 0; overflow: hidden; }
+    .corr-aberta .corr-area { grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 440px); height: 100%; min-height: 0; align-items: stretch; }
+    .corr-aberta .corr-area > .corr-bloco { min-height: 0; overflow: hidden; grid-template-rows: none; display: flex; flex-direction: column; align-content: normal; }
+    .corr-aberta .corr-leitor { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+    .corr-aberta .corr-leitor-principal { grid-template-rows: auto minmax(0, 1fr); min-height: 0; height: 100%; }
+    .corr-aberta .corr-folha, .corr-aberta .corr-minis { max-height: none; height: 100%; min-height: 0; }
+    .corr-aberta .corr-tab-rolagem { flex: 1; min-height: 0; overflow: auto; }
+    .corr-aberta .corr-notas-rodape { margin-top: auto; padding-top: 4px; }
+    .corr-aberta .corr-tab td, .corr-aberta .corr-tab th { padding: 4px 12px; }
+    .corr-aberta .corr-tab .campo { min-height: 32px; padding-block: 2px; }
+    .corr-aberta .corr-notas-sub { margin-top: -6px; }
+    .corr-aberta .corr-obs summary { padding: 8px 14px; }
+  }
+  @media (max-width: 999px) { .corr-atalhos { display: none; } }
 
   /* Tela de login obrigatório */
   .portao {
@@ -4251,7 +4531,7 @@
     </button>
     <!-- Corretor: usuário e senha individuais (criados pelo superadministrador) -->
     <form id="portao-corretor" class="portao-usuario" hidden novalidate>
-      <label for="portao-corr-usuario">Usuário do corretor</label>
+      <label for="portao-corr-usuario">Usuário</label>
       <div class="portao-campo">
         <input id="portao-corr-usuario" type="text" maxlength="20" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="text" placeholder="usuario">
       </div>
@@ -4259,10 +4539,10 @@
       <div class="portao-campo">
         <input id="portao-corr-senha" type="password" maxlength="128" autocomplete="current-password">
       </div>
-      <button id="portao-corr-entrar" class="portao-botao portao-botao-chip" type="submit">Entrar como corretor</button>
+      <button id="portao-corr-entrar" class="portao-botao portao-botao-chip" type="submit">Entrar</button>
       <button id="portao-corr-voltar" class="portao-link" type="button">Voltar ao login com Google</button>
     </form>
-    <button id="portao-sou-corretor" class="portao-link" type="button">Sou corretor</button>
+    <button id="portao-sou-corretor" class="portao-link" type="button">Entrar com usuário e senha (aluno ou corretor)</button>
     <p id="portao-status" class="portao-status" role="status" aria-live="polite">Verificando…</p>
   </div>
 </div>
@@ -4284,6 +4564,7 @@
     </button>
   </div>
 
+  <p class="secao-lateral secao-menu">Menu</p>
   <ul class="lista-lateral">
     <li><button class="item-lateral" type="button" data-ir="inicio" title="Início">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5V20h12V9.5"/></svg><span>Início</span></button></li>
@@ -4317,6 +4598,7 @@
   </ul>
 
   <div class="lateral-rodape">
+    <p class="secao-lateral">Geral</p>
     <ul class="lista-lateral">
       <!-- Tema: abre a lista de temas (ao lado da barra) -->
       <li><button id="btn-tema-lateral" class="item-lateral item-tema" type="button" title="Tema"
@@ -4731,12 +5013,20 @@
   <!-- ABA: 2ª FASE (ITA: Matemática, Física, Química dissertativas + Português e Redação) -->
   <div id="painel-segunda" role="tabpanel" aria-labelledby="nav-segunda" hidden>
     <section class="cartao">
-      <div class="titulo-tela compacto">
-        <h2>Resultado total</h2>
+      <div class="seg-topo">
+        <div class="seg-esq">
+          <h2>Resultado total</h2>
+          <!-- Grupos da 2ª fase (2026, 2027 e os criados): todos à mostra, um clique troca -->
+          <div id="grupos-segunda" class="segmento grupos-desempenho grupos-segunda" role="tablist" aria-label="Grupo da 2ª fase"></div>
+        </div>
+        <!-- ARENA: ciclos criados pelo administrador (só para quem tem a 2ª fase liberada) -->
+        <div id="arena" class="arena" hidden>
+          <span class="arena-rotulo">ARENA</span>
+          <div id="arena-ciclos" class="arena-ciclos" role="group" aria-label="Ciclos da ARENA"></div>
+        </div>
         <button id="btn-segunda-novo" class="btn btn-pequeno" type="button">+ Adicionar ciclo</button>
       </div>
-      <!-- Grupos da 2ª fase (2026, 2027 e os criados): todos à mostra, um clique troca -->
-      <div id="grupos-segunda" class="segmento grupos-desempenho grupos-segunda" role="tablist" aria-label="Grupo da 2ª fase"></div>
+      <div id="arena-notas" class="arena-notas" hidden></div>
 
       <!-- Formulário de um ciclo (novo ou editando), no estilo Painel:
            1) qual ciclo · 2) 1ª fase · 3) notas da 2ª fase · rodapé com a média prevista e os botões -->
@@ -4995,23 +5285,24 @@
 
     <!-- CICLOS DA 2ª FASE: liberações, alunos, atribuição aos corretores e acompanhamento -->
     <section id="adm-sec-ciclos" class="adm-moldura" hidden>
-      <div class="adm-topo">
+      <div class="adm-topo adm-cic-topo">
         <h2>Ciclos da 2ª Fase</h2>
-        <div class="adm-item-botoes">
-          <button id="btn-adm-ciclo-atualizar" class="btn btn-fantasma btn-pequeno" type="button">Atualizar</button>
+        <div class="adm-cic-controles">
+          <select id="adm-ciclo-sel" class="campo adm-cic-sel" aria-label="Ciclo selecionado"></select>
           <button id="btn-adm-ciclo-novo" class="btn btn-pequeno" type="button">+ Novo ciclo</button>
+          <button id="btn-adm-ciclo-atualizar" class="btn btn-fantasma btn-pequeno" type="button">Atualizar</button>
         </div>
       </div>
       <div class="adm-painel">
         <p id="adm-ciclos-status" class="item-meta adm-status" role="status"></p>
-        <label class="rotulo" for="adm-ciclo-sel">Ciclo</label>
-        <select id="adm-ciclo-sel" class="campo" aria-label="Ciclo selecionado"></select>
-        <div id="adm-ciclo-abas" class="segmento grupos-desempenho adm-secoes" role="tablist" aria-label="Subseção do ciclo" hidden>
-          <button type="button" role="tab" data-cs="config" aria-selected="true">Configuração</button>
-          <button type="button" role="tab" data-cs="alunos" aria-selected="false" tabindex="-1">Alunos</button>
-          <button type="button" role="tab" data-cs="atribuicao" aria-selected="false" tabindex="-1">Atribuição</button>
-          <button type="button" role="tab" data-cs="acompanhamento" aria-selected="false" tabindex="-1">Acompanhamento</button>
-          <button type="button" role="tab" data-cs="segunda" aria-selected="false" tabindex="-1">2ª Fase</button>
+        <div id="adm-ciclo-vazio" class="adm-cic-vazio" hidden></div>
+        <div id="adm-ciclo-resumo" class="adm-cic-resumo" aria-label="Resumo do ciclo" hidden></div>
+        <div id="adm-ciclo-abas" class="adm-cic-etapas" role="tablist" aria-label="Etapas do ciclo" hidden>
+          <button type="button" role="tab" data-cs="config" aria-selected="true"><span class="adm-cic-num" aria-hidden="true">1</span>Liberações</button>
+          <button type="button" role="tab" data-cs="alunos" aria-selected="false" tabindex="-1"><span class="adm-cic-num" aria-hidden="true">2</span>Alunos</button>
+          <button type="button" role="tab" data-cs="atribuicao" aria-selected="false" tabindex="-1"><span class="adm-cic-num" aria-hidden="true">3</span>Atribuição</button>
+          <button type="button" role="tab" data-cs="acompanhamento" aria-selected="false" tabindex="-1"><span class="adm-cic-num" aria-hidden="true">4</span>Acompanhamento</button>
+          <button type="button" role="tab" data-cs="segunda" aria-selected="false" tabindex="-1"><span class="adm-cic-num" aria-hidden="true">5</span>Notas e publicação</button>
         </div>
         <div id="adm-cs-config" class="adm-sub-ciclo" hidden></div>
         <div id="adm-cs-alunos" class="adm-sub-ciclo" hidden></div>
@@ -5157,6 +5448,50 @@
         <div class="adm-cartao"><span class="adm-rotulo">No ranking</span><strong id="adm-ranking">—</strong><span class="adm-sub">contas participando</span></div>
       </div>
       <p id="adm-alerta" class="adm-alerta" role="alert" hidden></p>
+      <!-- ALUNOS COM USUÁRIO E SENHA: só o superadministrador cria, edita, desativa e exclui (as regras conferem) -->
+      <div class="adm-painel" id="adm-alunos-painel">
+        <div class="adm-topo">
+          <h3>Alunos com usuário e senha</h3>
+          <div class="adm-item-botoes">
+            <button id="btn-adm-alunos-atualizar" class="btn btn-fantasma btn-pequeno" type="button">Atualizar</button>
+            <button id="btn-adm-alunos-importar" class="btn btn-fantasma btn-pequeno" type="button">Importar planilha</button>
+            <button id="btn-adm-aluno-novo" class="btn btn-pequeno" type="button">+ Novo aluno</button>
+          </div>
+        </div>
+        <p class="item-meta">Esses alunos entram só com usuário e senha e usam somente a aba Envios 2ª Fase. Quem entra com Google continua como antes (lista abaixo).</p>
+        <form id="adm-form-aluno" class="adm-form" hidden novalidate>
+          <h3 id="adm-titulo-form-aluno">Novo aluno</h3>
+          <label class="rotulo" for="adm-aluno-nome">Nome</label>
+          <input id="adm-aluno-nome" class="campo" type="text" maxlength="60" autocomplete="off" placeholder="ex.: Maria da Silva">
+          <label class="rotulo" for="adm-aluno-usuario">Usuário de login (3 a 20: letras minúsculas, números, ponto ou _)</label>
+          <input id="adm-aluno-usuario" class="campo" type="text" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="ex.: maria.silva">
+          <label class="rotulo" for="adm-aluno-matricula">Matrícula (opcional; só dígitos, 1 a 12)</label>
+          <input id="adm-aluno-matricula" class="campo" type="text" inputmode="numeric" maxlength="12" autocomplete="off">
+          <p id="adm-aluno-dica" class="item-meta">A senha é gerada e aparece uma só vez, depois de criar.</p>
+          <p id="adm-aluno-msg" class="msg msg-erro" role="alert"></p>
+          <div class="linha adm-acoes">
+            <button id="btn-adm-aluno-cancelar" class="btn btn-fantasma btn-pequeno" type="button">Cancelar</button>
+            <button id="btn-adm-aluno-salvar" class="btn btn-pequeno" type="submit">Criar aluno</button>
+          </div>
+        </form>
+        <div id="adm-alunos-importar" class="adm-form" hidden>
+          <h3>Importar alunos (CSV ou XLSX)</h3>
+          <p class="item-meta">Colunas: <strong>nome</strong> (obrigatória), <strong>usuario</strong> e <strong>matricula</strong> (opcionais; sem usuário, ele é montado a partir do nome). Até 300 alunos por arquivo.
+            <button id="btn-adm-alunos-modelo" class="btn btn-fantasma btn-pequeno" type="button">Baixar modelo</button></p>
+          <input id="adm-alunos-arquivo" class="campo" type="file" accept=".csv,.txt,.xlsx" aria-label="Planilha de alunos">
+          <p id="adm-alunos-importar-msg" class="msg msg-erro" role="alert"></p>
+          <div id="adm-alunos-previa"></div>
+          <div class="linha adm-acoes">
+            <button id="btn-adm-alunos-importar-cancelar" class="btn btn-fantasma btn-pequeno" type="button">Fechar</button>
+            <button id="btn-adm-alunos-baixar" class="btn btn-fantasma btn-pequeno" type="button" hidden>Baixar senhas (CSV)</button>
+            <button id="btn-adm-alunos-criar" class="btn btn-pequeno" type="button" hidden>Criar alunos</button>
+          </div>
+        </div>
+        <div id="adm-aluno-senha-criada" class="adm-senha" hidden></div>
+        <p id="adm-alunos-status" class="item-meta adm-status" role="status"></p>
+        <ul id="adm-alunos" class="adm-lista" aria-label="Alunos com usuário e senha"></ul>
+      </div>
+
       <div class="adm-painel">
         <div class="adm-filtros">
           <input id="adm-busca" class="campo" type="search" placeholder="Buscar @usuário ou UID" autocomplete="off" aria-label="Buscar usuário">
@@ -5175,14 +5510,12 @@
   <!-- ABA: ENVIOS 2ª FASE (aluno: três provas em PDF por ciclo) -->
   <div id="painel-envios2" role="tabpanel" aria-label="Envios 2ª Fase" hidden>
     <section class="env2-moldura">
-      <div class="env2-topo">
-        <h2>Envios 2ª Fase</h2>
-        <div class="adm-item-botoes">
-          <select id="env2-ciclo" class="campo" aria-label="Ciclo"></select>
-          <button id="btn-env2-atualizar" class="btn btn-fantasma btn-pequeno" type="button">Atualizar</button>
-        </div>
+      <h2 class="env2-titulo">Envios 2ª Fase</h2>
+      <div class="env2-barra-ciclos">
+        <div id="env2-ciclo" class="env2-ciclos" role="group" aria-label="Ciclo"></div>
+        <span id="env2-resumo" class="env2-resumo" role="status"></span>
       </div>
-      <p class="item-meta env2-info">Tamanho típico: 3 MB. Aceita de 1 a 10 páginas e até 5 MB.</p>
+      <p class="item-meta env2-info">PDF · 1 a 10 páginas · até 5 MB por prova</p>
       <p id="env2-status" class="item-meta adm-status" role="status"></p>
       <div id="env2-cartoes" class="env2-cartoes"></div>
       <div id="env2-notas" class="env2-notas adm-painel" hidden></div>
@@ -9224,8 +9557,8 @@ function trocarAbaTela(aba) {
   if (!ABAS_TELA.includes(aba)) aba = 'desempenho';
   if (aba === 'admin' && !ehSuperadmin()) aba = 'desempenho'; // ex.: ?abrir=admin em outra conta
   // 2ª Fase: o corretor (login por usuário e senha) só vê a Correção; Envios é de aluno ou superadmin
-  let corretor = false, podeEnvios2 = false;
-  try { corretor = !!Conta.sessao && !Conta.sessao.ehGoogle; podeEnvios2 = Papeis.podeEnvios2(); } catch (e) { /* o login ainda não iniciou */ }
+  let corretor = false, alunoSenha = false, podeEnvios2 = false;
+  try { const m = Papeis.modoSenha(); corretor = m === 'corretor'; alunoSenha = m === 'aluno'; podeEnvios2 = Papeis.podeEnvios2(); } catch (e) { /* o login ainda não iniciou */ }
   if (corretor) aba = 'correcao';
   else if (aba === 'correcao' || (aba === 'envios2' && !podeEnvios2)) aba = 'desempenho';
   cancelarAvanco();
@@ -9245,7 +9578,7 @@ function trocarAbaTela(aba) {
   if (aba === 'registrar' && !edicao) abrirFormulario();
   // O gráfico só mede a largura certa com a aba visível
   if (aba === 'desempenho') atualizarGrafico();
-  if (aba === 'segunda') renderSegunda();
+  if (aba === 'segunda') { renderSegunda(); Arena.abrir(); }
   if (aba === 'planejamento') renderPlano();
   $('secoes-edital').hidden = aba !== 'edital';
   if (aba === 'edital') renderEdital();
@@ -15487,6 +15820,9 @@ const CONTATO_PRIVACIDADE = '';
 // Corretores entram por usuário + senha com um e-mail sintético (nunca recebe mensagem). Trocar aqui, se for preciso (ex.: '.test').
 const DOMINIO_CORRETOR = 'corretor.cronometro.invalid';
 function emailDoCorretor(usuario) { return `${String(usuario || '').trim().toLowerCase()}@${DOMINIO_CORRETOR}`; }
+// Alunos com login por usuário e senha (criados pelo superadministrador): outro domínio sintético, sem colidir com os corretores
+const DOMINIO_ALUNO = 'aluno.cronometro.invalid';
+function emailDoAluno(usuario) { return `${String(usuario || '').trim().toLowerCase()}@${DOMINIO_ALUNO}`; }
 
 /* Conta: duas visões da mesma sessão do Firebase.
    · Conta.sessao  = qualquer login { uid, nome, email, foto, provedor, ehGoogle } (Google ou e-mail/senha do corretor);
@@ -15576,10 +15912,16 @@ const Conta = (() => {
       throw e;
     }
   }
-  /** Login do corretor: usuário + senha (e-mail sintético com DOMINIO_CORRETOR) */
+  /** Login por usuário + senha (e-mail sintético): tenta a conta de corretor e depois a de aluno */
   async function entrarCorretor(nomeUsuario, senha) {
     const { auth, mod } = await carregar();
-    await mod.signInWithEmailAndPassword(auth, emailDoCorretor(nomeUsuario), String(senha || ''));
+    const SEM_CONTA = ['auth/invalid-credential', 'auth/user-not-found', 'auth/wrong-password', 'auth/invalid-email'];
+    let ultimo = null;
+    for (const email of [emailDoCorretor(nomeUsuario), emailDoAluno(nomeUsuario)]) {
+      try { await mod.signInWithEmailAndPassword(auth, email, String(senha || '')); return; }
+      catch (e) { ultimo = e; if (!e || !SEM_CONTA.includes(e.code)) throw e; }
+    }
+    throw ultimo;
   }
   async function sair() {
     const { auth, mod } = await carregar();
@@ -15852,26 +16194,37 @@ const Papeis = (() => {
     return p;
   }
   function esquecer() { cache = null; avisar(); }
-  function ehAluno() { const d = atual(); return Conta.ehGoogle && !!d && d.papel === 'aluno' && d.ativo; }
+  // Aluno: Google ou usuário e senha (conta criada pelo superadministrador), sempre com papeis/{uid}.papel == 'aluno' ativo
+  function ehAluno() { const d = atual(); return !!Conta.sessao && !!d && d.papel === 'aluno' && d.ativo; }
   function ehCorretor() { const d = atual(); return !!Conta.sessao && !Conta.ehGoogle && !!d && d.papel === 'corretor' && d.ativo; }
+  /** Sessão por usuário e senha: 'aluno' (papel aluno), 'corretor' (qualquer outra, até o papel ser lido) ou '' (Google/sem sessão) */
+  function modoSenha() {
+    const s = Conta.sessao;
+    if (!s || s.ehGoogle) return '';
+    const d = atual();
+    return d && d.papel === 'aluno' ? 'aluno' : 'corretor';
+  }
   /** A aba "Envios 2ª Fase" é de quem tem papel aluno (ativo) e do superadministrador */
-  function podeEnvios2() { return Conta.ehGoogle && (ehSuperadmin() || ehAluno()); }
+  function podeEnvios2() { return (Conta.ehGoogle && ehSuperadmin()) || ehAluno(); }
   function aoMudar(f) { ouvintes.add(f); return () => ouvintes.delete(f); }
   function avisar() { aplicar(); ouvintes.forEach(f => { try { f(atual()); } catch (e) { /* segue */ } }); }
 
   /** Mostra/esconde os itens do menu e liga o modo "corretor" (só a aba Correção) */
   function aplicar() {
     const s = Conta.sessao;
-    const corretor = !!s && !s.ehGoogle;
-    if (corretor) document.documentElement.dataset.papel = 'corretor';
+    const modo = modoSenha();
+    const corretor = modo === 'corretor';
+    if (modo) document.documentElement.dataset.papel = modo === 'aluno' ? 'aluno2f' : 'corretor';
     else delete document.documentElement.dataset.papel;
     $('item-lateral-envios2').hidden = !podeEnvios2();
     $('item-lateral-correcao').hidden = !corretor;
     if (!podeEnvios2() && abaTela === 'envios2' && !el.telaResultados.hidden) trocarAbaTela('desempenho');
   }
-  /** Corretor: abre a aba Correção (a única que ele vê) */
+  /** Login por usuário e senha: abre a única aba da conta (Correção do corretor ou Envios do aluno) */
   function irParaCorrecao() {
-    if (el.telaResultados.hidden || abaTela !== 'correcao') abrirResultados('correcao');
+    if (modoSenha() === 'aluno') return; // aluno com usuário e senha usa o app inteiro: fica onde está (Início)
+    const aba = 'correcao';
+    if (el.telaResultados.hidden || abaTela !== aba) abrirResultados(aba);
   }
 
   Conta.aoMudarSessao(s => {
@@ -15884,9 +16237,9 @@ const Papeis = (() => {
     }
     if (!s.ehGoogle) foiCorretor = true;
     aplicar();
-    buscar(true).then(() => aplicar());
+    buscar(true).then(() => { aplicar(); if (!s.ehGoogle) irParaCorrecao(); });
   });
-  return { atual, buscar, esquecer, ehAluno, ehCorretor, podeEnvios2, aoMudar, aplicar, irParaCorrecao };
+  return { atual, buscar, esquecer, ehAluno, ehCorretor, modoSenha, podeEnvios2, aoMudar, aplicar, irParaCorrecao };
 })();
 
 const Portao = (() => {
@@ -15924,7 +16277,7 @@ const Portao = (() => {
   const formUsuario = $('portao-usuario');
   const campoUsuario = $('portao-campo-usuario');
   const botaoUsuario = $('portao-salvar-usuario');
-  // Corretor: usuário e senha (link "Sou corretor")
+  // Corretor ou aluno com usuário e senha (link "Entrar com usuário e senha")
   const formCorretor = $('portao-corretor');
   const linkCorretor = $('portao-sou-corretor');
   const campoCorrUsuario = $('portao-corr-usuario');
@@ -16007,12 +16360,12 @@ const Portao = (() => {
 
   Conta.aoMudarSessao(u => {
     if (u && !u.ehGoogle) {
-      // Corretor (usuário e senha): sem @usuário nem sincronização; vai direto para a aba Correção
+      // Corretor ou aluno (usuário e senha): sem @usuário nem sincronização; vai direto para a única aba da conta
       gravar(CHAVE_CONTA_UID, u.uid);
       passoGoogle();
       if (!liberado()) travar(false);
       renderConta();
-      Papeis.irParaCorrecao();
+      Papeis.buscar().catch(() => null).then(() => Papeis.irParaCorrecao()); // espera o papel: corretor → Correção, aluno → Envios
       return;
     }
     if (u) {
@@ -16623,6 +16976,7 @@ const Admin = (() => {
     // 2ª Fase: papel (papeis/{uid}) e matrícula (matriculas/{uid}; só o superadministrador lê)
     (dados.papeis || []).forEach(({ id, d }) => {
       if (!['aluno', 'corretor'].includes(d.papel)) return;
+      if (d.via === 'senha') return; // aluno com usuário e senha: tem lista própria (Alunos com usuário e senha)
       const p = pessoa(id);
       p.papel = d.papel; p.ativo = d.ativo === true;
       if (d.papel === 'corretor' && typeof d.usuario === 'string') p.nome = d.usuario; // corretor não tem @usuário (contas/nomes)
@@ -17077,7 +17431,7 @@ const AdminConteudo = (() => {
     ['usuarios', 'livros', 'comunicados', 'grupos', 'ciclos', 'corretores'].forEach(s => { $(`adm-sec-${s}`).hidden = s !== secao; });
     if (secao === 'ciclos') CiclosAdmin.abrir();
     if (secao === 'corretores') CorretoresAdmin.abrir();
-    if (secao === 'usuarios') Admin.abrir();
+    if (secao === 'usuarios') { Admin.abrir(); AlunosSenhaAdmin.abrir(); }
     if (secao === 'livros') carregarLivros();
     if (secao === 'comunicados') carregarComs();
     if (secao === 'grupos') carregarGrupos();
@@ -17833,11 +18187,18 @@ function novoCodigoProva2F(p, usados) {
   if (usados) usados.add(c);
   return c;
 }
+/** Conta do aluno nas telas da 2ª Fase: a sessão Google ou a de usuário e senha (só se o papel for aluno); senão null */
+function contaAluno2F() {
+  const s = Conta.sessao;
+  if (!s) return null;
+  if (s.ehGoogle) return s;
+  return Papeis.modoSenha() === 'aluno' ? s : null;
+}
 /** Quem está usando: 'admin' (superadmin), 'corretor' (sessão e-mail/senha) ou 'aluno' (Google) — decide a mensagem de "sem permissão" */
 function papelDaTela2F() {
   if (ehSuperadmin()) return 'admin';
   const s = Conta.sessao;
-  return s && !s.ehGoogle ? 'corretor' : 'aluno';
+  return s && !s.ehGoogle && Papeis.modoSenha() !== 'aluno' ? 'corretor' : 'aluno';
 }
 function textoErro2F(e, papel) {
   const c = (e && e.code) || '';
@@ -17860,7 +18221,10 @@ function limparCiclo2F(id, x) {
   return {
     id, nome: typeof x.nome === 'string' ? x.nome : id, ordem: Number(x.ordem) || 0,
     lib: { envio: lib.envio === true, verPdf: lib.verPdf === true, correcao: lib.correcao === true, notas: lib.notas === true },
-    componentes: Array.isArray(x.componentes) ? x.componentes : []
+    prazo: x.prazo && typeof x.prazo.toMillis === 'function' ? x.prazo.toMillis() : (Number(x.prazo) > 0 ? Number(x.prazo) : null), // limite de envio (opcional)
+    componentes: Array.isArray(x.componentes) ? x.componentes : [],
+    // Matéria de cada corretor NESTE ciclo: { uid: 'mat'|'fis'|'qui' } (só valores conhecidos)
+    materias: Object.fromEntries(Object.entries(x.materias && typeof x.materias === 'object' ? x.materias : {}).filter(([, v]) => NOME_PROVA_2F[v]))
   };
 }
 function cabecalhoTabela(tabela, linha) { const h = criar('thead'); h.append(linha); tabela.append(h); }
@@ -17994,6 +18358,401 @@ const CorretoresAdmin = (() => {
 })();
 
 /* ================================================================
+   ADMIN → USUÁRIOS → ALUNOS COM USUÁRIO E SENHA (só o superadministrador).
+   Cria a conta (e-mail sintético DOMINIO_ALUNO + senha gerada) por um app secundário, para não derrubar a sessão do
+   superadministrador, e grava papeis/{uid} = { papel:'aluno', via:'senha', usuario, nome, ativo } (+ matrícula) pela instância
+   principal. Sem Admin SDK não dá para apagar/redefinir o login no Firebase Auth: "excluir" remove os dados (papel e matrícula) e
+   a conta de login fica sem acesso. Quem protege de verdade são as regras (papeis e matriculas: só o superadministrador grava).
+   ================================================================ */
+const AlunosSenhaAdmin = (() => {
+  const USUARIO_OK = /^[a-z0-9][a-z0-9._]{2,19}$/;
+  const MATRICULA_OK = /^[0-9]{1,12}$/;
+  const MAX_IMPORTAR = 300;
+  const ALFABETO_SENHA = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let lista = null;                 // [{ uid, usuario, nome, ativo, matricula }]
+  let usuariosEmUso = new Set();    // logins já usados (alunos e corretores)
+  let matriculasEmUso = new Map();  // matrícula → uid
+  let editando = null;              // aluno do formulário (null = novo)
+  let previa = null;                // [{ n, nome, usuario, matricula, erros: [], estado: ''|'criado'|'falhou', senha, msg }]
+  let ocupado = false;
+
+  const gerarSenha = () => aleatorio2F(12, ALFABETO_SENHA);
+  const status = t => { $('adm-alunos-status').textContent = t || ''; };
+  const semAcento = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+
+  function textoErro(e) {
+    const c = (e && e.code) || '';
+    if (c === 'auth/email-already-in-use') return 'Esse usuário já tem login no Firebase (talvez de um aluno excluído antes). Use outro usuário.';
+    if (c === 'auth/weak-password') return 'Senha fraca para o Firebase.';
+    if (c === 'auth/operation-not-allowed') return 'O login por e-mail/senha ainda não foi ativado no Firebase (Authentication → Método de login).';
+    if (c === 'auth/too-many-requests') return 'O Firebase limitou a criação de contas por agora. Espere alguns minutos e tente de novo (o que já foi criado fica salvo).';
+    if (c === 'auth/network-request-failed' || !navigator.onLine) return 'Sem conexão. Tente de novo quando a internet voltar.';
+    if (c === 'matricula-em-uso') return 'Essa matrícula já pertence a outra conta.';
+    return textoErro2F(e);
+  }
+  const erroDeLimite = e => ['auth/too-many-requests', 'auth/network-request-failed'].includes((e && e.code) || '');
+
+  async function carregar() {
+    const { mod, db } = await firestore2F();
+    const [papeis, mats] = await Promise.all([mod.getDocs(mod.collection(db, 'papeis')), mod.getDocs(mod.collection(db, 'matriculas'))]);
+    const matDe = new Map(mats.docs.filter(d => typeof d.data().m === 'string').map(d => [d.id, d.data().m]));
+    matriculasEmUso = new Map([...matDe].map(([uid, m]) => [m, uid]));
+    usuariosEmUso = new Set();
+    lista = [];
+    papeis.docs.forEach(d => {
+      const x = d.data() || {};
+      if (typeof x.usuario === 'string') usuariosEmUso.add(x.usuario);
+      if (x.papel === 'aluno' && x.via === 'senha') {
+        lista.push({ uid: d.id, usuario: typeof x.usuario === 'string' ? x.usuario : '', nome: typeof x.nome === 'string' ? x.nome : '', ativo: x.ativo === true, matricula: matDe.get(d.id) || '' });
+      }
+    });
+    lista.sort((a, b) => (a.nome || a.usuario).localeCompare(b.nome || b.usuario, 'pt-BR'));
+  }
+
+  function render() {
+    const ul = $('adm-alunos');
+    if (!lista) return;
+    const ativos = lista.filter(a => a.ativo).length;
+    status(lista.length ? `${plural(lista.length, 'aluno', 'alunos')} (${plural(ativos, 'ativo', 'ativos')}).` : 'Nenhum aluno com usuário e senha ainda.');
+    ul.replaceChildren(...lista.map(a => {
+      const li = criar('li', 'adm-item adm-item-acoes');
+      const texto = criar('div', 'adm-item-texto');
+      const quem = criar('div', 'adm-quem');
+      quem.append(criar('strong', '', a.nome || a.usuario), criar('span', 'adm-selo', a.ativo ? 'ativo' : 'inativo'));
+      texto.append(quem, criar('span', 'adm-sub', `usuário ${a.usuario || '—'} · matrícula ${a.matricula || '—'}`));
+      const botoes = criar('div', 'adm-item-botoes');
+      const botao = (rotulo, classe, fn) => { const b = criar('button', `btn btn-fantasma btn-pequeno ${classe}`, rotulo); b.type = 'button'; b.disabled = ocupado; b.addEventListener('click', fn); botoes.append(b); };
+      botao('Editar', '', () => abrirForm(a));
+      botao(a.ativo ? 'Desativar' : 'Reativar', a.ativo ? 'adm-perigo' : '', () => mudarAtivo(a));
+      botao('Excluir', 'adm-perigo', () => excluir(a));
+      li.append(texto, botoes);
+      return li;
+    }));
+  }
+
+  async function abrir(forcar = false) {
+    if (!ehSuperadmin()) return;
+    if (lista && !forcar) { render(); return; }
+    status('Carregando…');
+    try { await carregar(); render(); } catch (e) { status(textoErro(e)); }
+  }
+
+  // ---------- Conta de login (app secundário) ----------
+  async function abrirAuthSecundario() {
+    const base = `https://www.gstatic.com/firebasejs/${VERSAO_FIREBASE}`;
+    const [appMod, mod] = await Promise.all([import(`${base}/firebase-app.js`), import(`${base}/firebase-auth.js`)]);
+    const appSec = appMod.initializeApp(FIREBASE_CONFIG, 'alunos-' + Date.now());
+    const authSec = mod.initializeAuth(appSec, { persistence: mod.inMemoryPersistence });
+    return {
+      mod, authSec,
+      async fechar() {
+        try { await mod.signOut(authSec); } catch (e) { /* segue */ }
+        try { await appMod.deleteApp(appSec); } catch (e) { /* segue */ }
+      }
+    };
+  }
+  /** Cria o login e os dados do aluno. Se a gravação falhar, desfaz o login (não sobra conta solta) */
+  async function criarUm(sec, d) {
+    const senha = gerarSenha();
+    const cred = await sec.mod.createUserWithEmailAndPassword(sec.authSec, emailDoAluno(d.usuario), senha);
+    try {
+      const { mod, db } = await firestore2F();
+      const uid = cred.user.uid;
+      await mod.runTransaction(db, async t => {
+        let refPm = null;
+        if (d.matricula) {
+          refPm = mod.doc(db, 'porMatricula', d.matricula);
+          if ((await t.get(refPm)).exists()) throw Object.assign(new Error('matricula-em-uso'), { code: 'matricula-em-uso' });
+        }
+        t.set(mod.doc(db, 'papeis', uid), { papel: 'aluno', usuario: d.usuario, nome: d.nome, via: 'senha', ativo: true, em: mod.serverTimestamp() });
+        if (d.matricula) { t.set(mod.doc(db, 'matriculas', uid), { m: d.matricula, em: mod.serverTimestamp() }); t.set(refPm, { uid }); }
+      });
+      usuariosEmUso.add(d.usuario);
+      if (d.matricula) matriculasEmUso.set(d.matricula, uid);
+      return { uid, senha };
+    } catch (e) {
+      try { await sec.mod.deleteUser(cred.user); } catch (e2) { /* segue */ }
+      throw e;
+    }
+  }
+
+  // ---------- Formulário (novo / editar) ----------
+  function abrirForm(aluno) {
+    if (ocupado) return;
+    editando = aluno || null;
+    $('adm-form-aluno').hidden = false;
+    $('adm-alunos-importar').hidden = true;
+    $('adm-aluno-senha-criada').hidden = true;
+    $('adm-titulo-form-aluno').textContent = aluno ? 'Editar aluno' : 'Novo aluno';
+    $('adm-aluno-nome').value = aluno ? aluno.nome : '';
+    $('adm-aluno-usuario').value = aluno ? aluno.usuario : '';
+    $('adm-aluno-usuario').disabled = !!aluno; // o login (e-mail do Firebase) não muda sem o Admin SDK
+    $('adm-aluno-matricula').value = aluno ? aluno.matricula : '';
+    $('adm-aluno-dica').textContent = aluno ? 'O usuário de login não pode ser trocado. A senha também não (sem servidor): para trocar, exclua e crie com outro usuário.' : 'A senha é gerada e aparece uma só vez, depois de criar.';
+    $('btn-adm-aluno-salvar').textContent = aluno ? 'Salvar' : 'Criar aluno';
+    $('adm-aluno-msg').textContent = '';
+    $('adm-aluno-nome').focus();
+  }
+  function fecharForm() { $('adm-form-aluno').hidden = true; editando = null; }
+
+  async function gravarEdicao(a, nome, matricula) {
+    const { mod, db } = await firestore2F();
+    await mod.runTransaction(db, async t => {
+      const refM = mod.doc(db, 'matriculas', a.uid);
+      const atual = await t.get(refM);
+      const antiga = atual.exists() && typeof atual.data().m === 'string' ? atual.data().m : '';
+      let refNova = null, refAntiga = null, docAntigo = null;
+      if (matricula && matricula !== antiga) {
+        refNova = mod.doc(db, 'porMatricula', matricula);
+        const dono = await t.get(refNova);
+        if (dono.exists() && dono.data().uid !== a.uid) throw Object.assign(new Error('matricula-em-uso'), { code: 'matricula-em-uso' });
+      }
+      if (antiga && antiga !== matricula) { refAntiga = mod.doc(db, 'porMatricula', antiga); docAntigo = await t.get(refAntiga); }
+      t.set(mod.doc(db, 'papeis', a.uid), { papel: 'aluno', usuario: a.usuario, nome, via: 'senha', ativo: a.ativo, em: mod.serverTimestamp() });
+      if (matricula !== antiga) {
+        if (matricula) { t.set(refM, { m: matricula, em: mod.serverTimestamp() }); t.set(refNova, { uid: a.uid }); }
+        else t.delete(refM);
+        if (docAntigo && docAntigo.exists() && docAntigo.data().uid === a.uid) t.delete(refAntiga);
+      }
+    });
+    if (a.matricula) matriculasEmUso.delete(a.matricula);
+    if (matricula) matriculasEmUso.set(matricula, a.uid);
+    a.nome = nome; a.matricula = matricula;
+  }
+
+  $('adm-form-aluno').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!ehSuperadmin() || ocupado) return;
+    const msg = $('adm-aluno-msg');
+    msg.textContent = '';
+    const nome = $('adm-aluno-nome').value.trim().replace(/\s+/g, ' ');
+    const usuario = $('adm-aluno-usuario').value.trim().toLowerCase();
+    const matricula = $('adm-aluno-matricula').value.trim();
+    if (!nome) { msg.textContent = 'Digite o nome do aluno.'; $('adm-aluno-nome').focus(); return; }
+    if (matricula && !MATRICULA_OK.test(matricula)) { msg.textContent = 'Matrícula: de 1 a 12 dígitos (só números).'; return; }
+    if (matricula && matriculasEmUso.has(matricula) && !(editando && matriculasEmUso.get(matricula) === editando.uid)) { msg.textContent = 'Essa matrícula já pertence a outra conta.'; return; }
+    if (!navigator.onLine) { msg.textContent = 'Sem conexão. Tente de novo quando a internet voltar.'; return; }
+    const botao = $('btn-adm-aluno-salvar');
+    botao.disabled = true; ocupado = true;
+    try {
+      if (!lista) await carregar();
+      if (editando) {
+        await gravarEdicao(editando, nome, matricula);
+        fecharForm();
+        status(`${nome}: dados salvos.`);
+      } else {
+        if (!USUARIO_OK.test(usuario)) { msg.textContent = 'Usuário: de 3 a 20 caracteres (letras minúsculas, números, ponto ou _), começando por letra ou número.'; $('adm-aluno-usuario').focus(); return; }
+        if (usuariosEmUso.has(usuario)) { msg.textContent = 'Esse usuário já existe; escolha outro.'; return; }
+        const sec = await abrirAuthSecundario();
+        try {
+          const r = await criarUm(sec, { nome, usuario, matricula });
+          const caixa = $('adm-aluno-senha-criada');
+          caixa.replaceChildren('Aluno criado. Usuário: ', criar('code', '', usuario), ' · Senha: ', criar('code', '', r.senha), ' — anote agora: ela não aparece de novo.');
+          caixa.hidden = false;
+          fecharForm();
+        } finally { await sec.fechar(); }
+      }
+      await carregar();
+    } catch (err) { msg.textContent = textoErro(err); }
+    finally { botao.disabled = false; ocupado = false; render(); }
+  });
+  $('btn-adm-aluno-cancelar').addEventListener('click', fecharForm);
+  $('btn-adm-aluno-novo').addEventListener('click', () => abrirForm(null));
+  $('btn-adm-alunos-atualizar').addEventListener('click', () => abrir(true));
+
+  // ---------- Desativar / reativar / excluir ----------
+  async function mudarAtivo(a) {
+    if (ocupado) return;
+    const ativo = !a.ativo;
+    if (!ativo && !(await confirmar(`Desativar ${a.nome || a.usuario}? Ele perde o acesso aos envios na hora; os envios já feitos ficam guardados.`, 'Desativar'))) return;
+    ocupado = true;
+    try {
+      const { mod, db } = await firestore2F();
+      await mod.setDoc(mod.doc(db, 'papeis', a.uid), { papel: 'aluno', usuario: a.usuario, nome: a.nome, via: 'senha', ativo, em: mod.serverTimestamp() });
+      a.ativo = ativo;
+    } catch (e) { status(textoErro(e)); }
+    finally { ocupado = false; render(); }
+  }
+  async function excluir(a) {
+    if (ocupado) return;
+    if (!(await confirmar(`Excluir ${a.nome || a.usuario} (${a.usuario})? Apaga o papel de aluno e a matrícula; o login deixa de dar acesso a qualquer coisa. Os envios e notas já feitos ficam guardados (anônimos). O nome de usuário não poderá ser reutilizado (o login do Firebase permanece). Não dá para desfazer.`, 'Excluir'))) return;
+    ocupado = true;
+    try {
+      const { mod, db } = await firestore2F();
+      const lote = mod.writeBatch(db);
+      lote.delete(mod.doc(db, 'papeis', a.uid));
+      if (a.matricula) { lote.delete(mod.doc(db, 'matriculas', a.uid)); lote.delete(mod.doc(db, 'porMatricula', a.matricula)); }
+      await lote.commit();
+      lista = lista.filter(x => x.uid !== a.uid);
+      if (a.matricula) matriculasEmUso.delete(a.matricula);
+      status(`${a.nome || a.usuario} foi excluído.`);
+    } catch (e) { status(textoErro(e)); }
+    finally { ocupado = false; render(); }
+  }
+
+  // ---------- Importar planilha ----------
+  const COLUNAS = { nome: ['nome', 'aluno', 'nomecompleto', 'nomedoaluno'], usuario: ['usuario', 'login', 'user'], matricula: ['matricula', 'mat'] };
+  const normCab = t => semAcento(t).toLowerCase().replace(/[^a-z]/g, '');
+
+  /** "Maria da Silva" → "maria.silva" (primeiro e último nome); cai para o nome inteiro sem espaços se ficar curto */
+  function usuarioDoNome(nome) {
+    const partes = semAcento(nome).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+    let base = partes.length > 1 ? `${partes[0]}.${partes[partes.length - 1]}` : (partes[0] || '');
+    base = base.slice(0, 20);
+    if (base.length < 3) base = (base + 'aluno').slice(0, 20);
+    return base;
+  }
+  function usuarioLivre(base, usados) {
+    if (!usados.has(base)) return base;
+    for (let i = 2; i < 1000; i++) { const c = base.slice(0, 20 - String(i).length) + i; if (!usados.has(c)) return c; }
+    return base;
+  }
+  /** Linhas da planilha ({ t }) → prévia validada */
+  function interpretar(linhas) {
+    if (!linhas.length) throw new Error('A planilha está vazia.');
+    const cab = linhas[0].map(c => normCab(c.t));
+    const col = Object.fromEntries(Object.entries(COLUNAS).map(([k, nomes]) => [k, cab.findIndex(c => nomes.includes(c))]));
+    if (col.nome < 0) throw new Error('A primeira linha precisa ter a coluna "nome" (e, se quiser, "usuario" e "matricula").');
+    const dados = linhas.slice(1);
+    if (!dados.length) throw new Error('A planilha só tem o cabeçalho.');
+    if (dados.length > MAX_IMPORTAR) throw new Error(`A planilha tem ${dados.length} alunos; o limite é ${MAX_IMPORTAR} por arquivo. Divida em partes.`);
+    const usados = new Set(usuariosEmUso);
+    const matriculas = new Map(matriculasEmUso);
+    const valor = (l, i) => (i >= 0 && l[i] ? String(l[i].t).trim() : '');
+    return dados.map((l, k) => {
+      const nome = valor(l, col.nome).replace(/\s+/g, ' ');
+      let usuario = valor(l, col.usuario).toLowerCase();
+      let matricula = valor(l, col.matricula).replace(/^(\d+)\.0+$/, '$1');
+      const erros = [];
+      if (!nome) erros.push('nome vazio');
+      else if (nome.length > 60) erros.push('nome com mais de 60 caracteres');
+      if (!usuario) usuario = usuarioDoNome(nome);
+      if (!USUARIO_OK.test(usuario)) erros.push('usuário inválido (3 a 20: minúsculas, números, ponto ou _)');
+      else if (valor(l, col.usuario) && usados.has(usuario)) erros.push('usuário já existe ou repetido na planilha');
+      else usuario = usuarioLivre(usuario, usados);
+      if (USUARIO_OK.test(usuario)) usados.add(usuario);
+      if (matricula) {
+        if (!MATRICULA_OK.test(matricula)) erros.push('matrícula inválida (1 a 12 dígitos)');
+        else if (matriculas.has(matricula)) erros.push('matrícula já usada (por outra conta ou repetida na planilha)');
+        else matriculas.set(matricula, 'planilha');
+      }
+      return { n: k + 2, nome, usuario, matricula, erros, estado: '', senha: '', msg: '' };
+    });
+  }
+
+  function renderPrevia() {
+    const alvo = $('adm-alunos-previa');
+    if (!previa) { alvo.replaceChildren(); $('btn-adm-alunos-criar').hidden = true; $('btn-adm-alunos-baixar').hidden = true; return; }
+    const tabela = criar('table', 'adm-tabela');
+    const cab = criar('tr');
+    ['Linha', 'Nome', 'Usuário', 'Matrícula', 'Situação'].forEach(t => cab.append(criar('th', '', t)));
+    cabecalhoTabela(tabela, cab);
+    const corpo = criar('tbody');
+    previa.forEach(l => {
+      const tr = criar('tr');
+      const situacao = l.estado === 'criado' ? 'criado' : l.estado === 'falhou' ? `falhou: ${l.msg}` : l.erros.length ? `erro: ${l.erros.join('; ')}` : 'pronto';
+      tr.append(criar('td', '', String(l.n)), criar('td', '', l.nome), criar('td', '', l.usuario), criar('td', '', l.matricula || '—'), criar('td', '', situacao));
+      corpo.append(tr);
+    });
+    tabela.append(corpo);
+    const prontos = previa.filter(l => !l.erros.length && l.estado !== 'criado').length;
+    const criados = previa.filter(l => l.estado === 'criado').length;
+    const erros = previa.filter(l => l.erros.length).length;
+    alvo.replaceChildren(criar('p', 'item-meta', `${plural(previa.length, 'linha', 'linhas')}: ${prontos} prontas, ${criados} criadas, ${erros} com erro (as com erro não serão criadas).`), tabela);
+    const criar_ = $('btn-adm-alunos-criar');
+    criar_.hidden = !prontos;
+    criar_.disabled = ocupado;
+    criar_.textContent = `Criar ${plural(prontos, 'aluno', 'alunos')}`;
+    $('btn-adm-alunos-baixar').hidden = !criados;
+  }
+
+  function baixarArquivo(nome, texto, mime) {
+    const url = URL.createObjectURL(new Blob([texto], { type: mime }));
+    const a = criar('a');
+    a.href = url; a.download = nome;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+  $('btn-adm-alunos-modelo').addEventListener('click', () => {
+    baixarArquivo('modelo-alunos.csv', ArquivosTabela.escreverCsv([['nome', 'usuario', 'matricula'], ['Maria da Silva', 'maria.silva', '123456'], ['João Souza', '', '']]), 'text/csv;charset=utf-8');
+  });
+  $('btn-adm-alunos-baixar').addEventListener('click', () => {
+    const criados = (previa || []).filter(l => l.estado === 'criado');
+    if (!criados.length) return;
+    const csv = ArquivosTabela.escreverCsv([['nome', 'usuario', 'senha', 'matricula'], ...criados.map(l => [l.nome, l.usuario, l.senha, l.matricula])]);
+    baixarArquivo(`alunos-senhas-${new Date().toISOString().slice(0, 10)}.csv`, csv, 'text/csv;charset=utf-8');
+  });
+  $('btn-adm-alunos-importar').addEventListener('click', async () => {
+    if (ocupado) return;
+    fecharForm();
+    $('adm-aluno-senha-criada').hidden = true;
+    $('adm-alunos-importar').hidden = false;
+    $('adm-alunos-importar-msg').textContent = '';
+    previa = null; renderPrevia();
+    try { if (!lista) await carregar(); } catch (e) { $('adm-alunos-importar-msg').textContent = textoErro(e); }
+  });
+  $('btn-adm-alunos-importar-cancelar').addEventListener('click', () => {
+    if (ocupado) return;
+    const sobraSenha = (previa || []).some(l => l.estado === 'criado');
+    $('adm-alunos-importar').hidden = true; previa = null; $('adm-alunos-arquivo').value = '';
+    if (sobraSenha) status('Importação encerrada. As senhas não aparecem de novo.');
+  });
+  $('adm-alunos-arquivo').addEventListener('change', async e => {
+    const arquivo = e.target.files && e.target.files[0];
+    const msg = $('adm-alunos-importar-msg');
+    msg.textContent = '';
+    previa = null; renderPrevia();
+    if (!arquivo) return;
+    if (arquivo.size > 2 * 1024 * 1024) { msg.textContent = 'Arquivo grande demais (limite: 2 MB).'; return; }
+    try {
+      if (!lista) await carregar();
+      const bytes = new Uint8Array(await arquivo.arrayBuffer());
+      previa = interpretar(await ArquivosTabela.lerArquivo(arquivo.name, bytes));
+      renderPrevia();
+    } catch (err) { msg.textContent = err && err.message ? err.message : 'Não foi possível ler o arquivo.'; }
+  });
+  $('btn-adm-alunos-criar').addEventListener('click', async () => {
+    if (ocupado || !ehSuperadmin() || !previa) return;
+    const alvo = previa.filter(l => !l.erros.length && l.estado !== 'criado');
+    if (!alvo.length) return;
+    if (!navigator.onLine) { $('adm-alunos-importar-msg').textContent = 'Sem conexão. Tente de novo quando a internet voltar.'; return; }
+    if (!(await confirmar(`Criar ${plural(alvo.length, 'aluno', 'alunos')} com usuário e senha? As senhas geradas aparecem só nesta tela (baixe o CSV ao terminar).`, 'Criar'))) return;
+    ocupado = true;
+    $('adm-alunos-importar-msg').textContent = '';
+    renderPrevia();
+    let sec = null;
+    try {
+      sec = await abrirAuthSecundario();
+      let i = 0;
+      for (const l of alvo) {
+        i++;
+        status(`Criando ${i}/${alvo.length}…`);
+        try {
+          const r = await criarUm(sec, l);
+          l.estado = 'criado'; l.senha = r.senha; l.uid = r.uid;
+        } catch (err) {
+          l.estado = 'falhou'; l.msg = textoErro(err);
+          if (erroDeLimite(err)) { $('adm-alunos-importar-msg').textContent = `${l.msg} Os que faltam continuam prontos: clique em "Criar" de novo.`; break; }
+        }
+        renderPrevia();
+        await espera(250);
+      }
+    } catch (err) { $('adm-alunos-importar-msg').textContent = textoErro(err); }
+    finally {
+      if (sec) await sec.fechar();
+      ocupado = false;
+      renderPrevia();
+      const criados = previa.filter(l => l.estado === 'criado').length;
+      status(`Importação: ${plural(criados, 'aluno criado', 'alunos criados')}. Baixe o CSV das senhas antes de fechar.`);
+      try { await carregar(); render(); } catch (e) { /* segue */ }
+    }
+  });
+
+  return { abrir };
+})();
+
+/* ================================================================
    ADMIN → CICLOS: criar ciclos, 4 liberações, sincronizar alunos, atribuir provas e acompanhar.
    ================================================================ */
 const CiclosAdmin = (() => {
@@ -18004,6 +18763,13 @@ const CiclosAdmin = (() => {
   let ocupado = false;
 
   const cicloAtual = () => (ciclos || []).find(c => c.id === cicloId) || null;
+  // Efeito de cada liberação (uma linha por cartão-interruptor)
+  const EFEITO_LIB = {
+    envio: 'Alunos podem enviar a prova digitalizada (PDF) e substituí-la.',
+    verPdf: 'O aluno pode abrir o PDF que ele mesmo enviou.',
+    correcao: 'Corretores veem e corrigem só as provas atribuídas a eles.',
+    notas: 'Alunos veem as notas já publicadas deles.'
+  };
   const SUBS = ['config', 'alunos', 'atribuicao', 'acompanhamento', 'segunda'];
   const painelDe = s => $(s === 'segunda' ? 'adm-ciclo-2fase' : `adm-cs-${s}`);
   function status(texto) { $('adm-ciclos-status').textContent = texto || ''; }
@@ -18035,14 +18801,46 @@ const CiclosAdmin = (() => {
   const alunosAtivos = () => (dados ? dados.papeis.filter(p => p.papel === 'aluno' && p.ativo === true) : []);
   const corretoresAtivos = () => (dados ? dados.papeis.filter(p => p.papel === 'corretor' && p.ativo === true)
     .sort((a, b) => String(a.usuario).localeCompare(String(b.usuario), 'pt-BR')) : []);
-  const rotuloAluno = uid => { const n = dados && dados.nomes.get(uid); return n ? `@${n}` : `conta ${uid.slice(0, 6)}…`; };
+  const rotuloAluno = uid => {
+    const n = dados && dados.nomes.get(uid);
+    if (n) return `@${n}`;
+    const p = dados && dados.papeis.find(x => x.uid === uid);
+    return p && p.nome ? p.nome : `conta ${uid.slice(0, 6)}…`;
+  };
   const rotuloCorretor = uid => { const p = dados && dados.papeis.find(x => x.uid === uid); return p && p.usuario ? p.usuario : `corretor ${String(uid).slice(0, 6)}…`; };
+  /** Corretores ativos que têm esta matéria neste ciclo */
+  const corretoresDaMateria = prova => { const c = cicloAtual(); return corretoresAtivos().filter(x => c && c.materias[x.uid] === prova); };
+
+  /** Define (ou tira, com '') a matéria de um corretor neste ciclo */
+  async function definirMateria(uid, materia, seletor) {
+    const c = cicloAtual();
+    if (!c || ocupado) return;
+    const antes = c.materias[uid] || '';
+    if (materia === antes) return;
+    // Provas já atribuídas a ele que não são da nova matéria: ele deixa de vê-las até serem reatribuídas
+    const orfas = linhasProvas().filter(l => l.pv.corretor === uid && l.prova !== materia).length;
+    if (orfas && !(await confirmar(`${rotuloCorretor(uid)} tem ${plural(orfas, 'prova atribuída', 'provas atribuídas')} neste ciclo que não ${orfas === 1 ? 'é' : 'são'} da nova matéria. Ele deixa de ver ${orfas === 1 ? 'essa prova' : 'essas provas'}; reatribua-as na tabela abaixo. Continuar?`, 'Mudar matéria'))) {
+      seletor.value = antes;
+      return;
+    }
+    ocupado = true;
+    try {
+      const { mod, db } = await firestore2F();
+      const novas = { ...c.materias };
+      if (materia) novas[uid] = materia; else delete novas[uid];
+      await mod.updateDoc(mod.doc(db, 'fase2', c.id), { materias: novas, em: mod.serverTimestamp() });
+      c.materias = novas;
+      status(materia ? `${rotuloCorretor(uid)} agora corrige ${NOME_PROVA_2F[materia]} neste ciclo.` : `${rotuloCorretor(uid)} ficou sem matéria neste ciclo.`);
+    } catch (e) { seletor.value = antes; status(textoErro2F(e)); }
+    finally { ocupado = false; renderAba(); }
+  }
 
   function renderSeletor() {
     const sel = $('adm-ciclo-sel');
     sel.replaceChildren(...(ciclos || []).map(c => { const o = criar('option', '', c.nome); o.value = c.id; return o; }));
     if (cicloId) sel.value = cicloId;
     sel.disabled = !ciclos || !ciclos.length;
+    sel.hidden = !cicloAtual();
     $('adm-ciclo-abas').hidden = !cicloAtual();
     SUBS.forEach(s => { painelDe(s).hidden = !cicloAtual() || s !== sub; });
     document.querySelectorAll('#adm-ciclo-abas [data-cs]').forEach(b => {
@@ -18050,6 +18848,54 @@ const CiclosAdmin = (() => {
       b.setAttribute('aria-selected', String(ativa));
       b.tabIndex = ativa ? 0 : -1;
     });
+    renderVazio();
+    renderResumo();
+  }
+
+  /** Estado vazio: só aparece depois de carregar a lista e não haver nenhum ciclo */
+  function renderVazio() {
+    const v = $('adm-ciclo-vazio');
+    const vazio = !!ciclos && !ciclos.length;
+    v.hidden = !vazio;
+    if (!vazio) { v.replaceChildren(); return; }
+    if (v.childElementCount) return;
+    const b = criar('button', 'btn', 'Criar primeiro ciclo');
+    b.type = 'button';
+    b.addEventListener('click', novoCiclo);
+    v.append(criar('h3', '', 'Nenhum ciclo ainda'),
+      criar('p', '', 'Um ciclo reúne as liberações, os alunos, as provas e as notas de uma rodada da 2ª Fase. Crie o primeiro para começar.'), b);
+  }
+
+  /** Faixa-resumo do ciclo: liberações e números-chave, só com o que já foi carregado ("—" se ainda não há dados) */
+  function renderResumo() {
+    const r = $('adm-ciclo-resumo');
+    const c = cicloAtual();
+    r.hidden = !c;
+    if (!c) { r.replaceChildren(); return; }
+    const chips = criar('div', 'adm-cic-chips');
+    LIBERACOES_2F.forEach(l => {
+      const on = !!c.lib[l.id];
+      const chip = criar('span', 'adm-cic-chip', `${l.titulo}: ${on ? 'ligada' : 'desligada'}`);
+      chip.dataset.on = String(on);
+      chips.append(chip);
+    });
+    let alunos = '—', provas = '—', corrigidas = '—';
+    if (dados && dados.c === c.id) {
+      const ativos = alunosAtivos();
+      const feitos = ativos.reduce((s, a) => s + PROVAS_2F.filter(x => dados.envios.has(`${a.uid}_${x.id}`)).length, 0);
+      const linhas = linhasProvas();
+      alunos = `${ativos.length} / ${feitos}`;
+      provas = `${linhas.filter(l => l.pv.corretor).length} de ${linhas.length}`;
+      corrigidas = String(linhas.filter(l => l.estado === 'corrigida').length);
+    }
+    const num = (rotulo, valor, sub2) => {
+      const k = criar('div', 'adm-cic-num-card');
+      k.append(criar('span', 'adm-rotulo', rotulo), criar('strong', '', valor), criar('span', 'adm-sub', sub2));
+      return k;
+    };
+    const numeros = criar('div', 'adm-cic-numeros');
+    numeros.append(num('Alunos / envios', alunos, 'alunos ativos / envios criados'), num('Provas com corretor', provas, 'atribuídas / total'), num('Corrigidas', corrigidas, 'com nota gravada'));
+    r.replaceChildren(chips, numeros);
   }
 
   // ---------- Configuração ----------
@@ -18059,13 +18905,14 @@ const CiclosAdmin = (() => {
     if (!c) { p.replaceChildren(); return; }
     const itens = [criar('p', 'item-meta', `Ciclo "${c.nome}" (${c.id}). As quatro liberações são independentes.`)];
     LIBERACOES_2F.forEach(l => {
-      const rotulo = criar('label', 'adm-toggle');
+      const rotulo = criar('label', 'adm-cic-lib');
       const caixa = criar('input');
       caixa.type = 'checkbox';
       caixa.checked = c.lib[l.id];
       const texto = criar('span');
-      texto.append(criar('strong', '', l.titulo), document.createElement('br'), criar('small', '', l.ajuda));
-      rotulo.append(caixa, texto);
+      texto.append(criar('strong', '', l.titulo), criar('small', '', EFEITO_LIB[l.id] || l.ajuda));
+      const estado = criar('span', 'adm-cic-lib-estado', caixa.checked ? 'Ligada' : 'Desligada');
+      rotulo.append(caixa, texto, estado);
       caixa.addEventListener('change', async () => {
         caixa.disabled = true;
         try {
@@ -18074,7 +18921,7 @@ const CiclosAdmin = (() => {
           c.lib[l.id] = caixa.checked;
           status(`${l.titulo}: ${caixa.checked ? 'liberado' : 'fechado'}.`);
         } catch (e) { caixa.checked = c.lib[l.id]; status(textoErro2F(e)); }
-        finally { caixa.disabled = false; }
+        finally { caixa.disabled = false; estado.textContent = caixa.checked ? 'Ligada' : 'Desligada'; renderResumo(); }
         // Ao liberar o envio, inclui no ciclo os alunos ativos que ainda faltam (idempotente)
         if (l.id === 'envio' && c.lib.envio) sincronizarAlunos();
       });
@@ -18091,7 +18938,9 @@ const CiclosAdmin = (() => {
       corpo.append(tr);
     });
     tabela.append(corpo);
-    itens.push(criar('h3', '', 'Componentes da nota'), tabela);
+    const det = criar('details', 'adm-cic-detalhes');
+    det.append(criar('summary', '', 'Componentes da nota'), tabela);
+    itens.push(det);
     p.replaceChildren(...itens);
   }
 
@@ -18102,15 +18951,25 @@ const CiclosAdmin = (() => {
     const alunos = alunosAtivos();
     const esperados = alunos.length * PROVAS_2F.length;
     const feitos = alunos.reduce((s, a) => s + PROVAS_2F.filter(x => dados.envios.has(`${a.uid}_${x.id}`)).length, 0);
-    const info = criar('p', 'item-meta', `${plural(alunos.length, 'aluno ativo', 'alunos ativos')} (papel aluno, em Usuários). ` +
-      `${feitos} de ${esperados} envios criados neste ciclo (${PROVAS_2F.length} provas por aluno).`);
-    const botao = criar('button', 'btn btn-pequeno', 'Sincronizar alunos');
+    const cartao = criar('div', 'adm-cic-card');
+    const progresso = criar('progress', 'adm-cic-progresso');
+    progresso.max = Math.max(esperados, 1);
+    progresso.value = feitos;
+    progresso.setAttribute('aria-label', `${feitos} de ${esperados} envios criados`);
+    const botao = criar('button', 'btn', 'Sincronizar alunos');
     botao.type = 'button';
     botao.disabled = ocupado || !alunos.length;
     botao.addEventListener('click', sincronizarAlunos);
-    p.replaceChildren(info,
+    const acoes = criar('div', 'seg2-acoes');
+    acoes.append(botao);
+    cartao.append(criar('span', 'adm-rotulo', 'Alunos ativos'),
+      criar('span', 'adm-cic-grande', String(alunos.length)),
+      criar('p', 'item-meta', `${plural(alunos.length, 'aluno ativo', 'alunos ativos')} (papel aluno, em Usuários).`),
+      progresso,
+      criar('p', 'item-meta', `${feitos} de ${esperados} envios criados neste ciclo (${PROVAS_2F.length} provas por aluno).`),
       criar('p', 'item-meta', 'Cria, para cada aluno ativo, os 3 envios e as 3 provas com código anônimo. Pode repetir: o que já existe é mantido.'),
-      botao);
+      acoes);
+    p.replaceChildren(cartao);
   }
 
   async function sincronizarAlunos() {
@@ -18220,19 +19079,23 @@ const CiclosAdmin = (() => {
   async function rodizio(incluirSemEnvio) {
     const c = cicloAtual();
     if (!c || ocupado) return;
-    const cors = corretoresAtivos();
-    if (!cors.length) { status('Não há corretores ativos. Crie um em Admin → Corretores.'); return; }
+    const cors = corretoresAtivos().filter(x => c.materias[x.uid]);
+    if (!cors.length) { status('Nenhum corretor ativo tem matéria neste ciclo. Defina a matéria de cada um no quadro "Matéria de cada corretor".'); return; }
     const linhas = linhasProvas();
     const carga = new Map(cors.map(x => [x.uid, 0]));
     linhas.forEach(l => { if (l.pv.corretor && carga.has(l.pv.corretor)) carga.set(l.pv.corretor, carga.get(l.pv.corretor) + 1); });
-    const pendentes = linhas.filter(l => !l.pv.corretor && (incluirSemEnvio || l.pv.ativa));
-    if (!pendentes.length) { status('Nenhuma prova sem corretor para distribuir.'); return; }
-    if (!(await confirmar(`Distribuir ${plural(pendentes.length, 'prova', 'provas')} entre ${plural(cors.length, 'corretor ativo', 'corretores ativos')}, equilibrando a carga?`, 'Distribuir'))) return;
+    const todas = linhas.filter(l => !l.pv.corretor && (incluirSemEnvio || l.pv.ativa));
+    // Só as provas cuja matéria tem corretor; as outras ficam como estão
+    const pendentes = todas.filter(l => cors.some(x => c.materias[x.uid] === l.prova));
+    const semCorretor = todas.length - pendentes.length;
+    if (!pendentes.length) { status(semCorretor ? 'Nenhuma prova sem corretor tem um corretor da matéria dela neste ciclo.' : 'Nenhuma prova sem corretor para distribuir.'); return; }
+    if (!(await confirmar(`Distribuir ${plural(pendentes.length, 'prova', 'provas')} entre os corretores da matéria de cada uma, equilibrando a carga?${semCorretor ? ` (${plural(semCorretor, 'prova fica', 'provas ficam')} sem corretor: ninguém tem a matéria dela.)` : ''}`, 'Distribuir'))) return;
     ocupado = true;
     try {
       const { mod, db } = await firestore2F();
       const decisoes = pendentes.map(l => {
-        const alvo = cors.reduce((m, x) => (carga.get(x.uid) < carga.get(m.uid) ? x : m), cors[0]);
+        const doGrupo = cors.filter(x => c.materias[x.uid] === l.prova);
+        const alvo = doGrupo.reduce((m, x) => (carga.get(x.uid) < carga.get(m.uid) ? x : m), doGrupo[0]);
         carga.set(alvo.uid, carga.get(alvo.uid) + 1);
         return { l, uid: alvo.uid };
       });
@@ -18250,21 +19113,45 @@ const CiclosAdmin = (() => {
   function renderAtribuicao() {
     const p = $('adm-cs-atribuicao');
     if (!dados) { p.replaceChildren(criar('p', 'item-meta', 'Carregando…')); return; }
+    const c = cicloAtual();
     const cors = corretoresAtivos();
     const linhas = linhasProvas();
-    const topo = criar('div', 'adm-item-botoes');
+    // Quadro: matéria de cada corretor neste ciclo (um corretor corrige uma única matéria; vários podem dividir a mesma)
+    const quadro = criar('div', 'adm-cic-card');
+    quadro.append(criar('h3', '', 'Matéria de cada corretor'), criar('p', 'item-meta', 'Vale só para este ciclo. Vários corretores podem dividir a mesma matéria.'));
+    if (!cors.length) quadro.append(criar('p', 'vazio', 'Não há corretores ativos. Crie um em Admin → Corretores.'));
+    const lista = criar('div', 'adm-cic-linhas');
+    quadro.append(lista);
+    cors.forEach(x => {
+      const linha = criar('label', 'adm-cic-linha');
+      const sel = criar('select', 'campo');
+      sel.setAttribute('aria-label', `Matéria de ${x.usuario || x.uid} neste ciclo`);
+      sel.replaceChildren(...[{ id: '', nome: '— sem matéria —' }, ...PROVAS_2F].map(o => { const op = criar('option', '', o.nome); op.value = o.id; return op; }));
+      sel.value = c.materias[x.uid] || '';
+      sel.disabled = ocupado;
+      sel.addEventListener('change', () => definirMateria(x.uid, sel.value, sel));
+      linha.append(criar('span', '', `${x.usuario || x.uid} `), sel);
+      lista.append(linha);
+    });
+    const topo = criar('div', 'adm-cic-card');
     const rotuloCheck = criar('label', 'adm-check');
     const check = criar('input');
     check.type = 'checkbox';
     rotuloCheck.append(check, 'incluir provas ainda sem envio');
-    const btn = criar('button', 'btn btn-pequeno', 'Rodízio entre corretores ativos');
+    const btn = criar('button', 'btn', 'Rodízio entre corretores ativos');
     btn.type = 'button';
     btn.disabled = ocupado || !cors.length || !linhas.length;
     btn.addEventListener('click', () => rodizio(check.checked));
-    topo.append(rotuloCheck, btn);
+    const acoesRod = criar('div', 'seg2-acoes');
+    acoesRod.append(btn);
+    topo.append(criar('h3', '', 'Distribuição automática'),
+      criar('p', 'item-meta', 'Reparte as provas ainda sem corretor entre os corretores da matéria de cada uma, equilibrando a carga.'),
+      rotuloCheck, acoesRod);
     const info = criar('p', 'item-meta', `${plural(cors.length, 'corretor ativo', 'corretores ativos')} · ${plural(linhas.length, 'prova', 'provas')} neste ciclo. ` +
-      'Cada prova tem um único corretor. Só dá para trocar sem perder nada enquanto a correção não começou.');
-    if (!linhas.length) { p.replaceChildren(info, criar('p', 'item-meta', 'Nenhuma prova ainda: use "Sincronizar alunos" na aba Alunos.')); return; }
+      'Cada prova tem um único corretor, da matéria dela. Só dá para trocar sem perder nada enquanto a correção não começou.');
+    const grade = criar('div', 'adm-cic-grade');
+    grade.append(quadro, topo);
+    if (!linhas.length) { p.replaceChildren(info, grade, criar('p', 'vazio adm-cic-vazio-msg', 'Nenhuma prova ainda: use "Sincronizar alunos" na etapa Alunos.')); return; }
     const tabela = criar('table', 'adm-tabela');
     const cab = criar('tr');
     ['Prova', 'Aluno', 'Código', 'Estado', 'Corretor'].forEach(t => cab.append(criar('th', '', t)));
@@ -18274,8 +19161,12 @@ const CiclosAdmin = (() => {
       const tr = criar('tr');
       const sel = criar('select', 'campo');
       sel.setAttribute('aria-label', `Corretor de ${NOME_PROVA_2F[l.prova] || l.prova} de ${rotuloAluno(l.uid)}`);
-      const opcoes = [{ uid: '', nome: '— sem corretor —' }, ...cors.map(x => ({ uid: x.uid, nome: x.usuario || x.uid }))];
-      if (l.pv.corretor && !cors.some(x => x.uid === l.pv.corretor)) opcoes.push({ uid: l.pv.corretor, nome: `${rotuloCorretor(l.pv.corretor)} (inativo)` });
+      const doGrupo = corretoresDaMateria(l.prova);
+      const opcoes = [{ uid: '', nome: doGrupo.length ? '— sem corretor —' : '— sem corretor da matéria —' }, ...doGrupo.map(x => ({ uid: x.uid, nome: x.usuario || x.uid }))];
+      if (l.pv.corretor && !doGrupo.some(x => x.uid === l.pv.corretor)) {
+        const ativo = cors.some(x => x.uid === l.pv.corretor);
+        opcoes.push({ uid: l.pv.corretor, nome: `${rotuloCorretor(l.pv.corretor)} (${ativo ? 'outra matéria' : 'inativo'})` });
+      }
       sel.replaceChildren(...opcoes.map(o => { const op = criar('option', '', o.nome); op.value = o.uid; return op; }));
       sel.value = l.pv.corretor || '';
       sel.disabled = ocupado;
@@ -18287,7 +19178,9 @@ const CiclosAdmin = (() => {
       corpo.append(tr);
     });
     tabela.append(corpo);
-    p.replaceChildren(info, topo, tabela);
+    const rolagem = criar('div', 'adm-cic-rolagem');
+    rolagem.append(tabela);
+    p.replaceChildren(info, grade, rolagem);
   }
 
   // ---------- Acompanhamento ----------
@@ -18332,8 +19225,22 @@ const CiclosAdmin = (() => {
       corpo2.append(tr);
     });
     porCor.append(corpo2);
-    p.replaceChildren(criar('p', 'item-meta', `${plural(linhas.length, 'prova', 'provas')} neste ciclo.`), tabela,
-      criar('h3', '', 'Por corretor'), uids.length ? porCor : criar('p', 'item-meta', 'Nenhuma prova atribuída ainda.'));
+    const conta = est => linhas.filter(l => l.estado === est).length;
+    const metricas = criar('div', 'adm-cic-numeros');
+    [['Total de provas', linhas.length], ['Corrigidas', conta('corrigida')], ['Em correção', conta('em-correcao')], ['Sem corretor', conta('sem-corretor')]].forEach(([rot, n]) => {
+      const k = criar('div', 'adm-cic-num-card');
+      k.append(criar('span', 'adm-rotulo', rot), criar('strong', '', String(n)));
+      metricas.append(k);
+    });
+    const cartaoEstado = criar('div', 'adm-cic-card');
+    const rolEstado = criar('div', 'seg2-rolagem');
+    rolEstado.append(tabela);
+    cartaoEstado.append(criar('h3', '', 'Estado por prova'), rolEstado);
+    const cartaoCor = criar('div', 'adm-cic-card');
+    const rolCor = criar('div', 'seg2-rolagem');
+    rolCor.append(porCor);
+    cartaoCor.append(criar('h3', '', 'Por corretor'), uids.length ? rolCor : criar('p', 'vazio', 'Nenhuma prova atribuída ainda.'));
+    p.replaceChildren(metricas, cartaoEstado, cartaoCor);
   }
 
   // ---------- 2ª Fase (consolidação, importação, exportação e publicação: SegundaFaseAdmin) ----------
@@ -18359,7 +19266,7 @@ const CiclosAdmin = (() => {
     try {
       await carregarCiclos();
       renderAba();
-      if (cicloAtual() && sub !== 'config' && sub !== 'segunda') { await carregarDados(); renderAba(); }
+      if (cicloAtual()) { await carregarDados(); renderAba(); }
       status(ciclos.length ? plural(ciclos.length, 'ciclo', 'ciclos') : 'Nenhum ciclo ainda. Crie o primeiro em "+ Novo ciclo".');
     } catch (e) { status(textoErro2F(e)); }
   }
@@ -18411,7 +19318,8 @@ const CiclosAdmin = (() => {
     cicloId = $('adm-ciclo-sel').value;
     dados = null;
     renderAba();
-    if (sub !== 'config' && sub !== 'segunda') { try { await carregarDados(); } catch (e) { status(textoErro2F(e)); } renderAba(); }
+    try { await carregarDados(); } catch (e) { status(textoErro2F(e)); }
+    renderAba();
   });
   $('adm-ciclo-abas').addEventListener('click', async e => {
     const b = e.target.closest('[data-cs]');
@@ -18706,7 +19614,8 @@ const ArquivosTabela = (() => {
   // ---------- Escrita XLSX ----------
   const letraColuna = i => { let s = ''; for (let n = i + 1; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + ((n - 1) % 26)) + s; return s; };
   /** cabecalho: [texto]; linhas: [[texto|número|null]]. Textos viram células de texto (matrícula com zeros fica intacta) */
-  function escreverXlsx(cabecalho, linhas, nomeAba = 'Planilha') {
+  /** opcoes: { titulo } (linha de título em negrito acima do cabeçalho), { estilos } (estilo de cada coluna nas linhas de dados: 3 = número com 2 casas) */
+  function escreverXlsx(cabecalho, linhas, nomeAba = 'Planilha', opcoes = {}) {
     const enc = new TextEncoder();
     const celula = (v, i, r, estilo) => {
       const ref = `${letraColuna(i)}${r}`;
@@ -18714,7 +19623,9 @@ const ArquivosTabela = (() => {
       if (typeof v === 'number') return Number.isFinite(v) ? `<c r="${ref}"${estilo ? ` s="${estilo}"` : ''}><v>${v}</v></c>` : '';
       return `<c r="${ref}" s="${estilo || 1}" t="inlineStr"><is><t xml:space="preserve">${escaparXml(v)}</t></is></c>`;
     };
-    const xmlLinhas = [cabecalho, ...linhas].map((l, k) => `<row r="${k + 1}">${l.map((v, i) => celula(v, i, k + 1, k === 0 ? 2 : 0)).join('')}</row>`).join('');
+    const iCab = opcoes.titulo ? 1 : 0;
+    const todas = [...(opcoes.titulo ? [[opcoes.titulo]] : []), cabecalho, ...linhas];
+    const xmlLinhas = todas.map((l, k) => `<row r="${k + 1}">${l.map((v, i) => celula(v, i, k + 1, k <= iCab ? 2 : ((opcoes.estilos || [])[i] || 0))).join('')}</row>`).join('');
     const cab = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
     const ns = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
     const arquivos = [
@@ -18722,7 +19633,7 @@ const ArquivosTabela = (() => {
       ['_rels/.rels', `${cab}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
       ['xl/workbook.xml', `${cab}<workbook xmlns="${ns}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${escaparXml(nomeAba)}" sheetId="1" r:id="rId1"/></sheets></workbook>`],
       ['xl/_rels/workbook.xml.rels', `${cab}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
-      ['xl/styles.xml', `${cab}<styleSheet xmlns="${ns}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="49" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+      ['xl/styles.xml', `${cab}<styleSheet xmlns="${ns}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="49" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="2" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
       ['xl/worksheets/sheet1.xml', `${cab}<worksheet xmlns="${ns}"><sheetData>${xmlLinhas}</sheetData></worksheet>`]
     ];
     return criarZip(arquivos.map(([nome, xml]) => ({ nome, dados: enc.encode(xml) })));
@@ -18821,14 +19732,21 @@ const PoliticaNota2Fase = (() => {
 
 /* ================================================================
    IMPORTAÇÃO DE NOTAS EXTERNAS (análise pura): tabela lida → prévia por linha.
-   Colunas: matricula, f1 (acertos 0–36), port (acertos 0–15), red (nota 0,0–10,0). "usuario" é ignorada.
+   Colunas: matricula, f1 (acertos 0–36), port (acertos 0–15), red (nota 0,0–10,0). "usuario" (@nome ou uid:…) só é usada quando a matrícula está vazia.
    Célula vazia = não alterar. Qualquer erro bloqueia a gravação.
    ================================================================ */
 // ==== ImportacaoNotas:inicio
 const ImportacaoNotas = (() => {
   const CAMPOS = ['f1', 'port', 'red'];
   const semAcento = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  const ALIAS = { matricula: 'matricula', f1: 'f1', port: 'port', red: 'red', usuario: 'usuario' };
+  // Aceita os nomes curtos e os nomes descritivos do modelo (fase1_acertos_de_36, portugues_acertos_de_15, redacao_0_a_10)
+  const ALIAS = {
+    matricula: 'matricula', usuario: 'usuario',
+    f1: 'f1', fase1: 'f1', fase1acertosde36: 'f1',
+    port: 'port', portugues: 'port', portuguesacertosde15: 'port',
+    red: 'red', redacao: 'red', redacao0a10: 'red'
+  };
+  const CABECALHO_MODELO = { f1: 'fase1_acertos_de_36', port: 'portugues_acertos_de_15', red: 'redacao_0_a_10' };
 
   /** valor texto → inteiro guardado, ou { erro } */
   function converter(campo, texto) {
@@ -18849,7 +19767,7 @@ const ImportacaoNotas = (() => {
   }
   const formatarValor = (campo, v) => (v === null || v === undefined ? '—' : campo === 'red' ? (v / 10).toFixed(1).replace('.', ',') : String(v));
 
-  /** tabela: linhas de células { t, num }. ctx: { uidDe: Map(matrícula→uid), alunos: Set(uid ativos), atual: Map(uid→{f1,port,red}) } */
+  /** tabela: linhas de células { t, num }. ctx: { uidDe: Map(matrícula→uid), uidPorUsuario?: Map(usuário minúsculo sem @→uid), alunos: Set(uid ativos), atual: Map(uid→{f1,port,red}) } */
   function analisar(tabela, ctx) {
     const res = { errosArquivo: [], colunas: [], linhas: [], mudancas: [], erros: 0, iguais: 0 };
     if (!tabela.length) { res.errosArquivo.push('O arquivo está vazio.'); res.erros = 1; return res; }
@@ -18858,7 +19776,7 @@ const ImportacaoNotas = (() => {
     cab.forEach((nome, i) => {
       if (nome === '') return;
       const campo = ALIAS[nome];
-      if (!campo) { res.errosArquivo.push(`Coluna desconhecida: "${tabela[0][i].t.slice(0, 30)}". Use matricula, f1, port e red.`); return; }
+      if (!campo) { res.errosArquivo.push(`Coluna desconhecida: "${tabela[0][i].t.slice(0, 30)}". Use matricula, fase1_acertos_de_36, portugues_acertos_de_15 e redacao_0_a_10 (ou f1, port e red).`); return; }
       if (campo in idx) { res.errosArquivo.push(`Coluna repetida: "${campo}".`); return; }
       idx[campo] = i;
     });
@@ -18872,16 +19790,26 @@ const ImportacaoNotas = (() => {
       const nLinha = k + 2;
       const cel = i => (cels[i] ? cels[i] : { t: '', num: false });
       const mat = cel(idx.matricula);
+      const usu = ('usuario' in idx ? cel(idx.usuario).t : '').trim();
       const linha = { n: nLinha, matricula: mat.t, uid: null, erros: [], campos: {}, duplicadaCom: null };
-      if (mat.t === '') linha.erros.push('matrícula vazia');
+      let chave = mat.t;
+      if (mat.t === '' && usu !== '') {
+        // Sem matrícula: casa pelo usuário (@nome) ou por "uid:<uid>" (conta sem usuário). Havendo matrícula, ela tem prioridade.
+        const uidU = /^uid:/i.test(usu) ? usu.slice(4).trim() : (ctx.uidPorUsuario && ctx.uidPorUsuario.get(usu.replace(/^@/, '').toLowerCase()));
+        chave = 'u:' + (uidU || usu.toLowerCase());
+        if (!uidU || !ctx.alunos.has(uidU)) linha.erros.push(`usuário "${usu.slice(0, 30)}" não encontrado entre os alunos ativos`);
+        else linha.uid = uidU;
+      } else if (mat.t === '') linha.erros.push('matrícula vazia e usuário vazio (preencha um dos dois)');
       else if (mat.num) linha.erros.push('matrícula veio como número (zeros à esquerda podem ter sido perdidos): formate a coluna como Texto');
       else if (!/^[0-9]{1,12}$/.test(mat.t)) linha.erros.push('matrícula inválida (use de 1 a 12 dígitos)');
       else if (!ctx.uidDe.has(mat.t)) linha.erros.push('matrícula não encontrada (confira os zeros à esquerda)');
       else if (!ctx.alunos.has(ctx.uidDe.get(mat.t))) linha.erros.push('essa matrícula não é de um aluno ativo');
       else linha.uid = ctx.uidDe.get(mat.t);
-      if (mat.t !== '') {
-        if (vistas.has(mat.t)) { linha.erros.push(`matrícula duplicada (linha ${vistas.get(mat.t).n})`); linha.duplicadaCom = vistas.get(mat.t).n; vistas.get(mat.t).erros.push(`matrícula duplicada (linha ${nLinha})`); }
-        else vistas.set(mat.t, linha);
+      linha.chave = chave;
+      if (chave !== '') {
+        const rot = chave.startsWith('u:') ? 'aluno repetido' : 'matrícula duplicada';
+        if (vistas.has(chave)) { linha.erros.push(`${rot} (linha ${vistas.get(chave).n})`); linha.duplicadaCom = vistas.get(chave).n; vistas.get(chave).erros.push(`${rot} (linha ${nLinha})`); }
+        else vistas.set(chave, linha);
       }
       const atual = (linha.uid && ctx.atual.get(linha.uid)) || {};
       res.colunas.forEach(campo => {
@@ -18909,12 +19837,25 @@ const ImportacaoNotas = (() => {
   function textoCanonico(res) {
     return res.linhas.map(l => {
       const v = CAMPOS.map(c => { const x = l.campos[c]; return x && x.para !== undefined ? String(x.para) : ''; });
-      return `${l.matricula}|${v.join('|')}`;
+      return `${l.matricula || l.chave || ''}|${v.join('|')}`;
     }).sort().join('\n');
   }
-  /** Modelo para baixar: cabeçalho + uma linha por aluno (matrícula, campos vazios; usuario informativo é ignorada) */
-  function modelo(matriculas) {
-    return [['matricula', ...CAMPOS], ...matriculas.map(m => [m, '', '', ''])];
+  /** Notas de EXEMPLO (sintéticas e repetíveis: dependem só da matrícula) dentro das faixas da importação */
+  function notasSinteticas(matricula) {
+    let h = 2166136261;
+    for (const ch of String(matricula)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+    const prox = () => { h = (Math.imul(h, 1664525) + 1013904223) >>> 0; return h / 4294967296; };
+    return { f1: Math.floor(prox() * 37), port: Math.floor(prox() * 16), red: Math.round(prox() * 100) }; // red em décimos (0 a 100)
+  }
+  /** Modelo para baixar: exatamente a estrutura que a importação lê (matricula, usuario, e as 3 notas externas), uma linha por
+   *  aluno com matrícula, com notas SINTÉTICAS de exemplo (substitua pelas reais antes de importar; nada vem das notas gravadas).
+   *  linhas: [{ matricula, usuario }]. Em CSV tudo vai como texto (red com vírgula e 1 casa); em XLSX as notas vão como número
+   *  e a matrícula como texto. */
+  function modelo(linhas, formato) {
+    const csv = formato !== 'xlsx';
+    const cel = (campo, v) => (campo === 'red' ? (csv ? (v / 10).toFixed(1).replace('.', ',') : v / 10) : (csv ? String(v) : v));
+    return [['matricula', 'usuario', ...CAMPOS.map(c => CABECALHO_MODELO[c])],
+      ...linhas.map(l => { const n = notasSinteticas(l.matricula || l.uid || l.usuario); return [l.matricula || '', l.usuario ? `@${l.usuario}` : (l.uid ? `uid:${l.uid}` : ''), ...CAMPOS.map(c => cel(c, n[c]))]; })];
   }
   return { CAMPOS, analisar, textoCanonico, modelo, formatarValor, converter };
 })();
@@ -18964,6 +19905,7 @@ const SegundaFaseAdmin = (() => {
       const mapaNotas = new Map(notas.docs.map(d => [d.id, d.data()]));
       const mapaExt = new Map(externas.docs.map(d => [d.id, d.data()]));
       const alunos = papeis.docs.filter(d => d.data().papel === 'aluno' && d.data().ativo === true).map(d => d.id);
+      const usuarioDoPapel = new Map(papeis.docs.filter(d => typeof d.data().usuario === 'string').map(d => [d.id, d.data().usuario]));
       const linhas = alunos.map(uid => {
         const valores = {}, origem = {}, desatualizada = {};
         PROVAS_2F.forEach(pr => {
@@ -18973,9 +19915,17 @@ const SegundaFaseAdmin = (() => {
           origem[pr.id] = valores[pr.id] === null ? null : 'Correção';
           desatualizada[pr.id] = !!(nota && mapaProvas.get(cod) && Number(nota.versao) !== Number(mapaProvas.get(cod).versao));
         });
+        const comentarios = {};
+        PROVAS_2F.forEach(pr => {
+          const cod = (mapaEnv.get(`${uid}_${pr.id}`) || {}).codigo;
+          const nota = cod ? mapaNotas.get(cod) : null;
+          if (nota && Array.isArray(nota.obs) && nota.obs.length === 10 && nota.obs.some(t => typeof t === 'string' && t.trim())) {
+            comentarios[pr.id] = nota.obs.map(t => (typeof t === 'string' ? t.slice(0, 300) : ''));
+          }
+        });
         const ext = (mapaExt.get(uid) || {}).valores || {};
         ['f1', 'port', 'red'].forEach(k => { valores[k] = Number.isInteger(ext[k]) ? ext[k] : null; origem[k] = valores[k] === null ? null : 'Importação'; });
-        return { uid, usuario: nomes.get(uid) || '', matricula: matDe.get(uid) || '', valores, origem, desatualizada, r: P.consolidar(valores), posicao: null };
+        return { uid, usuario: nomes.get(uid) || usuarioDoPapel.get(uid) || '', matricula: matDe.get(uid) || '', valores, origem, desatualizada, comentarios, r: P.consolidar(valores), posicao: null };
       });
       // Classificação: só alunos COMPLETOS e COM matrícula (a mesma regra do CSV do ranking); sem matrícula = sem posição
       const rank = P.ranquear(linhas.filter(l => l.r.completo && l.matricula).map(l => ({ uid: l.uid, matricula: l.matricula, K: l.r.K })));
@@ -18996,12 +19946,15 @@ const SegundaFaseAdmin = (() => {
     renderizar();
   }
 
-  const retratoDe = l => P.retrato(l.r);
+  // Retrato do aluno: notas + comentários dos corretores por questão ({ mat: [10 textos], … }, só das provas que têm algum)
+  const retratoDe = l => ({ ...P.retrato(l.r), comentarios: l.comentarios || {} });
+  const comentariosEstavel = c => JSON.stringify(Object.keys(c || {}).sort().map(k => [k, c[k]]));
   function mudouDesdePublicacao(l) {
     const pub = est.publicadas.get(l.uid);
     if (!pub) return true;
     const ret = retratoDe(l);
-    return CHAVES_RETRATO.some(k => (pub[k] === undefined ? null : pub[k]) !== (ret[k] === undefined ? null : ret[k]));
+    return CHAVES_RETRATO.some(k => (pub[k] === undefined ? null : pub[k]) !== (ret[k] === undefined ? null : ret[k]))
+      || comentariosEstavel(pub.comentarios) !== comentariosEstavel(ret.comentarios);
   }
 
   // ---------- Exportação ----------
@@ -19036,6 +19989,24 @@ const SegundaFaseAdmin = (() => {
     msg = { tipo: 'ok', texto: `Exportação administrativa (${formato.toUpperCase()}) baixada: ${plural(est.linhas.length, 'aluno', 'alunos')}, inclusive os pendentes. Contém matrículas: não compartilhe.` };
     renderizar();
   }
+  /** XLSX no formato da "Classificação Interna" (como o PDF do ciclo): título, e uma linha por aluno completo e com matrícula,
+   *  ordenada por nota final (empates dividem a classificação), notas de 0 a 10 com 2 casas. */
+  function exportarClassificacao() {
+    if (!est || est.carregando) return;
+    const itens = P.ranquear(est.linhas.filter(l => l.r.completo && l.matricula).map(l => ({ l, matricula: l.matricula, K: l.r.K })));
+    const n2 = v => Math.round(v * 100) / 100;
+    const cab = ['Classificação', 'Matrícula', '1ª Fase', 'Física', 'Matemática', 'Química', 'Português', 'Redação', 'Nota Final'];
+    const linhas = itens.map(({ l, posicao }) => [posicao, l.matricula, ...['f1', 'fis', 'mat', 'qui', 'port', 'red'].map(id => n2(l.r.notas[id])), n2(l.r.final)]);
+    const titulo = `Classificação Interna ${cicloAtual.nome}`;
+    const aba = titulo.replace(/[\[\]:*?\/\\]/g, ' ').slice(0, 31);
+    baixar(`Classificação Interna Arena - ${cicloAtual.nome}.xlsx`.replace(/[\/:*?"<>|]/g, ' '),
+      AT.escreverXlsx(cab, linhas, aba, { titulo, estilos: [0, 1, 3, 3, 3, 3, 3, 3, 3] }), MIME_XLSX);
+    const pend = est.linhas.filter(l => !l.r.completo).length;
+    const semMatricula = est.linhas.filter(l => l.r.completo && !l.matricula).length;
+    msg = { tipo: 'ok', texto: `Classificação Interna (XLSX) baixada: ${plural(itens.length, 'aluno completo', 'alunos completos')}, ordenado por nota final. ` +
+      `${plural(pend, 'aluno pendente ficou', 'alunos pendentes ficaram')} de fora${semMatricula ? ` e ${plural(semMatricula, 'completo sem matrícula', 'completos sem matrícula')}` : ''}. Contém matrículas: não compartilhe.` };
+    renderizar();
+  }
   function exportarRanking() {
     if (!est || est.carregando) return;
     const itens = P.ranquear(est.linhas.filter(l => l.r.completo && l.matricula).map(l => ({ l, matricula: l.matricula, K: l.r.K })));
@@ -19051,8 +20022,9 @@ const SegundaFaseAdmin = (() => {
   }
   function baixarModelo(formato) {
     if (!est) return;
-    const matriculas = est.linhas.map(l => l.matricula).filter(Boolean);
-    const m = ImportacaoNotas.modelo(matriculas);
+    // Todos os alunos ativos; sem matrícula a linha vai com matrícula vazia e o usuário (ou "uid:<uid>" se a conta não tiver usuário)
+    const alunos = est.linhas.map(l => ({ matricula: l.matricula, usuario: l.usuario, uid: l.uid }));
+    const m = ImportacaoNotas.modelo(alunos, formato);
     if (formato === 'csv') baixar(`${nomeBase()}-modelo-importacao.csv`, AT.escreverCsv(m), 'text/csv;charset=utf-8');
     else baixar(`${nomeBase()}-modelo-importacao.xlsx`, AT.escreverXlsx(m[0], m.slice(1), 'Modelo'), MIME_XLSX);
   }
@@ -19066,6 +20038,7 @@ const SegundaFaseAdmin = (() => {
       const tabela = await AT.lerArquivo(arquivo.name, new Uint8Array(await arquivo.arrayBuffer()));
       const ctx = {
         uidDe: est.uidDe,
+        uidPorUsuario: new Map(est.linhas.filter(l => l.usuario).map(l => [String(l.usuario).replace(/^@/, '').toLowerCase(), l.uid])),
         alunos: new Set(est.linhas.map(l => l.uid)),
         atual: new Map([...est.externas].map(([uid, d]) => [uid, d.valores || {}]))
       };
@@ -19183,16 +20156,24 @@ const SegundaFaseAdmin = (() => {
   function celulaNota(l, id) {
     const td = criar('td', 'num');
     const n = l.r.notas[id];
-    if (n === null) { td.append(criar('span', 'seg2-pend', 'pendente')); return td; }
+    if (n === null) {
+      const s = criar('span', 'seg2-pend', 'pendente');
+      s.title = id === 'f1' || id === 'port' || id === 'red'
+        ? 'Falta importar esta nota (Importação de notas; o modelo traz todos os alunos, também os sem matrícula).'
+        : 'Falta a nota do corretor nesta prova.';
+      td.append(s); return td;
+    }
     td.append(document.createTextNode(P.formatar(id, n)));
     td.append(criar('small', 'seg2-origem', l.origem[id] + (l.desatualizada[id] ? ' · desatualizada' : '')));
     return td;
   }
   function blocoConsolidacao() {
-    const caixa = criar('div');
+    const caixa = criar('div', 'seg2-cartao');
     const completos = est.linhas.filter(l => l.r.completo).length;
-    caixa.append(criar('h3', '', 'Consolidação por aluno'),
-      criar('p', 'item-meta', `${plural(est.linhas.length, 'aluno ativo', 'alunos ativos')} · ${plural(completos, 'completo', 'completos')} · ${est.linhas.length - completos} pendente(s) (ficam fora do ranking). Sem matrícula também fica sem posição (igual ao CSV do ranking). ` +
+    const cabC = criar('div', 'seg2-cartao-cab');
+    cabC.append(criar('h3', '', 'Consolidação por aluno'), criar('span', 'seg2-etiqueta', `${completos} de ${est.linhas.length} completos`));
+    caixa.append(cabC,
+      criar('p', 'item-meta', `${plural(est.linhas.length, 'aluno ativo', 'alunos ativos')} · ${plural(completos, 'completo', 'completos')} · ${est.linhas.length - completos} pendente(s) (ficam fora do ranking). Sem matrícula recebe notas pela importação (por usuário), mas fica sem posição (igual ao CSV do ranking). ` +
         'Nota final = (1ª fase + Mat + Fís + Quí + (Português + Redação)/2) / 5, com pesos iguais; mat/fís/quí vêm da correção, 1ª fase/português/redação da importação.'));
     if (!est.linhas.length) { caixa.append(criar('p', 'item-meta', 'Nenhum aluno ativo neste ciclo (papel aluno em Usuários).')); return caixa; }
     const tabela = criar('table', 'adm-tabela');
@@ -19217,10 +20198,12 @@ const SegundaFaseAdmin = (() => {
     return caixa;
   }
   function blocoPublicacao() {
-    const caixa = criar('div');
+    const caixa = criar('div', 'seg2-cartao adm-cic-destaque');
     const mudadas = est.linhas.filter(mudouDesdePublicacao).length;
     const jaPublicou = est.publicadas.size > 0;
-    caixa.append(criar('h3', '', 'Publicação para os alunos'));
+    const cabP = criar('div', 'seg2-cartao-cab');
+    cabP.append(criar('h3', '', 'Publicação para os alunos'), criar('span', 'seg2-etiqueta', cicloAtual.lib.notas ? 'publicado' : (jaPublicou ? 'despublicado' : 'não publicado')));
+    caixa.append(cabP);
     caixa.append(criar('p', 'item-meta', cicloAtual.lib.notas
       ? `Notas publicadas (liberação "Notas para os alunos" ligada). ${est.publicadas.size} retrato(s) gravado(s).`
       : (jaPublicou ? 'Despublicado: a liberação "Notas para os alunos" está desligada (os retratos ficam guardados).' : 'Nada publicado ainda.')));
@@ -19229,21 +20212,22 @@ const SegundaFaseAdmin = (() => {
       aviso.setAttribute('role', 'status');
       caixa.append(aviso);
     }
-    const botoes = criar('div', 'adm-item-botoes');
+    const botoes = criar('div', 'seg2-acoes');
     botoes.append(botao(jaPublicou && cicloAtual.lib.notas ? 'Republicar alterações' : 'Publicar notas', publicar, { desligado: !est.linhas.length || (cicloAtual.lib.notas && !mudadas) }),
       botao('Despublicar', despublicar, { fantasma: true, desligado: !cicloAtual.lib.notas }));
     caixa.append(botoes);
     return caixa;
   }
   function blocoExportacao() {
-    const caixa = criar('div');
-    caixa.append(criar('h3', '', 'Exportar (só superadministrador)'),
-      criar('p', 'item-meta', 'Uma linha por aluno, inclusive pendentes (escritos "pendente"), com matrícula e a origem de cada componente. ' +
-        'No Excel, abra o XLSX (a matrícula fica como texto) ou use Dados → De Texto/CSV e marque a coluna da matrícula como Texto, senão os zeros à esquerda se perdem. Estes arquivos têm matrículas: não compartilhe.'));
-    const b = criar('div', 'adm-item-botoes');
+    const caixa = criar('div', 'seg2-cartao');
     const vazio = !est.linhas.length;
-    b.append(botao('Exportar CSV', () => exportarAdmin('csv'), { desligado: vazio }), botao('Exportar XLSX', () => exportarAdmin('xlsx'), { desligado: vazio }),
-      botao('CSV do ranking', exportarRanking, { desligado: vazio, titulo: 'matricula;mat;fis;qui;f1;port;red;final, só alunos completos, ordenado' }));
+    const cab = criar('div', 'seg2-cartao-cab');
+    cab.append(criar('h3', '', 'Exportar classificação'), criar('span', 'seg2-etiqueta', 'só superadministrador'));
+    caixa.append(cab,
+      criar('p', 'item-meta', 'Planilha "Classificação Interna": classificação, matrícula, 1ª fase, Física, Matemática, Química, Português, Redação e nota final, em ordem decrescente. ' +
+        'Entram só os alunos completos e com matrícula. O arquivo tem matrículas: não compartilhe.'));
+    const b = criar('div', 'seg2-acoes');
+    b.append(botao('Exportar XLSX', exportarClassificacao, { desligado: vazio, titulo: 'Classificação Interna: Classificação, Matrícula, 1ª Fase, Física, Matemática, Química, Português, Redação, Nota Final' }));
     caixa.append(b);
     return caixa;
   }
@@ -19299,18 +20283,24 @@ const SegundaFaseAdmin = (() => {
     return caixa;
   }
   function blocoImportacao() {
-    const caixa = criar('div');
-    caixa.append(criar('h3', '', 'Importar notas externas (CSV ou XLSX)'),
-      criar('p', 'item-meta', 'Colunas: matricula; f1 (acertos da 1ª fase, 0 a 36); port (acertos de Português, 0 a 15); red (Redação, 0,0 a 10,0 com 1 casa). Célula vazia = não alterar. ' +
-        'A matrícula tem de ser texto (com os zeros à esquerda). Nada é gravado antes da prévia e da confirmação; as notas dos corretores não são tocadas.'));
-    const b = criar('div', 'adm-item-botoes');
-    b.append(botao('Modelo CSV', () => baixarModelo('csv'), { fantasma: true, desligado: !est.linhas.length }), botao('Modelo XLSX', () => baixarModelo('xlsx'), { fantasma: true, desligado: !est.linhas.length }));
+    // Com prévia, o cartão ocupa a linha inteira (a tabela precisa de largura)
+    const caixa = criar('div', previa ? 'seg2-cartao adm-cic-largo' : 'seg2-cartao');
+    const cab = criar('div', 'seg2-cartao-cab');
+    cab.append(criar('h3', '', 'Importar notas externas'), criar('span', 'seg2-etiqueta', 'XLSX'));
+    caixa.append(cab,
+      criar('p', 'item-meta', 'Baixe o modelo, que traz uma linha por aluno com a matrícula e notas fictícias, troque pelas notas reais e envie o arquivo. ' +
+        'Colunas: matricula (ou, se vazia, usuario), fase1_acertos_de_36, portugues_acertos_de_15, redacao_0_a_10. Célula vazia = não alterar. Nada é gravado antes da prévia e da confirmação; as notas dos corretores não são tocadas.'));
+    const b = criar('div', 'seg2-acoes');
+    b.append(botao('Baixar modelo XLSX', () => baixarModelo('xlsx'), { fantasma: true, desligado: !est.linhas.length }));
+    const rotulo = criar('label', 'seg2-envio');
+    rotulo.htmlFor = 'seg2-arquivo';
     const arquivo = criar('input');
     arquivo.type = 'file'; arquivo.accept = '.csv,.txt,.xlsx,text/csv'; arquivo.id = 'seg2-arquivo';
-    arquivo.setAttribute('aria-label', 'Arquivo CSV ou XLSX com as notas externas');
+    arquivo.setAttribute('aria-label', 'Arquivo XLSX com as notas externas');
     arquivo.disabled = ocupado;
     arquivo.addEventListener('change', () => { const f = arquivo.files && arquivo.files[0]; if (f) lerArquivoImportacao(f); });
-    b.append(arquivo);
+    rotulo.append(arquivo);
+    b.append(rotulo);
     caixa.append(b);
     if (previa) caixa.append(blocoPrevia());
     return caixa;
@@ -19325,7 +20315,11 @@ const SegundaFaseAdmin = (() => {
     if (msg) { const m = criar('p', msg.tipo === 'erro' ? 'msg msg-erro' : 'msg msg-ok', msg.texto); m.setAttribute('role', msg.tipo === 'erro' ? 'alert' : 'status'); itens.push(m); }
     if (est.carregando) itens.push(criar('p', 'item-meta', 'Carregando…'));
     else if (est.erro) itens.push(criar('p', 'msg msg-erro', est.erro));
-    else itens.push(blocoPublicacao(), blocoConsolidacao(), blocoImportacao(), blocoExportacao());
+    else {
+      const lado = criar('div', 'adm-cic-grade');
+      lado.append(blocoImportacao(), blocoExportacao());
+      itens.push(blocoPublicacao(), blocoConsolidacao(), lado);
+    }
     raiz.replaceChildren(...itens);
   }
 
@@ -19345,6 +20339,107 @@ const SegundaFaseAdmin = (() => {
    em sequência (3 tentativas) → marcar a vaga completa → transação de ativação (prova + envio + recibo)
    → apagar as partes da vaga antiga. Se algo falhar antes da ativação, o PDF anterior continua ativo.
    ================================================================ */
+/** Comentários dos corretores por questão (publicadas/{uid}.comentarios = { mat: [10 textos], … }) → blocos <details> */
+function comentariosDoCorretor(publicada) {
+  const blocos = [];
+  [['mat', 'Matemática'], ['fis', 'Física'], ['qui', 'Química']].forEach(([k, nome]) => {
+    const lista = publicada && publicada.comentarios && Array.isArray(publicada.comentarios[k]) ? publicada.comentarios[k] : [];
+    const itens = lista.map((t, i) => [i + 1, typeof t === 'string' ? t.trim() : '']).filter(([, t]) => t);
+    if (!itens.length) return;
+    const det = criar('details', 'env2-comentarios');
+    det.open = true;
+    det.append(criar('summary', '', `Comentários do corretor · ${nome}`));
+    const ul = criar('ul');
+    itens.forEach(([n, t]) => { const li = criar('li'); li.append(criar('strong', '', `Questão ${n}: `), document.createTextNode(t)); ul.append(li); });
+    det.append(ul);
+    blocos.push(det);
+  });
+  return blocos;
+}
+/* ARENA (aba "2ª fase"): botões com os ciclos criados pelo administrador; ao abrir um, mostra as notas publicadas do aluno */
+/** Aviso do que ainda falta no retrato publicado (as notas já publicadas continuam visíveis na tabela) */
+function avisoPendentes2F(pub) {
+  const nomes = { mat: 'Matemática', fis: 'Física', qui: 'Química', f1: '1ª fase', port: 'Português', red: 'Redação' };
+  const falta = Object.keys(nomes).filter(k => pub[k] === null || pub[k] === undefined || Number.isNaN(Number(pub[k]))).map(k => nomes[k]);
+  if (!falta.length && pub.completo !== false) return '';
+  if (!falta.length) return 'Há componentes pendentes: a nota final ainda não é definitiva.';
+  return `Ainda não lançado: ${falta.join(', ')}. As demais notas acima já estão publicadas; a nota final só sai quando tudo for lançado.`;
+}
+const Arena = (() => {
+  let ciclos = [], aberto = null, publicada = null, carga = 0;
+  const fmt = v => (v === null || v === undefined || Number.isNaN(Number(v)) ? 'pendente'
+    : Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 4 }));
+
+  function renderNotas(msg) {
+    const caixa = $('arena-notas');
+    const c = ciclos.find(x => x.id === aberto);
+    caixa.hidden = !c;
+    if (!c) return;
+    const filhos = [criar('h3', '', `ARENA · ${c.nome}`)];
+    if (msg) filhos.push(criar('p', 'item-meta', msg));
+    else if (!c.lib || !c.lib.notas) filhos.push(criar('p', 'item-meta', 'As notas deste ciclo ainda não foram liberadas.'));
+    else if (!publicada) filhos.push(criar('p', 'item-meta', 'As suas notas ainda não foram publicadas neste ciclo.'));
+    else {
+      const corpo = criar('tbody');
+      [['mat', 'Matemática'], ['fis', 'Física'], ['qui', 'Química'], ['f1', '1ª fase'], ['port', 'Português'], ['red', 'Redação'], ['final', 'Nota final']].forEach(([k, nome]) => {
+        const tr = criar('tr');
+        const th = criar('th', '', nome); th.scope = 'row';
+        tr.append(th, criar('td', '', fmt(publicada[k])));
+        corpo.append(tr);
+      });
+      const tabela = criar('table'); tabela.append(corpo);
+      filhos.push(tabela);
+      filhos.push(...comentariosDoCorretor(publicada));
+      const aviso = avisoPendentes2F(publicada);
+      if (aviso) filhos.push(criar('p', 'item-meta', aviso));
+    }
+    caixa.replaceChildren(...filhos);
+  }
+
+  function renderBotoes() {
+    const caixa = $('arena-ciclos');
+    $('arena').hidden = !ciclos.length;
+    caixa.replaceChildren(...ciclos.map(c => {
+      const b = criar('button', 'env2-ciclo-btn' + (c.id === aberto ? ' ativo' : ''), c.nome);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(c.id === aberto));
+      b.addEventListener('click', () => escolher(c.id === aberto ? null : c.id));
+      return b;
+    }));
+  }
+
+  async function escolher(id) {
+    aberto = id; publicada = null;
+    renderBotoes(); renderNotas();
+    const c = ciclos.find(x => x.id === id);
+    const u = contaAluno2F();
+    if (!c || !u || !(c.lib && c.lib.notas)) return;
+    const meu = ++carga;
+    try {
+      const { mod, db } = await firestore2F();
+      const snap = await mod.getDoc(mod.doc(db, 'fase2', id, 'publicadas', u.uid));
+      if (meu !== carga) return;
+      publicada = snap.exists() ? snap.data() : null;
+      renderNotas();
+    } catch (e) {
+      if (meu === carga) renderNotas(e && e.code === 'permission-denied' ? 'As suas notas ainda não foram publicadas neste ciclo.' : textoErro2F(e));
+    }
+  }
+
+  async function abrir() {
+    if (!Papeis.podeEnvios2() || !contaAluno2F()) { ciclos = []; renderBotoes(); renderNotas(); return; }
+    try {
+      const { mod, db } = await firestore2F();
+      const snap = await mod.getDocs(mod.collection(db, 'fase2'));
+      ciclos = ordenarCiclos2F(snap.docs.map(d => limparCiclo2F(d.id, d.data())).filter(Boolean));
+    } catch (e) { ciclos = []; }
+    if (!ciclos.some(c => c.id === aberto)) aberto = null;
+    renderBotoes(); renderNotas();
+    if (aberto) escolher(aberto);
+  }
+  return { abrir };
+})();
+
 const Envios2 = (() => {
   let ciclos = null;      // [{ id, nome, ordem, lib }]
   let cicloId = null;
@@ -19396,11 +20491,22 @@ const Envios2 = (() => {
     const e = est[p];
     const lib = libAtual();
     const cartao = criar('article', 'env2-cartao');
+    cartao.dataset.prova = p;
     cartao.append(criar('h3', '', pr.nome));
+    const corpo = criar('div', 'env2-corpo');
     const s = estadoDoCartao(p);
-    const estado = criar('p', 'env2-estado', s.texto);
+    const estado = criar('p', 'env2-estado');
     if (s.tipo) estado.dataset.tipo = s.tipo;
-    cartao.append(estado);
+    const tem0 = !!(e.envio && e.envio.ativa);
+    const ICONE_OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M7.8 12.3l3 3 5.6-6"/></svg>';
+    const ICONE_SEM = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M5.5 18.5l13-13"/></svg>';
+    if (s.tipo === 'ok') estado.insertAdjacentHTML('beforeend', ICONE_OK);
+    else if (!e.enviando && tem0 === false && e.envio) estado.insertAdjacentHTML('beforeend', ICONE_SEM);
+    estado.append(criar('span', '', s.tipo === 'ok' && /^Enviado/.test(s.texto) ? 'Enviado' : s.texto));
+    corpo.append(estado);
+    const ultimo = tem0 ? recibosOrdenados(e.envio)[0] : null;
+    if (ultimo) corpo.append(criar('p', 'env2-meta', `${ultimo.paginas} páginas · ${mb(Number(ultimo.tamanho) || 0)}`));
+    cartao.append(corpo);
     const barra = criar('div', 'env2-barra');
     barra.hidden = !e.enviando;
     barra.setAttribute('role', 'progressbar');
@@ -19412,7 +20518,7 @@ const Envios2 = (() => {
     const acoes = criar('div', 'env2-acoes');
     const tem = !!(e.envio && e.envio.ativa);
     const emCorrecao = !!(e.prova && e.prova.correcao);
-    const enviar = criar('button', 'btn btn-pequeno', tem ? 'Substituir' : 'Enviar');
+    const enviar = criar('button', 'btn env2-principal' + (tem ? '' : ' novo'), tem ? 'Substituir PDF' : 'Enviar PDF');
     enviar.type = 'button';
     enviar.disabled = !e.envio || !!e.enviando || !lib.envio || emCorrecao;
     enviar.title = !e.envio ? 'Ainda não disponível' : (!lib.envio ? 'O envio está fechado neste ciclo' : (emCorrecao ? 'A correção desta prova já começou' : 'Escolher o PDF'));
@@ -19421,41 +20527,25 @@ const Envios2 = (() => {
     arquivo.addEventListener('change', () => { const f = arquivo.files && arquivo.files[0]; arquivo.value = ''; if (f) enviarPdf(p, f); });
     enviar.addEventListener('click', () => arquivo.click());
     acoes.append(enviar, arquivo);
-    const recibos = recibosOrdenados(e.envio);
-    if (recibos.length) {
-      const b = criar('button', 'btn btn-fantasma btn-pequeno', e.todos ? 'Ocultar comprovante' : 'Comprovante');
-      b.type = 'button';
-      b.addEventListener('click', () => { e.todos = !e.todos; renderCartoes(); });
-      acoes.append(b);
-    }
     if (lib.verPdf && tem) {
-      const b = criar('button', 'btn btn-fantasma btn-pequeno', 'Ver PDF');
+      const b = criar('button', 'btn env2-link', 'Ver PDF');
       b.type = 'button';
       b.disabled = !!e.enviando;
       b.addEventListener('click', () => verPdf(p));
       acoes.append(b);
     }
-    if (lib.notas) {
-      const b = criar('button', 'btn btn-fantasma btn-pequeno', 'Notas');
-      b.type = 'button';
-      b.addEventListener('click', abrirNotas);
-      acoes.append(b);
-    }
-    cartao.append(acoes);
-    if (recibos.length) {
-      cartao.append(blocoRecibo(recibos[0]));
-      if (e.todos && recibos.length > 1) {
-        const ant = criar('details');
-        ant.open = true;
-        ant.append(criar('summary', 'item-meta', 'Versões anteriores'));
-        recibos.slice(1).forEach(r => ant.append(blocoRecibo(r)));
-        cartao.append(ant);
-      }
-    }
+    cartao.append(acoes); // as notas ficam na aba lateral "2ª fase" (ARENA)
+    const ciclo = (ciclos || []).find(x => x.id === cicloId);
+    const dd = n => String(n).padStart(2, '0');
+    let rodape = lib.envio ? 'Envio aberto' : 'Envio fechado';
+    if (ciclo && ciclo.prazo) { const d = new Date(ciclo.prazo); rodape = `Envio até ${dd(d.getDate())}/${dd(d.getMonth() + 1)} às ${dd(d.getHours())}:${dd(d.getMinutes())}`; }
+    cartao.append(criar('p', 'env2-rodape', rodape));
     return cartao;
   }
   function renderCartoes() {
     const caixa = $('env2-cartoes');
+    const enviados = PROVAS_2F.filter(x => est[x.id] && est[x.id].envio && est[x.id].envio.ativa).length;
+    $('env2-resumo').textContent = cicloId ? `${enviados} de ${PROVAS_2F.length} provas enviadas` : '';
     caixa.replaceChildren(...(cicloId ? PROVAS_2F.map(renderCartao) : []));
     renderNotas();
   }
@@ -19478,13 +20568,14 @@ const Envios2 = (() => {
       corpo.append(tr);
     });
     tabela.append(corpo);
-    caixa.replaceChildren(criar('h3', '', 'Suas notas'), tabela,
-      criar('p', 'item-meta', publicada.completo === false ? 'Há componentes pendentes: a nota final ainda não é definitiva.' : ''));
+    const blocos = comentariosDoCorretor(publicada);
+    caixa.replaceChildren(criar('h3', '', 'Suas notas'), tabela, ...blocos,
+      criar('p', 'item-meta', avisoPendentes2F(publicada)));
   }
 
   async function abrirNotas() {
     if (!libAtual().notas || !cicloId) return;
-    const u = Conta.usuario;
+    const u = contaAluno2F();
     if (!u) return;
     notasAbertas = true;
     try {
@@ -19500,7 +20591,7 @@ const Envios2 = (() => {
 
   async function carregarCiclo() {
     const meu = ++carga;
-    const u = Conta.usuario;
+    const u = contaAluno2F();
     est = {};
     PROVAS_2F.forEach(p => { est[p.id] = { envio: null, prova: null, enviando: null, msg: null, todos: false }; });
     publicada = null; notasAbertas = false;
@@ -19524,7 +20615,7 @@ const Envios2 = (() => {
       } catch (e) { /* sem envio disponível */ }
     }));
     if (meu !== carga) return;
-    if (libAtual().notas) { try { const sp = await mod.getDoc(mod.doc(db, 'fase2', cicloId, 'publicadas', u.uid)); publicada = sp.exists() ? sp.data() : null; } catch (e) { /* ainda sem notas */ } }
+    if (libAtual().notas) { try { const sp = await mod.getDoc(mod.doc(db, 'fase2', cicloId, 'publicadas', u.uid)); publicada = sp.exists() ? sp.data() : null; notasAbertas = !!publicada; } catch (e) { /* ainda sem notas */ } }
     renderCartoes();
   }
 
@@ -19534,17 +20625,30 @@ const Envios2 = (() => {
     ciclos = ordenarCiclos2F(snap.docs.map(d => limparCiclo2F(d.id, d.data())).filter(Boolean));
     // padrão: o ciclo mais recente em que o aluno está inscrito (de preferência com envio liberado); senão, o mais recente
     if (!ciclos.some(c => c.id === cicloId)) {
-      const u = Conta.usuario;
+      const u = contaAluno2F();
       const inscrito = await Promise.all(ciclos.map(c => (u
         ? mod.getDoc(mod.doc(db, 'fase2', c.id, 'envios', `${u.uid}_${PROVAS_2F[0].id}`)).then(s => s.exists(), () => false)
         : Promise.resolve(false))));
       const meus = ciclos.filter((c, i) => inscrito[i]);
       cicloId = ((meus.filter(c => c.lib && c.lib.envio).pop() || meus.pop() || ciclos[ciclos.length - 1]) || {}).id || null;
     }
-    const sel = $('env2-ciclo');
-    sel.replaceChildren(...ciclos.map(c => { const o = criar('option', '', c.nome); o.value = c.id; return o; }));
-    sel.hidden = !ciclos.length;
-    if (cicloId) sel.value = cicloId;
+    renderBotoesCiclo();
+  }
+  // Um botão por ciclo criado pelo administrador; o ciclo aberto fica destacado
+  function renderBotoesCiclo() {
+    const caixa = $('env2-ciclo');
+    caixa.hidden = !ciclos.length;
+    caixa.replaceChildren(...ciclos.map(c => {
+      const b = criar('button', 'env2-ciclo-btn' + (c.id === cicloId ? ' ativo' : ''), c.nome);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(c.id === cicloId));
+      b.addEventListener('click', () => {
+        if (c.id === cicloId) return;
+        cicloId = c.id; renderBotoesCiclo();
+        carregarCiclo().catch(err => { $('env2-status').textContent = textoErro2F(err); });
+      });
+      return b;
+    }));
   }
 
   async function abrir() {
@@ -19581,7 +20685,7 @@ const Envios2 = (() => {
   async function motivoDaRecusa(p) {
     try {
       const { mod, db } = await firestore2F();
-      const u = Conta.usuario;
+      const u = contaAluno2F();
       const sc = await mod.getDoc(mod.doc(db, 'fase2', cicloId));
       if (!sc.exists() || sc.data().lib?.envio !== true) return MSG_CICLO_FECHADO;
       const envio = est[p].envio;
@@ -19599,7 +20703,7 @@ const Envios2 = (() => {
 
   async function enviarPdf(p, arquivo) {
     const e = est[p];
-    const u = Conta.usuario;
+    const u = contaAluno2F();
     if (!u || !e || e.enviando || !e.envio) return;
     const cicloDoEnvio = cicloId;
     e.msg = null;
@@ -19694,7 +20798,6 @@ const Envios2 = (() => {
         })().catch(() => {});
       }
       e.enviando = null;
-      e.msg = { tipo: 'ok', texto: `PDF enviado: versão ${ini.nv}, ${r.paginas} ${r.paginas === 1 ? 'página' : 'páginas'}, ${mb(r.tamanho)}. O comprovante está abaixo.` };
       await recarregarCartao(p);
     } catch (err) {
       e.enviando = null;
@@ -19711,7 +20814,7 @@ const Envios2 = (() => {
   }
   /** Relê o envio e a prova de um cartão (depois de enviar ou de falhar) sem apagar a mensagem */
   async function recarregarCartao(p) {
-    const u = Conta.usuario;
+    const u = contaAluno2F();
     const e = est[p];
     if (!u || !e) { renderCartoes(); return; }
     try {
@@ -19728,7 +20831,7 @@ const Envios2 = (() => {
 
   // ---------- Ver PDF (só com lib.verPdf) ----------
   async function verPdf(p) {
-    const u = Conta.usuario;
+    const u = contaAluno2F();
     const e = est[p];
     if (!u || !e || !e.envio || !e.envio.ativa || !libAtual().verPdf) return;
     const janela = window.open('', '_blank'); // abre já, dentro do toque, para o navegador permitir
@@ -19760,15 +20863,14 @@ const Envios2 = (() => {
     }
   }
 
-  $('env2-ciclo').addEventListener('change', () => { cicloId = $('env2-ciclo').value; carregarCiclo().catch(err => { $('env2-status').textContent = textoErro2F(err); }); });
-  $('btn-env2-atualizar').addEventListener('click', abrir);
   Conta.aoMudar(() => { ciclos = null; cicloId = null; est = {}; publicada = null; });
   return { abrir };
 })();
 
 /* ================================================================
    CORREÇÃO (corretor): fila das provas atribuídas à conta, PDF da vaga ativa (com conferência do SHA-256),
-   "Iniciar correção" e nota de 0,0 a 10,0 (décimos inteiros) com histórico.
+   leitor de PDF na página (pdf.js por CDN), "Iniciar correção" e 10 notas por questão de 0,0 a 1,0 (décimos inteiros);
+   a nota final é a soma (0..100 décimos) e vai junto com "questoes" (10 inteiros 0..10); histórico só com a nota total.
    Firestore: fase2 (lista de ciclos), fase2/{c}/provas (consulta where corretor == uid), .../vagas/{v} e
    .../vagas/{v}/partes/{i}, fase2/{c}/notas/{codigo}. Nada do aluno aparece aqui: só código curto e prova.
    ================================================================ */
@@ -19777,7 +20879,8 @@ const CorrecaoCorretor = (() => {
   let cicloId = null;
   let fila = [];          // [{ cod, pv, nota, estado }]
   let aberta = null;      // código da prova aberta
-  let pdf = null;         // { cod, estado: 'carregando'|'pronto'|'erro', url, nome, aviso, erro }
+  let pdf = null;         // { cod, estado: 'carregando'|'pronto'|'erro', url, nome, aviso, erro, leitor, leitorErro }
+  let grade = null;       // { cod, v: [10 × décimos 0..10 | null], sel: 0..9, refs } — notas por questão da prova aberta
   let msg = null;         // { tipo, texto } da prova aberta
   let ocupado = false;
   let carga = 0;
@@ -19794,16 +20897,234 @@ const CorrecaoCorretor = (() => {
     return 'aguardando';
   }
   const fmtNota = n => (n / 10).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  /** "7,5" / "7.5" / "10" → décimos inteiros (75), ou null se inválido (só 1 casa, 0,0 a 10,0) */
-  function lerNota(texto) {
+  /** Texto → décimos inteiros (0..10) ou null se inválido: "5" = 0,5; "10" = 1,0; "0,8" / "0.8"; ",8"; "1,0" */
+  function lerNotaQuestao(texto) {
     const t = String(texto).trim();
-    if (!/^\d{1,2}([.,]\d)?$/.test(t)) return null;
-    const x = Math.round(Number(t.replace(',', '.')) * 10);
-    return x >= 0 && x <= 100 ? x : null;
+    if (/^(10|\d)$/.test(t)) return Number(t);
+    let m = /^([01])[.,](\d)$/.exec(t);
+    if (m) { const x = Number(m[1]) * 10 + Number(m[2]); return x <= 10 ? x : null; }
+    m = /^[.,](\d)$/.exec(t);
+    return m ? Number(m[1]) : null;
+  }
+  /** questoes salvas → lista de 10 (int 0..10 | null), ou null se vier em outro formato */
+  function questoesValidas(q) {
+    if (!Array.isArray(q) || q.length !== 10) return null;
+    return q.every(v => v === null || (Number.isInteger(v) && v >= 0 && v <= 10)) ? q.slice() : null;
+  }
+  const mesmasQuestoes = (a, b) => !!a && !!b && a.length === b.length && a.every((v, i) => v === b[i]);
+  const somaQuestoes = q => q.reduce((s, v) => s + (v || 0), 0);
+  // Rascunho por conta (uid) + ciclo + prova: { q: 10 décimos|null, n, versao, em }. n/versao = nota gravada vista ao abrir.
+  const PREFIXO_RASCUNHO = 'cronometro-simulado:correcao-rascunho:';
+  const chaveRascunho = item => `${PREFIXO_RASCUNHO}${uidAtual()}:${item.ciclo}:${item.cod}`;
+  const baseDe = item => ({ n: item.nota ? Number(item.nota.n) || 0 : 0, versao: item.nota ? Number(item.nota.versao) : Number(item.pv.correcao ? item.pv.correcao.versao : 0) });
+  /** → null (sem rascunho) | { descartado: true } | { q } */
+  function lerRascunho(item) {
+    try {
+      const k = chaveRascunho(item);
+      const bruto = localStorage.getItem(k);
+      if (!bruto) return null;
+      const r = JSON.parse(bruto), q = r && questoesValidas(r.q), b = baseDe(item);
+      if (!q) { localStorage.removeItem(k); return null; }
+      if (r.n !== b.n || r.versao !== b.versao) { localStorage.removeItem(k); return { descartado: true }; }
+      return { q, o: Array.isArray(r.o) && r.o.length === 10 ? obsLimpas(r.o) : null };
+    } catch (e) { return null; }
+  }
+  function gravarRascunho(item, q, o) {
+    try {
+      if (q.every(v => v === null) && (!o || o.every(t => !String(t).trim()))) localStorage.removeItem(chaveRascunho(item));
+      else localStorage.setItem(chaveRascunho(item), JSON.stringify({ q, o: o || null, ...baseDe(item), em: Date.now() }));
+    } catch (e) { /* sem armazenamento: segue sem rascunho */ }
+  }
+  function limparRascunho(item) { try { localStorage.removeItem(chaveRascunho(item)); } catch (e) { /* nada */ } }
+  /** Apaga rascunhos com mais de 30 dias (ou ilegíveis), de qualquer conta. */
+  function purgarRascunhosVelhos() {
+    try {
+      const limite = Date.now() - 30 * 86400000;
+      Object.keys(localStorage).filter(k => k.startsWith(PREFIXO_RASCUNHO)).forEach(k => {
+        let r = null; try { r = JSON.parse(localStorage.getItem(k)); } catch (e) { /* ilegível */ }
+        if (!r || !(r.em > limite)) localStorage.removeItem(k);
+      });
+    } catch (e) { /* nada */ }
   }
   function soltarPdf() {
-    if (pdf && pdf.url) URL.revokeObjectURL(pdf.url);
+    if (pdf) {
+      if (pdf.url) URL.revokeObjectURL(pdf.url);
+      if (pdf.leitor) pdf.leitor.destruir();
+    }
     pdf = null;
+  }
+
+  // ---------- Leitor de PDF (pdf.js por CDN, carregado só ao abrir um PDF) ----------
+  const PDFJS_VERSAO = '4.10.38';
+  const PDFJS_BASE = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VERSAO}/build/`;
+  // SHA-384 (hex) dos arquivos da versão fixa acima. Se mudar a versão, recalcule os dois.
+  const PDFJS_SHA384 = {
+    'pdf.min.mjs': 'fb4b62da6a109662cded664713644721fe6557c847c61c446a53748a5dd865c786dba7d43f23a4474869f5d6b19358bb',
+    'pdf.worker.min.mjs': '4e8795bd2842c4a73a084be11de32dd10f00d3aa523c36c096780ef67a24ac39a1f75e2093fa5877437b0f46b82f3da8'
+  };
+  let pdfjsPromessa = null;
+  /** Baixa o arquivo do CDN, confere o SHA-384 e devolve um Blob (com tipo de script). */
+  async function baixarConferido(nome) {
+    const r = await fetch(PDFJS_BASE + nome, { cache: 'force-cache' });
+    if (!r.ok) throw new Error(`pdf.js: falha ao baixar ${nome}`);
+    const buf = await r.arrayBuffer();
+    const h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-384', buf)), b => b.toString(16).padStart(2, '0')).join('');
+    if (h !== PDFJS_SHA384[nome]) throw new Error(`pdf.js: ${nome} não confere com o hash esperado`);
+    return new Blob([buf], { type: 'text/javascript' });
+  }
+  function carregarPdfjs() {
+    if (!pdfjsPromessa) {
+      pdfjsPromessa = (async () => {
+        const [modBlob, workerBlob] = await Promise.all([baixarConferido('pdf.min.mjs'), baixarConferido('pdf.worker.min.mjs')]);
+        const urlMod = URL.createObjectURL(modBlob);
+        try { return { lib: await import(urlMod), workerBlob }; }
+        finally { URL.revokeObjectURL(urlMod); } // o módulo já foi avaliado
+      })().catch(e => { pdfjsPromessa = null; throw e; });
+    }
+    return pdfjsPromessa;
+  }
+  /** Leitor de uma página por vez. Devolve { el, irPara, destruir, total }; el é persistente (sobrevive a renderDetalhe). */
+  async function criarLeitor(bytes) {
+    const { lib, workerBlob } = await carregarPdfjs();
+    // um Worker (módulo) por documento, criado a partir do arquivo já conferido (workerPort); a URL do blob é revogada logo depois
+    const urlWorker = URL.createObjectURL(workerBlob);
+    const porta = new Worker(urlWorker, { type: 'module' });
+    setTimeout(() => URL.revokeObjectURL(urlWorker), 60000); // o worker carrega o script de forma assíncrona: dá tempo antes de revogar
+    const pdfWorker = new lib.PDFWorker({ port: porta });
+    const soltarWorker = () => { try { pdfWorker.destroy(); } catch (e) { /* nada */ } try { porta.terminate(); } catch (e) { /* nada */ } };
+    const tarefa = lib.getDocument({ data: bytes.slice(), isEvalSupported: false, worker: pdfWorker }); // cópia: o pdf.js transfere o buffer ao worker
+    let doc;
+    try { doc = await tarefa.promise; } catch (e) { try { tarefa.destroy(); } catch (e2) { /* nada */ } soltarWorker(); throw e; }
+    const total = doc.numPages;
+    let pagina = 1, renderTask = null, fichaRender = 0, vivo = true, ro = null, larguraUsada = 0, alturaUsada = 0, timer = null, zoom = 0; // zoom 0 = página inteira
+    const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
+
+    const el = criar('div', 'corr-leitor');
+    el.tabIndex = 0;
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', 'Leitor do PDF. Use as setas esquerda e direita para trocar de página.');
+    const minis = criar('div', 'corr-minis');
+    minis.setAttribute('role', 'group'); minis.setAttribute('aria-label', 'Páginas da prova');
+    const principal = criar('div', 'corr-leitor-principal');
+    const barra = criar('div', 'corr-leitor-barra');
+    const ant = criar('button', 'btn btn-fantasma btn-pequeno', '‹'); ant.type = 'button'; ant.setAttribute('aria-label', 'Página anterior');
+    const prox = criar('button', 'btn btn-fantasma btn-pequeno', '›'); prox.type = 'button'; prox.setAttribute('aria-label', 'Próxima página');
+    const rotulo = criar('span', 'item-meta corr-pagina'); rotulo.setAttribute('aria-live', 'polite');
+    const esp = criar('span', 'corr-esp');
+    const menos = criar('button', 'btn btn-fantasma btn-pequeno', '−'); menos.type = 'button'; menos.setAttribute('aria-label', 'Diminuir o zoom');
+    const mais = criar('button', 'btn btn-fantasma btn-pequeno', '+'); mais.type = 'button'; mais.setAttribute('aria-label', 'Aumentar o zoom');
+    const selZoom = criar('select', 'campo'); selZoom.setAttribute('aria-label', 'Zoom');
+    const oPag = criar('option', '', 'Página inteira'); oPag.value = '0'; selZoom.append(oPag);
+    ZOOMS.forEach(z => { const o = criar('option', '', z === 1 ? '100% (largura)' : `${Math.round(z * 100)}%`); o.value = String(z); selZoom.append(o); });
+    selZoom.value = '0';
+    const ajustar = criar('button', 'btn btn-fantasma btn-pequeno', '↔'); ajustar.type = 'button'; ajustar.setAttribute('aria-label', 'Ajustar à largura'); ajustar.title = 'Ajustar à largura';
+    ajustar.addEventListener('click', () => mudarZoom(zoom === 0 ? 1 : 0));
+    const cheia = criar('button', 'btn btn-fantasma btn-pequeno', '⛶'); cheia.type = 'button'; cheia.setAttribute('aria-label', 'Tela cheia');
+    cheia.hidden = !el.requestFullscreen; cheia.title = 'Tela cheia';
+    barra.append(ant, rotulo, prox, esp, menos, selZoom, mais, ajustar, cheia);
+    const folha = criar('div', 'corr-folha');
+    const tela = criar('canvas');
+    tela.setAttribute('role', 'img');
+    folha.append(tela);
+    principal.append(barra, folha);
+    el.append(minis, principal);
+
+    // miniaturas (uma por página, desenhadas em sequência sem travar o leitor)
+    const botoesMini = [];
+    for (let i = 1; i <= total; i++) {
+      const b = criar('button', 'corr-mini'); b.type = 'button';
+      b.setAttribute('aria-label', `Ir para a página ${i}`);
+      b.append(criar('canvas'), criar('span', '', String(i)));
+      b.addEventListener('click', () => irPara(i));
+      botoesMini.push(b); minis.append(b);
+    }
+    (async () => {
+      const dpr = window.devicePixelRatio || 1;
+      for (let i = 1; i <= total && vivo; i++) {
+        try {
+          const pg = await doc.getPage(i);
+          if (!vivo) return;
+          const base = pg.getViewport({ scale: 1 });
+          const vp = pg.getViewport({ scale: (64 * dpr) / base.width });
+          const c = botoesMini[i - 1].querySelector('canvas');
+          c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+          await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+        } catch (e) { /* miniatura que falhar fica em branco */ }
+      }
+    })();
+    function marcarMini() {
+      botoesMini.forEach((b, i) => { if (i + 1 === pagina) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      const b = botoesMini[pagina - 1];
+      if (b && b.scrollIntoView && !document.fullscreenElement) { try { b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* nada */ } }
+    }
+    function mudarZoom(z) {
+      zoom = z; selZoom.value = String(z);
+      ajustar.textContent = z === 0 ? '↔' : '⊡';
+      ajustar.title = z === 0 ? 'Ajustar à largura' : 'Página inteira';
+      ajustar.setAttribute('aria-label', ajustar.title);
+      desenhar();
+    }
+    menos.addEventListener('click', () => { const i = ZOOMS.indexOf(zoom); mudarZoom(zoom === 0 ? ZOOMS[0] : ZOOMS[Math.max(0, i - 1)]); });
+    mais.addEventListener('click', () => { const i = ZOOMS.indexOf(zoom); mudarZoom(zoom === 0 ? 1 : ZOOMS[Math.min(ZOOMS.length - 1, i + 1)]); });
+    selZoom.addEventListener('change', () => mudarZoom(Number(selZoom.value) || 1));
+    cheia.addEventListener('click', () => {
+      try { if (document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen(); } catch (e) { /* nada */ }
+    });
+
+    async function desenhar() {
+      if (!vivo) return;
+      const minha = ++fichaRender;
+      if (renderTask) { try { renderTask.cancel(); } catch (e) { /* nada */ } }
+      rotulo.textContent = `Página ${pagina} de ${total}`;
+      ant.disabled = pagina <= 1; prox.disabled = pagina >= total;
+      menos.disabled = zoom === ZOOMS[0]; mais.disabled = zoom === ZOOMS[ZOOMS.length - 1];
+      tela.style.maxWidth = zoom > 1 ? 'none' : '100%'; tela.style.maxHeight = zoom === 0 ? '100%' : 'none';
+      marcarMini();
+      tela.setAttribute('aria-label', `Página ${pagina} de ${total} da prova`);
+      try {
+        const pg = await doc.getPage(pagina);
+        if (!vivo || minha !== fichaRender) return;
+        const base = pg.getViewport({ scale: 1 });
+        larguraUsada = folha.clientWidth; alturaUsada = folha.clientHeight;
+        const aw = Math.max(200, (folha.clientWidth || 600) - 16), ah = Math.max(200, (folha.clientHeight || 800) - 16);
+        const escala = zoom === 0 ? Math.min(aw / base.width, ah / base.height) : (aw * zoom) / base.width; // 0 = página inteira
+        const dpr = window.devicePixelRatio || 1;
+        const vp = pg.getViewport({ scale: escala });
+        tela.width = Math.floor(vp.width * dpr); tela.height = Math.floor(vp.height * dpr);
+        tela.style.width = `${Math.floor(vp.width)}px`; tela.style.height = `${Math.floor(vp.height)}px`;
+        renderTask = pg.render({ canvasContext: tela.getContext('2d'), viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null });
+        await renderTask.promise;
+      } catch (e) { /* cancelado por outra página/redimensionamento */ }
+    }
+    function irPara(n) {
+      const novo = Math.min(total, Math.max(1, Math.round(Number(n)) || 1));
+      if (novo === pagina && renderTask) return;
+      pagina = novo; desenhar();
+    }
+    ant.addEventListener('click', () => irPara(pagina - 1));
+    prox.addEventListener('click', () => irPara(pagina + 1));
+    el.addEventListener('keydown', ev => {
+      if (ev.target !== el && ev.target.closest && ev.target.closest('input, textarea, select')) return;
+      if (ev.key === 'ArrowLeft') { ev.preventDefault(); irPara(pagina - 1); }
+      else if (ev.key === 'ArrowRight') { ev.preventDefault(); irPara(pagina + 1); }
+    });
+    if (typeof ResizeObserver === 'function') {
+      ro = new ResizeObserver(() => {
+        if (!vivo || !folha.clientWidth || (Math.abs(folha.clientWidth - larguraUsada) < 2 && (zoom !== 0 || Math.abs(folha.clientHeight - alturaUsada) < 2))) return;
+        clearTimeout(timer); timer = setTimeout(desenhar, 120);
+      });
+      ro.observe(folha);
+    }
+    desenhar();
+    return {
+      el, total, irPara, atual: () => pagina,
+      destruir() {
+        vivo = false; clearTimeout(timer);
+        if (ro) ro.disconnect();
+        if (renderTask) { try { renderTask.cancel(); } catch (e) { /* nada */ } }
+        try { Promise.resolve(doc.destroy()).catch(() => {}).then(soltarWorker); } catch (e) { soltarWorker(); }
+      }
+    };
   }
 
   // ---------- Carga ----------
@@ -19821,15 +21142,19 @@ const CorrecaoCorretor = (() => {
   async function carregarFila() {
     const meu = ++carga;
     const uid = uidAtual();
-    soltarPdf(); aberta = null; msg = null;
+    soltarPdf(); grade = null; aberta = null; msg = null;
     if (!uid || !cicloId) { fila = []; renderFila(); return; }
     const { mod, db } = await firestore2F();
-    const snap = await mod.getDocs(mod.query(mod.collection(db, 'fase2', cicloId, 'provas'), mod.where('corretor', '==', uid)));
-    const itens = snap.docs.map(d => ({ cod: d.id, pv: d.data(), nota: null, estado: 'sem-envio' }));
+    // Só a matéria do corretor neste ciclo (as regras também exigem: corretor == uid e prova == matéria)
+    const materia = (ciclos.find(c => c.id === cicloId) || { materias: {} }).materias[uid];
+    if (!materia) { fila = []; renderFila(); return; }
+    const snap = await mod.getDocs(mod.query(mod.collection(db, 'fase2', cicloId, 'provas'), mod.where('corretor', '==', uid), mod.where('prova', '==', materia)));
+    const ciclo = cicloId;
+    const itens = snap.docs.map(d => ({ cod: d.id, ciclo, pv: d.data(), nota: null, estado: 'sem-envio' }));
     for (let i = 0; i < itens.length; i += 10) {
       await Promise.all(itens.slice(i, i + 10).map(async it => {
         if (!it.pv.ativa && !it.pv.correcao) return;
-        try { const s = await mod.getDoc(mod.doc(db, 'fase2', cicloId, 'notas', it.cod)); it.nota = s.exists() ? s.data() : null; } catch (e) { /* sem nota legível */ }
+        try { const s = await mod.getDoc(mod.doc(db, 'fase2', ciclo, 'notas', it.cod)); it.nota = s.exists() ? s.data() : null; } catch (e) { /* sem nota legível */ }
       }));
     }
     if (meu !== carga) return;
@@ -19855,6 +21180,7 @@ const CorrecaoCorretor = (() => {
       return;
     }
     $('corr-controles').hidden = false;
+    purgarRascunhosVelhos();
     $('corr-status').textContent = 'Carregando…';
     try {
       await carregarCiclos();
@@ -19867,7 +21193,11 @@ const CorrecaoCorretor = (() => {
   function renderFila() {
     const caixa = $('corr-fila');
     if (!cicloId) { caixa.replaceChildren(); renderDetalhe(); return; }
-    if (!fila.length) { caixa.replaceChildren(criar('p', 'item-meta', 'Nenhuma prova atribuída a você neste ciclo.')); renderDetalhe(); return; }
+    if (!fila.length) {
+      const m = (ciclos.find(c => c.id === cicloId) || { materias: {} }).materias[uidAtual()];
+      caixa.replaceChildren(criar('p', 'item-meta', m ? `Nenhuma prova de ${NOME_PROVA_2F[m]} atribuída a você neste ciclo.` : 'Você ainda não tem matéria neste ciclo. Fale com a coordenação.'));
+      renderDetalhe(); return;
+    }
     const resumo = criar('p', 'item-meta', `${plural(fila.length, 'prova atribuída', 'provas atribuídas')} · ` +
       `${fila.filter(f => f.estado === 'corrigida').length} corrigida(s) · ${fila.filter(f => f.estado === 'aguardando').length} aguardando · ${fila.filter(f => f.estado === 'em-correcao').length} em correção.`);
     const tabela = criar('table', 'adm-tabela');
@@ -19898,12 +21228,19 @@ const CorrecaoCorretor = (() => {
     caixa.replaceChildren(resumo, rolagem);
     renderDetalhe();
   }
-  function fechar() { soltarPdf(); aberta = null; msg = null; renderFila(); }
-  function abrirProva(cod) { soltarPdf(); aberta = cod; msg = null; renderFila(); }
+  function fechar() { soltarPdf(); grade = null; aberta = null; msg = null; renderFila(); }
+  async function abrirProva(cod) {
+    soltarPdf(); grade = null; aberta = cod; msg = null; renderFila();
+    ajustarAltura();
+    const it = fila.find(f => f.cod === cod);
+    if (!it || !it.pv.ativa) return;
+    // A correção só está liberada quando o ciclo já fechou os envios: ao abrir, a versão do PDF é fixada sem pedir nada ao corretor
+    if (!it.pv.correcao) { await iniciar(it, true); if (aberta !== cod) return; }
+    carregarPdf(it); // abre o PDF direto, como na tela de correção
+  }
 
   function blocoPdf(item) {
     const caixa = criar('div', 'corr-bloco');
-    caixa.append(criar('h4', '', 'PDF da prova'));
     if (!pdf || pdf.cod !== item.cod) {
       const b = criar('button', 'btn btn-pequeno', 'Carregar PDF');
       b.type = 'button';
@@ -19915,44 +21252,176 @@ const CorrecaoCorretor = (() => {
     if (pdf.estado === 'carregando') { caixa.append(criar('p', 'item-meta', pdf.texto || 'Carregando o PDF…')); return caixa; }
     if (pdf.estado === 'erro') { const p = criar('p', 'msg msg-erro', pdf.erro); p.setAttribute('role', 'alert'); caixa.append(p); return caixa; }
     if (pdf.aviso) { const p = criar('p', 'msg msg-erro', pdf.aviso); p.setAttribute('role', 'alert'); caixa.append(p); }
-    else caixa.append(criar('p', 'msg msg-ok', 'Arquivo conferido: o SHA-256 e a estrutura do PDF (número de páginas) conferem com o envio.'));
-    const acoes = criar('div', 'adm-item-botoes');
-    const abrirA = criar('a', 'btn btn-pequeno', 'Abrir em nova aba');
+    if (pdf.leitor) caixa.append(pdf.leitor.el);
+    else if (pdf.leitorErro) { const p = criar('p', 'msg msg-erro', 'Não foi possível carregar o leitor de PDF (sem internet ou bloqueado). Use "Abrir em nova aba" ou "Baixar".'); p.setAttribute('role', 'alert'); caixa.append(p); }
+    else caixa.append(criar('p', 'item-meta', 'Carregando o leitor…'));
+    const rodape = criar('div', 'corr-pdf-rodape');
+    const meta = criar('span', 'item-meta', `${pdf.aviso ? '' : '✓ Arquivo conferido (SHA-256 e páginas) · '}${pdf.paginas} página(s) · ${(pdf.tamanho / 1000000).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} MB`);
+    const abrirA = criar('a', 'btn btn-fantasma btn-pequeno', 'Abrir em nova aba');
     abrirA.href = pdf.url; abrirA.target = '_blank'; abrirA.rel = 'noopener';
     const baixarA = criar('a', 'btn btn-fantasma btn-pequeno', 'Baixar');
     baixarA.href = pdf.url; baixarA.download = pdf.nome;
-    acoes.append(abrirA, baixarA);
-    caixa.append(acoes, criar('p', 'item-meta', `${pdf.paginas} página(s), ${(pdf.tamanho / 1000000).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} MB. No iPhone/iPad, use "Baixar" se a nova aba não abrir.`));
+    rodape.append(meta, abrirA, baixarA);
+    caixa.append(rodape);
     return caixa;
   }
+  const MAX_OBS = 300;
+  const obsVazias = () => Array(10).fill('');
+  /** comentários salvos/rascunho → lista de 10 textos (aceita só strings; o resto vira vazio) */
+  const obsLimpas = o => (Array.isArray(o) && o.length === 10 ? o.map(t => (typeof t === 'string' ? t.slice(0, MAX_OBS) : '')) : obsVazias());
+  const mesmasObs = (a, b) => obsLimpas(a).every((t, i) => t.trim() === obsLimpas(b)[i].trim());
   function blocoNota(item) {
     const caixa = criar('div', 'corr-bloco');
-    caixa.append(criar('h4', '', 'Nota'));
+    caixa.append(criar('h4', '', 'Notas por questão'));
     const pv = item.pv;
-    if (!pv.correcao) {
-      const b = criar('button', 'btn btn-pequeno', 'Iniciar correção');
-      b.type = 'button';
-      b.disabled = ocupado || !pv.ativa;
-      b.addEventListener('click', () => iniciar(item));
-      caixa.append(criar('p', 'item-meta', 'Ao iniciar, a versão atual do PDF fica fixada: o aluno não poderá mais substituí-la.'), b);
-      return caixa;
+    const iniciada = !!pv.correcao;
+    if (iniciada) caixa.firstChild.title = `Correção sobre a versão ${pv.correcao.versao} do PDF, aberta em ${dataHora2F(pv.correcao.em)}.`;
+    if (!grade || grade.cod !== item.cod) {
+      const salvas = item.nota ? questoesValidas(item.nota.questoes) : null;
+      const rasc = lerRascunho(item);
+      grade = {
+        cod: item.cod, v: (rasc && rasc.q) || salvas || Array(10).fill(null),
+        obs: (rasc && rasc.o) || obsLimpas(item.nota && item.nota.obs), sel: 0, refs: null, n: baseDe(item).n, descartado: !!(rasc && rasc.descartado)
+      };
     }
-    caixa.append(criar('p', 'item-meta', `Correção iniciada em ${dataHora2F(pv.correcao.em)} sobre a versão ${pv.correcao.versao} do PDF.`));
-    const form = criar('form', 'corr-form');
-    const rotulo = criar('label', 'rotulo', 'Nota (0,0 a 10,0)');
-    rotulo.htmlFor = 'corr-nota-campo';
-    const campo = criar('input', 'campo');
-    campo.id = 'corr-nota-campo'; campo.type = 'text'; campo.inputMode = 'decimal'; campo.autocomplete = 'off'; campo.maxLength = 4;
-    campo.placeholder = 'ex.: 7,5';
-    if (item.nota) campo.value = (item.nota.nota / 10).toFixed(1).replace('.', ',');
-    const salvar = criar('button', 'btn btn-pequeno', item.nota ? 'Atualizar nota' : 'Salvar nota');
-    salvar.type = 'submit';
-    salvar.disabled = ocupado;
-    form.append(rotulo, campo, salvar);
-    form.addEventListener('submit', ev => { ev.preventDefault(); salvarNota(item, campo.value); });
-    caixa.append(form);
-    if (item.nota) caixa.append(blocoHistorico(item.nota));
+    if (grade.descartado) { const a = criar('p', 'msg msg-erro', 'Seu rascunho foi descartado: a nota foi alterada em outro lugar.'); a.setAttribute('role', 'alert'); caixa.append(a); }
+    if (item.nota && !questoesValidas(item.nota.questoes)) {
+      caixa.append(criar('p', 'item-meta', `Nota anterior: ${fmtNota(item.nota.nota)}, sem notas por questão. Para regravar, lance as 10 questões.`));
+    }
+    const g = grade;
+    const r = g.refs = { linhas: [], campos: [], obsLinhas: [], obsBtns: [], obsTas: [] };
+    r.sub = criar('p', 'item-meta corr-notas-sub');
+    r.sub.setAttribute('aria-live', 'polite');
+    r.barra = criar('div', 'corr-progresso'); r.barra.append(criar('span'));
+    r.barra.setAttribute('aria-hidden', 'true');
+    const tabela = criar('table', 'corr-tab');
+    const cab = criar('tr');
+    [['Questão', ''], ['Máximo', 'num'], ['Nota', 'num'], ['', 'num']].forEach(([t, c], k) => {
+      const th = criar('th', c, t); th.scope = 'col';
+      if (k === 3) { th.title = 'Comentário para o aluno'; th.setAttribute('aria-label', 'Comentário para o aluno'); th.textContent = '💬'; }
+      cab.append(th);
+    });
+    const thead = criar('thead'); thead.append(cab); tabela.append(thead);
+    const corpo = criar('tbody');
+    const gravar = () => gravarRascunho(item, g.v, g.obs);
+    for (let i = 0; i < 10; i++) {
+      const tr = criar('tr');
+      const campo = criar('input', 'campo');
+      campo.type = 'text'; campo.inputMode = 'decimal'; campo.autocomplete = 'off'; campo.maxLength = 3;
+      campo.placeholder = '–'; campo.disabled = !iniciada;
+      campo.setAttribute('aria-label', `Nota da questão ${i + 1} (0,0 a 1,0). Digite 5 para 0,5 ou 10 para 1,0.`);
+      const formatar = () => { if (campo.getAttribute('aria-invalid') !== 'true') campo.value = g.v[i] === null ? '' : fmtNota(g.v[i]); };
+      campo.addEventListener('focus', () => { if (g.sel !== i) selecionar(i, true); });
+      campo.addEventListener('change', formatar);
+      campo.addEventListener('input', () => {
+        const t = campo.value.trim();
+        if (t === '') { campo.removeAttribute('aria-invalid'); g.v[i] = null; }
+        else {
+          const x = lerNotaQuestao(t);
+          campo.setAttribute('aria-invalid', x === null ? 'true' : 'false');
+          if (x === null) { atualizarGrade(false); return; }
+          g.v[i] = x;
+        }
+        gravar();
+        atualizarGrade(false);
+      });
+      campo.addEventListener('keydown', ev => {
+        if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') {
+          ev.preventDefault();
+          const alvo = r.campos[i + (ev.key === 'ArrowUp' ? -1 : 1)];
+          if (alvo) { alvo.focus(); alvo.select(); }
+          return;
+        }
+        if (ev.key !== 'Enter' || ev.ctrlKey || ev.metaKey) return;
+        ev.preventDefault();
+        if (campo.getAttribute('aria-invalid') === 'true') return;
+        formatar();
+        const prox = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(d => (i + d) % 10).find(k => g.v[k] === null);
+        if (prox === undefined) { if (r.finalizar && !r.finalizar.disabled) r.finalizar.focus(); return; }
+        r.campos[prox].focus(); r.campos[prox].select();
+      });
+      const td = criar('td', 'num'); td.append(campo);
+      const btn = criar('button', 'corr-obs-btn', '💬'); btn.type = 'button';
+      btn.setAttribute('aria-label', `Comentário da questão ${i + 1} para o aluno`); btn.title = 'Comentário para o aluno nesta questão';
+      btn.setAttribute('aria-expanded', 'false');
+      const tdb = criar('td', 'num'); tdb.append(btn);
+      tr.append(criar('td', '', `Questão ${i + 1}`), criar('td', 'num', '1,0'), td, tdb);
+      // linha do comentário (aparece ao clicar em 💬; o aluno vê este texto junto da nota da questão)
+      const trc = criar('tr', 'corr-obs-linha'); trc.hidden = true;
+      const tdc = criar('td'); tdc.colSpan = 4;
+      const ta = criar('textarea', 'campo'); ta.maxLength = MAX_OBS; ta.rows = 3;
+      ta.placeholder = `Comentário da questão ${i + 1} para o aluno (opcional, até ${MAX_OBS} caracteres)`;
+      ta.setAttribute('aria-label', `Comentário da questão ${i + 1}, visível para o aluno`);
+      ta.disabled = !iniciada;
+      ta.addEventListener('input', () => { g.obs[i] = ta.value.slice(0, MAX_OBS); gravar(); atualizarGrade(false); });
+      tdc.append(ta); trc.append(tdc);
+      btn.addEventListener('click', () => {
+        trc.hidden = !trc.hidden;
+        btn.setAttribute('aria-expanded', String(!trc.hidden));
+        if (!trc.hidden) { selecionar(i, true); ta.focus(); }
+      });
+      r.linhas.push(tr); r.campos.push(campo); r.obsLinhas.push(trc); r.obsBtns.push(btn); r.obsTas.push(ta);
+      corpo.append(tr, trc);
+    }
+    tabela.append(corpo);
+    r.total = criar('p', 'corr-total-linha');
+    r.total.setAttribute('aria-live', 'polite');
+    r.rascunho = criar('p', 'item-meta', 'Rascunho não salvo');
+    r.rascunho.setAttribute('role', 'status');
+    const acoes = criar('div', 'corr-acoes');
+    r.salvarRasc = criar('button', 'btn btn-fantasma', 'Salvar rascunho');
+    r.salvarRasc.type = 'button';
+    r.salvarRasc.addEventListener('click', () => {
+      gravar();
+      r.rascunho.textContent = 'Rascunho salvo neste aparelho.'; r.rascunho.hidden = false;
+    });
+    r.finalizar = criar('button', 'btn', item.nota ? 'Atualizar correção' : 'Finalizar correção');
+    r.finalizar.type = 'button';
+    r.finalizar.addEventListener('click', () => salvarNota(item));
+    acoes.append(r.salvarRasc, r.finalizar);
+    r.dica = criar('p', 'item-meta corr-dica');
+    r.atalhos = criar('p', 'item-meta corr-atalhos', 'Notas: 5 = 0,5 · 10 = 1,0 · ↑ ↓ trocam de questão · Enter avança · Alt + ← → troca de página · Ctrl + Enter finaliza');
+    const rolagemTab = criar('div', 'corr-tab-rolagem'); rolagemTab.append(tabela);
+    const linhaStatus = criar('div', 'corr-linha-status'); linhaStatus.append(r.dica, r.rascunho);
+    const rodapeNotas = criar('div', 'corr-notas-rodape'); rodapeNotas.append(r.total, acoes, linhaStatus);
+    caixa.append(r.sub, r.barra, rolagemTab, r.atalhos, rodapeNotas);
+    caixa.firstChild.title = [caixa.firstChild.title, r.atalhos.textContent].filter(Boolean).join(' — ');
+    atualizarGrade(true);
     return caixa;
+  }
+  /** Atualiza linhas, campos, total e botões sem recriar nada (não tira o foco do campo). */
+  function atualizarGrade(sincronizarCampos) {
+    const g = grade, r = g && g.refs;
+    if (!r) return;
+    g.v.forEach((x, i) => {
+      r.linhas[i].dataset.sel = String(i === g.sel);
+      r.linhas[i].dataset.ok = String(x !== null);
+      if (sincronizarCampos) {
+        r.campos[i].value = x === null ? '' : fmtNota(x); r.campos[i].removeAttribute('aria-invalid');
+        r.obsTas[i].value = g.obs[i];
+        if (g.obs[i].trim()) { r.obsLinhas[i].hidden = false; r.obsBtns[i].setAttribute('aria-expanded', 'true'); }
+      }
+      r.obsBtns[i].dataset.tem = String(!!g.obs[i].trim());
+    });
+    const lancadas = g.v.filter(x => x !== null).length;
+    r.sub.textContent = `${lancadas} de 10 questões avaliadas`;
+    r.barra.firstChild.style.width = `${lancadas * 10}%`;
+    r.total.replaceChildren(criar('span', '', 'Total parcial'), criar('span', '', `${fmtNota(somaQuestoes(g.v))} de 10,0`));
+    const item = fila.find(f => f.cod === g.cod);
+    const invalido = r.campos.some(c => c.getAttribute('aria-invalid') === 'true');
+    const salvas = item && item.nota ? questoesValidas(item.nota.questoes) : null;
+    r.rascunho.hidden = salvas ? (mesmasQuestoes(g.v, salvas) && mesmasObs(g.obs, item.nota.obs)) : (g.v.every(x => x === null) && g.obs.every(t => !t.trim()));
+    if (!r.rascunho.hidden && r.rascunho.textContent.startsWith('Rascunho salvo')) r.rascunho.textContent = 'Rascunho não salvo';
+    r.salvarRasc.disabled = ocupado || !item || !item.pv.correcao;
+    r.finalizar.disabled = ocupado || !item || !item.pv.correcao || lancadas !== 10 || invalido;
+    r.dica.textContent = invalido ? 'Corrija a nota digitada (0,0 a 1,0).' : (!item || !item.pv.correcao ? 'Preparando a correção…' : (lancadas !== 10 ? (10 - lancadas === 1 ? 'Falta 1 questão' : `Faltam ${10 - lancadas} questões`) : ''));
+    r.dica.hidden = !r.dica.textContent;
+  }
+  function selecionar(i, pular) {
+    if (!grade) return;
+    grade.sel = i;
+    atualizarGrade(false);
+    if (pular && pdf && pdf.leitor) pdf.leitor.irPara(i + 1); // limitado ao total de páginas dentro de irPara
   }
   function blocoHistorico(nota) {
     const uid = uidAtual();
@@ -19981,16 +21450,62 @@ const CorrecaoCorretor = (() => {
     const caixa = $('corr-detalhe');
     const item = aberta && fila.find(f => f.cod === aberta);
     caixa.hidden = !item;
+    $('painel-correcao').classList.toggle('corr-aberta', !!item);
+    $('tela-resultados').classList.toggle('corr-larga', !!item);
     if (!item) { caixa.replaceChildren(); return; }
-    const itens = [criar('h3', '', `${NOME_PROVA_2F[item.pv.prova] || item.pv.prova} · ${codCurto(item.cod)}`)];
-    const e = criar('p', 'env2-estado', ROTULO[item.estado]);
-    if (TIPO[item.estado]) e.dataset.tipo = TIPO[item.estado];
-    itens.push(e);
+    const voltar = criar('button', 'btn btn-fantasma btn-pequeno corr-voltar', '← Voltar à fila');
+    voltar.type = 'button';
+    voltar.addEventListener('click', fechar);
+    const cab = criar('div', 'corr-cab');
+    const titulo = criar('h3', '', `${NOME_PROVA_2F[item.pv.prova] || item.pv.prova} `);
+    titulo.append(criar('span', '', `· ${codCurto(item.cod)}`));
+    const dir = criar('div', 'corr-cab-dir');
+    const navegaveis = fila.filter(f => f.estado !== 'sem-envio');
+    const pos = navegaveis.findIndex(f => f.cod === item.cod);
+    if (navegaveis.length > 1 && pos >= 0) {
+      const nav = criar('div', 'corr-nav');
+      const bAnt = criar('button', 'btn btn-fantasma btn-pequeno', '‹'); bAnt.type = 'button'; bAnt.setAttribute('aria-label', 'Prova anterior'); bAnt.title = 'Prova anterior';
+      const bProx = criar('button', 'btn btn-fantasma btn-pequeno', '›'); bProx.type = 'button'; bProx.setAttribute('aria-label', 'Próxima prova'); bProx.title = 'Próxima prova';
+      bAnt.disabled = pos === 0; bProx.disabled = pos === navegaveis.length - 1;
+      bAnt.addEventListener('click', () => abrirProva(navegaveis[pos - 1].cod));
+      bProx.addEventListener('click', () => abrirProva(navegaveis[pos + 1].cod));
+      nav.append(bAnt, criar('span', 'item-meta', `${pos + 1} de ${navegaveis.length}`), bProx);
+      dir.append(nav);
+    }
+    if (ciclos && ciclos.length) {
+      const sel = criar('select', 'campo');
+      sel.setAttribute('aria-label', 'Ciclo');
+      ciclos.forEach(c => { const o = criar('option', '', c.nome); o.value = c.id; sel.append(o); });
+      sel.value = cicloId;
+      sel.addEventListener('change', () => { $('corr-ciclo').value = sel.value; $('corr-ciclo').dispatchEvent(new Event('change')); });
+      dir.append(sel);
+    }
+    const chip = criar('span', 'corr-chip', ROTULO[item.estado]);
+    if (TIPO[item.estado]) chip.dataset.tipo = TIPO[item.estado];
+    dir.append(chip);
+    const esq = criar('div', 'corr-cab-esq');
+    esq.append(voltar, criar('span', 'corr-sep'), titulo);
+    cab.append(esq, dir);
+    const itens = [cab];
     if (item.estado === 'desatualizada') itens.push(criar('p', 'item-meta', 'A nota é de uma versão anterior do PDF (a versão mudou depois). Confira com a coordenação.'));
     if (msg) { const m = criar('p', msg.tipo === 'erro' ? 'msg msg-erro' : 'msg msg-ok', msg.texto); m.setAttribute('role', msg.tipo === 'erro' ? 'alert' : 'status'); itens.push(m); }
-    itens.push(blocoPdf(item), blocoNota(item));
+    const area = criar('div', 'corr-area');
+    area.append(blocoPdf(item), blocoNota(item));
+    itens.push(area);
+    if (item.nota) itens.push(blocoHistorico(item.nota));
     caixa.replaceChildren(...itens);
+    ajustarAltura();
   }
+  /** No computador a tela de correção ocupa a altura da janela (leitor e painel rolam por dentro). */
+  function ajustarAltura() {
+    const c = $('corr-detalhe');
+    if (!c || c.hidden) return;
+    if (window.innerWidth < 1000) { c.style.height = ''; return; }
+    c.style.height = '';
+    const topo = c.getBoundingClientRect().top + window.scrollY;
+    c.style.height = `${Math.max(520, window.innerHeight - 20 - Math.max(0, topo - window.scrollY))}px`;
+  }
+  window.addEventListener('resize', ajustarAltura);
 
   // ---------- PDF ----------
   async function sha256(u8) {
@@ -19998,21 +21513,26 @@ const CorrecaoCorretor = (() => {
     return Array.from(new Uint8Array(h), b => b.toString(16).padStart(2, '0')).join('');
   }
   async function carregarPdf(item) {
+    const ciclo = item.ciclo || cicloId;
     soltarPdf();
-    pdf = { cod: item.cod, estado: 'carregando', texto: 'Carregando o PDF…' };
+    const meu = pdf = { cod: item.cod, estado: 'carregando', texto: 'Carregando o PDF…' }; // ficha desta chamada: se pdf mudar, ela perdeu a corrida
     renderDetalhe();
     try {
       const { mod, db } = await firestore2F();
-      const provaRef = mod.doc(db, 'fase2', cicloId, 'provas', item.cod);
+      if (pdf !== meu) return;
+      const provaRef = mod.doc(db, 'fase2', ciclo, 'provas', item.cod);
       const sp = await mod.getDoc(provaRef);
+      if (pdf !== meu) return;
       if (!sp.exists() || !sp.data().ativa) throw Object.assign(new Error('Esta prova ainda não tem PDF.'), { code: 'app-sem-pdf' });
       const vagaRef = mod.doc(provaRef, 'vagas', sp.data().ativa);
       const sv = await mod.getDoc(vagaRef);
+      if (pdf !== meu) return;
       if (!sv.exists()) throw Object.assign(new Error('O PDF não foi encontrado.'), { code: 'app-sem-pdf' });
       const vaga = sv.data();
       const n = Number(vaga.partes) || 0;
       if (vaga.completo !== true || n < 1 || n > 7) throw Object.assign(new Error('O PDF está incompleto na nuvem.'), { code: 'app-sem-pdf' });
       const snaps = await Promise.all(Array.from({ length: n }, (_, i) => mod.getDoc(mod.doc(vagaRef, 'partes', String(i)))));
+      if (pdf !== meu) return;
       if (snaps.some(s => !s.exists())) throw Object.assign(new Error('O PDF está incompleto na nuvem.'), { code: 'app-sem-pdf' });
       const pedacos = snaps.map(s => s.data().d.toUint8Array());
       const total = pedacos.reduce((s, p) => s + p.length, 0);
@@ -20020,6 +21540,7 @@ const CorrecaoCorretor = (() => {
       let o = 0;
       pedacos.forEach(p => { bytes.set(p, o); o += p.length; });
       const hash = await sha256(bytes);
+      if (pdf !== meu) return;
       const confere = total === Number(vaga.tamanho) && hash === vaga.sha256;
       // Revalidação da ESTRUTURA do PDF aqui, no aparelho do corretor (as regras do Firestore não conseguem conferir PDF).
       // Não substitui a validação no servidor (Cloud Functions, plano Blaze), que continua pendente.
@@ -20027,27 +21548,32 @@ const CorrecaoCorretor = (() => {
       if (!confere) avisos.push('o tamanho ou o SHA-256 do PDF montado não bate com o registrado no envio');
       let val;
       try { val = await ValidadorPdf.validar(bytes); } catch (err) { val = { ok: false, erro: 'não foi possível validar o arquivo' }; }
+      if (pdf !== meu) return;
       if (!val.ok) avisos.push(`o PDF não passou na validação (${String(val.erro || 'arquivo inválido').replace(/\s+/g, ' ').slice(0, 220)})`);
       else if (val.paginas !== Number(vaga.paginas)) avisos.push(`o PDF tem ${val.paginas} página(s), mas o envio registrou ${Number(vaga.paginas) || 0}`);
       const blob = new Blob([bytes], { type: 'application/pdf' });
-      if (pdf && pdf.cod === item.cod) {
-        pdf = {
-          cod: item.cod, estado: 'pronto', url: URL.createObjectURL(blob), nome: `${item.cod}.pdf`, paginas: val.ok ? val.paginas : (Number(vaga.paginas) || 0), tamanho: total,
-          aviso: avisos.length ? `Atenção: ${avisos.join('; ')}. Não corrija este arquivo sem avisar a coordenação.` : ''
-        };
-      }
+      Object.assign(meu, {
+        estado: 'pronto', url: URL.createObjectURL(blob), nome: `${item.cod}.pdf`, paginas: val.ok ? val.paginas : (Number(vaga.paginas) || 0), tamanho: total,
+        aviso: avisos.length ? `Atenção: ${avisos.join('; ')}. Não corrija este arquivo sem avisar a coordenação.` : ''
+      });
+      criarLeitor(bytes).then(l => {
+        if (pdf !== meu) { l.destruir(); return; } // fechou/trocou de prova enquanto carregava
+        meu.leitor = l; renderDetalhe();
+      }).catch(() => { if (pdf === meu) { meu.leitorErro = true; renderDetalhe(); } });
     } catch (e) {
-      if (pdf && pdf.cod === item.cod) pdf = { cod: item.cod, estado: 'erro', erro: e && String(e.code).startsWith('app-') ? e.message : (e && e.code === 'permission-denied' ? 'O servidor não liberou o PDF (a correção pode ter sido fechada neste ciclo).' : textoErro2F(e)) };
+      if (pdf !== meu) return;
+      pdf = { cod: item.cod, estado: 'erro', erro: e && String(e.code).startsWith('app-') ? e.message : (e && e.code === 'permission-denied' ? 'O servidor não liberou o PDF (a correção pode ter sido fechada neste ciclo).' : textoErro2F(e)) };
     }
     renderDetalhe();
   }
 
   // ---------- Correção ----------
   async function relerItem(item) {
+    const ciclo = item.ciclo || cicloId;
     const { mod, db } = await firestore2F();
-    const sp = await mod.getDoc(mod.doc(db, 'fase2', cicloId, 'provas', item.cod));
+    const sp = await mod.getDoc(mod.doc(db, 'fase2', ciclo, 'provas', item.cod));
     if (sp.exists()) item.pv = sp.data();
-    try { const sn = await mod.getDoc(mod.doc(db, 'fase2', cicloId, 'notas', item.cod)); item.nota = sn.exists() ? sn.data() : null; } catch (e) { /* mantém */ }
+    try { const sn = await mod.getDoc(mod.doc(db, 'fase2', ciclo, 'notas', item.cod)); item.nota = sn.exists() ? sn.data() : null; } catch (e) { /* mantém */ }
     item.estado = estadoDe(item.pv, item.nota);
   }
   function erroRegras(e) {
@@ -20057,12 +21583,12 @@ const CorrecaoCorretor = (() => {
   }
   async function iniciar(item) {
     const uid = uidAtual();
+    const ciclo = item.ciclo || cicloId;
     if (!uid || ocupado) return;
-    if (!(await confirmar('Iniciar a correção desta prova? A versão atual do PDF fica fixada e o aluno não poderá mais substituí-la.', 'Iniciar correção'))) return;
     ocupado = true; msg = null; renderDetalhe();
     try {
       const { mod, db } = await firestore2F();
-      const ref = mod.doc(db, 'fase2', cicloId, 'provas', item.cod);
+      const ref = mod.doc(db, 'fase2', ciclo, 'provas', item.cod);
       await mod.runTransaction(db, async t => {
         const s = await t.get(ref);
         const pv = s.exists() ? s.data() : null;
@@ -20072,41 +21598,54 @@ const CorrecaoCorretor = (() => {
         t.update(ref, { correcao: { iniciada: true, versao: Number(pv.versao), em: mod.serverTimestamp() } });
       });
       await relerItem(item);
-      msg = { tipo: 'ok', texto: 'Correção iniciada. Lance a nota abaixo.' };
     } catch (e) { msg = { tipo: 'erro', texto: erroRegras(e) }; }
     ocupado = false;
     renderFila();
   }
-  async function salvarNota(item, texto) {
+  async function salvarNota(item) {
     const uid = uidAtual();
+    const ciclo = item.ciclo || cicloId;
     if (!uid || ocupado) return;
-    const nota = lerNota(texto);
-    if (nota === null) { msg = { tipo: 'erro', texto: 'Nota inválida: use de 0,0 a 10,0, com no máximo uma casa decimal (ex.: 7,5).' }; renderDetalhe(); return; }
+    if (grade && grade.refs && grade.refs.campos.some(c => c.getAttribute('aria-invalid') === 'true')) {
+      msg = { tipo: 'erro', texto: 'A nota digitada é inválida: use de 0,0 a 1,0, com uma casa decimal (ex.: 0,8).' }; renderDetalhe(); return;
+    }
+    const nVisto = grade && grade.cod === item.cod ? grade.n : null; // n da nota gravada quando a prova foi aberta
+    const questoes = grade && grade.cod === item.cod ? grade.v.slice() : null;
+    if (!questoes || questoes.length !== 10 || questoes.some(v => !Number.isInteger(v) || v < 0 || v > 10)) {
+      msg = { tipo: 'erro', texto: 'Lance a nota (0,0 a 1,0, uma casa decimal) das 10 questões antes de salvar.' }; renderDetalhe(); return;
+    }
+    const nota = somaQuestoes(questoes); // décimos, 0..100
+    const obs = obsLimpas(grade.obs).map(t => t.trim());
     ocupado = true; msg = null; renderDetalhe();
     try {
       const { mod, db } = await firestore2F();
-      const provaRef = mod.doc(db, 'fase2', cicloId, 'provas', item.cod);
-      const notaRef = mod.doc(db, 'fase2', cicloId, 'notas', item.cod);
+      const provaRef = mod.doc(db, 'fase2', ciclo, 'provas', item.cod);
+      const notaRef = mod.doc(db, 'fase2', ciclo, 'notas', item.cod);
       const mudou = await mod.runTransaction(db, async t => {
         const [sp, sn] = await Promise.all([t.get(provaRef), t.get(notaRef)]);
         const pv = sp.exists() ? sp.data() : null;
         if (!pv || pv.corretor !== uid) throw Object.assign(new Error('Esta prova não está mais atribuída a você.'), { code: 'app-atribuicao' });
         if (!pv.correcao) throw Object.assign(new Error('Inicie a correção antes de lançar a nota.'), { code: 'app-sem-correcao' });
         const versao = Number(pv.correcao.versao);
-        if (sn.exists() && sn.data().nota === nota && Number(sn.data().versao) === versao) return false;
+        const nAtual = sn.exists() ? Number(sn.data().n) || 0 : 0;
+        if (nVisto !== null && nAtual !== nVisto) throw Object.assign(new Error('A nota foi alterada em outro lugar depois que você abriu esta prova. Atualize a fila e reabra a prova antes de salvar (suas notas digitadas não foram gravadas).'), { code: 'app-conflito' });
+        if (sn.exists() && sn.data().nota === nota && Number(sn.data().versao) === versao && mesmasQuestoes(questoesValidas(sn.data().questoes), questoes) && mesmasObs(sn.data().obs, obs)) return false;
         const antiga = sn.exists() ? sn.data() : null;
         const n = antiga ? (Number(antiga.n) || 0) + 1 : 1;
         if (n > 200) throw Object.assign(new Error('Limite de alterações da nota atingido. Fale com a coordenação.'), { code: 'app-limite' });
         const entrada = { nota, por: uid, versao, em: mod.serverTimestamp() };
         const dados = {
           prova: pv.prova, nota, versao, por: uid, em: mod.serverTimestamp(), n,
-          historico: { ...(antiga && antiga.historico ? antiga.historico : {}), [String(n)]: entrada }
+          historico: { ...(antiga && antiga.historico ? antiga.historico : {}), [String(n)]: entrada },
+          questoes
         };
-        if (antiga && antiga.questoes !== undefined) dados.questoes = antiga.questoes;
+        if (obs.some(Boolean)) dados.obs = obs; // comentários por questão: o aluno os vê junto das notas publicadas
         t.set(notaRef, dados);
         return true;
       });
       await relerItem(item);
+      limparRascunho(item);
+      grade = null; // recarrega as questões a partir da nota gravada
       msg = { tipo: 'ok', texto: mudou ? `Nota ${fmtNota(nota)} gravada.` : 'Essa já é a nota gravada: nada mudou.' };
     } catch (e) { msg = { tipo: 'erro', texto: erroRegras(e) }; }
     ocupado = false;
@@ -20117,12 +21656,22 @@ const CorrecaoCorretor = (() => {
     try { await Conta.sair(); } catch (e) { $('corr-status').textContent = textoErroConta(e) || 'Não foi possível sair.'; }
   });
   $('btn-corr-atualizar').addEventListener('click', () => { abrir(); });
+  $('corr-detalhe').addEventListener('keydown', ev => {
+    if (!grade || !grade.refs) return;
+    if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) {
+      ev.preventDefault();
+      if (grade.refs.finalizar && !grade.refs.finalizar.disabled) grade.refs.finalizar.click();
+    } else if (ev.altKey && (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') && pdf && pdf.leitor) {
+      ev.preventDefault();
+      pdf.leitor.irPara(pdf.leitor.atual() + (ev.key === 'ArrowLeft' ? -1 : 1));
+    }
+  });
   $('corr-ciclo').addEventListener('change', () => {
     cicloId = $('corr-ciclo').value;
     carregarFila().catch(e => { $('corr-status').textContent = textoErro2F(e); });
   });
   Papeis.aoMudar(() => { if (!$('painel-correcao').hidden) abrir(); });
-  Conta.aoMudar(() => { soltarPdf(); ciclos = null; cicloId = null; fila = []; aberta = null; msg = null; });
+  Conta.aoMudar(() => { soltarPdf(); grade = null; ciclos = null; cicloId = null; fila = []; aberta = null; msg = null; });
   return { abrir };
 })();
 
