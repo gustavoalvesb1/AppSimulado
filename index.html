@@ -4033,10 +4033,38 @@
   .seg2-etiqueta { font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--texto-2, var(--texto)); border: 1px solid var(--borda); border-radius: 999px; padding: 2px 10px; }
   .seg2-cartao .item-meta { margin: 0; }
   .seg2-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-  .seg2-envio { flex: 1 1 260px; display: flex; align-items: center; border: 2px dashed var(--linha-forte, var(--borda)); border-radius: 12px; padding: 8px 12px; cursor: pointer; }
-  .seg2-envio:hover { background: var(--sup-3, var(--bg-2)); }
-  .seg2-envio input { width: 100%; font: inherit; color: var(--texto); cursor: pointer; }
-  .seg2-envio input::file-selector-button { font: inherit; font-weight: 600; margin-right: 10px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--borda); background: var(--sup-3, var(--bg-2)); color: var(--texto); cursor: pointer; }
+  .seg2-envio {
+    position: relative;
+    display: grid;
+    min-height: 120px;
+    place-items: stretch;
+  }
+  .seg2-envio-botao {
+    display: grid;
+    width: 100%;
+    place-content: center;
+    justify-items: center;
+    gap: 4px;
+    padding: 16px 12px;
+    border: 2px dashed var(--linha-forte, var(--borda));
+    border-radius: 12px;
+    background: var(--sup-2);
+    color: var(--texto);
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+  }
+  .seg2-envio-botao:not(:disabled):hover,
+  .seg2-envio[data-arrastando] .seg2-envio-botao {
+    border-color: var(--foco);
+    background: var(--sup-3, var(--bg-2));
+  }
+  .seg2-envio-botao:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+  .seg2-envio-botao:disabled { cursor: default; opacity: .65; }
+  .seg2-envio-botao > * { pointer-events: none; }
+  .seg2-envio-icone { width: 24px; color: var(--foco); font-size: 1.45rem; line-height: 1; }
+  .seg2-envio-icone::after { content: ''; display: block; height: 5px; border: 2px solid currentColor; border-top: 0; border-radius: 0 0 4px 4px; }
+  .seg2-envio-acao { color: var(--texto-suave); font-size: .85rem; }
   .env2-comentarios { margin-top: 12px; }
   .env2-comentarios summary { cursor: pointer; font-weight: 600; }
   .env2-comentarios ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: .9rem; overflow-wrap: anywhere; }
@@ -4063,7 +4091,6 @@
   .adm-cic-chip::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--borda); }
   .adm-cic-chip[data-on="true"] { color: var(--texto); border-color: color-mix(in srgb, var(--ok) 50%, var(--borda)); background: color-mix(in srgb, var(--ok) 12%, var(--hoje-painel)); }
   .adm-cic-chip[data-on="true"]::before { background: var(--ok); }
-  .adm-cic-numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 6px; }
   .adm-cic-card, .adm-cic-num-card { display: grid; gap: 6px; align-content: start; padding: 14px 16px; border: 1px solid var(--hoje-linha); border-radius: 17px; background: var(--hoje-moldura); box-shadow: var(--hoje-sombra-leve); min-width: 0; }
   .adm-cic-num-card { gap: 2px; }
   .adm-cic-num-card strong { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
@@ -4092,12 +4119,47 @@
   .adm-cic-detalhes[open] summary { margin-bottom: 8px; }
   .adm-cic-progresso { width: 100%; height: 10px; accent-color: var(--ok); }
   .adm-cic-grande { font-size: 2.2rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1.1; }
-  .adm-cic-linhas { display: grid; gap: 8px; }
-  .adm-cic-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin: 0; font-size: .9rem; }
-  .adm-cic-linha .campo { width: auto; min-width: 11rem; max-width: 100%; }
+  .adm-cic-materias { container-type: inline-size; }
+  .adm-cic-linhas { margin-top: 6px; }
+  .adm-cic-linha {
+    display: grid; grid-template-columns: minmax(7.5rem, 1fr) minmax(0, 34rem);
+    align-items: center; gap: 6px 16px; padding-block: 8px;
+  }
+  .adm-cic-linha + .adm-cic-linha { border-top: 1px solid var(--hoje-linha); }
+  .adm-cic-corretor-nome { min-width: 0; font-size: .9rem; font-weight: 650; overflow-wrap: anywhere; }
+  .adm-cic-materia {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+    min-inline-size: 0; margin: 0; padding: 4px;
+    border: 1px solid var(--hoje-linha); border-radius: 13px; background: var(--hoje-painel);
+  }
+  .adm-cic-materia label {
+    position: relative; display: grid; place-items: center; min-block-size: 42px;
+    padding: 6px 4px; border: 1px solid transparent; border-radius: 9px;
+    color: var(--texto-suave); font-size: .84rem; font-weight: 600;
+    line-height: 1.2; text-align: center; overflow-wrap: anywhere; cursor: pointer;
+  }
+  .adm-cic-materia input {
+    position: absolute; inline-size: 1px; block-size: 1px; margin: 0;
+    clip-path: inset(50%); overflow: hidden;
+  }
+  .adm-cic-materia label:has(input:enabled:not(:checked)):hover { background: var(--sup-2, var(--bg-2)); color: var(--texto); }
+  .adm-cic-materia label:has(input:checked) {
+    background: var(--chip); color: var(--chip-texto); border-color: var(--chip); font-weight: 700;
+  }
+  .adm-cic-materia label:has(input:focus-visible) { outline: 2px solid var(--foco); outline-offset: 1px; }
+  .adm-cic-materia label:has(input:disabled) { cursor: not-allowed; }
+  @container (max-width: 35rem) {
+    .adm-cic-linha { grid-template-columns: minmax(0, 1fr); }
+  }
+  @container (max-width: 23rem) {
+    .adm-cic-materia { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (forced-colors: active) {
+    .adm-cic-materia label:has(input:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+    .adm-cic-materia label:has(input:focus-visible) { outline-color: Highlight; }
+  }
   .adm-cic-rolagem { overflow: auto; max-height: 28rem; border: 1px solid var(--hoje-linha); border-radius: 15px; background: var(--hoje-moldura); }
   .adm-cic-rolagem .adm-tabela th { position: sticky; top: 0; z-index: 1; background: var(--hoje-painel); box-shadow: 0 1px 0 var(--hoje-linha); }
-  .adm-cic-vazio-msg { margin: 0; padding: 18px; text-align: center; border: 1px dashed var(--borda); border-radius: 15px; background: var(--hoje-moldura); }
   .adm-cic-destaque { border-color: color-mix(in srgb, var(--ok) 40%, var(--hoje-linha)); background: color-mix(in srgb, var(--ok) 6%, var(--hoje-moldura)); }
   #adm-ciclo-2fase .seg2-cartao { margin-top: 0; border: 1px solid var(--hoje-linha); border-radius: 17px; background: var(--hoje-moldura); box-shadow: var(--hoje-sombra-leve); }
   #adm-ciclo-2fase .seg2-cartao.adm-cic-destaque { border-color: color-mix(in srgb, var(--ok) 40%, var(--hoje-linha)); background: color-mix(in srgb, var(--ok) 6%, var(--hoje-moldura)); }
@@ -5293,13 +5355,11 @@
           <button type="button" role="tab" data-cs="config" aria-selected="true"><span class="adm-cic-num" aria-hidden="true">1</span>Liberações</button>
           <button type="button" role="tab" data-cs="alunos" aria-selected="false" tabindex="-1"><span class="adm-cic-num" aria-hidden="true">2</span>Alunos</button>
           <button type="button" role="tab" data-cs="atribuicao" aria-selected="false" tabindex="-1"><span class="adm-cic-num" aria-hidden="true">3</span>Atribuição</button>
-          <button type="button" role="tab" data-cs="acompanhamento" aria-selected="false" tabindex="-1"><span class="adm-cic-num" aria-hidden="true">4</span>Acompanhamento</button>
-          <button type="button" role="tab" data-cs="segunda" aria-selected="false" tabindex="-1"><span class="adm-cic-num" aria-hidden="true">5</span>Notas e publicação</button>
+          <button type="button" role="tab" data-cs="segunda" aria-selected="false" tabindex="-1"><span class="adm-cic-num" aria-hidden="true">4</span>Notas e publicação</button>
         </div>
         <div id="adm-cs-config" class="adm-sub-ciclo" hidden></div>
         <div id="adm-cs-alunos" class="adm-sub-ciclo" hidden></div>
         <div id="adm-cs-atribuicao" class="adm-sub-ciclo" hidden></div>
-        <div id="adm-cs-acompanhamento" class="adm-sub-ciclo" hidden></div>
         <!-- 2ª Fase: consolidação, importação, exportação e publicação das notas (só superadmin) -->
         <div id="adm-ciclo-2fase" class="adm-sub-ciclo" hidden></div>
       </div>
@@ -5331,6 +5391,16 @@
         <p id="adm-corretores-status" class="item-meta adm-status" role="status"></p>
         <ul id="adm-corretores" class="adm-lista" aria-label="Corretores"></ul>
       </div>
+      <section class="adm-cic-card adm-sub-ciclo" aria-labelledby="adm-por-corretor-titulo">
+        <div class="adm-topo adm-cic-topo">
+          <h3 id="adm-por-corretor-titulo">Por corretor</h3>
+          <div class="adm-cic-controles">
+            <select id="adm-por-corretor-ciclo" class="campo adm-cic-sel" aria-label="Ciclo do acompanhamento por corretor" disabled></select>
+          </div>
+        </div>
+        <p id="adm-por-corretor-status" class="item-meta" role="status"></p>
+        <div id="adm-por-corretor-dados"></div>
+      </section>
     </section>
 
     <!-- GRUPOS: cada membro vê, na aba Ranking, um ranking só com os membros do grupo -->
@@ -18235,6 +18305,23 @@ function limparCiclo2F(id, x) {
 }
 function cabecalhoTabela(tabela, linha) { const h = criar('thead'); h.append(linha); tabela.append(h); }
 function ordenarCiclos2F(lista) { return lista.sort((a, b) => a.ordem - b.ordem || a.id.localeCompare(b.id, 'pt-BR', { numeric: true })); }
+async function listarCiclos2F(mod, db) {
+  const snap = await mod.getDocs(mod.collection(db, 'fase2'));
+  return ordenarCiclos2F(snap.docs.map(d => limparCiclo2F(d.id, d.data())).filter(Boolean));
+}
+function estadoProva2F(prova, temNota) {
+  if (!prova?.ativa) return 'sem-envio';
+  if (prova.correcao) return temNota ? 'corrigida' : 'em-correcao';
+  return prova.corretor ? 'atribuida' : 'sem-corretor';
+}
+function chaveCicloSelecionado2F(tela) {
+  const uid = Conta.sessao?.uid;
+  return uid ? `${Armazenamento.PREFIXO}ciclo-selecionado:${tela}:${uid}` : null;
+}
+function salvarCicloSelecionado2F(tela, id) {
+  const chave = chaveCicloSelecionado2F(tela);
+  if (chave && id) gravar(chave, id);
+}
 
 /* ================================================================
    ADMIN → CORRETORES: cria a conta (e-mail sintético + senha) por um app secundário, para não
@@ -18243,6 +18330,7 @@ function ordenarCiclos2F(lista) { return lista.sort((a, b) => a.ordem - b.ordem 
 const CorretoresAdmin = (() => {
   const USUARIO_OK = /^[a-z0-9][a-z0-9._]{2,19}$/;
   let lista = null; // [{ uid, usuario, ativo, em }]
+  let cargaAcompanhamento = 0;
 
   function gerarSenha() { return aleatorio2F(12, 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'); }
   function erroCriar(e) {
@@ -18284,13 +18372,83 @@ const CorretoresAdmin = (() => {
     }));
   }
 
+  async function carregarAcompanhamento(recarregarCiclos = true) {
+    const carga = ++cargaAcompanhamento;
+    const seletor = $('adm-por-corretor-ciclo');
+    const status = $('adm-por-corretor-status');
+    const painel = $('adm-por-corretor-dados');
+    const selecao = seletor.value;
+    painel.replaceChildren();
+    status.textContent = 'Carregando…';
+    try {
+      const { mod, db } = await firestore2F();
+      if (recarregarCiclos) {
+        const ciclos = await listarCiclos2F(mod, db);
+        if (carga !== cargaAcompanhamento || !ehSuperadmin()) return;
+        seletor.replaceChildren(...ciclos.map(c => {
+          const opcao = criar('option', '', c.nome);
+          opcao.value = c.id;
+          return opcao;
+        }));
+        const cicloAdmin = lerTexto(chaveCicloSelecionado2F('admin'));
+        seletor.value = [selecao, cicloAdmin].find(id => ciclos.some(c => c.id === id)) || ciclos.at(-1)?.id || '';
+        seletor.disabled = !ciclos.length;
+      }
+      if (carga !== cargaAcompanhamento || !ehSuperadmin()) return;
+      const ciclo = seletor.value;
+      if (!ciclo) { status.textContent = 'Nenhum ciclo disponível.'; return; }
+
+      const ler = nome => mod.getDocs(mod.collection(db, 'fase2', ciclo, nome));
+      const [provas, notas, corretores] = await Promise.all([ler('provas'), ler('notas'), lista || carregar()]);
+      if (carga !== cargaAcompanhamento || !ehSuperadmin()) return;
+      const comNota = new Set(notas.docs.map(d => d.id));
+      const nomes = new Map(corretores.map(c => [c.uid, c.usuario]));
+      const totais = new Map();
+      provas.docs.forEach(d => {
+        const prova = d.data();
+        if (!prova.corretor) return;
+        if (!totais.has(prova.corretor)) {
+          totais.set(prova.corretor, { nome: nomes.get(prova.corretor) || `corretor ${prova.corretor.slice(0, 6)}…`, atribuidas: 0, emCorrecao: 0, corrigidas: 0 });
+        }
+        const total = totais.get(prova.corretor);
+        total.atribuidas++;
+        const estado = estadoProva2F(prova, comNota.has(d.id));
+        if (estado === 'em-correcao') total.emCorrecao++;
+        if (estado === 'corrigida') total.corrigidas++;
+      });
+
+      status.textContent = totais.size ? '' : 'Nenhuma prova atribuída neste ciclo.';
+      if (!totais.size) return;
+      const tabela = criar('table', 'adm-tabela');
+      tabela.setAttribute('aria-labelledby', 'adm-por-corretor-titulo');
+      const cab = criar('tr');
+      ['Corretor', 'Atribuídas', 'Em correção', 'Corrigidas'].forEach((titulo, i) => cab.append(criar('th', i ? 'num' : '', titulo)));
+      cabecalhoTabela(tabela, cab);
+      const corpo = criar('tbody');
+      [...totais.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')).forEach(total => {
+        const tr = criar('tr');
+        tr.append(criar('td', '', total.nome), criar('td', 'num', String(total.atribuidas)),
+          criar('td', 'num', String(total.emCorrecao)), criar('td', 'num', String(total.corrigidas)));
+        corpo.append(tr);
+      });
+      tabela.append(corpo);
+      const rolagem = criar('div', 'seg2-rolagem');
+      rolagem.append(tabela);
+      painel.append(rolagem);
+    } catch (e) {
+      if (carga === cargaAcompanhamento && ehSuperadmin()) status.textContent = textoErro2F(e);
+    }
+  }
+
   async function abrir(forcar = false) {
     if (!ehSuperadmin()) return;
     if (lista) render();
-    if (lista && !forcar) return;
-    $('adm-corretores-status').textContent = 'Carregando…';
-    try { await carregar(); render(); }
-    catch (e) { $('adm-corretores-status').textContent = textoErro2F(e); }
+    if (!lista || forcar) {
+      $('adm-corretores-status').textContent = 'Carregando…';
+      try { await carregar(); render(); }
+      catch (e) { $('adm-corretores-status').textContent = textoErro2F(e); }
+    }
+    if (ehSuperadmin()) await carregarAcompanhamento();
   }
 
   async function mudarAtivo(c, ativo) {
@@ -18334,6 +18492,7 @@ const CorretoresAdmin = (() => {
   novaSenhaPadrao();
   $('btn-adm-corretor-gerar').addEventListener('click', novaSenhaPadrao);
   $('btn-adm-corretores-atualizar').addEventListener('click', () => abrir(true));
+  $('adm-por-corretor-ciclo').addEventListener('change', () => carregarAcompanhamento(false));
   $('adm-form-corretor').addEventListener('submit', async e => {
     e.preventDefault();
     if (!ehSuperadmin()) return;
@@ -18765,7 +18924,7 @@ const CiclosAdmin = (() => {
   let ciclos = null;        // [{ id, nome, ordem, lib, componentes }]
   let cicloId = null;
   let sub = 'config';
-  let dados = null;         // { c, envios: Map, provas: Map, notas: Set, papeis: [{ uid, papel, ativo, usuario }], nomes: Map }
+  let dados = null;         // { c, envios, provas, notas, papeis, nomes, matriculas }
   let ocupado = false;
 
   const cicloAtual = () => (ciclos || []).find(c => c.id === cicloId) || null;
@@ -18776,23 +18935,26 @@ const CiclosAdmin = (() => {
     correcao: 'Corretores veem e corrigem só as provas atribuídas a eles.',
     notas: 'Alunos veem as notas já publicadas deles.'
   };
-  const SUBS = ['config', 'alunos', 'atribuicao', 'acompanhamento', 'segunda'];
+  const SUBS = ['config', 'alunos', 'atribuicao', 'segunda'];
   const painelDe = s => $(s === 'segunda' ? 'adm-ciclo-2fase' : `adm-cs-${s}`);
   function status(texto) { $('adm-ciclos-status').textContent = texto || ''; }
 
   async function carregarCiclos() {
     const { mod, db } = await firestore2F();
-    const snap = await mod.getDocs(mod.collection(db, 'fase2'));
-    ciclos = ordenarCiclos2F(snap.docs.map(d => limparCiclo2F(d.id, d.data())).filter(Boolean));
+    ciclos = await listarCiclos2F(mod, db);
+    cicloId ??= lerTexto(chaveCicloSelecionado2F('admin'));
     if (!ciclos.some(c => c.id === cicloId)) cicloId = ciclos.length ? ciclos[ciclos.length - 1].id : null;
   }
-  /** Dados do ciclo selecionado: envios, provas, notas e papeis (um getDocs de cada) */
+  /** Dados do ciclo selecionado e cadastro dos participantes */
   async function carregarDados() {
     const c = cicloAtual();
     if (!c) { dados = null; return; }
     const { mod, db } = await firestore2F();
     const col = nome => mod.getDocs(mod.collection(db, 'fase2', c.id, nome));
-    const [envios, provas, notas, papeis] = await Promise.all([col('envios'), col('provas'), col('notas'), mod.getDocs(mod.collection(db, 'papeis'))]);
+    const [envios, provas, notas, papeis, matriculas] = await Promise.all([
+      col('envios'), col('provas'), col('notas'),
+      mod.getDocs(mod.collection(db, 'papeis')), mod.getDocs(mod.collection(db, 'matriculas'))
+    ]);
     let nomes = new Map();
     try { nomes = (await Admin.pessoas()).porUid; } catch (e) { /* sem nomes: mostra o início do UID */ }
     dados = {
@@ -18801,7 +18963,8 @@ const CiclosAdmin = (() => {
       provas: new Map(provas.docs.map(d => [d.id, d.data()])),
       notas: new Set(notas.docs.map(d => d.id)),
       papeis: papeis.docs.map(d => ({ uid: d.id, ...d.data() })).filter(x => ['aluno', 'corretor'].includes(x.papel)),
-      nomes
+      nomes,
+      matriculas: new Map(matriculas.docs.map(d => [d.id, d.data().m]).filter(([, m]) => typeof m === 'string'))
     };
   }
   const alunosAtivos = () => (dados ? dados.papeis.filter(p => p.papel === 'aluno' && p.ativo === true) : []);
@@ -18818,27 +18981,35 @@ const CiclosAdmin = (() => {
   const corretoresDaMateria = prova => { const c = cicloAtual(); return corretoresAtivos().filter(x => c && c.materias[x.uid] === prova); };
 
   /** Define (ou tira, com '') a matéria de um corretor neste ciclo */
-  async function definirMateria(uid, materia, seletor) {
+  async function definirMateria(uid, opcao) {
     const c = cicloAtual();
-    if (!c || ocupado) return;
+    if (!c) return;
+    const materia = opcao.value;
     const antes = c.materias[uid] || '';
     if (materia === antes) return;
-    // Provas já atribuídas a ele que não são da nova matéria: ele deixa de vê-las até serem reatribuídas
-    const orfas = linhasProvas().filter(l => l.pv.corretor === uid && l.prova !== materia).length;
-    if (orfas && !(await confirmar(`${rotuloCorretor(uid)} tem ${plural(orfas, 'prova atribuída', 'provas atribuídas')} neste ciclo que não ${orfas === 1 ? 'é' : 'são'} da nova matéria. Ele deixa de ver ${orfas === 1 ? 'essa prova' : 'essas provas'}; reatribua-as na tabela abaixo. Continuar?`, 'Mudar matéria'))) {
-      seletor.value = antes;
-      return;
-    }
+    const anterior = $(`${opcao.name}-${antes || 'sem'}`);
+    anterior.checked = true;
+    if (ocupado) return;
     ocupado = true;
     try {
+      // Provas de outra matéria precisarão ser reatribuídas.
+      const orfas = linhasProvas().filter(l => l.pv.corretor === uid && l.prova !== materia).length;
+      if (orfas && !(await confirmar(`${rotuloCorretor(uid)} tem ${plural(orfas, 'prova atribuída', 'provas atribuídas')} neste ciclo que não ${orfas === 1 ? 'é' : 'são'} da nova matéria. Ele deixa de ver ${orfas === 1 ? 'essa prova' : 'essas provas'}; reatribua-as na tabela abaixo. Continuar?`, 'Mudar matéria'))) return;
+      if (cicloAtual() !== c) return;
+      status('Salvando matéria…');
       const { mod, db } = await firestore2F();
       const novas = { ...c.materias };
       if (materia) novas[uid] = materia; else delete novas[uid];
       await mod.updateDoc(mod.doc(db, 'fase2', c.id), { materias: novas, em: mod.serverTimestamp() });
       c.materias = novas;
       status(materia ? `${rotuloCorretor(uid)} agora corrige ${NOME_PROVA_2F[materia]} neste ciclo.` : `${rotuloCorretor(uid)} ficou sem matéria neste ciclo.`);
-    } catch (e) { seletor.value = antes; status(textoErro2F(e)); }
-    finally { ocupado = false; renderAba(); }
+    } catch (e) { status(textoErro2F(e)); }
+    finally {
+      const manterFoco = document.activeElement === opcao;
+      ocupado = false;
+      renderAba();
+      if (manterFoco) $(`${opcao.name}-${c.materias[uid] || 'sem'}`)?.focus({ preventScroll: true });
+    }
   }
 
   function renderSeletor() {
@@ -18885,23 +19056,16 @@ const CiclosAdmin = (() => {
       chip.dataset.on = String(on);
       chips.append(chip);
     });
-    let alunos = '—', provas = '—', corrigidas = '—';
+    let alunos = '—';
     if (dados && dados.c === c.id) {
       const ativos = alunosAtivos();
       const feitos = ativos.reduce((s, a) => s + PROVAS_2F.filter(x => dados.envios.has(`${a.uid}_${x.id}`)).length, 0);
-      const linhas = linhasProvas();
       alunos = `${ativos.length} / ${feitos}`;
-      provas = `${linhas.filter(l => l.pv.corretor).length} de ${linhas.length}`;
-      corrigidas = String(linhas.filter(l => l.estado === 'corrigida').length);
     }
-    const num = (rotulo, valor, sub2) => {
-      const k = criar('div', 'adm-cic-num-card');
-      k.append(criar('span', 'adm-rotulo', rotulo), criar('strong', '', valor), criar('span', 'adm-sub', sub2));
-      return k;
-    };
-    const numeros = criar('div', 'adm-cic-numeros');
-    numeros.append(num('Alunos / envios', alunos, 'alunos ativos / envios criados'), num('Provas com corretor', provas, 'atribuídas / total'), num('Corrigidas', corrigidas, 'com nota gravada'));
-    r.replaceChildren(chips, numeros);
+    const resumoAlunos = criar('div', 'adm-cic-num-card');
+    resumoAlunos.append(criar('span', 'adm-rotulo', 'Alunos / envios'), criar('strong', '', alunos),
+      criar('span', 'adm-sub', 'alunos ativos / envios criados'));
+    r.replaceChildren(chips, resumoAlunos);
   }
 
   // ---------- Configuração ----------
@@ -18950,10 +19114,10 @@ const CiclosAdmin = (() => {
     p.replaceChildren(...itens);
   }
 
-  // ---------- Alunos (sincronizar) ----------
+  // ---------- Alunos (sincronização e acompanhamento) ----------
   function renderAlunos() {
     const p = $('adm-cs-alunos');
-    if (!dados) { p.replaceChildren(criar('p', 'item-meta', 'Carregando…')); return; }
+    if (dados?.c !== cicloId) { p.replaceChildren(criar('p', 'item-meta', 'Carregando…')); return; }
     const alunos = alunosAtivos();
     const esperados = alunos.length * PROVAS_2F.length;
     const feitos = alunos.reduce((s, a) => s + PROVAS_2F.filter(x => dados.envios.has(`${a.uid}_${x.id}`)).length, 0);
@@ -18975,7 +19139,45 @@ const CiclosAdmin = (() => {
       criar('p', 'item-meta', `${feitos} de ${esperados} envios criados neste ciclo (${PROVAS_2F.length} provas por aluno).`),
       criar('p', 'item-meta', 'Cria, para cada aluno ativo, os 3 envios e as 3 provas com código anônimo. Pode repetir: o que já existe é mantido.'),
       acoes);
-    p.replaceChildren(cartao);
+    const usuarios = dados.papeis.filter(a => a.papel === 'aluno' &&
+      (a.ativo === true || PROVAS_2F.some(pr => dados.envios.has(`${a.uid}_${pr.id}`))))
+      .map(a => ({ uid: a.uid, usuario: dados.nomes.get(a.uid) || a.usuario || '' }))
+      .sort((a, b) => a.usuario.localeCompare(b.usuario, 'pt-BR'));
+    const acompanhamento = criar('section', 'adm-cic-card');
+    const titulo = criar('h3', '', 'Provas por aluno');
+    titulo.id = 'adm-provas-por-aluno-titulo';
+    acompanhamento.append(titulo);
+    if (!usuarios.length) {
+      acompanhamento.append(criar('p', 'vazio', 'Nenhum aluno para acompanhar neste ciclo.'));
+      p.replaceChildren(cartao, acompanhamento);
+      return;
+    }
+    const tabela = criar('table', 'adm-tabela');
+    tabela.setAttribute('aria-labelledby', titulo.id);
+    const cab = criar('tr');
+    cab.append(criar('th', '', 'Usuário'), criar('th', '', 'Matrícula'));
+    PROVAS_2F.forEach(pr => cab.append(criar('th', '', pr.nome)));
+    cabecalhoTabela(tabela, cab);
+    const corpo = criar('tbody');
+    const rotulos = {
+      'sem-envio': 'Sem envio', 'sem-corretor': 'Enviado', atribuida: 'Enviado',
+      'em-correcao': 'Em correção', corrigida: 'Corrigido'
+    };
+    usuarios.forEach(({ uid, usuario }) => {
+      const tr = criar('tr');
+      tr.append(criar('td', '', usuario ? `@${usuario}` : '—'), criar('td', '', dados.matriculas.get(uid) || '—'));
+      PROVAS_2F.forEach(pr => {
+        const envio = dados.envios.get(`${uid}_${pr.id}`);
+        const estado = estadoProva2F(dados.provas.get(envio?.codigo) || envio, dados.notas.has(envio?.codigo));
+        tr.append(criar('td', '', rotulos[estado]));
+      });
+      corpo.append(tr);
+    });
+    tabela.append(corpo);
+    const rolagem = criar('div', 'seg2-rolagem');
+    rolagem.append(tabela);
+    acompanhamento.append(rolagem);
+    p.replaceChildren(cartao, acompanhamento);
   }
 
   async function sincronizarAlunos() {
@@ -19022,12 +19224,6 @@ const CiclosAdmin = (() => {
   }
 
   // ---------- Atribuição ----------
-  const estadoProva = (cod, pv) => {
-    if (!pv || !pv.ativa) return 'sem-envio';
-    if (dados.notas.has(cod) && pv.correcao) return 'corrigida';
-    if (pv.correcao) return 'em-correcao';
-    return pv.corretor ? 'atribuida' : 'sem-corretor';
-  };
   const ROTULO_ESTADO = { 'sem-envio': 'Sem envio', 'sem-corretor': 'Enviada, sem corretor', atribuida: 'Com corretor', 'em-correcao': 'Em correção', corrigida: 'Corrigida' };
 
   /** Linhas da tabela: uma por prova (código) com o aluno dono, a partir de envios/ */
@@ -19037,7 +19233,7 @@ const CiclosAdmin = (() => {
       if (typeof e.codigo !== 'string') return;
       const pv = dados.provas.get(e.codigo);
       if (!pv) return;
-      linhas.push({ id, uid: e.uid, prova: e.prova, codigo: e.codigo, pv, estado: estadoProva(e.codigo, pv) });
+      linhas.push({ id, uid: e.uid, prova: e.prova, codigo: e.codigo, pv, estado: estadoProva2F(pv, dados.notas.has(e.codigo)) });
     });
     return linhas.sort((a, b) => a.prova.localeCompare(b.prova) || rotuloAluno(a.uid).localeCompare(rotuloAluno(b.uid), 'pt-BR'));
   }
@@ -19082,82 +19278,47 @@ const CiclosAdmin = (() => {
     finally { ocupado = false; renderAba(); }
   }
 
-  async function rodizio(incluirSemEnvio) {
-    const c = cicloAtual();
-    if (!c || ocupado) return;
-    const cors = corretoresAtivos().filter(x => c.materias[x.uid]);
-    if (!cors.length) { status('Nenhum corretor ativo tem matéria neste ciclo. Defina a matéria de cada um no quadro "Matéria de cada corretor".'); return; }
-    const linhas = linhasProvas();
-    const carga = new Map(cors.map(x => [x.uid, 0]));
-    linhas.forEach(l => { if (l.pv.corretor && carga.has(l.pv.corretor)) carga.set(l.pv.corretor, carga.get(l.pv.corretor) + 1); });
-    const todas = linhas.filter(l => !l.pv.corretor && (incluirSemEnvio || l.pv.ativa));
-    // Só as provas cuja matéria tem corretor; as outras ficam como estão
-    const pendentes = todas.filter(l => cors.some(x => c.materias[x.uid] === l.prova));
-    const semCorretor = todas.length - pendentes.length;
-    if (!pendentes.length) { status(semCorretor ? 'Nenhuma prova sem corretor tem um corretor da matéria dela neste ciclo.' : 'Nenhuma prova sem corretor para distribuir.'); return; }
-    if (!(await confirmar(`Distribuir ${plural(pendentes.length, 'prova', 'provas')} entre os corretores da matéria de cada uma, equilibrando a carga?${semCorretor ? ` (${plural(semCorretor, 'prova fica', 'provas ficam')} sem corretor: ninguém tem a matéria dela.)` : ''}`, 'Distribuir'))) return;
-    ocupado = true;
-    try {
-      const { mod, db } = await firestore2F();
-      const decisoes = pendentes.map(l => {
-        const doGrupo = cors.filter(x => c.materias[x.uid] === l.prova);
-        const alvo = doGrupo.reduce((m, x) => (carga.get(x.uid) < carga.get(m.uid) ? x : m), doGrupo[0]);
-        carga.set(alvo.uid, carga.get(alvo.uid) + 1);
-        return { l, uid: alvo.uid };
-      });
-      for (let i = 0; i < decisoes.length; i += 400) {
-        const lote = mod.writeBatch(db);
-        decisoes.slice(i, i + 400).forEach(({ l, uid }) => lote.update(mod.doc(db, 'fase2', c.id, 'provas', l.codigo), { corretor: uid }));
-        await lote.commit();
-      }
-      decisoes.forEach(({ l, uid }) => { l.pv.corretor = uid; });
-      status(`${plural(decisoes.length, 'prova atribuída', 'provas atribuídas')}.`);
-    } catch (e) { status(textoErro2F(e)); await carregarDados().catch(() => {}); }
-    finally { ocupado = false; renderAba(); }
-  }
-
   function renderAtribuicao() {
     const p = $('adm-cs-atribuicao');
-    if (!dados) { p.replaceChildren(criar('p', 'item-meta', 'Carregando…')); return; }
     const c = cicloAtual();
+    if (!c || dados?.c !== c.id) { p.replaceChildren(criar('p', 'item-meta', 'Carregando…')); return; }
     const cors = corretoresAtivos();
     const linhas = linhasProvas();
-    // Quadro: matéria de cada corretor neste ciclo (um corretor corrige uma única matéria; vários podem dividir a mesma)
-    const quadro = criar('div', 'adm-cic-card');
-    quadro.append(criar('h3', '', 'Matéria de cada corretor'), criar('p', 'item-meta', 'Vale só para este ciclo. Vários corretores podem dividir a mesma matéria.'));
-    if (!cors.length) quadro.append(criar('p', 'vazio', 'Não há corretores ativos. Crie um em Admin → Corretores.'));
+    const quadro = criar('div', 'adm-cic-card adm-cic-materias');
+    quadro.append(criar('h3', '', 'Matéria de cada corretor'), criar('p', 'item-meta', 'A matéria vale para este ciclo e pode ser compartilhada por vários corretores.'));
+    if (!cors.length) quadro.append(criar('p', 'vazio', 'Não há corretores ativos. Crie um em Administração → Corretores.'));
     const lista = criar('div', 'adm-cic-linhas');
     quadro.append(lista);
-    cors.forEach(x => {
-      const linha = criar('label', 'adm-cic-linha');
-      const sel = criar('select', 'campo');
-      sel.setAttribute('aria-label', `Matéria de ${x.usuario || x.uid} neste ciclo`);
-      sel.replaceChildren(...[{ id: '', nome: '— sem matéria —' }, ...PROVAS_2F].map(o => { const op = criar('option', '', o.nome); op.value = o.id; return op; }));
-      sel.value = c.materias[x.uid] || '';
-      sel.disabled = ocupado;
-      sel.addEventListener('change', () => definirMateria(x.uid, sel.value, sel));
-      linha.append(criar('span', '', `${x.usuario || x.uid} `), sel);
+    const materias = [...PROVAS_2F, { id: '', nome: 'Sem matéria' }];
+    cors.forEach(({ uid, usuario }) => {
+      const nome = usuario || uid;
+      const linha = criar('div', 'adm-cic-linha');
+      const grupo = criar('fieldset', 'adm-cic-materia');
+      grupo.setAttribute('aria-label', `Matéria de ${nome} neste ciclo`);
+      grupo.disabled = ocupado;
+      materias.forEach(({ id, nome: rotulo }) => {
+        const item = criar('label');
+        const opcao = criar('input');
+        opcao.type = 'radio';
+        opcao.name = `adm-cic-materia-${uid}`;
+        opcao.id = `${opcao.name}-${id || 'sem'}`;
+        opcao.value = id;
+        opcao.checked = id === (c.materias[uid] || '');
+        opcao.addEventListener('change', () => definirMateria(uid, opcao));
+        item.append(opcao, criar('span', '', rotulo));
+        grupo.append(item);
+      });
+      linha.append(criar('span', 'adm-cic-corretor-nome', nome), grupo);
       lista.append(linha);
     });
-    const topo = criar('div', 'adm-cic-card');
-    const rotuloCheck = criar('label', 'adm-check');
-    const check = criar('input');
-    check.type = 'checkbox';
-    rotuloCheck.append(check, 'incluir provas ainda sem envio');
-    const btn = criar('button', 'btn', 'Rodízio entre corretores ativos');
-    btn.type = 'button';
-    btn.disabled = ocupado || !cors.length || !linhas.length;
-    btn.addEventListener('click', () => rodizio(check.checked));
-    const acoesRod = criar('div', 'seg2-acoes');
-    acoesRod.append(btn);
-    topo.append(criar('h3', '', 'Distribuição automática'),
-      criar('p', 'item-meta', 'Reparte as provas ainda sem corretor entre os corretores da matéria de cada uma, equilibrando a carga.'),
-      rotuloCheck, acoesRod);
-    const info = criar('p', 'item-meta', `${plural(cors.length, 'corretor ativo', 'corretores ativos')} · ${plural(linhas.length, 'prova', 'provas')} neste ciclo. ` +
-      'Cada prova tem um único corretor, da matéria dela. Só dá para trocar sem perder nada enquanto a correção não começou.');
-    const grade = criar('div', 'adm-cic-grade');
-    grade.append(quadro, topo);
-    if (!linhas.length) { p.replaceChildren(info, grade, criar('p', 'vazio adm-cic-vazio-msg', 'Nenhuma prova ainda: use "Sincronizar alunos" na etapa Alunos.')); return; }
+    const atribuicao = criar('div', 'adm-cic-card');
+    atribuicao.append(criar('h3', '', 'Atribuição de provas'));
+    if (!linhas.length) {
+      atribuicao.append(criar('p', 'vazio', 'Nenhuma prova ainda. Use “Sincronizar alunos” na etapa Alunos.'));
+      p.replaceChildren(quadro, atribuicao);
+      return;
+    }
+    atribuicao.append(criar('p', 'item-meta', 'Selecione um corretor da matéria para cada prova. Trocar o corretor após o início da correção zera a correção atual.'));
     const tabela = criar('table', 'adm-tabela');
     const cab = criar('tr');
     ['Prova', 'Aluno', 'Código', 'Estado', 'Corretor'].forEach(t => cab.append(criar('th', '', t)));
@@ -19186,67 +19347,8 @@ const CiclosAdmin = (() => {
     tabela.append(corpo);
     const rolagem = criar('div', 'adm-cic-rolagem');
     rolagem.append(tabela);
-    p.replaceChildren(info, grade, rolagem);
-  }
-
-  // ---------- Acompanhamento ----------
-  function renderAcompanhamento() {
-    const p = $('adm-cs-acompanhamento');
-    if (!dados) { p.replaceChildren(criar('p', 'item-meta', 'Carregando…')); return; }
-    const linhas = linhasProvas();
-    const estados = Object.keys(ROTULO_ESTADO);
-    const tabela = criar('table', 'adm-tabela');
-    const cab = criar('tr');
-    cab.append(criar('th', '', 'Estado'));
-    PROVAS_2F.forEach(x => cab.append(criar('th', 'num', x.nome)));
-    cab.append(criar('th', 'num', 'Total'));
-    cabecalhoTabela(tabela, cab);
-    const corpo = criar('tbody');
-    estados.forEach(est => {
-      const tr = criar('tr');
-      tr.append(criar('td', '', ROTULO_ESTADO[est]));
-      let total = 0;
-      PROVAS_2F.forEach(x => {
-        const n = linhas.filter(l => l.prova === x.id && l.estado === est).length;
-        total += n;
-        tr.append(criar('td', 'num', String(n)));
-      });
-      tr.append(criar('td', 'num', String(total)));
-      corpo.append(tr);
-    });
-    tabela.append(corpo);
-    // Por corretor
-    const porCor = criar('table', 'adm-tabela');
-    const cab2 = criar('tr');
-    ['Corretor', 'Atribuídas', 'Em correção', 'Corrigidas'].forEach((t, i) => { const th = criar('th', i ? 'num' : '', t); cab2.append(th); });
-    cabecalhoTabela(porCor, cab2);
-    const corpo2 = criar('tbody');
-    const uids = [...new Set(linhas.map(l => l.pv.corretor).filter(Boolean))];
-    uids.sort((a, b) => rotuloCorretor(a).localeCompare(rotuloCorretor(b), 'pt-BR')).forEach(uid => {
-      const minhas = linhas.filter(l => l.pv.corretor === uid);
-      const tr = criar('tr');
-      tr.append(criar('td', '', rotuloCorretor(uid)), criar('td', 'num', String(minhas.length)),
-        criar('td', 'num', String(minhas.filter(l => l.estado === 'em-correcao').length)),
-        criar('td', 'num', String(minhas.filter(l => l.estado === 'corrigida').length)));
-      corpo2.append(tr);
-    });
-    porCor.append(corpo2);
-    const conta = est => linhas.filter(l => l.estado === est).length;
-    const metricas = criar('div', 'adm-cic-numeros');
-    [['Total de provas', linhas.length], ['Corrigidas', conta('corrigida')], ['Em correção', conta('em-correcao')], ['Sem corretor', conta('sem-corretor')]].forEach(([rot, n]) => {
-      const k = criar('div', 'adm-cic-num-card');
-      k.append(criar('span', 'adm-rotulo', rot), criar('strong', '', String(n)));
-      metricas.append(k);
-    });
-    const cartaoEstado = criar('div', 'adm-cic-card');
-    const rolEstado = criar('div', 'seg2-rolagem');
-    rolEstado.append(tabela);
-    cartaoEstado.append(criar('h3', '', 'Estado por prova'), rolEstado);
-    const cartaoCor = criar('div', 'adm-cic-card');
-    const rolCor = criar('div', 'seg2-rolagem');
-    rolCor.append(porCor);
-    cartaoCor.append(criar('h3', '', 'Por corretor'), uids.length ? rolCor : criar('p', 'vazio', 'Nenhuma prova atribuída ainda.'));
-    p.replaceChildren(metricas, cartaoEstado, cartaoCor);
+    atribuicao.append(rolagem);
+    p.replaceChildren(quadro, atribuicao);
   }
 
   // ---------- 2ª Fase (consolidação, importação, exportação e publicação: SegundaFaseAdmin) ----------
@@ -19256,13 +19358,12 @@ const CiclosAdmin = (() => {
     renderSeletor();
     const c = cicloAtual();
     if (!c) {
-      ['config', 'alunos', 'atribuicao', 'acompanhamento'].forEach(s => painelDe(s).replaceChildren());
+      ['config', 'alunos', 'atribuicao'].forEach(s => painelDe(s).replaceChildren());
       return;
     }
     if (sub === 'config') renderConfig();
     if (sub === 'alunos') renderAlunos();
     if (sub === 'atribuicao') renderAtribuicao();
-    if (sub === 'acompanhamento') renderAcompanhamento();
     if (sub === 'segunda') renderSegunda();
   }
 
@@ -19310,6 +19411,7 @@ const CiclosAdmin = (() => {
       if (!criado) throw Object.assign(new Error('Não foi possível reservar um id de ciclo livre.'), { code: 'app-id' });
       await carregarCiclos();
       cicloId = criado;
+      salvarCicloSelecionado2F('admin', cicloId);
       dados = null;
       sub = 'config';
       renderAba();
@@ -19322,6 +19424,7 @@ const CiclosAdmin = (() => {
   $('btn-adm-ciclo-atualizar').addEventListener('click', atualizar);
   $('adm-ciclo-sel').addEventListener('change', async () => {
     cicloId = $('adm-ciclo-sel').value;
+    salvarCicloSelecionado2F('admin', cicloId);
     dados = null;
     renderAba();
     try { await carregarDados(); } catch (e) { status(textoErro2F(e)); }
@@ -19882,6 +19985,7 @@ const SegundaFaseAdmin = (() => {
   const LIMITE_ARQUIVO = 5 * 1024 * 1024;
   let est = null;        // { c, carregando, erro, linhas, publicadas: Map, importacoes: Map, uidDe: Map, externas: Map }
   let previa = null;     // { nome, res, sha, jaEm, gravando }
+  let leituraImportacao = 0;
   let msg = null;        // { tipo: 'ok'|'erro', texto }
   let ocupado = false;
   let raiz = null;
@@ -20037,11 +20141,15 @@ const SegundaFaseAdmin = (() => {
 
   // ---------- Importação ----------
   async function lerArquivoImportacao(arquivo) {
+    if (!est || est.carregando || ocupado) return;
     previa = null; msg = null;
-    if (!est || est.carregando) return;
+    const leitura = ++leituraImportacao;
+    const estado = est;
+    const leituraAtual = () => leitura === leituraImportacao && estado === est;
     try {
       if (arquivo.size > LIMITE_ARQUIVO) throw new AT.ErroTabela('O arquivo é grande demais (limite: 5 MB).');
       const tabela = await AT.lerArquivo(arquivo.name, new Uint8Array(await arquivo.arrayBuffer()));
+      if (!leituraAtual()) return;
       const ctx = {
         uidDe: est.uidDe,
         uidPorUsuario: new Map(est.linhas.filter(l => l.usuario).map(l => [String(l.usuario).replace(/^@/, '').toLowerCase(), l.uid])),
@@ -20050,9 +20158,11 @@ const SegundaFaseAdmin = (() => {
       };
       const res = ImportacaoNotas.analisar(tabela, ctx);
       const sha = await AT.sha256Hex(ImportacaoNotas.textoCanonico(res));
+      if (!leituraAtual()) return;
       const ja = est.importacoes.get(sha);
       previa = { nome: arquivo.name, res, sha, jaEm: ja ? msDe2F(ja.em) : 0, gravando: false };
     } catch (e) {
+      if (!leituraAtual()) return;
       msg = { tipo: 'erro', texto: e instanceof AT.ErroTabela ? e.message : 'Não foi possível ler o arquivo.' };
     }
     renderizar();
@@ -20293,21 +20403,54 @@ const SegundaFaseAdmin = (() => {
     const caixa = criar('div', previa ? 'seg2-cartao adm-cic-largo' : 'seg2-cartao');
     const cab = criar('div', 'seg2-cartao-cab');
     cab.append(criar('h3', '', 'Importar notas externas'), criar('span', 'seg2-etiqueta', 'XLSX'));
-    caixa.append(cab,
-      criar('p', 'item-meta', 'Baixe o modelo, que traz uma linha por aluno com a matrícula e notas fictícias, troque pelas notas reais e envie o arquivo. ' +
-        'Colunas: matricula (ou, se vazia, usuario), fase1_acertos_de_36, portugues_acertos_de_15, redacao_0_a_10. Célula vazia = não alterar. Nada é gravado antes da prévia e da confirmação; as notas dos corretores não são tocadas.'));
-    const b = criar('div', 'seg2-acoes');
-    b.append(botao('Baixar modelo XLSX', () => baixarModelo('xlsx'), { fantasma: true, desligado: !est.linhas.length }));
-    const rotulo = criar('label', 'seg2-envio');
-    rotulo.htmlFor = 'seg2-arquivo';
+    const acoes = criar('div', 'seg2-acoes');
+    acoes.append(botao('Baixar modelo XLSX', () => baixarModelo('xlsx'), { fantasma: true, desligado: !est.linhas.length }));
+
+    const area = criar('div', 'seg2-envio');
     const arquivo = criar('input');
-    arquivo.type = 'file'; arquivo.accept = '.csv,.txt,.xlsx,text/csv'; arquivo.id = 'seg2-arquivo';
-    arquivo.setAttribute('aria-label', 'Arquivo XLSX com as notas externas');
+    arquivo.type = 'file';
+    arquivo.accept = '.csv,.txt,.xlsx,text/csv';
+    arquivo.id = 'seg2-arquivo';
+    arquivo.hidden = true;
     arquivo.disabled = ocupado;
-    arquivo.addEventListener('change', () => { const f = arquivo.files && arquivo.files[0]; if (f) lerArquivoImportacao(f); });
-    rotulo.append(arquivo);
-    b.append(rotulo);
-    caixa.append(b);
+    arquivo.addEventListener('change', () => {
+      const selecionado = arquivo.files[0];
+      arquivo.value = '';
+      if (selecionado) lerArquivoImportacao(selecionado);
+    });
+
+    const selecionar = criar('button', 'seg2-envio-botao');
+    selecionar.type = 'button';
+    selecionar.disabled = ocupado;
+    selecionar.addEventListener('click', () => arquivo.click());
+    const icone = criar('span', 'seg2-envio-icone', '↑');
+    icone.setAttribute('aria-hidden', 'true');
+    selecionar.append(icone, criar('strong', '', 'Arraste a planilha para cá'),
+      criar('span', 'seg2-envio-acao', 'ou selecione um arquivo'));
+
+    area.addEventListener('dragover', evento => {
+      if (!evento.dataTransfer?.types.includes('Files')) return;
+      evento.preventDefault();
+      evento.dataTransfer.dropEffect = ocupado ? 'none' : 'copy';
+      if (!ocupado) area.dataset.arrastando = '';
+    });
+    area.addEventListener('dragleave', evento => {
+      if (!area.contains(evento.relatedTarget)) delete area.dataset.arrastando;
+    });
+    area.addEventListener('drop', evento => {
+      const arquivos = evento.dataTransfer?.files;
+      if (!arquivos?.length) return;
+      evento.preventDefault();
+      delete area.dataset.arrastando;
+      if (ocupado) return;
+      if (arquivos.length === 1) lerArquivoImportacao(arquivos[0]);
+      else {
+        msg = { tipo: 'erro', texto: 'Selecione uma planilha por vez.' };
+        renderizar();
+      }
+    });
+    area.append(arquivo, selecionar);
+    caixa.append(cab, acoes, area);
     if (previa) caixa.append(blocoPrevia());
     return caixa;
   }
@@ -20596,6 +20739,7 @@ const Envios2 = (() => {
     const { mod, db } = await firestore2F();
     const snap = await mod.getDocs(mod.collection(db, 'fase2'));
     ciclos = ordenarCiclos2F(snap.docs.map(d => limparCiclo2F(d.id, d.data())).filter(Boolean));
+    cicloId ??= lerTexto(chaveCicloSelecionado2F('envios'));
     // padrão: o ciclo mais recente em que o aluno está inscrito (de preferência com envio liberado); senão, o mais recente
     if (!ciclos.some(c => c.id === cicloId)) {
       const u = contaAluno2F();
@@ -20616,6 +20760,7 @@ const Envios2 = (() => {
       b.type = 'button';
       b.setAttribute('aria-pressed', String(c.id === cicloId));
       b.addEventListener('click', () => {
+        salvarCicloSelecionado2F('envios', c.id);
         if (c.id === cicloId) return;
         cicloId = c.id; renderBotoesCiclo();
         carregarCiclo().catch(err => { $('env2-status').textContent = textoErro2F(err); });
