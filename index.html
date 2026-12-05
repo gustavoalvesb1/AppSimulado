@@ -4159,9 +4159,33 @@
     :is(:root, :root[data-tema]) #tela-prova .rodape .btn { flex: none; padding-top: 8px; padding-bottom: 8px; }
     :is(:root, :root[data-tema]) #tela-prova .logo-pequena { height: 24px; }
   }
+
+  /* Tela de abertura: cobre o HTML cru até o JavaScript montar o app (some sozinha no fim do script) */
+  #abertura {
+    position: fixed; inset: 0; z-index: 100000;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+    background: var(--bg); color: var(--texto);
+    transition: opacity .25s ease;
+  }
+  #abertura.saindo { opacity: 0; pointer-events: none; }
+  #abertura img { width: 72px; height: 72px; border-radius: 18px; }
+  #abertura .abertura-giro {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 3px solid var(--borda); border-top-color: var(--chip);
+    animation: abertura-gira .8s linear infinite;
+  }
+  @keyframes abertura-gira { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { #abertura .abertura-giro { animation-duration: 2.4s; } }
 </style>
 </head>
 <body>
+
+<!-- Tela de abertura: o fim do script principal a tira; o temporizador abaixo é só a rede de segurança -->
+<div id="abertura" role="status" aria-label="Carregando o Cronômetro de Simulado">
+  <img src="icones/icone-192.png" alt="" width="72" height="72">
+  <div class="abertura-giro" aria-hidden="true"></div>
+</div>
+<script>setTimeout(function () { var a = document.getElementById('abertura'); if (a) a.remove(); }, 10000);</script>
 
 <!-- Login obrigatório: cobre o app até entrar com o Google (quem já entrou neste aparelho não vê) -->
 <div id="portao-login" class="portao" role="dialog" aria-modal="true" aria-labelledby="portao-titulo">
@@ -17845,6 +17869,16 @@ Portao.quandoLiberado(() => {
     setTimeout(() => Tutorial.abrir(), 400);
   }
 });
+// App montado: tira a tela de abertura (com um desvanecer curto)
+{
+  const abertura = document.getElementById('abertura');
+  if (abertura) {
+    requestAnimationFrame(() => {
+      abertura.classList.add('saindo');
+      setTimeout(() => abertura.remove(), 300);
+    });
+  }
+}
 </script>
 </body>
 </html>
