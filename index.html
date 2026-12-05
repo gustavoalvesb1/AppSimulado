@@ -3859,6 +3859,12 @@
   .adm-com-texto { white-space: pre-line; }
   .adm-item-botoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; flex: none; }
   .adm-perigo { color: var(--erro); }
+  .adm-selo-perigo { color: var(--erro); background: color-mix(in srgb, var(--erro) 12%, transparent); }
+  .adm-acoes-conta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .adm-grupos-conta { display: flex; flex-wrap: wrap; gap: 0 14px; }
+  .adm-grupos-conta .adm-check { margin-top: 0; }
+  .adm-msg-conta { margin: 0; padding: 0 14px 12px; font-size: .84rem; }
+  .adm-msg-conta:empty { display: none; }
 
   /* Comunicados na tela inicial */
   .comunicados-inicio { display: grid; gap: 8px; margin: 0 0 14px; }
@@ -5048,6 +5054,7 @@
         <div class="adm-cartao"><span class="adm-rotulo">No ranking</span><strong id="adm-ranking">—</strong><span class="adm-sub">contas participando</span></div>
       </div>
       <p id="adm-alerta" class="adm-alerta" role="alert" hidden></p>
+      <p id="adm-nota-moderacao" class="adm-nota" hidden>As ações (tirar do ranking, suspender, liberar vaga, grupos) precisam do firestore.rules novo publicado no console do Firebase.</p>
       <div class="adm-painel">
         <div class="adm-filtros">
           <input id="adm-busca" class="campo" type="search" placeholder="Buscar @usuário ou UID" autocomplete="off" aria-label="Buscar usuário">
@@ -15717,6 +15724,41 @@ const Portao = (() => {
 })();
 
 /* ================================================================
+   MODERAÇÃO — o que o superadministrador decidiu sobre esta conta (Firestore moderacao/{uid}:
+   { suspensa, semRanking, em }; sem documento = conta normal). Lida ao sincronizar e ao abrir o ranking,
+   guardada no aparelho para valer offline. As regras conferem no servidor; aqui é só para não tentar à toa
+   e mostrar o aviso certo.
+   ================================================================ */
+const CHAVE_MODERACAO = 'cronometro-simulado:moderacao'; // { uid, suspensa, semRanking }
+const Moderacao = (() => {
+  let lendo = null;
+  /** { suspensa, semRanking } desta conta (semRanking vale também para a conta suspensa) */
+  function estado(uid = Conta.usuario && Conta.usuario.uid) {
+    const m = lerJSON(CHAVE_MODERACAO);
+    const ok = !!uid && !!m && m.uid === uid;
+    return { suspensa: ok && m.suspensa === true, semRanking: ok && (m.semRanking === true || m.suspensa === true) };
+  }
+  /** Lê da nuvem (sem conexão ou regras antigas: fica com a última leitura) */
+  async function atualizar() {
+    const u = Conta.usuario;
+    if (!u || !navigator.onLine) return estado();
+    if (lendo) return lendo;
+    lendo = (async () => {
+      try {
+        const { app } = await Conta.carregar();
+        const mod = await import(`https://www.gstatic.com/firebasejs/${VERSAO_FIREBASE}/firebase-firestore.js`);
+        const d = await mod.getDoc(mod.doc(mod.getFirestore(app), 'moderacao', u.uid));
+        const x = d.exists() ? d.data() || {} : {};
+        gravar(CHAVE_MODERACAO, { uid: u.uid, suspensa: x.suspensa === true, semRanking: x.semRanking === true });
+      } catch (e) { /* segue com a última leitura */ }
+      return estado(u.uid);
+    })();
+    try { return await lendo; } finally { lendo = null; }
+  }
+  return { estado, atualizar };
+})();
+
+/* ================================================================
    RANKING — horas de estudo cronometradas, comparadas entre quem participa.
    Público (Firestore ranking/{uid}): { nome: @usuario, dias: { 'AAAA-MM-DD': { t, m: { mat: s, … } } }, em }.
    Só os últimos 35 dias, calculados neste aparelho a partir das sessões do perfil Principal.
@@ -15871,6 +15913,8 @@ const Ranking = (() => {
     const dias = calcularDias();
     const assinatura = JSON.stringify({ nome, dias });
     if (!forcar && assinatura === lerTexto(chaveEnviado(u.uid))) return;
+    // Tirado do ranking (ou conta suspensa) pelo administrador: para de enviar
+    if ((await Moderacao.atualizar()).semRanking) { foraPeloAdmin(u.uid); return; }
     const { mod, db } = await firestore();
     await mod.setDoc(mod.doc(db, 'ranking', u.uid), { nome, dias, em: mod.serverTimestamp() });
     gravar(chaveEnviado(u.uid), assinatura);
@@ -15878,6 +15922,13 @@ const Ranking = (() => {
       const eu = cache.lista.find(p => p.uid === u.uid);
       if (eu) { eu.dias = dias; eu.nome = nome; } else cache.lista.push({ uid: u.uid, nome, dias });
     }
+  }
+  /** O administrador tirou esta conta do ranking: deixa de participar neste aparelho (ela volta só se quiser) */
+  function foraPeloAdmin(uid) {
+    removerSalvo(chaveParticipa(uid));
+    removerSalvo(chaveEnviado(uid));
+    if (cache) cache.lista = cache.lista.filter(p => p.uid !== uid);
+    renderBotaoSair();
   }
   function depois(ms = 4000) {
     clearTimeout(temporizador);
@@ -15920,6 +15971,7 @@ const Ranking = (() => {
     if (!NomeUsuario.local(u.uid)) { $('ranking-convite-msg').textContent = 'Escolha um nome de usuário antes (Perfil e backup → Conta).'; return; }
     const botao = $('btn-ranking-participar');
     botao.disabled = true;
+    if ((await Moderacao.atualizar()).semRanking) { foraPeloAdmin(u.uid); render(); return; }
     try {
       gravar(chaveParticipa(u.uid), '1');
       await publicar(true);
@@ -16020,13 +16072,22 @@ const Ranking = (() => {
   function render() {
     const u = Conta.usuario;
     const ehExemplo = exemplo();
-    const dentro = ehExemplo || (u && participa(u.uid));
+    const moderado = !ehExemplo && u ? Moderacao.estado(u.uid) : { suspensa: false, semRanking: false };
+    const dentro = ehExemplo || (u && participa(u.uid) && !moderado.semRanking);
     $('ranking-convite').hidden = dentro;
     $('ranking-conteudo').hidden = !dentro;
     $('periodo-ranking').hidden = !dentro;
     renderBotaoSair();
     $('btn-ranking-atualizar').hidden = ehExemplo || !dentro;
     $('ranking-aviso-exemplo').hidden = !ehExemplo;
+    // Tirado do ranking pelo administrador: o botão "Participar" fica travado, com o motivo
+    const msgConvite = $('ranking-convite-msg');
+    $('btn-ranking-participar').disabled = moderado.semRanking;
+    if (moderado.semRanking) {
+      msgConvite.textContent = moderado.suspensa ? 'Conta suspensa pelo administrador: não dá para participar do ranking.'
+        : 'Você foi removido do ranking pelo administrador.';
+      msgConvite.dataset.moderacao = '1';
+    } else if (msgConvite.dataset.moderacao) { msgConvite.textContent = ''; delete msgConvite.dataset.moderacao; }
     if (!dentro) {
       $('ranking-convite-nome').textContent = u && NomeUsuario.local(u.uid) ? `@${NomeUsuario.local(u.uid)}` : '@usuario';
       $('ranking-atualizado').textContent = '';
@@ -16204,6 +16265,7 @@ const Ranking = (() => {
       return;
     }
     try {
+      if ((await Moderacao.atualizar()).semRanking) { foraPeloAdmin(u.uid); render(); return; }
       if (!participa(u.uid)) {
         if (!(await conferirParticipacao(u.uid))) { render(); return; }
       }
@@ -16264,9 +16326,11 @@ const Ranking = (() => {
 const Admin = (() => {
   const CHAVE_ORDEM = 'cronometro-simulado:admin-ordem';
   const DIA = 86400000;
-  let cache = null;       // { em, lista, contagem, nRegistros, nRanking }
+  let cache = null;       // { em, lista, contagem, nRegistros, nRanking, grupos, semModeracao }
   let carregando = null;
   let aberta = null;      // uid da linha com os detalhes abertos
+  let ocupado = false;    // gravando uma ação de moderação
+  const msgConta = new Map(); // uid → texto da última ação (aparece no cartão aberto)
 
   function painelVisivel() { return !$('painel-admin').hidden && !$('tela-resultados').hidden; }
   function ms(ts) { return ts && typeof ts.toMillis === 'function' ? ts.toMillis() : 0; }
@@ -16277,11 +16341,12 @@ const Admin = (() => {
     return { mod, db: mod.getFirestore(app) };
   }
 
-  /** Junta as coleções numa lista por conta. dados = { registros, contas, usuarios, ranking: [{ id, d }], contagem } */
+  /** Junta as coleções numa lista por conta.
+      dados = { registros, contas, usuarios, ranking, moderacao?, grupos?: [{ id, d }], contagem } (moderacao/grupos null = regras antigas) */
   function montar(dados) {
     const porUid = new Map();
     const pessoa = uid => {
-      if (!porUid.has(uid)) porUid.set(uid, { uid, nome: '', em: 0, visto: 0, nuvem: false, perfis: 0, rankingEm: 0, dias: null });
+      if (!porUid.has(uid)) porUid.set(uid, { uid, nome: '', em: 0, visto: 0, nuvem: false, perfis: 0, rankingEm: 0, dias: null, suspensa: false, semRanking: false });
       return porUid.get(uid);
     };
     dados.registros.forEach(({ id, d }) => { const p = pessoa(id); p.nuvem = true; p.em = ms(d.em); p.visto = ms(d.visto); });
@@ -16293,12 +16358,18 @@ const Admin = (() => {
       p.dias = d.dias && typeof d.dias === 'object' ? d.dias : {};
       if (!p.nome && typeof d.nome === 'string') p.nome = d.nome;
     });
+    (dados.moderacao || []).forEach(({ id, d }) => { const p = pessoa(id); p.suspensa = d.suspensa === true; p.semRanking = d.semRanking === true; });
+    const grupos = (dados.grupos || []).map(({ id, d }) => ({
+      id, nome: String(d.nome || ''), membros: Array.isArray(d.membros) ? d.membros.filter(m => typeof m === 'string') : []
+    })).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
     return {
       em: Date.now(),
       lista: [...porUid.values()],
       contagem: dados.contagem,
       nRegistros: dados.registros.length,
-      nRanking: dados.ranking.length
+      nRanking: dados.ranking.length,
+      grupos,
+      semModeracao: !dados.moderacao || !dados.grupos
     };
   }
 
@@ -16308,15 +16379,19 @@ const Admin = (() => {
     carregando = (async () => {
       const { mod, db } = await firestore();
       const docs = snap => snap.docs.map(x => ({ id: x.id, d: x.data() || {} }));
-      const [registros, contas, usuarios, ranking, contagem] = await Promise.all([
+      const [registros, contas, usuarios, ranking, contagem, moderacao, grupos] = await Promise.all([
         mod.getDocs(mod.collection(db, 'registros')),
         mod.getDocs(mod.collection(db, 'contas')),
         mod.getDocs(mod.collection(db, 'usuarios')),
         mod.getDocs(mod.query(mod.collection(db, 'ranking'), mod.limit(300))), // as regras exigem limite ≤ 300
-        mod.getDoc(mod.doc(db, 'meta', 'contagem'))
+        mod.getDoc(mod.doc(db, 'meta', 'contagem')),
+        // Regras antigas recusam: a lista aparece mesmo assim, sem as ações
+        mod.getDocs(mod.collection(db, 'moderacao')).catch(() => null),
+        mod.getDocs(mod.collection(db, 'grupos')).catch(() => null)
       ]);
       cache = montar({
         registros: docs(registros), contas: docs(contas), usuarios: docs(usuarios), ranking: docs(ranking),
+        moderacao: moderacao && docs(moderacao), grupos: grupos && docs(grupos),
         contagem: contagem.exists() ? Number(contagem.data().n) || 0 : 0
       });
       return cache;
@@ -16361,8 +16436,10 @@ const Admin = (() => {
     const quem = criar('span', 'adm-quem');
     quem.append(criar('strong', p.nome ? '' : 'adm-sem-nome', p.nome ? `@${p.nome}` : 'sem @usuário'));
     if (eu) quem.append(criar('span', 'adm-selo adm-selo-voce', 'você'));
+    if (p.suspensa) quem.append(criar('span', 'adm-selo adm-selo-perigo', 'suspensa'));
     if (p.nuvem) quem.append(criar('span', 'adm-selo', 'nuvem'));
     if (p.dias) quem.append(criar('span', 'adm-selo', 'ranking'));
+    else if (p.semRanking && !p.suspensa) quem.append(criar('span', 'adm-selo adm-selo-perigo', 'fora do ranking'));
     const quando = criar('span', 'adm-quando');
     quando.append(criar('span', '', p.visto ? `visto ${haQuanto(p.visto)}` : 'sem último acesso'),
                   criar('span', 'adm-sub', p.em ? `na nuvem desde ${data(p.em)}` : 'sem vaga na nuvem'));
@@ -16389,10 +16466,139 @@ const Admin = (() => {
       if (p.dias) {
         item('Ranking atualizado', p.rankingEm ? `${data(p.rankingEm)} (${haQuanto(p.rankingEm)})` : '—');
         item('Horas (7 / 30 dias)', `${formatarHorasEstudo(Math.round(horasNosUltimos(p.dias, 7)))} / ${formatarHorasEstudo(Math.round(horasNosUltimos(p.dias, 30)))}`);
-      } else item('Ranking', 'não participa');
+      } else item('Ranking', p.semRanking || p.suspensa ? 'removido pelo administrador' : 'não participa');
+      if (!cache.semModeracao) {
+        item('Situação', p.suspensa ? 'Suspensa: não sincroniza, não entra no ranking nem envia provas (os dados ficam guardados)' : 'Ativa');
+        item('Ações', acoesDaConta(p, eu));
+        item('Grupos', gruposDaConta(p));
+      }
       li.append(det);
+      const msg = criar('p', 'msg adm-msg-conta', msgConta.get(p.uid) || '');
+      msg.setAttribute('role', 'status');
+      li.append(msg);
     }
     return li;
+  }
+
+  // ---------- Ações sobre a conta (só o superadministrador; as regras conferem no servidor) ----------
+  function acoesDaConta(p, eu) {
+    const caixa = criar('div', 'adm-acoes-conta');
+    const botao = (rotulo, fn, extra = '', dica = '') => {
+      const b = criar('button', `btn btn-fantasma btn-pequeno ${extra}`, rotulo);
+      b.type = 'button';
+      if (dica) b.title = dica;
+      b.disabled = ocupado || eu; // não se modera a própria conta
+      b.addEventListener('click', () => acao(p, fn));
+      caixa.append(b);
+    };
+    if (p.semRanking) botao('Liberar ranking', liberarRanking, '', 'A pessoa pode voltar a participar (se quiser)');
+    else botao('Tirar do ranking', tirarDoRanking, 'adm-perigo', 'Apaga do ranking e trava o botão "Participar"');
+    if (p.suspensa) botao('Reativar conta', reativar);
+    else botao('Suspender conta', suspender, 'adm-perigo', 'Para de sincronizar e sai do ranking, sem apagar os dados');
+    if (p.nuvem) botao('Liberar vaga', liberarVaga, 'adm-perigo', 'Apaga o registro da vaga da nuvem e devolve 1 vaga');
+    if (eu) caixa.append(criar('span', 'adm-sub', 'É a sua conta: sem ações.'));
+    return caixa;
+  }
+
+  function gruposDaConta(p) {
+    const grupos = cache.grupos;
+    if (!grupos.length) return criar('span', 'adm-sub', 'Nenhum grupo criado (seção Grupos).');
+    const caixa = criar('div', 'adm-grupos-conta');
+    grupos.forEach(g => {
+      const rotulo = criar('label', 'adm-check');
+      const c = criar('input');
+      c.type = 'checkbox';
+      c.checked = g.membros.includes(p.uid);
+      c.disabled = ocupado;
+      c.addEventListener('change', () => acao(p, () => mudarGrupo(p, g, c.checked)));
+      rotulo.append(c, criar('span', '', g.nome));
+      caixa.append(rotulo);
+    });
+    return caixa;
+  }
+
+  /** Roda uma ação, mostra o resultado no cartão e redesenha */
+  async function acao(p, fn) {
+    if (ocupado) return;
+    ocupado = true;
+    msgConta.delete(p.uid);
+    render();
+    try { const texto = await fn(p); msgConta.set(p.uid, texto || ''); }
+    catch (e) {
+      const c = (e && e.code) || '';
+      msgConta.set(p.uid, c === 'permission-denied' ? 'O servidor recusou: publique o firestore.rules novo no console do Firebase.'
+        : c === 'grupo-cheio' ? 'O grupo já tem 300 membros (o máximo).'
+        : c === 'contagem-zerada' ? 'A contagem de vagas já está em 0: corrija meta/contagem.n no painel do Firebase.'
+        : !navigator.onLine || c === 'unavailable' ? 'Sem conexão. Tente de novo.' : `Não deu certo${c ? ` (${c})` : ''}.`);
+    } finally { ocupado = false; render(); }
+  }
+
+  /** Grava moderacao/{uid} (os dois falsos = apaga o documento) e, se pedido, apaga ranking/{uid}, na mesma gravação */
+  async function gravarModeracao(p, mudanca, apagarRanking) {
+    const { mod, db } = await firestore();
+    const novo = { suspensa: p.suspensa, semRanking: p.semRanking, ...mudanca };
+    const lote = mod.writeBatch(db);
+    const ref = mod.doc(db, 'moderacao', p.uid);
+    if (!novo.suspensa && !novo.semRanking) lote.delete(ref);
+    else lote.set(ref, { suspensa: novo.suspensa, semRanking: novo.semRanking, em: mod.serverTimestamp() });
+    if (apagarRanking) lote.delete(mod.doc(db, 'ranking', p.uid));
+    await lote.commit();
+    p.suspensa = novo.suspensa;
+    p.semRanking = novo.semRanking;
+    if (apagarRanking && p.dias) { p.dias = null; p.rankingEm = 0; cache.nRanking = Math.max(0, cache.nRanking - 1); }
+  }
+  const nomeDe = p => (p.nome ? `@${p.nome}` : 'esta conta');
+
+  async function tirarDoRanking(p) {
+    if (!(await confirmar(`Tirar ${nomeDe(p)} do ranking? As horas dela somem do ranking agora e o botão "Participar" fica travado até você liberar.`, 'Tirar do ranking'))) return '';
+    await gravarModeracao(p, { semRanking: true }, true);
+    return 'Tirada do ranking.';
+  }
+  async function liberarRanking(p) {
+    await gravarModeracao(p, { semRanking: false }, false);
+    return p.suspensa ? 'Ranking liberado (continua suspensa: só volta ao ranking depois de reativar).'
+      : 'Ranking liberado. A pessoa volta só se tocar em "Participar" de novo.';
+  }
+  async function suspender(p) {
+    if (!(await confirmar(`Suspender ${nomeDe(p)}? A conta para de sincronizar, sai do ranking e não envia provas. Nada é apagado; dá para reativar depois.`, 'Suspender'))) return '';
+    await gravarModeracao(p, { suspensa: true }, true);
+    return 'Conta suspensa.';
+  }
+  async function reativar(p) {
+    await gravarModeracao(p, { suspensa: false }, false);
+    return p.semRanking ? 'Conta reativada (continua fora do ranking).' : 'Conta reativada. O ranking volta se a pessoa tocar em "Participar".';
+  }
+  async function liberarVaga(p) {
+    const recente = p.visto && Date.now() - p.visto < 30 * DIA;
+    const aviso = recente && !p.suspensa
+      ? ` Ela usou o app ${haQuanto(p.visto)}: se voltar, ocupa uma vaga de novo (suspenda a conta para impedir).` : '';
+    if (!(await confirmar(`Liberar a vaga da nuvem de ${nomeDe(p)}?${aviso} A cópia dos dados na nuvem não é apagada, mas para de ser atualizada.`, 'Liberar vaga'))) return '';
+    const { mod, db } = await firestore();
+    const refRegistro = mod.doc(db, 'registros', p.uid);
+    const refContagem = mod.doc(db, 'meta', 'contagem');
+    await mod.runTransaction(db, async t => {
+      const registro = await t.get(refRegistro);
+      if (!registro.exists()) return;
+      const contagem = await t.get(refContagem);
+      const n = contagem.exists() ? Number(contagem.data().n) || 0 : 0;
+      if (n < 1) throw Object.assign(new Error('contagem'), { code: 'contagem-zerada' });
+      t.delete(refRegistro);
+      t.update(refContagem, { n: n - 1 });
+    });
+    p.nuvem = false; p.em = 0; p.visto = 0;
+    cache.nRegistros = Math.max(0, cache.nRegistros - 1);
+    cache.contagem = Math.max(0, cache.contagem - 1);
+    return 'Vaga liberada.';
+  }
+  async function mudarGrupo(p, g, dentro) {
+    if (dentro && !g.membros.includes(p.uid) && g.membros.length >= 300) throw Object.assign(new Error('cheio'), { code: 'grupo-cheio' });
+    const { mod, db } = await firestore();
+    await mod.updateDoc(mod.doc(db, 'grupos', g.id), {
+      membros: dentro ? mod.arrayUnion(p.uid) : mod.arrayRemove(p.uid), em: mod.serverTimestamp()
+    });
+    g.membros = dentro ? [...new Set([...g.membros, p.uid])] : g.membros.filter(u => u !== p.uid);
+    if (typeof AdminConteudo !== 'undefined') AdminConteudo.esquecerGrupos(); // a seção Grupos lê de novo
+    return `${dentro ? 'Entrou no' : 'Saiu do'} grupo "${g.nome}".`;
   }
 
   function render() {
@@ -16408,6 +16614,8 @@ const Admin = (() => {
     alerta.textContent = contagem === nRegistros ? '' :
       `A contagem de vagas diz ${contagem}, mas há ${plural(nRegistros, 'registro', 'registros')}. ` +
       'Pode ser uma vaga presa (conta apagada pelo console): corrija meta/contagem.n no painel do Firebase.';
+    const nota = $('adm-nota-moderacao');
+    nota.hidden = !cache.semModeracao;
 
     const busca = $('adm-busca').value.trim().toLowerCase().replace(/^@/, '');
     const ordem = $('adm-ordem').value;
@@ -16448,6 +16656,8 @@ const Admin = (() => {
 
   /** Mostra dados prontos (para testar a tela sem Firebase; o banco continua protegido pelas regras) */
   function exibir(dados) { cache = montar(dados); render(); }
+  /** A seção Grupos mudou um grupo: a próxima abertura lê tudo de novo */
+  function esquecerGrupos() { if (cache) cache.em = 0; }
   /** uid → { nome, total } das contas (usa a mesma leitura da lista de usuários, com cache de 2 min) */
   async function pessoas() {
     const c = await carregar();
@@ -16457,7 +16667,7 @@ const Admin = (() => {
     };
   }
 
-  return { abrir, exibir, pessoas };
+  return { abrir, exibir, pessoas, esquecerGrupos };
 })();
 
 /* ================================================================
@@ -16742,6 +16952,7 @@ const AdminConteudo = (() => {
     try {
       const { mod, db } = await firestore();
       await mod.deleteDoc(mod.doc(db, 'grupos', g.id));
+      Admin.esquecerGrupos();
       await carregarGrupos(true);
     } catch (e) { $('adm-grupos-status').textContent = erroTexto(e); }
   }
@@ -16763,6 +16974,7 @@ const AdminConteudo = (() => {
         nome, membros: [...selecionados], em: mod.serverTimestamp()
       });
       fecharFormGrupo();
+      Admin.esquecerGrupos();
       await carregarGrupos(true);
     } catch (err) { msg.textContent = erroTexto(err); }
   });
@@ -17065,7 +17277,9 @@ const AdminConteudo = (() => {
     if (g) { grupos = g; renderGrupos(); }
     if (l) { livros = l; renderLivros(); } if (c) { coms = c; renderComs(); }
   }
-  return { abrir, exibir };
+  /** Um grupo mudou pelo cartão da conta (Usuários): a seção Grupos lê de novo ao abrir */
+  function esquecerGrupos() { grupos = null; pessoas = null; }
+  return { abrir, exibir, esquecerGrupos };
 })();
 
 /* ================================================================
@@ -17385,6 +17599,10 @@ const Sync = (() => {
     if (!u) { mostrar('desligado', ''); return; }
     if (!navigator.onLine) { mostrar('pendente', 'Sem conexão — sincroniza quando a internet voltar.'); return; }
     mostrar('sincronizando', 'Sincronizando…');
+    if ((await Moderacao.atualizar()).suspensa) {
+      mostrar('erro', 'Conta suspensa pelo administrador: a sincronização está parada. Os dados deste aparelho continuam aqui.');
+      return;
+    }
     const meta = lerMeta(u.uid);
     let semVaga = false;
     try { await garantirVaga(u.uid, meta); }
