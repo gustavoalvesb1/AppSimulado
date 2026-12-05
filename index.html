@@ -15559,7 +15559,10 @@ const NomeUsuario = (() => {
     const refNome = mod.doc(db, 'nomes', nome);
     const refConta = mod.doc(db, 'contas', uid);
     await mod.runTransaction(db, async t => {
-      const n = await t.get(refNome);
+      // As regras só deixam ler um nome livre ou o próprio: recusa = o nome é de outra pessoa
+      let n;
+      try { n = await t.get(refNome); }
+      catch (e) { if (e && e.code === 'permission-denied') throw Object.assign(new Error('em-uso'), { code: 'em-uso' }); throw e; }
       if (n.exists() && n.data().uid !== uid) throw Object.assign(new Error('em-uso'), { code: 'em-uso' });
       const c = await t.get(refConta);
       const antigo = c.exists() ? c.data().nome : '';
@@ -16273,6 +16276,10 @@ const Ranking = (() => {
       await Promise.all([lerLista(forcar), lerGrupos().catch(() => { /* regras antigas ou sem conexão: fica com os guardados */ })]);
       if (painelVisivel()) render();
     } catch (e) {
+      // Só quem participa lê o ranking: recusado = saiu em outro aparelho (ou foi tirado) → volta ao convite
+      if (e && e.code === 'permission-denied') {
+        try { if (!(await conferirParticipacao(u.uid))) { foraPeloAdmin(u.uid); render(); return; } } catch (x) { /* segue */ }
+      }
       $('ranking-status').textContent = textoErro(e);
     }
   }
@@ -16787,7 +16794,9 @@ const Conteudo = (() => {
       const { mod, db } = await firestore();
       const [livros, coms] = await Promise.allSettled([
         mod.getDocs(mod.query(mod.collection(db, 'livros'), mod.where('publicado', '==', true))),
-        mod.getDocs(mod.query(mod.collection(db, 'comunicados'), mod.orderBy('fim', 'desc'), mod.limit(20)))
+        // Só os que estão no ar agora (as regras recusam ler os agendados e os encerrados)
+        (() => { const agora = mod.Timestamp.now();
+          return mod.getDocs(mod.query(mod.collection(db, 'comunicados'), mod.where('inicio', '<=', agora), mod.where('fim', '>', agora), mod.limit(20))); })()
       ]);
       ultimaLeitura = Date.now();
       if (livros.status === 'fulfilled') {
