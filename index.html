@@ -3976,9 +3976,9 @@
     background: linear-gradient(180deg, color-mix(in srgb, var(--cor-prova) 30%, var(--hoje-painel)) 0%, var(--hoje-painel) 70%);
     box-shadow: var(--hoje-sombra-leve);
   }
-  .env2-cartao[data-prova="mat"] { --cor-prova: #3b82f6; }
-  .env2-cartao[data-prova="fis"] { --cor-prova: #ef4444; }
-  .env2-cartao[data-prova="qui"] { --cor-prova: #22c55e; }
+  :is(.env2-cartao, .adm-cic-materia label:has(input:checked))[data-prova="mat"] { --cor-prova: #3b82f6; }
+  :is(.env2-cartao, .adm-cic-materia label:has(input:checked))[data-prova="fis"] { --cor-prova: #ef4444; }
+  :is(.env2-cartao, .adm-cic-materia label:has(input:checked))[data-prova="qui"] { --cor-prova: #22c55e; }
   .env2-cartao h3 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 1.3rem; font-weight: 700; }
   .env2-cartao h3::before { content: ""; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--cor-prova); }
   .env2-estado { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.1rem; font-weight: 600; color: var(--texto-suave); }
@@ -4027,6 +4027,7 @@
   .env2-recibo dt { color: var(--texto-suave); }
   .env2-recibo dd { margin: 0; overflow-wrap: anywhere; }
   .env2-notas { margin-top: 12px; }
+  .env2-notas > .btn { margin-bottom: 12px; }
   .seg2-cartao { border: 1px solid var(--borda); background: var(--sup-2); border-radius: 14px; padding: 16px 18px; margin-top: 16px; display: grid; gap: 10px; }
   .seg2-cartao-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .seg2-cartao-cab h3 { margin: 0; }
@@ -4133,21 +4134,29 @@
     border: 1px solid var(--hoje-linha); border-radius: 13px; background: var(--hoje-painel);
   }
   .adm-cic-materia label {
-    position: relative; display: grid; place-items: center; min-block-size: 42px;
-    padding: 6px 4px; border: 1px solid transparent; border-radius: 9px;
-    color: var(--texto-suave); font-size: .84rem; font-weight: 600;
+    --cor-prova: var(--texto-suave);
+    position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-block-size: 42px;
+    padding: 6px 4px; border: 1px solid color-mix(in srgb, var(--cor-prova) 55%, transparent); border-radius: 12px;
+    background: color-mix(in srgb, var(--cor-prova) 10%, transparent);
+    color: color-mix(in srgb, var(--cor-prova) 64%, var(--texto)); font-size: .84rem; font-weight: 600;
     line-height: 1.2; text-align: center; overflow-wrap: anywhere; cursor: pointer;
   }
   .adm-cic-materia input {
     position: absolute; inline-size: 1px; block-size: 1px; margin: 0;
     clip-path: inset(50%); overflow: hidden;
   }
-  .adm-cic-materia label:has(input:enabled:not(:checked)):hover { background: var(--sup-2, var(--bg-2)); color: var(--texto); }
+  .adm-cic-materia label[data-prova]:has(input:checked)::before {
+    content: ""; flex: none; inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--cor-prova);
+  }
+  .adm-cic-materia label:has(input:enabled:not(:checked)):hover {
+    background: color-mix(in srgb, var(--cor-prova) 18%, transparent); border-color: var(--cor-prova);
+  }
   .adm-cic-materia label:has(input:checked) {
-    background: var(--chip); color: var(--chip-texto); border-color: var(--chip); font-weight: 700;
+    background: color-mix(in srgb, var(--cor-prova) 26%, transparent);
+    color: var(--texto); border-color: var(--cor-prova); box-shadow: inset 0 0 0 1px var(--cor-prova); font-weight: 700;
   }
   .adm-cic-materia label:has(input:focus-visible) { outline: 2px solid var(--foco); outline-offset: 1px; }
-  .adm-cic-materia label:has(input:disabled) { cursor: not-allowed; }
+  .adm-cic-materia label:has(input:disabled) { cursor: wait; }
   @container (max-width: 35rem) {
     .adm-cic-linha { grid-template-columns: minmax(0, 1fr); }
   }
@@ -4156,6 +4165,7 @@
   }
   @media (forced-colors: active) {
     .adm-cic-materia label:has(input:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+    .adm-cic-materia label[data-prova]:has(input:checked)::before { background: currentColor; }
     .adm-cic-materia label:has(input:focus-visible) { outline-color: Highlight; }
   }
   .adm-cic-rolagem { overflow: auto; max-height: 28rem; border: 1px solid var(--hoje-linha); border-radius: 15px; background: var(--hoje-moldura); }
@@ -5580,7 +5590,10 @@
       <p class="item-meta env2-info">PDF · 1 a 10 páginas · até 5 MB por prova</p>
       <p id="env2-status" class="item-meta adm-status" role="status"></p>
       <div id="env2-cartoes" class="env2-cartoes"></div>
-      <div id="env2-notas" class="env2-notas adm-painel" hidden></div>
+      <div id="env2-notas" class="env2-notas adm-painel" hidden>
+        <button id="env2-ver-nota" class="btn" type="button" aria-label="Ver nota em Desempenho da 2ª Fase">Ver nota</button>
+        <div id="env2-notas-conteudo"></div>
+      </div>
     </section>
   </div>
 
@@ -18223,7 +18236,6 @@ const PROVAS_2F = [{ id: 'mat', nome: 'Matemática' }, { id: 'fis', nome: 'Físi
 const NOME_PROVA_2F = Object.fromEntries(PROVAS_2F.map(p => [p.id, p.nome]));
 const LIBERACOES_2F = [
   { id: 'envio', titulo: 'Envio de PDFs', ajuda: 'Os alunos podem enviar e substituir os PDFs das três provas.' },
-  { id: 'verPdf', titulo: 'Aluno vê o próprio PDF', ajuda: 'O aluno pode abrir o PDF que enviou.' },
   { id: 'correcao', titulo: 'Corretores veem e corrigem', ajuda: 'Cada corretor vê e dá nota só às provas atribuídas a ele.' },
   { id: 'notas', titulo: 'Notas para os alunos', ajuda: 'Os alunos veem as notas publicadas deles (o CSV do ranking nunca vai ao aluno).' }
 ];
@@ -18296,7 +18308,7 @@ function limparCiclo2F(id, x) {
   const lib = x.lib && typeof x.lib === 'object' ? x.lib : {};
   return {
     id, nome: typeof x.nome === 'string' ? x.nome : id, ordem: Number(x.ordem) || 0,
-    lib: { envio: lib.envio === true, verPdf: lib.verPdf === true, correcao: lib.correcao === true, notas: lib.notas === true },
+    lib: { envio: lib.envio === true, correcao: lib.correcao === true, notas: lib.notas === true },
     prazo: x.prazo && typeof x.prazo.toMillis === 'function' ? x.prazo.toMillis() : (Number(x.prazo) > 0 ? Number(x.prazo) : null), // limite de envio (opcional)
     componentes: Array.isArray(x.componentes) ? x.componentes : [],
     // Matéria de cada corretor NESTE ciclo: { uid: 'mat'|'fis'|'qui' } (só valores conhecidos)
@@ -18931,7 +18943,6 @@ const CiclosAdmin = (() => {
   // Efeito de cada liberação (uma linha por cartão-interruptor)
   const EFEITO_LIB = {
     envio: 'Alunos podem enviar a prova digitalizada (PDF) e substituí-la.',
-    verPdf: 'O aluno pode abrir o PDF que ele mesmo enviou.',
     correcao: 'Corretores veem e corrigem só as provas atribuídas a eles.',
     notas: 'Alunos veem as notas já publicadas deles.'
   };
@@ -18987,28 +18998,40 @@ const CiclosAdmin = (() => {
     const materia = opcao.value;
     const antes = c.materias[uid] || '';
     if (materia === antes) return;
-    const anterior = $(`${opcao.name}-${antes || 'sem'}`);
-    anterior.checked = true;
-    if (ocupado) return;
+    if (ocupado) {
+      const anterior = $(`${opcao.name}-${antes || 'sem'}`);
+      if (anterior) anterior.checked = true;
+      return;
+    }
     ocupado = true;
+    const manterFoco = document.activeElement === opcao;
+    const painel = painelDe('atribuicao');
+    painel.querySelectorAll('.adm-cic-materia, select').forEach(el => { el.disabled = true; });
+    status('Salvando matéria…');
     try {
-      // Provas de outra matéria precisarão ser reatribuídas.
       const orfas = linhasProvas().filter(l => l.pv.corretor === uid && l.prova !== materia).length;
-      if (orfas && !(await confirmar(`${rotuloCorretor(uid)} tem ${plural(orfas, 'prova atribuída', 'provas atribuídas')} neste ciclo que não ${orfas === 1 ? 'é' : 'são'} da nova matéria. Ele deixa de ver ${orfas === 1 ? 'essa prova' : 'essas provas'}; reatribua-as na tabela abaixo. Continuar?`, 'Mudar matéria'))) return;
-      if (cicloAtual() !== c) return;
-      status('Salvando matéria…');
       const { mod, db } = await firestore2F();
-      const novas = { ...c.materias };
-      if (materia) novas[uid] = materia; else delete novas[uid];
-      await mod.updateDoc(mod.doc(db, 'fase2', c.id), { materias: novas, em: mod.serverTimestamp() });
-      c.materias = novas;
-      status(materia ? `${rotuloCorretor(uid)} agora corrige ${NOME_PROVA_2F[materia]} neste ciclo.` : `${rotuloCorretor(uid)} ficou sem matéria neste ciclo.`);
-    } catch (e) { status(textoErro2F(e)); }
-    finally {
-      const manterFoco = document.activeElement === opcao;
+      await mod.updateDoc(mod.doc(db, 'fase2', c.id),
+        new mod.FieldPath('materias', uid), materia || mod.deleteField(),
+        'em', mod.serverTimestamp());
+      const atualizado = ciclos?.find(x => x.id === c.id);
+      if (atualizado) {
+        if (materia) atualizado.materias[uid] = materia;
+        else delete atualizado.materias[uid];
+      }
+      if (cicloAtual()?.id !== c.id) return;
+      const nome = rotuloCorretor(uid);
+      const resultado = materia ? `${nome} agora corrige ${NOME_PROVA_2F[materia]} neste ciclo.` : `${nome} ficou sem matéria neste ciclo.`;
+      const aviso = orfas ? ` Reatribua na tabela ${plural(orfas, 'prova que ficou fora da matéria do corretor', 'provas que ficaram fora da matéria do corretor')}.` : '';
+      status(resultado + aviso);
+    } catch (e) {
+      if (cicloAtual()?.id === c.id) status(`Não foi possível salvar a matéria. ${textoErro2F(e)}`);
+    } finally {
+      const restaurarFoco = manterFoco && (document.activeElement === opcao || document.activeElement === document.body)
+        && cicloAtual()?.id === c.id && sub === 'atribuicao';
       ocupado = false;
       renderAba();
-      if (manterFoco) $(`${opcao.name}-${c.materias[uid] || 'sem'}`)?.focus({ preventScroll: true });
+      if (restaurarFoco) $(`${opcao.name}-${cicloAtual().materias[uid] || 'sem'}`)?.focus({ preventScroll: true });
     }
   }
 
@@ -19073,7 +19096,7 @@ const CiclosAdmin = (() => {
     const p = $('adm-cs-config');
     const c = cicloAtual();
     if (!c) { p.replaceChildren(); return; }
-    const itens = [criar('p', 'item-meta', `Ciclo "${c.nome}" (${c.id}). As quatro liberações são independentes.`)];
+    const itens = [criar('p', 'item-meta', `Ciclo "${c.nome}" (${c.id}). Os alunos sempre podem abrir o último PDF que enviaram.`)];
     LIBERACOES_2F.forEach(l => {
       const rotulo = criar('label', 'adm-cic-lib');
       const caixa = criar('input');
@@ -19298,6 +19321,7 @@ const CiclosAdmin = (() => {
       grupo.disabled = ocupado;
       materias.forEach(({ id, nome: rotulo }) => {
         const item = criar('label');
+        if (id) item.dataset.prova = id;
         const opcao = criar('input');
         opcao.type = 'radio';
         opcao.name = `adm-cic-materia-${uid}`;
@@ -19401,7 +19425,8 @@ const CiclosAdmin = (() => {
           if ((await t.get(ref)).exists()) return false;
           t.set(ref, {
             nome: nome.trim().slice(0, 60), ordem,
-            lib: { envio: false, verPdf: false, correcao: false, notas: false },
+            // Campo legado exigido no documento do ciclo e usado por clientes antigos.
+            lib: { envio: false, verPdf: true, correcao: false, notas: false },
             componentes: COMPONENTES_PADRAO_2F, em: mod.serverTimestamp()
           });
           return true;
@@ -20564,7 +20589,7 @@ const Envios2 = (() => {
   let notasAbertas = false;
   let carga = 0;          // evita que uma leitura antiga sobrescreva uma mais nova
 
-  const libAtual = () => { const c = (ciclos || []).find(x => x.id === cicloId); return c ? c.lib : { envio: false, verPdf: false, correcao: false, notas: false }; };
+  const libAtual = () => { const c = (ciclos || []).find(x => x.id === cicloId); return c ? c.lib : { envio: false, correcao: false, notas: false }; };
   const nomeArquivoCurto = n => String(n || 'arquivo.pdf').replace(/[\u0000-\u001f]/g, '').slice(0, 120);
   function mb(n) { return `${(n / 1000000).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} MB`; }
 
@@ -20643,7 +20668,7 @@ const Envios2 = (() => {
     arquivo.addEventListener('change', () => { const f = arquivo.files && arquivo.files[0]; arquivo.value = ''; if (f) enviarPdf(p, f); });
     enviar.addEventListener('click', () => arquivo.click());
     acoes.append(enviar, arquivo);
-    if (lib.verPdf && tem) {
+    if (tem) {
       const b = criar('button', 'btn env2-link', 'Ver PDF');
       b.type = 'button';
       b.disabled = !!e.enviando;
@@ -20671,9 +20696,10 @@ const Envios2 = (() => {
     return Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 4 });
   }
   function renderNotas() {
-    const caixa = $('env2-notas');
-    caixa.hidden = !notasAbertas;
+    $('env2-notas').hidden = !notasAbertas;
+    $('env2-ver-nota').hidden = !publicada;
     if (!notasAbertas) return;
+    const caixa = $('env2-notas-conteudo');
     if (!publicada) { caixa.replaceChildren(criar('p', 'item-meta', 'As suas notas ainda não foram publicadas neste ciclo.')); return; }
     const tabela = criar('table');
     const corpo = criar('tbody');
@@ -20947,11 +20973,11 @@ const Envios2 = (() => {
     renderCartoes();
   }
 
-  // ---------- Ver PDF (só com lib.verPdf) ----------
+  // ---------- Ver o PDF enviado ----------
   async function verPdf(p) {
     const u = contaAluno2F();
     const e = est[p];
-    if (!u || !e || !e.envio || !e.envio.ativa || !libAtual().verPdf) return;
+    if (!u || !e || !e.envio || !e.envio.ativa) return;
     const janela = window.open('', '_blank'); // abre já, dentro do toque, para o navegador permitir
     e.msg = null;
     try {
@@ -20976,10 +21002,16 @@ const Envios2 = (() => {
       setTimeout(() => URL.revokeObjectURL(url), 10 * 60 * 1000);
     } catch (err) {
       if (janela) janela.close();
-      e.msg = { tipo: 'erro', texto: err && err.code === 'permission-denied' ? 'O servidor não liberou o PDF (a visualização pode estar fechada neste ciclo).' : (err && err.message && String(err.code).startsWith('app-') ? err.message : textoErro2F(err)) };
+      e.msg = { tipo: 'erro', texto: err && err.code === 'permission-denied' ? 'Não foi possível acessar o PDF com esta conta.' : (err && err.message && String(err.code).startsWith('app-') ? err.message : textoErro2F(err)) };
       renderCartoes();
     }
   }
+
+  $('env2-ver-nota').addEventListener('click', () => {
+    trocarAbaTela('segunda');
+    window.scrollTo(0, 0);
+    $('btn-ir-segunda').focus({ preventScroll: true });
+  });
 
   Conta.aoMudar(() => { ciclos = null; cicloId = null; est = {}; publicada = null; });
   return { abrir };
