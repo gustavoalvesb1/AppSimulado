@@ -3600,7 +3600,7 @@
   /* Abas Provas Antigas · Livros, ao lado do título (mesmo visual dos atalhos Registrar · Resultados) */
   .conteudo-resultados > .titulo-tela { flex-wrap: wrap; }
   .secoes-edital { display: flex; gap: 10px; flex-wrap: wrap; }
-  .secoes-edital[hidden] { display: none; }
+  .secoes-edital[hidden], .secoes-edital .btn-atalho[hidden] { display: none; }
   .secoes-edital .btn-atalho {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     min-height: 42px; padding: 8px 16px; border-radius: 12px;
@@ -3957,14 +3957,6 @@
   .seg-esq { display: grid; gap: 10px; min-width: 0; }
   .seg-esq h2 { margin: 0; font-size: .98rem; font-weight: 600; }
   .seg-esq .grupos-segunda { margin: 0; }
-  .arena { flex: 1; min-width: 180px; display: grid; gap: 8px; justify-items: center; align-self: center; }
-  .arena[hidden] { display: none; }
-  .arena-rotulo { color: var(--texto-suave); font-size: .68rem; font-weight: 700; letter-spacing: .14em; }
-  .arena-ciclos { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-  .arena-notas { margin: 0 0 16px; padding: 14px 16px; border: 1px solid var(--hoje-linha); border-radius: 17px; background: var(--hoje-painel); }
-  .arena-notas h3 { margin: 0 0 8px; font-size: .95rem; }
-  .arena-notas table { width: 100%; max-width: 420px; border-collapse: collapse; font-size: .9rem; }
-  .arena-notas th, .arena-notas td { padding: 6px 8px; border-bottom: 1px solid var(--hoje-linha); text-align: left; }
   .env2-ciclos { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; }
   .env2-ciclos[hidden] { display: none; }
   .env2-ciclo-btn {
@@ -4363,16 +4355,17 @@
   .titulo-ciclo-seg { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-width: 0; }
   .titulo-ciclo-seg h3 { margin: 0; font-size: 1rem; }
   .sub-ciclo-seg { color: var(--texto-suave); font-size: .78rem; }
+  /* Média geral do ciclo: cartão retangular, rótulo em cima e número grande na cor do texto (branco no escuro, preto no claro) */
   .media-ciclo-seg {
-    display: inline-flex; align-items: baseline; gap: 8px; padding: 5px 14px 6px; border-radius: 999px;
-    background: color-mix(in srgb, var(--chip) 14%, transparent);
+    position: relative; display: inline-flex; flex-direction: column; align-items: flex-start; gap: 3px;
+    padding: 7px 16px 8px 18px; border: 1px solid var(--hoje-linha); border-radius: 12px; overflow: hidden;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--texto) 5%, var(--hoje-painel)), var(--hoje-painel));
+    box-shadow: var(--hoje-sombra-leve);
   }
-  .media-ciclo-seg small { color: var(--texto-suave); font-size: .66rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
-  /* Mesmo número dos cartões da 1ª fase (ex.: 23/36): grande, peso 650, letras juntinhas */
-  .media-ciclo-seg strong { color: var(--chip); font-size: 1.6rem; font-weight: 650; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-  .media-ciclo-seg.meta-ok { background: color-mix(in srgb, var(--nivel-excelente) 14%, transparent); }
-  .media-ciclo-seg.meta-ok strong { color: var(--nivel-excelente); }
-  :root[data-modo="claro"] .media-ciclo-seg:not(.meta-ok) strong, :root[data-tema="editorial-claro"] .media-ciclo-seg:not(.meta-ok) strong { color: var(--foco); }
+  .media-ciclo-seg::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--chip); }
+  .media-ciclo-seg small { color: var(--texto-suave); font-size: .62rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; line-height: 1; }
+  .media-ciclo-seg strong { color: var(--texto); font-size: 1.55rem; font-weight: 700; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .media-ciclo-seg.meta-ok::before { background: var(--nivel-excelente); }
   .notas-ciclo-seg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
   /* As 7 notas num retângulo só: divisórias finas entre elas, a cor só na faixa de cima de cada matéria */
   .notas-ciclo-seg {
@@ -4578,8 +4571,6 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M7 16v-4M12 16V7M17 16v-6"/></svg><span>Desempenho</span></button></li>
     <li><button class="item-lateral" type="button" data-ir="registrar" title="Registrar">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5V3h6v1.5M9 11h6M9 15h4"/></svg><span>Registrar</span></button></li>
-    <li><button class="item-lateral" type="button" data-ir="segunda" title="2ª fase">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V9l7-5 7 5v11"/><path d="M9.5 20v-5.5h5V20"/></svg><span>2ª fase</span></button></li>
     <li><button class="item-lateral" type="button" data-ir="planejamento" title="Planejamento">
       <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4M8.5 14h2M13.5 14h2M8.5 17h2"/></svg><span>Planejamento</span></button></li>
     <li><button class="item-lateral" type="button" data-ir="edital" title="Edital">
@@ -4984,6 +4975,13 @@
       <button class="btn btn-fantasma btn-pequeno btn-atalho" type="button" data-secao="livros" aria-pressed="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg><span>Livros</span></button>
     </div>
+    <!-- Desempenho ⇄ 2ª fase: o atalho fica ao lado do título (a 2ª fase saiu da barra lateral) -->
+    <div id="atalhos-fase" class="secoes-edital" role="group" aria-label="Desempenho e 2ª fase" hidden>
+      <button id="btn-ir-desempenho" class="btn btn-fantasma btn-pequeno btn-atalho" type="button" data-ir-aba="desempenho" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16M7 16v-4M12 16V7M17 16v-6"/></svg><span>1° Fase</span></button>
+      <button id="btn-ir-segunda" class="btn btn-fantasma btn-pequeno btn-atalho" type="button" data-ir-aba="segunda" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V9l7-5 7 5v11"/><path d="M9.5 20v-5.5h5V20"/></svg><span>2ª fase</span></button>
+    </div>
     <button id="btn-resultados-voltar" class="btn btn-fantasma btn-pequeno" type="button">← Voltar</button>
   </div>
 
@@ -5019,14 +5017,8 @@
           <!-- Grupos da 2ª fase (2026, 2027 e os criados): todos à mostra, um clique troca -->
           <div id="grupos-segunda" class="segmento grupos-desempenho grupos-segunda" role="tablist" aria-label="Grupo da 2ª fase"></div>
         </div>
-        <!-- ARENA: ciclos criados pelo administrador (só para quem tem a 2ª fase liberada) -->
-        <div id="arena" class="arena" hidden>
-          <span class="arena-rotulo">ARENA</span>
-          <div id="arena-ciclos" class="arena-ciclos" role="group" aria-label="Ciclos da ARENA"></div>
-        </div>
         <button id="btn-segunda-novo" class="btn btn-pequeno" type="button">+ Adicionar ciclo</button>
       </div>
-      <div id="arena-notas" class="arena-notas" hidden></div>
 
       <!-- Formulário de um ciclo (novo ou editando), no estilo Painel:
            1) qual ciclo · 2) 1ª fase · 3) notas da 2ª fase · rodapé com a média prevista e os botões -->
@@ -9581,6 +9573,10 @@ function trocarAbaTela(aba) {
   if (aba === 'segunda') { renderSegunda(); Arena.abrir(); }
   if (aba === 'planejamento') renderPlano();
   $('secoes-edital').hidden = aba !== 'edital';
+  $('btn-ir-segunda').setAttribute('aria-pressed', String(aba === 'segunda'));
+  $('btn-ir-desempenho').setAttribute('aria-pressed', String(aba === 'desempenho'));
+  $('titulo-resultados').hidden = aba === 'desempenho' || aba === 'segunda'; // os botões 1° Fase / 2ª fase fazem o papel do título
+  $('atalhos-fase').hidden = aba !== 'desempenho' && aba !== 'segunda';
   if (aba === 'edital') renderEdital();
   if (aba === 'ranking' && typeof Ranking !== 'undefined') Ranking.abrir();
   if (aba === 'admin') AdminConteudo.abrir();
@@ -12879,7 +12875,8 @@ function formatarNotaSegunda(v, casas = 2) {
   return v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
 }
 function ciclosEmOrdem() {
-  return [...segunda.ciclos].sort((a, b) => a.data.localeCompare(b.data) || a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true }));
+  const doEnvio = typeof Arena !== 'undefined' ? Arena.ciclosDeEnvio() : []; // notas publicadas dos ciclos de envio
+  return [...segunda.ciclos, ...doEnvio].sort((a, b) => a.data.localeCompare(b.data) || a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true }));
 }
 
 /* ----- Tabela, médias e análise ----- */
@@ -12985,6 +12982,11 @@ function renderSegunda() {
     bloco.tabIndex = 0;
     bloco.setAttribute('role', 'button');
     const f1 = fase1DoCiclo(c);
+    if (c.daEnvio) { // nota publicada pelos corretores: só leitura
+      bloco.removeAttribute('role'); bloco.removeAttribute('tabindex');
+      bloco.title = 'Nota publicada do ciclo de envio (não se edita aqui)';
+      return bloco;
+    }
     bloco.title = 'Editar este ciclo' + (f1 && f1.prova ? ` · 1ª fase: ${f1.prova.tipo} · ${nomeCurtoResultado(f1.prova)}` : '');
     bloco.addEventListener('click', () => abrirFormSegunda(c));
     bloco.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirFormSegunda(c); } });
@@ -15034,6 +15036,10 @@ function trocarSecaoEdital(secao) {
   salvarEdital();
   renderEdital();
 }
+$('atalhos-fase').addEventListener('click', e => {
+  const b = e.target.closest('button[data-ir-aba]');
+  if (b) { trocarAbaTela(b.dataset.irAba); window.scrollTo(0, 0); }
+});
 $('secoes-edital').addEventListener('click', e => {
   const b = e.target.closest('button[data-secao]');
   if (b) trocarSecaoEdital(b.dataset.secao);
@@ -20356,7 +20362,6 @@ function comentariosDoCorretor(publicada) {
   });
   return blocos;
 }
-/* ARENA (aba "2ª fase"): botões com os ciclos criados pelo administrador; ao abrir um, mostra as notas publicadas do aluno */
 /** Aviso do que ainda falta no retrato publicado (as notas já publicadas continuam visíveis na tabela) */
 function avisoPendentes2F(pub) {
   const nomes = { mat: 'Matemática', fis: 'Física', qui: 'Química', f1: '1ª fase', port: 'Português', red: 'Redação' };
@@ -20365,79 +20370,47 @@ function avisoPendentes2F(pub) {
   if (!falta.length) return 'Há componentes pendentes: a nota final ainda não é definitiva.';
   return `Ainda não lançado: ${falta.join(', ')}. As demais notas acima já estão publicadas; a nota final só sai quando tudo for lançado.`;
 }
+/* Notas publicadas dos ciclos de envio (corrigidos pelos corretores): entram na aba "2ª fase" como ciclos do grupo 2027,
+   ao lado dos ciclos lançados à mão. São só de leitura (vêm do Firestore; nada disso é gravado no aparelho). */
 const Arena = (() => {
-  let ciclos = [], aberto = null, publicada = null, carga = 0;
-  const fmt = v => (v === null || v === undefined || Number.isNaN(Number(v)) ? 'pendente'
-    : Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 4 }));
-
-  function renderNotas(msg) {
-    const caixa = $('arena-notas');
-    const c = ciclos.find(x => x.id === aberto);
-    caixa.hidden = !c;
-    if (!c) return;
-    const filhos = [criar('h3', '', `ARENA · ${c.nome}`)];
-    if (msg) filhos.push(criar('p', 'item-meta', msg));
-    else if (!c.lib || !c.lib.notas) filhos.push(criar('p', 'item-meta', 'As notas deste ciclo ainda não foram liberadas.'));
-    else if (!publicada) filhos.push(criar('p', 'item-meta', 'As suas notas ainda não foram publicadas neste ciclo.'));
-    else {
-      const corpo = criar('tbody');
-      [['mat', 'Matemática'], ['fis', 'Física'], ['qui', 'Química'], ['f1', '1ª fase'], ['port', 'Português'], ['red', 'Redação'], ['final', 'Nota final']].forEach(([k, nome]) => {
-        const tr = criar('tr');
-        const th = criar('th', '', nome); th.scope = 'row';
-        tr.append(th, criar('td', '', fmt(publicada[k])));
-        corpo.append(tr);
-      });
-      const tabela = criar('table'); tabela.append(corpo);
-      filhos.push(tabela);
-      filhos.push(...comentariosDoCorretor(publicada));
-      const aviso = avisoPendentes2F(publicada);
-      if (aviso) filhos.push(criar('p', 'item-meta', aviso));
-    }
-    caixa.replaceChildren(...filhos);
+  let virtuais = [], carga = 0;
+  /** Retrato publicado (notas 0–10) → ciclo no formato da planilha (1ª fase e Português em acertos) */
+  function comoCiclo(c, pub) {
+    const nota = k => (pub[k] === null || pub[k] === undefined || Number.isNaN(Number(pub[k])) ? null : Number(pub[k]));
+    const f1 = nota('f1'), port = nota('port');
+    const em = pub.em && typeof pub.em.toMillis === 'function' ? pub.em.toMillis() : Date.now();
+    const data = new Date(em).toISOString();
+    return {
+      id: `fase2:${c.id}`, nome: c.nome, data, atualizadoEm: data, fase1Id: null, daEnvio: true,
+      grupo: grupoSegundaPorId('2027') ? '2027' : segunda.grupos[0].id,
+      f1: f1 === null ? null : Math.round(f1 * 3.6), mat: nota('mat'), fis: nota('fis'), qui: nota('qui'),
+      port: port === null ? null : Math.round(port * 1.5), red: nota('red')
+    };
   }
-
-  function renderBotoes() {
-    const caixa = $('arena-ciclos');
-    $('arena').hidden = !ciclos.length;
-    caixa.replaceChildren(...ciclos.map(c => {
-      const b = criar('button', 'env2-ciclo-btn' + (c.id === aberto ? ' ativo' : ''), c.nome);
-      b.type = 'button';
-      b.setAttribute('aria-pressed', String(c.id === aberto));
-      b.addEventListener('click', () => escolher(c.id === aberto ? null : c.id));
-      return b;
-    }));
-  }
-
-  async function escolher(id) {
-    aberto = id; publicada = null;
-    renderBotoes(); renderNotas();
-    const c = ciclos.find(x => x.id === id);
-    const u = contaAluno2F();
-    if (!c || !u || !(c.lib && c.lib.notas)) return;
-    const meu = ++carga;
-    try {
-      const { mod, db } = await firestore2F();
-      const snap = await mod.getDoc(mod.doc(db, 'fase2', id, 'publicadas', u.uid));
-      if (meu !== carga) return;
-      publicada = snap.exists() ? snap.data() : null;
-      renderNotas();
-    } catch (e) {
-      if (meu === carga) renderNotas(e && e.code === 'permission-denied' ? 'As suas notas ainda não foram publicadas neste ciclo.' : textoErro2F(e));
-    }
-  }
+  function ciclosDeEnvio() { return virtuais; }
 
   async function abrir() {
-    if (!Papeis.podeEnvios2() || !contaAluno2F()) { ciclos = []; renderBotoes(); renderNotas(); return; }
+    const meu = ++carga;
+    let lista = [];
     try {
-      const { mod, db } = await firestore2F();
-      const snap = await mod.getDocs(mod.collection(db, 'fase2'));
-      ciclos = ordenarCiclos2F(snap.docs.map(d => limparCiclo2F(d.id, d.data())).filter(Boolean));
-    } catch (e) { ciclos = []; }
-    if (!ciclos.some(c => c.id === aberto)) aberto = null;
-    renderBotoes(); renderNotas();
-    if (aberto) escolher(aberto);
+      const u = Papeis.podeEnvios2() ? contaAluno2F() : null;
+      if (u) {
+        const { mod, db } = await firestore2F();
+        const snap = await mod.getDocs(mod.collection(db, 'fase2'));
+        const ciclos = ordenarCiclos2F(snap.docs.map(d => limparCiclo2F(d.id, d.data())).filter(Boolean)).filter(c => c.lib && c.lib.notas);
+        const pubs = await Promise.all(ciclos.map(async c => {
+          try { const sp = await mod.getDoc(mod.doc(db, 'fase2', c.id, 'publicadas', u.uid)); return sp.exists() ? comoCiclo(c, sp.data()) : null; }
+          catch (e) { return null; }
+        }));
+        lista = pubs.filter(Boolean);
+      }
+    } catch (e) { lista = []; }
+    if (meu !== carga) return;
+    const mudou = JSON.stringify(lista) !== JSON.stringify(virtuais);
+    virtuais = lista;
+    if (mudou && abaTela === 'segunda') renderSegunda();
   }
-  return { abrir };
+  return { abrir, ciclosDeEnvio };
 })();
 
 const Envios2 = (() => {
