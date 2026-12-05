@@ -4026,16 +4026,17 @@
   .titulo-ciclo-seg { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-width: 0; }
   .titulo-ciclo-seg h3 { margin: 0; font-size: 1rem; }
   .sub-ciclo-seg { color: var(--texto-suave); font-size: .78rem; }
+  /* Média geral do ciclo: cartão retangular, rótulo em cima e número grande na cor do texto (branco no escuro, preto no claro) */
   .media-ciclo-seg {
-    display: inline-flex; align-items: baseline; gap: 8px; padding: 5px 14px 6px; border-radius: 999px;
-    background: color-mix(in srgb, var(--chip) 14%, transparent);
+    position: relative; display: inline-flex; flex-direction: column; align-items: flex-start; gap: 3px;
+    padding: 7px 16px 8px 18px; border: 1px solid var(--hoje-linha); border-radius: 12px; overflow: hidden;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--texto) 5%, var(--hoje-painel)), var(--hoje-painel));
+    box-shadow: var(--hoje-sombra-leve);
   }
-  .media-ciclo-seg small { color: var(--texto-suave); font-size: .66rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
-  /* Mesmo número dos cartões da 1ª fase (ex.: 23/36): grande, peso 650, letras juntinhas */
-  .media-ciclo-seg strong { color: var(--chip); font-size: 1.6rem; font-weight: 650; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-  .media-ciclo-seg.meta-ok { background: color-mix(in srgb, var(--nivel-excelente) 14%, transparent); }
-  .media-ciclo-seg.meta-ok strong { color: var(--nivel-excelente); }
-  :root[data-modo="claro"] .media-ciclo-seg:not(.meta-ok) strong, :root[data-tema="editorial-claro"] .media-ciclo-seg:not(.meta-ok) strong { color: var(--foco); }
+  .media-ciclo-seg::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--chip); }
+  .media-ciclo-seg small { color: var(--texto-suave); font-size: .62rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; line-height: 1; }
+  .media-ciclo-seg strong { color: var(--texto); font-size: 1.55rem; font-weight: 700; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .media-ciclo-seg.meta-ok::before { background: var(--nivel-excelente); }
   .notas-ciclo-seg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
   /* As 7 notas num retângulo só: divisórias finas entre elas, a cor só na faixa de cima de cada matéria */
   .notas-ciclo-seg {
