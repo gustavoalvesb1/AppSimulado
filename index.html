@@ -4661,6 +4661,12 @@
   .valor-nota-seg { margin-top: 6px; font-size: 1.45rem; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
   .nota-seg.meta-ok .valor-nota-seg { color: var(--nivel-excelente); }
   .nota-seg.vazia .valor-nota-seg { color: var(--texto-suave); }
+  /* Posição do aluno no ciclo ("3º de 28"), abaixo da nota; top 3 com cor de medalha */
+  .posicao-seg { display: block; margin-top: 3px; font-size: 1.1rem; line-height: 1.2; color: var(--texto-suave); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .posicao-seg b { color: var(--texto); font-weight: 700; }
+  .posicao-seg[class*="podio-"] b { color: var(--nivel-excelente); }
+  .posicao-seg.podio-1 b::before { content: none; }
+  .media-ciclo-seg .posicao-seg { margin-top: 0; }
   .nota-seg .barra-materia { height: 5px; margin: 8px 0; }
   .pe-nota-seg { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 6px; font-size: .7rem; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
   .acertos-nota-seg { color: var(--texto); font-weight: 600; }
@@ -13323,7 +13329,7 @@ function renderSegunda() {
     { chave: 'ling', nome: 'Linguagens', curto: 'Ling.', cor: 'var(--serie-5)', titulo: 'Média de Português e Redação' }
   ];
   const temValor = x => x !== null && x !== undefined && !Number.isNaN(x);
-  const cartaoNota = (p, v) => {
+  const cartaoNota = (p, v, classif = null) => {
     const valor = v[p.chave];
     const ok = temValor(valor) && valor >= meta[p.chave] - 1e-9;
     const cartao = criar('div', `nota-seg${ok ? ' meta-ok' : ''}${temValor(valor) ? '' : ' vazia'}`);
@@ -13334,22 +13340,32 @@ function renderSegunda() {
     const metaTexto = p.acertos ? `${Math.round(meta[p.acertos])}/${p.de}` : formatarNotaSegunda(meta[p.chave], Math.min(2, CASAS_SEGUNDA[p.chave]));
     cartao.title = `${p.titulo ? p.titulo + ' · ' : ''}${p.acertos && temValor(v[p.acertos]) ? `${Math.round(v[p.acertos])}/${p.de} · ` : ''}meta ${metaTexto}`;
     cartao.append(nome, criar('strong', 'valor-nota-seg', formatarNotaSegunda(valor, CASAS_SEGUNDA[p.chave])));
+    const cl = classif && classif[p.chave];
+    if (cl && temValor(valor)) cartao.append(linhaPosicao(cl));
     return cartao;
   };
-  const blocoCiclo = (titulo, sub, v, classe = '') => {
+  /** "3º de 28" abaixo da nota; os 3 primeiros ganham cor de medalha */
+  const linhaPosicao = cl => {
+    const l = criar('span', `posicao-seg${cl.pos <= 3 ? ` podio-${cl.pos}` : ''}`);
+    l.append(criar('b', '', `${cl.pos}º`), ` de ${cl.tot}`);
+    l.title = `Você ficou em ${cl.pos}º lugar entre ${cl.tot} alunos neste ciclo`;
+    return l;
+  };
+  const blocoCiclo = (titulo, sub, v, classe = '', classif = null) => {
     const bloco = criar('section', `ciclo-seg ${classe}`.trim());
     const cab = criar('header', 'cabeca-ciclo-seg');
     const tit = criar('div', 'titulo-ciclo-seg');
     const incompleto = v.completo === false && temValor(v.media);
     const mg = criar('div', `media-ciclo-seg${temValor(v.media) && v.media >= meta.media - 1e-9 ? ' meta-ok' : ''}`);
     mg.append(criar('small', '', 'Média geral'), criar('strong', '', formatarNotaSegunda(v.media, 4) + (incompleto ? '*' : '')));
+    if (classif && classif.final && temValor(v.media)) mg.append(linhaPosicao(classif.final));
     if (incompleto) mg.title = 'Incompleto: as notas que faltam contam 0';
     // A média geral fica logo ao lado do nome do ciclo
     tit.append(criar('h3', '', titulo), mg);
     if (sub) tit.append(criar('span', 'sub-ciclo-seg', sub));
     cab.append(tit);
     const grade = criar('div', 'notas-ciclo-seg');
-    grade.append(...PARTES_SEGUNDA.map(p => cartaoNota(p, v)));
+    grade.append(...PARTES_SEGUNDA.map(p => cartaoNota(p, v, classif)));
     bloco.append(cab, grade);
     return bloco;
   };
@@ -13374,7 +13390,7 @@ function renderSegunda() {
   // Os ciclos primeiro; a "Média de cada" fecha a lista
   $('ciclos-segunda').replaceChildren(...ciclos.map((c, i) => {
     const v = valores[i];
-    const bloco = blocoCiclo(c.nome, '', v);
+    const bloco = blocoCiclo(c.nome, '', v, '', c.classif || null);
     bloco.tabIndex = 0;
     bloco.setAttribute('role', 'button');
     const f1 = fase1DoCiclo(c);
@@ -20206,7 +20222,7 @@ const PoliticaNota2Fase = (() => {
     if (n === null || n === undefined) return 'pendente';
     return n.toFixed(CASAS[id] !== undefined ? CASAS[id] : 4).replace('.', ',');
   }
-  /** Retrato que o aluno vê (publicadas/{uid}); sem posição, sem K, sem matrícula */
+  /** Retrato que o aluno vê (publicadas/{uid}); sem K e sem matrícula (a posição própria entra à parte, em "classif", ao publicar) */
   function retrato(r) {
     return {
       mat: r.notas.mat, fis: r.notas.fis, qui: r.notas.qui, f1: r.notas.f1, port: r.notas.port, red: r.notas.red,
@@ -20419,6 +20435,7 @@ const SegundaFaseAdmin = (() => {
       const rank = P.ranquear(linhas.filter(l => l.r.completo && l.matricula).map(l => ({ uid: l.uid, matricula: l.matricula, K: l.r.K })));
       const posDe = new Map(rank.map(x => [x.uid, x.posicao]));
       linhas.forEach(l => { l.posicao = posDe.get(l.uid) || null; });
+      classificarPorNota(linhas, rank.length, posDe);
       linhas.sort((a, b) => (a.matricula && b.matricula ? P.compararMatricula(a.matricula, b.matricula) : a.matricula ? -1 : b.matricula ? 1 : a.uid.localeCompare(b.uid)));
       est = {
         c: c.id, carregando: false, erro: '', linhas,
@@ -20435,14 +20452,48 @@ const SegundaFaseAdmin = (() => {
   }
 
   // Retrato do aluno: notas + comentários dos corretores por questão ({ mat: [10 textos], … }, só das provas que têm algum)
-  const retratoDe = l => ({ ...P.retrato(l.r), comentarios: l.comentarios || {} });
+  const retratoDe = l => ({ ...P.retrato(l.r), comentarios: l.comentarios || {}, ...(l.classif ? { classif: l.classif } : {}) });
+
+  /** Classificação do ciclo, gravada no retrato ao publicar: posição de cada aluno em cada nota e na final.
+      Só entram alunos COM matrícula (mesma regra do ranking). Empate exato divide a posição (1º, 1º, 3º).
+      Chaves inteiras, sem ponto flutuante: Linguagens = (Port 20/3 + Red/10)/2 → ×60 = 200·port + 3·red. */
+  function classificarPorNota(linhas, totalFinal, posFinal) {
+    const CHAVES = [['f1', v => v.f1], ['mat', v => v.mat], ['fis', v => v.fis], ['qui', v => v.qui], ['port', v => v.port], ['red', v => v.red],
+      ['ling', v => (Number.isInteger(v.port) && Number.isInteger(v.red) ? 200 * v.port + 3 * v.red : null)]];
+    linhas.forEach(l => { l.classif = null; });
+    const base = linhas.filter(l => l.matricula);
+    const pos = new Map(), tot = {};
+    CHAVES.forEach(([id, chave]) => {
+      const lista = base.map(l => ({ l, k: chave(l.valores) })).filter(x => Number.isInteger(x.k)).sort((a, b) => b.k - a.k);
+      if (!lista.length) return;
+      tot[id] = lista.length;
+      let ant = null, p = 0;
+      lista.forEach((x, i) => {
+        if (ant === null || x.k !== ant) p = i + 1;
+        ant = x.k;
+        if (!pos.has(x.l.uid)) pos.set(x.l.uid, {});
+        pos.get(x.l.uid)[id] = p;
+      });
+    });
+    if (totalFinal) tot.final = totalFinal;
+    linhas.forEach(l => {
+      const p = { ...(pos.get(l.uid) || {}) };
+      if (posFinal.get(l.uid)) p.final = posFinal.get(l.uid);
+      if (!Object.keys(p).length) return;
+      const ordem = ['f1', 'mat', 'fis', 'qui', 'port', 'red', 'ling', 'final'].filter(k => p[k]);
+      l.classif = { pos: Object.fromEntries(ordem.map(k => [k, p[k]])), tot: Object.fromEntries(ordem.map(k => [k, tot[k]])) };
+    });
+  }
   const comentariosEstavel = c => JSON.stringify(Object.keys(c || {}).sort().map(k => [k, c[k]]));
+  // O Firestore devolve as chaves de um mapa em ordem alfabética: compara em ordem fixa
+  const classifEstavel = c => JSON.stringify(c ? ['pos', 'tot'].map(g => Object.keys(c[g] || {}).sort().map(k => [k, c[g][k]])) : null);
   function mudouDesdePublicacao(l) {
     const pub = est.publicadas.get(l.uid);
     if (!pub) return true;
     const ret = retratoDe(l);
     return CHAVES_RETRATO.some(k => (pub[k] === undefined ? null : pub[k]) !== (ret[k] === undefined ? null : ret[k]))
-      || comentariosEstavel(pub.comentarios) !== comentariosEstavel(ret.comentarios);
+      || comentariosEstavel(pub.comentarios) !== comentariosEstavel(ret.comentarios)
+      || classifEstavel(pub.classif) !== classifEstavel(ret.classif); // posições mudam quando a nota de outro aluno muda
   }
 
   // ---------- Exportação ----------
@@ -20604,7 +20655,7 @@ const SegundaFaseAdmin = (() => {
     const completos = est.linhas.filter(l => l.r.completo).length;
     const texto = `Publicar as notas de ${plural(est.linhas.length, 'aluno', 'alunos')} (${completos} completos; os pendentes veem "pendente" nos itens que faltam)? ` +
       `${mudadas.length ? `${plural(mudadas.length, 'retrato será gravado', 'retratos serão gravados')}.` : 'Nenhum retrato mudou.'} ` +
-      `${cicloAtual.lib.notas ? '' : 'Isto também liga "Notas para os alunos" neste ciclo. '}O CSV do ranking não vai para os alunos.`;
+      `${cicloAtual.lib.notas ? '' : 'Isto também liga "Notas para os alunos" neste ciclo. '}Cada aluno passa a ver a própria posição em cada nota (ex.: "3º de 28"), sem nomes; o CSV do ranking não vai para os alunos.`;
     if (!(await confirmar(texto, 'Publicar'))) return;
     ocupado = true; msg = null; renderizar();
     try {
@@ -20893,6 +20944,15 @@ function avisoPendentes2F(pub) {
 }
 /* Notas publicadas dos ciclos de envio (corrigidos pelos corretores): entram na aba "2ª fase" como ciclos do grupo 2027,
    ao lado dos ciclos lançados à mão. São só de leitura (vêm do Firestore; nada disso é gravado no aparelho). */
+/** Classificação publicada (publicadas/{uid}.classif = { pos: {mat: 3…}, tot: {mat: 28…} }) → { mat: { pos, tot } }, só inteiros válidos */
+function classifLimpa(c) {
+  const saida = {};
+  ['f1', 'mat', 'fis', 'qui', 'port', 'red', 'ling', 'final'].forEach(k => {
+    const p = c && c.pos ? c.pos[k] : null, t = c && c.tot ? c.tot[k] : null;
+    if (Number.isInteger(p) && Number.isInteger(t) && p >= 1 && p <= t) saida[k] = { pos: p, tot: t };
+  });
+  return Object.keys(saida).length ? saida : null;
+}
 const Arena = (() => {
   let virtuais = [], carga = 0;
   /** Retrato publicado (notas 0–10) → ciclo no formato da planilha (1ª fase e Português em acertos) */
@@ -20905,7 +20965,8 @@ const Arena = (() => {
       id: `fase2:${c.id}`, nome: c.nome, data, atualizadoEm: data, fase1Id: null, daEnvio: true,
       grupo: grupoSegundaPorId('2027') ? '2027' : segunda.grupos[0].id,
       f1: f1 === null ? null : Math.round(f1 * 3.6), mat: nota('mat'), fis: nota('fis'), qui: nota('qui'),
-      port: port === null ? null : Math.round(port * 1.5), red: nota('red')
+      port: port === null ? null : Math.round(port * 1.5), red: nota('red'),
+      classif: classifLimpa(pub.classif)
     };
   }
   function ciclosDeEnvio() { return virtuais; }
@@ -21059,7 +21120,10 @@ const Envios2 = (() => {
     [['mat', 'Matemática'], ['fis', 'Física'], ['qui', 'Química'], ['f1', '1ª fase'], ['port', 'Português'], ['red', 'Redação'], ['final', 'Nota final']].forEach(([k, nome]) => {
       const tr = criar('tr');
       const th = criar('th', '', nome); th.scope = 'row';
-      tr.append(th, criar('td', '', fmtNota(publicada[k])));
+      const td = criar('td', '', fmtNota(publicada[k]));
+      const cl = classifLimpa(publicada.classif)?.[k === 'final' ? 'final' : k];
+      if (cl && publicada[k] !== null && publicada[k] !== undefined) td.append(` · ${cl.pos}º de ${cl.tot}`);
+      tr.append(th, td);
       corpo.append(tr);
     });
     tabela.append(corpo);
