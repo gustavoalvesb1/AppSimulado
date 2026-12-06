@@ -3933,7 +3933,7 @@
   .portao-link:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; border-radius: 6px; }
   .portao-link[hidden] { display: none; }
   /* Corretor: só a aba Correção (a conta não é Google; o resto do app não se aplica) */
-  :root[data-papel="corretor"] #lateral .item-lateral:not([data-ir="correcao"]):not(.item-tema),
+  :root[data-papel="corretor"] #lateral .item-lateral:not([data-ir="correcao"]):not([data-ir="inicio"]):not(.item-tema),
   :root[data-papel="corretor"] #lateral .secao-lateral,
   :root[data-papel="corretor"] #abas-tela,
   :root[data-papel="corretor"] #btn-resultados-voltar { display: none; }
@@ -4373,6 +4373,76 @@
   .corr-nota-origem { display: block; font-size: .78rem; color: var(--texto-suave); }
   .corr-acao { min-width: max-content; }
   .corr-acoes-inicio { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+  /* Carregamento da tela do corretor */
+  .corr-carregando { display: none; place-items: center; align-content: center; gap: 26px; min-height: 70vh; }
+  #tela-correcao[data-carregando] .corr-carregando { display: grid; }
+  #tela-correcao[data-carregando] .corr-cabecalho, #tela-correcao[data-carregando] #painel-correcao { display: none; }
+  .corr-carregando img { inline-size: 72px; block-size: 72px; border-radius: 18px; }
+  .corr-giro {
+    inline-size: 30px; block-size: 30px; border-radius: 50%; box-sizing: border-box;
+    border: 3px solid color-mix(in srgb, var(--texto) 14%, transparent); border-top-color: var(--chip);
+    animation: corr-gira .9s linear infinite;
+  }
+  @keyframes corr-gira { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .corr-giro { animation-duration: 2.4s; } }
+  /* Início do corretor (estilo painel: cartão em gradiente, quadros de números e botão grande) */
+  #btn-corr-inicio[hidden] { display: none; }
+  #tela-correcao[data-vista="inicio"] .corr-cabecalho h1 { font-size: clamp(2rem, 6vw, 2.9rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
+  .corr-inicio { display: grid; gap: 14px; max-width: 640px; margin-inline: auto; }
+  .corr-inicio[hidden], .corr-inicio [hidden] { display: none; }
+  #corr-ini-conteudo { display: grid; gap: 16px; }
+  .corr-hero {
+    position: relative; overflow: hidden; display: grid; gap: 6px; padding: 22px 22px 20px; border-radius: 26px;
+    color: var(--chip-texto); box-shadow: var(--hoje-sombra);
+    background: linear-gradient(135deg, var(--chip), color-mix(in srgb, var(--chip) 72%, var(--chip-texto)));
+  }
+  .corr-hero::after {
+    content: ""; position: absolute; inset-block-start: -50px; inset-inline-end: -50px; inline-size: 200px; block-size: 200px;
+    border-radius: 50%; background: color-mix(in srgb, var(--chip-texto) 14%, transparent); pointer-events: none;
+  }
+  .corr-hero > * { position: relative; z-index: 1; margin: 0; }
+  .corr-hero-rotulo { font-size: .82rem; opacity: .85; }
+  .corr-hero h2 { font-size: clamp(1.8rem, 5vw, 2.4rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+  .corr-hero-sub { font-size: .95rem; opacity: .9; }
+  .corr-hero-ciclos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .corr-hero-ciclo {
+    min-height: 32px; padding: 4px 12px; border: 1px solid color-mix(in srgb, var(--chip-texto) 45%, transparent); border-radius: 999px;
+    background: transparent; color: inherit; font: inherit; font-size: .82rem; font-weight: 600; cursor: pointer;
+  }
+  .corr-hero-ciclo[aria-pressed="true"] { background: var(--chip-texto); color: var(--chip); border-color: var(--chip-texto); }
+  .corr-hero-ciclo:focus-visible { outline: 2px solid var(--chip-texto); outline-offset: 2px; }
+  .corr-hero-prog { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 12px; margin-top: 18px; }
+  .corr-hero-prog > span { grid-column: 1 / -1; font-size: .82rem; opacity: .85; }
+  .corr-hero-prog strong { font-size: 1rem; font-variant-numeric: tabular-nums; }
+  .corr-barra { block-size: 14px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--chip-texto) 28%, transparent); }
+  .corr-barra > span { display: block; block-size: 100%; inline-size: 0; border-radius: inherit; background: var(--chip-texto); transition: inline-size .4s ease; }
+  @media (prefers-reduced-motion: reduce) { .corr-barra > span { transition: none; } }
+  .corr-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .corr-tile {
+    display: grid; gap: 10px; align-content: space-between; min-inline-size: 0; padding: 16px 18px; border-radius: 22px;
+    border: 1px solid var(--hoje-linha); background: var(--hoje-painel); box-shadow: var(--hoje-sombra-leve);
+  }
+  .corr-tile-rotulo { display: flex; align-items: center; gap: 8px; font-size: .86rem; font-weight: 600; color: var(--texto-suave); }
+  .corr-tile-rotulo svg { flex: none; inline-size: 18px; block-size: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .corr-tile-valor { display: flex; align-items: baseline; gap: 8px; font-size: clamp(2rem, 6vw, 2.7rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .corr-tile-valor small { font-size: .9rem; font-weight: 600; letter-spacing: 0; color: var(--texto-suave); }
+  .corr-ini-bloco { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+  .corr-ini-bloco legend { margin-bottom: 8px; padding: 0; }
+  .corr-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 6px; border: 1px solid var(--hoje-linha); border-radius: 999px; background: var(--hoje-moldura); }
+  .corr-seg label { position: relative; }
+  .corr-seg input { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; opacity: 0; }
+  .corr-seg span { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 999px; color: var(--texto-suave); font-size: .95rem; font-weight: 650; cursor: pointer; }
+  .corr-seg input:checked + span { background: var(--texto); color: var(--bg); }
+  .corr-seg input:focus-visible + span { outline: 2px solid var(--foco, var(--chip)); outline-offset: 2px; }
+  .corr-cta {
+    display: flex; align-items: center; justify-content: center; gap: 10px; inline-size: 100%; min-height: 60px; border: 0; border-radius: 999px;
+    background: var(--texto); color: var(--bg); font: inherit; font-size: 1.05rem; font-weight: 700; cursor: pointer; box-shadow: var(--hoje-sombra);
+  }
+  .corr-cta svg { inline-size: 18px; block-size: 18px; fill: currentColor; }
+  .corr-cta:hover:enabled { opacity: .9; }
+  .corr-cta:disabled { opacity: .45; cursor: default; }
+  .corr-cta:focus-visible { outline: 2px solid var(--foco, var(--chip)); outline-offset: 3px; }
+  .corr-ini-recarregar { justify-self: center; }
   .corr-nota-final { display: inline-block; min-width: 58px; padding: 5px 10px; border-radius: 9px; background: var(--hoje-moldura); color: var(--texto); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
   .corr-lote { display: grid; gap: 14px; margin-top: 14px; }
   .corr-lote-lista { display: grid; gap: 20px; }
@@ -4389,8 +4459,12 @@
   .corr-lote-pagina canvas { width: 100%; max-width: 720px; height: auto; background: var(--corr-papel); border-radius: 6px; }
   .corr-lote-pagina p { margin: 0; }
   .corr-lote .corr-tab-rolagem { max-height: none; }
+  .corr-lote-nav { display: flex; flex-direction: row; justify-content: center; gap: 8px; }
+  .corr-lote-nav .btn { min-width: 40px; padding-inline: 10px; }
   @media (min-width: 1000px) {
     .corr-lote-nota { position: sticky; top: 12px; }
+    .corr-lote-aluno .corr-area { grid-template-columns: minmax(0, 1.7fr) auto minmax(320px, 1fr); }
+    .corr-lote-nav { flex-direction: column; position: sticky; top: 12px; align-self: start; }
   }
   #corr-fila th:first-child { width: 1%; }
   #corr-fila :is(th, td):first-child { padding-inline-end: 14px; }
@@ -4416,6 +4490,22 @@
     .corr-aberta .corr-area { flex: 1; min-height: 0; }
     .corr-aberta .corr-area > .corr-bloco:last-child { overflow: auto; }
   }
+
+  /* Tela de abertura: só o ícone carregando, até o app terminar de montar */
+  .abertura {
+    position: fixed; inset: 0; z-index: 100001; display: grid; place-items: center;
+    background: var(--bg, #0a0a0a); transition: opacity .25s ease;
+  }
+  .abertura.saindo { opacity: 0; pointer-events: none; }
+  .abertura-icone { position: relative; width: 84px; height: 84px; display: grid; place-items: center; }
+  .abertura-icone img { width: 72px; height: 72px; border-radius: 18px; animation: abertura-pulso 1.4s ease-in-out infinite; }
+  .abertura-icone::after {
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    border: 3px solid transparent; border-top-color: var(--chip, #5b21b6); animation: abertura-giro 1s linear infinite;
+  }
+  @keyframes abertura-pulso { 0%, 100% { transform: scale(1); } 50% { transform: scale(.92); } }
+  @keyframes abertura-giro { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .abertura-icone img, .abertura-icone::after { animation: none; } }
 
   /* Tela de login obrigatório */
   .portao {
@@ -4671,6 +4761,26 @@
 </style>
 </head>
 <body>
+
+<!-- Abertura: só o ícone carregando; some quando a página termina de carregar (com limite de segurança) -->
+<div id="abertura" class="abertura" role="status" aria-label="Carregando">
+  <div class="abertura-icone"><img src="icones/icone-192.png" alt="" width="72" height="72"></div>
+</div>
+<script>
+(function () {
+  var el = document.getElementById('abertura'), ok = false, segura = false;
+  // Conta por usuário e senha (corretor/aluno): a tela certa só se sabe depois do login e do papel; até lá o ícone fica
+  try { segura = !!localStorage.getItem('cronometro-simulado:conta-senha') && !!localStorage.getItem('cronometro-simulado:conta-uid') && navigator.onLine; } catch (e) {}
+  function sair() {
+    if (ok) return; ok = true;
+    el.classList.add('saindo');
+    setTimeout(function () { el.remove(); }, 400);
+  }
+  window.Abertura = { sair: function () { requestAnimationFrame(function () { setTimeout(sair, 100); }); } };
+  window.addEventListener('load', function () { if (!segura) window.Abertura.sair(); });
+  setTimeout(sair, segura ? 7000 : 8000);
+})();
+</script>
 
 <!-- Login obrigatório: cobre o app até entrar com o Google (quem já entrou neste aparelho não vê) -->
 <div id="portao-login" class="portao" role="dialog" aria-modal="true" aria-labelledby="portao-titulo">
@@ -5910,7 +6020,7 @@
   </div><!-- /conteudo-resultados -->
 </main>
 
-<main id="tela-correcao" aria-labelledby="titulo-correcao" hidden>
+<main id="tela-correcao" aria-labelledby="titulo-correcao" data-carregando="1" hidden>
   <header class="titulo-tela corr-cabecalho">
     <button class="btn btn-fantasma btn-pequeno btn-icone btn-abrir-lateral" type="button"
             aria-label="Abrir o menu" title="Menu" aria-controls="lateral" aria-expanded="false">
@@ -5918,11 +6028,65 @@
     <h1 id="titulo-correcao">Correção</h1>
     <div class="adm-item-botoes">
       <span id="corr-quem" class="item-meta"></span>
+      <button id="btn-corr-inicio" class="btn btn-fantasma btn-pequeno" type="button" hidden>← Início</button>
       <button id="btn-corr-sair" class="btn btn-fantasma btn-pequeno" type="button">Sair</button>
     </div>
   </header>
+  <!-- Enquanto a tela do corretor carrega: ícone do app com o anel girando -->
+  <div id="corr-carregando" class="corr-carregando" role="status" aria-label="Carregando">
+    <img src="icones/icone-192.png" alt="" width="72" height="72">
+    <span class="corr-giro" aria-hidden="true"></span>
+  </div>
   <div id="painel-correcao">
-    <div class="corr-moldura">
+    <!-- Início do corretor: cartão de progresso, números, modo de correção e atalho para começar -->
+    <section id="corr-inicio" class="corr-inicio" aria-label="Início do corretor">
+      <p id="corr-ini-status" class="item-meta adm-status" role="status"></p>
+      <div id="corr-ini-conteudo" hidden>
+        <article class="corr-hero" aria-labelledby="corr-hero-titulo">
+          <p class="corr-hero-rotulo">Ciclo atual</p>
+          <h2 id="corr-hero-titulo">Correção</h2>
+          <p id="corr-hero-sub" class="corr-hero-sub"></p>
+          <div id="corr-hero-ciclos" class="corr-hero-ciclos" role="group" aria-label="Trocar de ciclo" hidden></div>
+          <div class="corr-hero-prog">
+            <span id="corr-hero-prog-rotulo">Provas corrigidas</span>
+            <div class="corr-barra" role="progressbar" aria-labelledby="corr-hero-prog-rotulo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="corr-hero-barra"></span></div>
+            <strong id="corr-hero-pct">0%</strong>
+          </div>
+        </article>
+        <div class="corr-tiles">
+          <div class="corr-tile">
+            <span class="corr-tile-rotulo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1M9 13h6M9 17h4"/></svg>Para corrigir</span>
+            <span class="corr-tile-valor"><span id="corr-n-pendentes">0</span><small>provas</small></span>
+          </div>
+          <div class="corr-tile">
+            <span class="corr-tile-rotulo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.5l3 3 5-6"/></svg>Corrigidas</span>
+            <span class="corr-tile-valor"><span id="corr-n-corrigidas">0</span><small>provas</small></span>
+          </div>
+          <div class="corr-tile">
+            <span class="corr-tile-rotulo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4"/></svg>Em correção</span>
+            <span class="corr-tile-valor"><span id="corr-n-andamento">0</span><small>provas</small></span>
+          </div>
+          <div class="corr-tile">
+            <span class="corr-tile-rotulo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>Total atribuídas</span>
+            <span class="corr-tile-valor"><span id="corr-n-total">0</span><small>provas</small></span>
+          </div>
+        </div>
+        <fieldset class="corr-ini-bloco">
+          <legend class="rotulo">Modo de correção</legend>
+          <div class="corr-seg">
+            <label><input type="radio" name="corr-ini-modo" value="aluno" checked><span>Por aluno</span></label>
+            <label><input type="radio" name="corr-ini-modo" value="questao"><span>Por questão</span></label>
+          </div>
+        </fieldset>
+        <fieldset id="corr-ini-questoes" class="corr-ini-bloco" hidden>
+          <legend class="rotulo">Qual questão?</legend>
+          <div id="corr-ini-questoes-opcoes" class="corr-opcoes"></div>
+        </fieldset>
+        <button id="btn-corr-iniciar" class="corr-cta" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>Iniciar correção</button>
+        <button id="btn-corr-ini-atualizar" class="btn btn-fantasma btn-pequeno corr-ini-recarregar" type="button">Recarregar dados do servidor</button>
+      </div>
+    </section>
+    <div class="corr-moldura" hidden>
       <div class="adm-painel">
         <p id="corr-status" class="item-meta adm-status" role="status"></p>
         <div id="corr-controles" hidden>
@@ -5950,7 +6114,7 @@
             <legend class="rotulo">Questão</legend>
             <div id="corr-questoes-opcoes" class="corr-opcoes"></div>
           </fieldset>
-          <div class="corr-acoes-inicio"><button id="btn-corr-comecar" class="btn btn-grande" type="button">Começar correção</button><button id="btn-corr-atualizar" class="btn btn-fantasma btn-pequeno" type="button">Recarregar dados do servidor</button></div>
+          <div class="corr-acoes-inicio"><button id="btn-corr-atualizar" class="btn btn-fantasma btn-pequeno" type="button">Recarregar dados do servidor</button></div>
         </div>
         <div id="corr-fila"></div>
         <section id="corr-lote" class="corr-lote" aria-labelledby="corr-lote-titulo" hidden></section>
@@ -9823,7 +9987,7 @@ function sincronizarLateral(qual) {
   fecharGaveta(false);
   if (qual === 'config') atualizarLateral('inicio');
   else if (qual === 'estudos') atualizarLateral('estudos');
-  else if (qual === 'correcao') atualizarLateral('correcao');
+  else if (qual === 'correcao') atualizarLateral(typeof CorrecaoCorretor !== 'undefined' && CorrecaoCorretor.vista() === 'inicio' ? 'inicio' : 'correcao');
   else if (qual === 'resultados') atualizarLateral(abaTela);
   if (qual === 'correcao') document.title = 'Correção · Cronômetro de Simulado';
   else if (qual === 'config' || qual === 'resultados') document.title = 'Cronômetro de Simulado';
@@ -9868,6 +10032,11 @@ document.querySelectorAll('#lateral .item-lateral[data-ir]').forEach(botao => {
     const ir = botao.dataset.ir;
     fecharGaveta(false);
     elR.msg.textContent = ''; elR.erro.textContent = '';
+    if (document.documentElement.dataset.papel === 'corretor' && (ir === 'inicio' || ir === 'correcao')) {
+      Papeis.irParaCorrecao(); // abre a tela do corretor se ainda não estiver nela
+      CorrecaoCorretor.mostrar(ir === 'inicio' ? 'inicio' : 'fila');
+      return;
+    }
     if (ir === 'inicio') { irParaInicio(); return; }
     if (ir === 'correcao') { Papeis.irParaCorrecao(); return; }
     if (ir === 'estudos') { if ($('tela-estudos').hidden) abrirEstudos(); return; }
@@ -16280,6 +16449,7 @@ window.addEventListener('online', () => { if (!Conta.sdk) Conta.carregar().catch
    Sem login, a tela "Entrar com Google" cobre o app. Quem já entrou neste aparelho
    (cronometro-simulado:conta-uid) abre direto, inclusive sem internet. Saiu da conta → volta a tela. */
 const CHAVE_CONTA_UID = 'cronometro-simulado:conta-uid';
+const CHAVE_CONTA_SENHA = 'cronometro-simulado:conta-senha'; // este aparelho entrou por usuário e senha (corretor/aluno)
 
 /* ----- Nome de usuário único (@nome) -----
    Firestore: nomes/{nome} = { uid } (garante que é único) e contas/{uid} = { nome }.
@@ -16580,13 +16750,16 @@ const Portao = (() => {
   });
 
   Conta.aoMudarSessao(u => {
+    if (!u || u.ehGoogle) { removerSalvo(CHAVE_CONTA_SENHA); window.Abertura?.sair(); }
     if (u && !u.ehGoogle) {
       // Corretor ou aluno (usuário e senha): sem @usuário nem sincronização; vai direto para a única aba da conta
       gravar(CHAVE_CONTA_UID, u.uid);
+      gravar(CHAVE_CONTA_SENHA, '1'); // a abertura espera o papel ser lido antes de mostrar a tela
       passoGoogle();
       if (!liberado()) travar(false);
       renderConta();
-      Papeis.buscar().catch(() => null).then(() => Papeis.irParaCorrecao()); // espera o papel: corretor → Correção, aluno → Envios
+      // espera o papel: corretor → Correção, aluno → Envios; só então a tela de abertura sai
+      Papeis.buscar().catch(() => null).then(() => Papeis.irParaCorrecao()).catch(() => {}).then(() => window.Abertura?.sair());
       return;
     }
     if (u) {
@@ -19162,7 +19335,6 @@ const CiclosAdmin = (() => {
     painel.querySelectorAll('.adm-cic-materia, select').forEach(el => { el.disabled = true; });
     status('Salvando matéria…');
     try {
-      const orfas = linhasProvas().filter(l => l.pv.corretor === uid && l.prova !== materia).length;
       const { mod, db } = await firestore2F();
       await mod.updateDoc(mod.doc(db, 'fase2', c.id),
         new mod.FieldPath('materias', uid), materia || mod.deleteField(),
@@ -19175,8 +19347,15 @@ const CiclosAdmin = (() => {
       if (cicloAtual()?.id !== c.id) return;
       const nome = rotuloCorretor(uid);
       const resultado = materia ? `${nome} agora corrige ${NOME_PROVA_2F[materia]} neste ciclo.` : `${nome} ficou sem matéria neste ciclo.`;
-      const aviso = orfas ? ` Reatribua na tabela ${plural(orfas, 'prova que ficou fora da matéria do corretor', 'provas que ficaram fora da matéria do corretor')}.` : '';
-      status(resultado + aviso);
+      status(`${resultado} Atribuindo as provas…`);
+      try {
+        const r = await distribuirProvas(c);
+        if (cicloAtual()?.id !== c.id) return;
+        status(`${resultado} ${r.atribuidas ? plural(r.atribuidas, 'prova atribuída', 'provas atribuídas') + ' automaticamente.' : 'Nenhuma prova nova para atribuir.'}`
+          + (r.protegidas ? ` ${plural(r.protegidas, 'prova com correção já começada não foi mexida', 'provas com correção já começada não foram mexidas')}.` : ''));
+      } catch (e) {
+        if (cicloAtual()?.id === c.id) status(`${resultado} Mas não foi possível atribuir as provas. ${textoErro2F(e)}`);
+      }
     } catch (e) {
       if (cicloAtual()?.id === c.id) status(`Não foi possível salvar a matéria. ${textoErro2F(e)}`);
     } finally {
@@ -19394,9 +19573,14 @@ const CiclosAdmin = (() => {
         });
         criadosEnvios += feitos.novosE; criadasProvas += feitos.novasP;
       }
-      status(criadosEnvios || criadasProvas
+      const texto = criadosEnvios || criadasProvas
         ? `Pronto: ${plural(criadosEnvios, 'envio criado', 'envios criados')} e ${plural(criadasProvas, 'prova criada', 'provas criadas')}.`
-        : 'Tudo já estava sincronizado: nada a criar.');
+        : 'Tudo já estava sincronizado: nada a criar.';
+      status(texto);
+      try { // as provas novas já saem atribuídas aos corretores das matérias
+        const r = await distribuirProvas(c);
+        if (r.atribuidas) status(`${texto} ${plural(r.atribuidas, 'prova atribuída', 'provas atribuídas')} automaticamente.`);
+      } catch (e) { status(`${texto} Não foi possível atribuir as provas aos corretores. ${textoErro2F(e)}`); }
     } catch (e) { status(`${textoErro2F(e)} (${criadosEnvios} envios e ${criadasProvas} provas criados antes do erro; pode repetir sem duplicar.)`); }
     finally { ocupado = false; try { await carregarDados(); } catch (e) { /* segue */ } renderAba(); }
   }
@@ -19416,44 +19600,54 @@ const CiclosAdmin = (() => {
     return linhas.sort((a, b) => a.prova.localeCompare(b.prova) || rotuloAluno(a.uid).localeCompare(rotuloAluno(b.uid), 'pt-BR'));
   }
 
-  async function atribuir(linha, novoUid, seletor) {
-    const c = cicloAtual();
-    if (!c || ocupado) return;
-    const antes = linha.pv.corretor || '';
-    if ((novoUid || '') === antes) return;
-    const zerar = !!linha.pv.correcao;
-    if (zerar && !(await confirmar('A correção desta prova já começou. Trocar o corretor ZERA a correção e retira a nota atual da prova; a nota e o histórico dela ficam GUARDADOS numa cópia (notas/…/arquivadas) e o novo corretor começa do zero. Continuar?', 'Reatribuir e zerar'))) {
-      seletor.value = antes;
-      return;
-    }
-    ocupado = true;
-    let arquivou = false;
-    try {
-      const { mod, db } = await firestore2F();
-      const provaRef = mod.doc(db, 'fase2', c.id, 'provas', linha.codigo);
-      const notaRef = mod.doc(db, 'fase2', c.id, 'notas', linha.codigo);
-      // Transação: lê a nota, grava a cópia imutável (id = ms do "em" da nota), apaga a nota e zera a correção, tudo junto.
-      // As regras só deixam apagar a nota se a cópia idêntica existir na mesma gravação; se a nota mudou no meio, a gravação falha.
-      await mod.runTransaction(db, async t => {
-        if (zerar) {
-          const sn = await t.get(notaRef);
-          if (sn.exists()) {
-            const nota = sn.data();
-            if (!nota.em || typeof nota.em.toMillis !== 'function') throw Object.assign(new Error('A nota atual não tem data: não dá para arquivá-la.'), { code: 'app-nota' });
-            t.set(mod.doc(notaRef, 'arquivadas', String(nota.em.seconds * 1000 + Math.floor(nota.em.nanoseconds / 1e6))), { ...nota, arquivadaEm: mod.serverTimestamp() });
-            t.delete(notaRef);
-            arquivou = true;
-          }
-          t.update(provaRef, { corretor: novoUid || null, correcao: null });
-        } else {
-          t.update(provaRef, { corretor: novoUid || null });
+  /** Atribuição automática, equilibrada: as provas de cada matéria ficam divididas por igual entre os corretores dela.
+   *  Prova sem corretor (ou com um que saiu da matéria) é atribuída; se um corretor entrou depois, provas de quem tem mais
+   *  passam para ele. Prova com correção começada ou com nota NUNCA muda de corretor. */
+  async function distribuirProvas(c) {
+    await carregarDados();
+    if (!dados || dados.c !== c.id) throw new Error('Os dados do ciclo mudaram. Abra o ciclo de novo.');
+    const linhas = linhasProvas();
+    const { mod, db } = await firestore2F();
+    const trocas = [];
+    let protegidas = 0;
+    const comecada = l => !!l.pv.correcao || dados.notas.has(l.codigo);
+    for (const { id: prova } of PROVAS_2F) {
+      const grupo = corretoresDaMateria(prova).map(x => x.uid);
+      const daMateria = linhas.filter(l => l.prova === prova);
+      const valido = l => grupo.includes(l.pv.corretor);
+      const moveis = [];
+      const carga = new Map(grupo.map(uid => [uid, 0]));
+      let total = 0;
+      for (const l of daMateria) {
+        if (comecada(l)) {
+          if (valido(l)) { carga.set(l.pv.corretor, carga.get(l.pv.corretor) + 1); total++; }
+          else if (l.pv.corretor) protegidas++; // com correção começada e fora da matéria: fica como está
+          continue;
         }
-      });
-      linha.pv.corretor = novoUid || null;
-      if (zerar) { linha.pv.correcao = null; dados.notas.delete(linha.codigo); }
-      status((novoUid ? `Atribuída a ${rotuloCorretor(novoUid)}.` : 'Atribuição removida.') + (arquivou ? ' A nota anterior ficou arquivada.' : ''));
-    } catch (e) { seletor.value = antes; status(e && e.code === 'permission-denied' ? 'O servidor recusou a troca (a nota pode ter mudado agora há pouco, ou o corretor escolhido não está ativo). Atualize e tente de novo.' : textoErro2F(e)); }
-    finally { ocupado = false; renderAba(); }
+        total++;
+        moveis.push(l);
+      }
+      if (!grupo.length) { moveis.forEach(l => { if (l.pv.corretor) trocas.push({ l, uid: null }); }); continue; }
+      const teto = Math.ceil(total / grupo.length);
+      const resto = [];
+      for (const l of moveis) { // quem já está com um corretor da matéria fica, até o teto
+        if (valido(l) && carga.get(l.pv.corretor) < teto) carga.set(l.pv.corretor, carga.get(l.pv.corretor) + 1);
+        else resto.push(l);
+      }
+      for (const l of resto) {
+        const uid = [...carga].sort((a, b) => a[1] - b[1])[0][0];
+        carga.set(uid, carga.get(uid) + 1);
+        if (uid !== l.pv.corretor) trocas.push({ l, uid });
+      }
+    }
+    for (let i = 0; i < trocas.length; i += 400) {
+      const parte = trocas.slice(i, i + 400);
+      const lote = mod.writeBatch(db);
+      parte.forEach(({ l, uid }) => lote.update(mod.doc(db, 'fase2', c.id, 'provas', l.codigo), { corretor: uid }));
+      await lote.commit();
+      parte.forEach(({ l, uid }) => { l.pv.corretor = uid; });
+    }
+    return { atribuidas: trocas.filter(t => t.uid).length, protegidas };
   }
 
   function renderAtribuicao() {
@@ -19461,7 +19655,6 @@ const CiclosAdmin = (() => {
     const c = cicloAtual();
     if (!c || dados?.c !== c.id) { p.replaceChildren(criar('p', 'item-meta', 'Carregando…')); return; }
     const cors = corretoresAtivos();
-    const linhas = linhasProvas();
     const quadro = criar('div', 'adm-cic-card adm-cic-materias');
     quadro.append(criar('h3', '', 'Matéria de cada corretor'), criar('p', 'item-meta', 'A matéria vale para este ciclo e pode ser compartilhada por vários corretores.'));
     if (!cors.length) quadro.append(criar('p', 'vazio', 'Não há corretores ativos. Crie um em Administração → Corretores.'));
@@ -19490,62 +19683,8 @@ const CiclosAdmin = (() => {
       linha.append(criar('span', 'adm-cic-corretor-nome', nome), grupo);
       lista.append(linha);
     });
-    const atribuicao = criar('div', 'adm-cic-card');
-    atribuicao.append(criar('h3', '', 'Atribuição de provas'));
-    if (!linhas.length) {
-      atribuicao.append(criar('p', 'vazio', 'Nenhuma prova ainda. Use “Sincronizar alunos” na etapa Alunos.'));
-      p.replaceChildren(quadro, atribuicao);
-      return;
-    }
-    atribuicao.append(criar('p', 'item-meta', 'Selecione um corretor da matéria para cada prova. Trocar o corretor após o início da correção zera a correção atual.'));
-    const tabela = criar('table', 'adm-tabela');
-    const cab = criar('tr');
-    ['Prova', 'Aluno', 'Código', 'Estado', 'Corretor', 'Revisão'].forEach(t => cab.append(criar('th', '', t)));
-    cabecalhoTabela(tabela, cab);
-    const corpo = criar('tbody');
-    linhas.forEach(l => {
-      const tr = criar('tr');
-      const sel = criar('select', 'campo');
-      sel.setAttribute('aria-label', `Corretor de ${NOME_PROVA_2F[l.prova] || l.prova} de ${rotuloAluno(l.uid)}`);
-      const doGrupo = corretoresDaMateria(l.prova);
-      const opcoes = [{ uid: '', nome: doGrupo.length ? '— sem corretor —' : '— sem corretor da matéria —' }, ...doGrupo.map(x => ({ uid: x.uid, nome: x.usuario || x.uid }))];
-      if (l.pv.corretor && !doGrupo.some(x => x.uid === l.pv.corretor)) {
-        const ativo = cors.some(x => x.uid === l.pv.corretor);
-        opcoes.push({ uid: l.pv.corretor, nome: `${rotuloCorretor(l.pv.corretor)} (${ativo ? 'outra matéria' : 'inativo'})` });
-      }
-      sel.replaceChildren(...opcoes.map(o => { const op = criar('option', '', o.nome); op.value = o.uid; return op; }));
-      sel.value = l.pv.corretor || '';
-      sel.disabled = ocupado;
-      sel.addEventListener('change', () => atribuir(l, sel.value, sel));
-      const tdSel = criar('td');
-      tdSel.append(sel);
-      tr.append(criar('td', '', NOME_PROVA_2F[l.prova] || l.prova), criar('td', '', rotuloAluno(l.uid)), criar('td', '', l.codigo.slice(0, 8)),
-        criar('td', '', ROTULO_ESTADO[l.estado]), tdSel);
-      const revisao = criar('td');
-      const ficha = dados.fichas.get(l.codigo), em = dados.datasNotas.get(l.codigo);
-      if (ficha && em && l.pv.corretor && l.estado === 'corrigida') {
-        const liberada = !!ficha.revisarEm && em.isEqual(ficha.revisarEm);
-        const b = criar('button', 'btn btn-fantasma btn-pequeno', liberada ? 'Revogar revisão' : 'Liberar revisão');
-        b.type = 'button'; b.disabled = ocupado;
-        b.addEventListener('click', async () => {
-          b.disabled = true;
-          try {
-            const { mod, db } = await firestore2F();
-            await mod.updateDoc(mod.doc(db, 'fase2', c.id, 'fichasCorrecao', l.codigo), { revisarEm: liberada ? null : em });
-            ficha.revisarEm = liberada ? null : em;
-            renderAba();
-          } catch (e) { b.disabled = false; status(textoErro2F(e)); }
-        });
-        revisao.append(b);
-      }
-      tr.append(revisao);
-      corpo.append(tr);
-    });
-    tabela.append(corpo);
-    const rolagem = criar('div', 'adm-cic-rolagem');
-    rolagem.append(tabela);
-    atribuicao.append(rolagem);
-    p.replaceChildren(quadro, atribuicao);
+    quadro.append(criar('p', 'item-meta', 'As provas são atribuídas automaticamente: ao definir a matéria, todas as provas dela vão para o corretor (divididas por igual se houver mais de um). Prova com correção já começada não muda.'));
+    p.replaceChildren(quadro);
   }
 
   // ---------- 2ª Fase (consolidação, importação, exportação e publicação: SegundaFaseAdmin) ----------
@@ -21218,7 +21357,8 @@ const CorrecaoCorretor = (() => {
   const NUM_QUESTOES = 10;
   const porQuestao = () => $('corr-modo').querySelector(':checked').value === 'questao';
   const questaoAtual = () => Number($('corr-questao').querySelector(':checked').value);
-  const podeRevisar = item => !!item.ficha?.revisarEm && !!item.nota?.em?.isEqual(item.ficha.revisarEm);
+  // Com a correção liberada ("Corretores veem e corrigem"), toda prova corrigida pode ser revisada pelo corretor dela
+  const podeRevisar = item => !!item.nota && item.estado === 'corrigida';
   function quadroFiltro(nome, valor, texto, selecionado) {
     const quadro = criar('label', 'corr-opcao');
     const input = criar('input');
@@ -21242,6 +21382,89 @@ const CorrecaoCorretor = (() => {
   }
   $('corr-questao').addEventListener('click', ativarQuadroQuestao);
   $('corr-questao').addEventListener('change', ativarQuadroQuestao);
+
+  // ---------- Início (dashboard) ----------
+  let vista = 'inicio';   // 'inicio' (dashboard) ou 'fila' (modo, ciclo, tabela e prova aberta)
+  function mostrarVista(v) {
+    vista = v;
+    $('tela-correcao').dataset.vista = v;
+    $('corr-inicio').hidden = v !== 'inicio';
+    $('painel-correcao').querySelector('.corr-moldura').hidden = v !== 'fila';
+    $('btn-corr-inicio').hidden = v !== 'fila';
+    if (v === 'inicio') renderInicio();
+    if (!$('tela-correcao').hidden) atualizarLateral(v === 'inicio' ? 'inicio' : 'correcao');
+  }
+  for (let i = 0; i < NUM_QUESTOES; i++) {
+    $('corr-ini-questoes-opcoes').append(quadroFiltro('corr-ini-questao', i, 'Questão ' + (i + 1), i === 0));
+  }
+  /** Os seletores do Início só espelham os da fila (que seguem sendo a fonte da verdade). */
+  $('corr-inicio').addEventListener('change', ev => {
+    if (ev.target.name === 'corr-ini-modo') {
+      const alvo = $('corr-modo').querySelector(`input[value="${ev.target.value}"]`);
+      alvo.checked = true;
+      alvo.dispatchEvent(new Event('change', { bubbles: true }));
+    } else if (ev.target.name === 'corr-ini-questao') {
+      const alvo = $('corr-questoes-opcoes').querySelector(`input[value="${ev.target.value}"]`);
+      if (alvo) alvo.checked = true;
+    }
+  });
+  function renderInicio() {
+    const pronto = ciclos !== null && !$('corr-controles').hidden;
+    $('corr-ini-status').textContent = $('corr-status').textContent;
+    $('corr-ini-conteudo').hidden = !pronto;
+    if (!pronto) return;
+    const ok = filasPorCiclo.get(cicloId)?.status === 'fulfilled';
+    const ciclo = ciclos.find(c => c.id === cicloId);
+    const materia = ciclo?.materias?.[uidAtual()];
+    const itens = ok ? fila : [];
+    const contar = (...estados) => itens.filter(f => estados.includes(f.estado)).length;
+    const corrigidas = contar('corrigida');
+    const andamento = contar('em-correcao');
+    const pendentes = contar('aguardando', 'em-correcao', 'desatualizada');
+    const comEnvio = itens.filter(f => f.pv.ativa).length;
+    const pct = comEnvio ? Math.round(corrigidas / comEnvio * 100) : 0;
+    $('corr-hero-titulo').textContent = materia ? (NOME_PROVA_2F[materia] || materia) : (ciclo ? ciclo.nome : 'Sem ciclo liberado');
+    $('corr-hero-sub').textContent = ciclo
+      ? (materia ? ciclo.nome : 'Você ainda não tem matéria neste ciclo.')
+      : 'Nenhum ciclo está com a correção liberada agora.';
+    const trocas = $('corr-hero-ciclos');
+    trocas.hidden = ciclos.length < 2;
+    trocas.replaceChildren(...(ciclos.length < 2 ? [] : ciclos.map(c => {
+      const b = criar('button', 'corr-hero-ciclo', c.nome);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(c.id === cicloId));
+      b.addEventListener('click', () => { if (c.id !== cicloId) { salvarCicloSelecionado2F('correcao', c.id); selecionarCiclo(c.id); } });
+      return b;
+    })));
+    $('corr-hero-barra').style.inlineSize = pct + '%';
+    $('corr-hero-pct').textContent = pct + '%';
+    $('corr-hero-barra').parentElement.setAttribute('aria-valuenow', String(pct));
+    $('corr-n-pendentes').textContent = pendentes;
+    $('corr-n-corrigidas').textContent = corrigidas;
+    $('corr-n-andamento').textContent = andamento;
+    $('corr-n-total').textContent = itens.length;
+    const modoQ = porQuestao();
+    $('corr-inicio').querySelector(`input[name="corr-ini-modo"][value="${modoQ ? 'questao' : 'aluno'}"]`).checked = true;
+    $('corr-ini-questoes').hidden = !modoQ;
+    const q = $('corr-ini-questoes-opcoes').querySelector(`input[value="${questaoAtual()}"]`);
+    if (q) q.checked = true;
+    $('btn-corr-iniciar').disabled = !comEnvio;
+  }
+  function iniciarDoInicio() {
+    mostrarVista('fila');
+    const ativos = fila.filter(f => f.pv.ativa);
+    if (!ativos.length) { $('corr-status').textContent = 'Nenhuma prova com envio disponível neste ciclo.'; return; }
+    if (porQuestao()) {
+      const indice = questaoAtual();
+      abrirQuestao((ativos.find(f => !Number.isInteger(dadosQuestao(f, indice).valor)) || ativos[0]).cod);
+      return;
+    }
+    const proxima = ['em-correcao', 'aguardando', 'desatualizada'].map(e => ativos.find(f => f.estado === e)).find(Boolean) || ativos[0];
+    abrirProva(proxima.cod);
+  }
+  // O texto de status e a visibilidade dos controles mudam em vários pontos: o Início acompanha os dois.
+  new MutationObserver(renderInicio).observe($('corr-status'), { childList: true, characterData: true, subtree: true });
+  new MutationObserver(renderInicio).observe($('corr-controles'), { attributes: true, attributeFilter: ['hidden'] });
 
   function estadoDe(pv, nota) {
     if (!pv.ativa) return 'sem-envio';
@@ -21527,8 +21750,10 @@ const CorrecaoCorretor = (() => {
     const s = Conta.sessao;
     if (!s || s.ehGoogle || abrindo) return;
     abrindo = true;
+    $('tela-correcao').dataset.carregando = '1';
     try { await abrirFila(s, ++carga); } finally {
       abrindo = false;
+      delete $('tela-correcao').dataset.carregando;
       if (uidAtual() && uidAtual() !== s.uid && !$('tela-correcao').hidden) abrir();
     }
   }
@@ -21557,6 +21782,7 @@ const CorrecaoCorretor = (() => {
       if (meu !== carga) return;
       ciclos = liberados;
       ciclos.forEach((c, i) => filasPorCiclo.set(c.id, filas[i]));
+      cicloId ??= lerTexto(chaveCicloSelecionado2F('correcao')); // o último escolhido pelo corretor
       if (!ciclos.some(c => c.id === cicloId)) cicloId = ciclos.at(-1)?.id ?? null;
       $('corr-ciclos-opcoes').replaceChildren(...ciclos.map(c => quadroFiltro('corr-ciclo', c.id, c.nome, c.id === cicloId)));
       $('corr-ciclo').hidden = !ciclos.length;
@@ -21576,6 +21802,7 @@ const CorrecaoCorretor = (() => {
 
   // ---------- Interface ----------
   function renderFila() {
+    renderInicio();
     const caixa = $('corr-fila');
     if (filasPorCiclo.get(cicloId)?.status !== 'fulfilled') { caixa.replaceChildren(); renderDetalhe(); return; }
     if (!fila.length) {
@@ -21708,17 +21935,11 @@ const CorrecaoCorretor = (() => {
     fechar();
     const raiz = $('corr-lote');
     const lote = loteQuestao = { indice, urls: new Set(), observador: null, editores: new Map() };
-    const voltar = criar('button', 'btn btn-fantasma btn-pequeno corr-voltar', '← Voltar à fila');
-    voltar.type = 'button';
-    voltar.addEventListener('click', () => {
-      fechar();
-      $('corr-questao').querySelector(':checked').focus();
-    });
     const titulo = criar('h2', '', `Questão ${indice + 1} · ${ciclos?.find(c => c.id === cicloId)?.nome || 'Correção'}`);
     titulo.id = 'corr-lote-titulo';
     titulo.tabIndex = -1;
     const cab = criar('div', 'corr-cab');
-    cab.append(titulo, voltar);
+    cab.append(titulo);
     const lista = criar('div', 'corr-lote-lista');
     const carregar = new Map();
     let alvo = titulo;
@@ -21742,7 +21963,7 @@ const CorrecaoCorretor = (() => {
       carregar.forEach((fn, el) => lote.observador.observe(el));
     } else carregar.forEach(fn => fn());
     alvo.focus({ preventScroll: true });
-    alvo.scrollIntoView({ block: 'start' });
+    if (cod) alvo.scrollIntoView({ block: 'start' }); // só vai a uma prova específica ao vir do Início; clicar na questão não rola a tela
   }
 
   function cartaoQuestao(item, lote, carregar) {
@@ -21786,7 +22007,21 @@ const CorrecaoCorretor = (() => {
     folha.setAttribute('aria-busy', 'true');
     folha.append(criar('p', 'item-meta', `Página ${lote.indice + 1} do PDF`));
     carregar.set(folha, () => carregarPaginaDaQuestao(item, lote, folha));
-    area.append(folha, nota);
+    // setas entre o PDF e as notas: vão para a prova de cima / de baixo (mesma questão) e focam o campo da nota
+    const nav = criar('div', 'corr-lote-nav');
+    [['▲', 'previousElementSibling', 'Prova anterior (acima)'], ['▼', 'nextElementSibling', 'Próxima prova (abaixo)']].forEach(([seta, lado, rotulo]) => {
+      const b = criar('button', 'btn btn-fantasma btn-pequeno', seta);
+      b.type = 'button'; b.title = rotulo; b.setAttribute('aria-label', rotulo);
+      b.addEventListener('click', () => {
+        const alvo = cartao[lado];
+        if (!alvo) return;
+        alvo.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        const campo = alvo.querySelector('input.campo:not(:disabled)');
+        if (campo) { campo.focus({ preventScroll: true }); campo.select(); } else alvo.focus({ preventScroll: true });
+      });
+      nav.append(b);
+    });
+    area.append(folha, nav, nota);
     cartao.append(area);
     editor.renderNota();
     return cartao;
@@ -21984,6 +22219,7 @@ const CorrecaoCorretor = (() => {
       campo.addEventListener('change', formatar);
       campo.addEventListener('input', () => {
         const t = campo.value.trim();
+        if (!editor) selecionar(i, true); // ao lançar a nota, o leitor vai para a página da questão
         if (t === '') { campo.removeAttribute('aria-invalid'); g.v[i] = null; }
         else {
           const x = lerNotaQuestao(t);
@@ -21995,7 +22231,19 @@ const CorrecaoCorretor = (() => {
         atualizar(false);
       });
       campo.addEventListener('keydown', ev => {
-        if (editor) return;
+        if (editor) {
+          // Por questão: ↑ ↓ vão para a prova de cima / de baixo (mesma questão), como os botões ▲ ▼
+          if (ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown') return;
+          ev.preventDefault();
+          const cartao = campo.closest('.corr-lote-aluno');
+          let alvo = cartao?.[ev.key === 'ArrowUp' ? 'previousElementSibling' : 'nextElementSibling'];
+          while (alvo && !alvo.querySelector('input.campo:not(:disabled)')) alvo = alvo[ev.key === 'ArrowUp' ? 'previousElementSibling' : 'nextElementSibling'];
+          if (!alvo) return;
+          alvo.scrollIntoView({ block: 'start', behavior: 'smooth' });
+          const prox = alvo.querySelector('input.campo:not(:disabled)');
+          prox.focus({ preventScroll: true }); prox.select();
+          return;
+        }
         if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') {
           ev.preventDefault();
           const alvo = r.campos[i + (ev.key === 'ArrowUp' ? -1 : 1)];
@@ -22163,7 +22411,7 @@ const CorrecaoCorretor = (() => {
       sel.setAttribute('aria-label', 'Ciclo');
       ciclos.forEach(c => { const o = criar('option', '', c.nome); o.value = c.id; sel.append(o); });
       sel.value = cicloId;
-      sel.addEventListener('change', () => selecionarCiclo(sel.value));
+      sel.addEventListener('change', () => { salvarCicloSelecionado2F('correcao', sel.value); selecionarCiclo(sel.value); });
       dir.append(sel);
     }
     const chip = criar('span', 'corr-chip', ROTULO[item.estado]);
@@ -22378,13 +22626,25 @@ const CorrecaoCorretor = (() => {
   $('btn-corr-sair').addEventListener('click', async () => {
     try { await Conta.sair(); } catch (e) { $('corr-status').textContent = textoErroConta(e) || 'Não foi possível sair.'; }
   });
-  $('btn-corr-comecar').addEventListener('click', () => {
-    if (porQuestao()) { abrirQuestao(); return; }
-    const item = fila.find(f => f.pv.ativa && !f.nota) || fila.find(f => f.pv.ativa);
-    if (item) abrirProva(item.cod);
-    else $('corr-status').textContent = 'Nenhuma prova com envio disponível neste ciclo.';
-  });
   $('btn-corr-atualizar').addEventListener('click', () => { abrir(); });
+  $('btn-corr-ini-atualizar').addEventListener('click', () => { abrir(); });
+  $('btn-corr-iniciar').addEventListener('click', iniciarDoInicio);
+  $('btn-corr-inicio').addEventListener('click', () => { fechar(); mostrarVista('inicio'); $('btn-corr-iniciar').focus(); });
+  // Por questão, sem nenhum campo em foco: ↑ ↓ levam ao campo de nota da prova visível (em vez de só rolar a tela)
+  document.addEventListener('keydown', ev => {
+    if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
+    if (!loteQuestao || $('tela-correcao').hidden || $('corr-lote').hidden || ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+    if (ev.target.closest('input, textarea, select, button, a, [contenteditable], .modal, #menu-temas')) return;
+    if (document.querySelector('.modal:not([hidden])')) return;
+    const cartoes = [...$('corr-lote').querySelectorAll('.corr-lote-aluno')].filter(c => c.querySelector('input.campo:not(:disabled)'));
+    if (!cartoes.length) return;
+    const dentro = ev.target.closest?.('.corr-lote-aluno');
+    let alvo = dentro && cartoes.includes(dentro) ? dentro : cartoes.find(c => c.getBoundingClientRect().bottom > 80) || cartoes[0];
+    const campo = alvo.querySelector('input.campo:not(:disabled)');
+    ev.preventDefault();
+    alvo.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    campo.focus({ preventScroll: true }); campo.select();
+  });
   document.addEventListener('keydown', ev => {
     if ($('tela-correcao').hidden || $('corr-detalhe').hidden || ev.defaultPrevented || ev.repeat || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
     if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
@@ -22402,14 +22662,18 @@ const CorrecaoCorretor = (() => {
       pdf.leitor.irPara(pdf.leitor.atual() + (ev.key === 'ArrowLeft' ? -1 : 1));
     }
   });
-  $('corr-ciclo').addEventListener('change', ev => selecionarCiclo(ev.target.value));
+  $('corr-ciclo').addEventListener('change', ev => { salvarCicloSelecionado2F('correcao', ev.target.value); selecionarCiclo(ev.target.value); });
   Papeis.aoMudar(() => { if (!$('tela-correcao').hidden) abrir(); });
   Conta.aoMudar(() => {
     ++carga; ciclos = null; cicloId = null; fila = []; filasPorCiclo.clear();
     $('corr-controles').hidden = true;
     fechar();
+    mostrarVista('inicio');
   });
-  return { abrir };
+  mostrarVista('inicio');
+  /** Barra lateral: "Início" volta ao dashboard; "Correção" vai à fila (sem fechar a prova que estiver aberta) */
+  function mostrar(v) { if (v !== vista) { if (v === 'inicio') fechar(); mostrarVista(v); } }
+  return { abrir, mostrar, vista: () => vista };
 })();
 
 /* ================================================================
