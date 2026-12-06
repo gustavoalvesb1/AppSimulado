@@ -3028,7 +3028,7 @@
   body { --lat: 232px; }
   body.lateral-recolhida { --lat: 68px; }
   body:not(.com-lateral) .lateral, body:not(.com-lateral) .fundo-lateral { display: none !important; }
-  body.com-lateral { padding-left: calc(var(--lat) + 32px); }
+  body.com-lateral { --lat-recuo: calc(var(--lat) + 32px); padding-left: var(--lat-recuo); }
   .conteudo-resultados { min-width: 0; }
   /* As abas do topo e o "← Voltar" de Resultados saem: a lateral faz esse papel */
   #abas-tela { display: none !important; }
@@ -3111,12 +3111,12 @@
   /* Janela estreita no PC: a barra continua com os nomes, só um pouco mais fina */
   @media (max-width: 760px) {
     body { --lat: 200px; }
-    body.com-lateral { padding-left: calc(var(--lat) + 24px); }
+    body.com-lateral { --lat-recuo: calc(var(--lat) + 24px); }
     .item-lateral { gap: 10px; padding: 8px 10px; font-size: .88rem; }
   }
 
   /* Celular/tablet de toque (body.modo-gaveta): conteúdo na largura toda; a lateral é uma gaveta (☰) */
-  body.modo-gaveta.com-lateral { padding-left: 0; }
+  body.modo-gaveta.com-lateral { --lat-recuo: 0px; }
   .modo-gaveta .btn.btn-abrir-lateral { display: inline-flex; flex: none; }
   .modo-gaveta .cabecalho .barra-topo .btn.btn-abrir-lateral { flex: none; width: 44px; }
   .modo-gaveta .btn-recolher-lateral, .modo-gaveta .dica-esc { display: none; }
@@ -4209,7 +4209,7 @@
   .corr-estado[data-tipo="erro"] { color: var(--erro); font-weight: 600; }
   .corr-linha-aberta td { background: color-mix(in srgb, var(--chip) 10%, transparent); }
   /* leitor de PDF + grade de notas por questão */
-  .corr-area { display: grid; gap: 12px; align-items: start; }
+  .corr-area { display: grid; gap: var(--corr-area-espaco, 12px); align-items: start; }
   @media (min-width: 1000px) { .corr-area { grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); } }
   .corr-area > .corr-bloco { min-width: 0; }
   .corr-leitor { display: grid; gap: 8px; outline: none; }
@@ -4255,7 +4255,7 @@
   .corr-leitor-principal { display: grid; gap: 8px; min-width: 0; }
   .corr-leitor-barra { justify-content: flex-start; }
   .corr-leitor-barra .corr-esp { flex: 1; }
-  .corr-leitor-barra select.campo { min-height: 40px; width: 9.5rem; }
+  .corr-leitor-barra select.campo { min-height: 40px; width: 11rem; }
   .corr-leitor:fullscreen { background: var(--bg); padding: 12px; }
   .corr-leitor:fullscreen .corr-folha, .corr-leitor:fullscreen .corr-minis { max-height: calc(100vh - 80px); }
   @media (max-width: 640px) {
@@ -4270,6 +4270,11 @@
   .corr-tab tbody tr:last-child td { border-bottom: 0; }
   .corr-tab .num { text-align: center; font-variant-numeric: tabular-nums; }
   .corr-tab td:first-child { white-space: nowrap; }
+  .corr-questao-pagina { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; }
+  .corr-questao-pagina:not(:disabled) { cursor: pointer; }
+  .corr-questao-pagina:hover:not(:disabled) { text-decoration: underline; }
+  .corr-questao-pagina:focus-visible { outline: 2px solid var(--foco, var(--chip)); outline-offset: 2px; border-radius: 2px; }
+  .corr-consulta-questao .corr-questao-pagina { justify-self: start; font-weight: 700; }
   .corr-leitor-barra .corr-pagina { min-width: 6.5rem; }
   .corr-tab tr[data-sel="true"] td { background: color-mix(in srgb, var(--chip) 12%, transparent); }
   .corr-tab .campo { width: 100%; min-width: 4.5rem; min-height: 40px; text-align: center; }
@@ -4296,12 +4301,11 @@
   }
   .corr-pdf-rodape { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
   .corr-pdf-rodape .item-meta { flex: 1; min-width: 12rem; }
-  .corr-cab-esq { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .corr-cab-esq { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-width: 0; }
   .corr-sep { align-self: stretch; width: 1px; min-height: 24px; background: var(--hoje-linha); }
-  .corr-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .corr-nav { display: flex; flex: none; align-items: center; gap: 8px; }
   .corr-cab { justify-content: flex-start; }
-  .corr-cab .corr-nav { flex: 1; justify-content: center; min-width: 0; }
-  .corr-aluno-atual { text-align: center; min-width: 0; overflow-wrap: anywhere; }
+  .corr-aluno-atual { flex: 1; text-align: center; min-width: 0; overflow-wrap: anywhere; }
   .corr-aluno-atual small { display: block; color: var(--texto-suave); font-size: .78rem; font-weight: 400; }
   .corr-cab-dir { margin-inline-start: auto; }
   .corr-nav .btn { min-width: 52px; min-height: 48px; padding: 6px 16px; font-size: 1.25rem; font-weight: 700; background: var(--chip); border-color: var(--chip); color: var(--chip-texto); }
@@ -4325,6 +4329,7 @@
     .corr-aberta .corr-area > .corr-bloco { min-height: 0; overflow: hidden; grid-template-rows: none; display: flex; flex-direction: column; align-content: normal; }
     .corr-aberta .corr-leitor { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
     .corr-aberta .corr-leitor-principal { grid-template-rows: auto minmax(0, 1fr); min-height: 0; height: 100%; }
+    .corr-aberta .corr-folha { overscroll-behavior: contain; }
     .corr-aberta .corr-folha, .corr-aberta .corr-minis { max-height: none; height: 100%; min-height: 0; }
     .corr-aberta .corr-tab-rolagem { flex: 1; min-height: 0; overflow: auto; }
     .corr-aberta .corr-notas-rodape { margin-top: auto; padding-top: 4px; }
@@ -4335,6 +4340,7 @@
   }
   @media (max-width: 999px) { .corr-atalhos { display: none; } }
 
+  :root:has(#tela-correcao:not([hidden])) { scrollbar-gutter: stable; }
   #tela-correcao { padding: 20px 16px 56px; }
   .corr-cabecalho { justify-content: flex-start; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 14px; }
   .corr-cabecalho .adm-item-botoes { margin-inline-start: auto; }
@@ -4456,6 +4462,20 @@
   .corr-cta:focus-visible { outline: 2px solid var(--foco, var(--chip)); outline-offset: 3px; }
   .corr-ini-recarregar { justify-self: center; }
   .corr-nota-final { display: inline-block; min-width: 58px; padding: 5px 10px; border-radius: 9px; background: var(--hoje-moldura); color: var(--texto); font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+  #painel-correcao {
+    --corr-lote-pdf-max: 720px;
+    --corr-lote-pdf-peso: 1.7;
+    --corr-lote-pdf-coluna: 1.7fr;
+    --corr-lote-nota-min: 320px;
+    --corr-lote-nav-largura: 40px;
+    --corr-area-espaco: 12px;
+    /* Recuos horizontais da tela (32), moldura (14), painel (30) e cartão (30). */
+    --corr-lote-area-largura: calc(100% - var(--lat-recuo, 0px) - 106px);
+  }
+  .corr-folha::before {
+    content: ""; position: fixed; visibility: hidden; pointer-events: none; height: 0;
+    width: max(0px, min(var(--corr-lote-pdf-max), var(--corr-lote-area-largura)));
+  }
   .corr-lote { display: grid; gap: 14px; margin-top: 14px; }
   .corr-lote-lista { display: grid; gap: 20px; }
   .corr-lote-aluno {
@@ -4468,16 +4488,23 @@
   .corr-lote-nota { min-width: 0; }
   .corr-lote-pagina { display: grid; gap: 8px; justify-items: start; align-content: start; margin: 0; min-width: 0; }
   .corr-lote-pagina[aria-busy="true"] { min-height: clamp(270px, 44vw, 560px); }
-  .corr-lote-pagina canvas { width: 100%; max-width: 720px; height: auto; background: var(--corr-papel); border-radius: 6px; }
+  .corr-lote-pagina canvas { width: 100%; max-width: var(--corr-lote-pdf-max); height: auto; background: var(--corr-papel); border-radius: 6px; }
   .corr-lote-pagina p { margin: 0; }
   .corr-lote .corr-tab-rolagem { max-height: none; }
   .corr-lote-fim { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--hoje-linha); border-radius: 16px; background: var(--hoje-moldura); }
   .corr-lote-fim-opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
   .corr-lote-nav { display: flex; flex-direction: row; justify-content: center; gap: 8px; }
-  .corr-lote-nav .btn { min-width: 40px; padding-inline: 10px; }
+  .corr-lote-nav .btn { min-width: var(--corr-lote-nav-largura); padding-inline: 10px; }
   @media (min-width: 1000px) {
     .corr-lote-nota { position: sticky; top: 12px; }
-    .corr-lote-aluno .corr-area { grid-template-columns: minmax(0, 1.7fr) auto minmax(320px, 1fr); }
+    .corr-lote-aluno .corr-area {
+      grid-template-columns: minmax(0, var(--corr-lote-pdf-coluna)) var(--corr-lote-nav-largura) minmax(var(--corr-lote-nota-min), 1fr);
+    }
+    .corr-folha::before {
+      --corr-lote-colunas: calc(var(--corr-lote-area-largura) - var(--corr-lote-nav-largura) - 2 * var(--corr-area-espaco));
+      width: max(0px, min(var(--corr-lote-pdf-max), calc(var(--corr-lote-colunas) - var(--corr-lote-nota-min)),
+        calc(var(--corr-lote-colunas) * (var(--corr-lote-pdf-peso) / (var(--corr-lote-pdf-peso) + 1)))));
+    }
     .corr-lote-nav { flex-direction: column; position: sticky; top: 12px; align-self: start; }
   }
   #corr-fila th:first-child { width: 1%; }
@@ -21745,7 +21772,9 @@ const CorrecaoCorretor = (() => {
     const documento = await abrirDocumentoPdf(bytes);
     const { doc } = documento;
     const total = doc.numPages;
-    let pagina = 1, renderTask = null, fichaRender = 0, vivo = true, ro = null, larguraUsada = 0, alturaUsada = 0, timer = null, zoom = 0; // zoom 0 = página inteira
+    const ZOOM_QUESTAO = -1;
+    let pagina = 1, renderTask = null, fichaRender = 0, vivo = true, ro = null, larguraUsada = 0, alturaUsada = 0, timer = null;
+    let zoom = ZOOM_QUESTAO;
     const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
 
     const el = criar('div', 'corr-leitor');
@@ -21763,15 +21792,18 @@ const CorrecaoCorretor = (() => {
     const menos = criar('button', 'btn btn-fantasma btn-pequeno', '−'); menos.type = 'button'; menos.setAttribute('aria-label', 'Diminuir o zoom');
     const mais = criar('button', 'btn btn-fantasma btn-pequeno', '+'); mais.type = 'button'; mais.setAttribute('aria-label', 'Aumentar o zoom');
     const selZoom = criar('select', 'campo'); selZoom.setAttribute('aria-label', 'Zoom');
+    const oQuestao = criar('option', '', 'Como em Por questão'); oQuestao.value = String(ZOOM_QUESTAO); selZoom.append(oQuestao);
     const oPag = criar('option', '', 'Página inteira'); oPag.value = '0'; selZoom.append(oPag);
     ZOOMS.forEach(z => { const o = criar('option', '', z === 1 ? '100% (largura)' : `${Math.round(z * 100)}%`); o.value = String(z); selZoom.append(o); });
-    selZoom.value = '0';
     const ajustar = criar('button', 'btn btn-fantasma btn-pequeno', '↔'); ajustar.type = 'button'; ajustar.setAttribute('aria-label', 'Ajustar à largura'); ajustar.title = 'Ajustar à largura';
     ajustar.addEventListener('click', () => mudarZoom(zoom === 0 ? 1 : 0));
     const cheia = criar('button', 'btn btn-fantasma btn-pequeno', '⛶'); cheia.type = 'button'; cheia.setAttribute('aria-label', 'Tela cheia');
     cheia.hidden = !el.requestFullscreen; cheia.title = 'Tela cheia';
     barra.append(ant, rotulo, prox, esp, menos, selZoom, mais, ajustar, cheia);
     const folha = criar('div', 'corr-folha');
+    folha.tabIndex = 0;
+    folha.setAttribute('role', 'region');
+    folha.setAttribute('aria-label', 'Página do PDF');
     const tela = criar('canvas');
     tela.setAttribute('role', 'img');
     folha.append(tela);
@@ -21813,9 +21845,19 @@ const CorrecaoCorretor = (() => {
       ajustar.setAttribute('aria-label', ajustar.title);
       desenhar();
     }
-    menos.addEventListener('click', () => { const i = ZOOMS.indexOf(zoom); mudarZoom(zoom === 0 ? ZOOMS[0] : ZOOMS[Math.max(0, i - 1)]); });
-    mais.addEventListener('click', () => { const i = ZOOMS.indexOf(zoom); mudarZoom(zoom === 0 ? 1 : ZOOMS[Math.min(ZOOMS.length - 1, i + 1)]); });
-    selZoom.addEventListener('change', () => mudarZoom(Number(selZoom.value) || 1));
+    function larguraPorQuestao(larguraDisponivel) {
+      const referencia = parseFloat(getComputedStyle(folha, '::before').width);
+      return referencia || larguraDisponivel;
+    }
+    function zoomVizinho(direcao) {
+      if (zoom === 0) return direcao < 0 ? ZOOMS[0] : 1;
+      const largura = Math.max(200, (folha.clientWidth || 600) - 16);
+      const atual = zoom === ZOOM_QUESTAO ? larguraPorQuestao(largura) / largura : zoom;
+      return direcao < 0 ? ZOOMS.filter(z => z < atual).pop() : ZOOMS.find(z => z > atual);
+    }
+    menos.addEventListener('click', () => mudarZoom(zoomVizinho(-1) ?? zoom));
+    mais.addEventListener('click', () => mudarZoom(zoomVizinho(1) ?? zoom));
+    selZoom.addEventListener('change', () => mudarZoom(Number(selZoom.value)));
     cheia.addEventListener('click', () => {
       try { if (document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen(); } catch (e) { /* nada */ }
     });
@@ -21826,8 +21868,9 @@ const CorrecaoCorretor = (() => {
       if (renderTask) { try { renderTask.cancel(); } catch (e) { /* nada */ } }
       rotulo.textContent = `Página ${pagina} de ${total}`;
       ant.disabled = pagina <= 1; prox.disabled = pagina >= total;
-      menos.disabled = zoom === ZOOMS[0]; mais.disabled = zoom === ZOOMS[ZOOMS.length - 1];
-      tela.style.maxWidth = zoom > 1 ? 'none' : '100%'; tela.style.maxHeight = zoom === 0 ? '100%' : 'none';
+      menos.disabled = zoomVizinho(-1) === undefined; mais.disabled = zoomVizinho(1) === undefined;
+      tela.style.maxWidth = zoom === ZOOM_QUESTAO || zoom > 1 ? 'none' : '100%';
+      tela.style.maxHeight = zoom === 0 ? '100%' : 'none';
       marcarMini();
       tela.setAttribute('aria-label', `Página ${pagina} de ${total} da prova`);
       try {
@@ -21836,11 +21879,12 @@ const CorrecaoCorretor = (() => {
         const base = pg.getViewport({ scale: 1 });
         larguraUsada = folha.clientWidth; alturaUsada = folha.clientHeight;
         const aw = Math.max(200, (folha.clientWidth || 600) - 16), ah = Math.max(200, (folha.clientHeight || 800) - 16);
-        const escala = zoom === 0 ? Math.min(aw / base.width, ah / base.height) : (aw * zoom) / base.width; // 0 = página inteira
+        const largura = zoom === ZOOM_QUESTAO ? larguraPorQuestao(aw) : aw * zoom;
+        const escala = zoom === 0 ? Math.min(aw / base.width, ah / base.height) : largura / base.width;
         const dpr = window.devicePixelRatio || 1;
         const vp = pg.getViewport({ scale: escala });
         tela.width = Math.floor(vp.width * dpr); tela.height = Math.floor(vp.height * dpr);
-        tela.style.width = `${Math.floor(vp.width)}px`; tela.style.height = `${Math.floor(vp.height)}px`;
+        tela.style.width = `${vp.width}px`; tela.style.height = `${vp.height}px`;
         renderTask = pg.render({ canvasContext: tela.getContext('2d'), viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null });
         await renderTask.promise;
       } catch (e) { /* cancelado por outra página/redimensionamento */ }
@@ -21848,6 +21892,7 @@ const CorrecaoCorretor = (() => {
     function irPara(n) {
       const novo = Math.min(total, Math.max(1, Math.round(Number(n)) || 1));
       if (novo === pagina && renderTask) return;
+      if (novo !== pagina) folha.scrollTop = 0;
       pagina = novo; desenhar();
     }
     ant.addEventListener('click', () => irPara(pagina - 1));
@@ -21864,7 +21909,7 @@ const CorrecaoCorretor = (() => {
       });
       ro.observe(folha);
     }
-    desenhar();
+    mudarZoom(ZOOM_QUESTAO);
     return {
       el, total, irPara, atual: () => pagina,
       destruir() {
@@ -22230,7 +22275,8 @@ const CorrecaoCorretor = (() => {
       const pagina = await documento.doc.getPage(numero);
       if (!atual()) return;
       const base = pagina.getViewport({ scale: 1 });
-      const largura = Math.min(720, folha.clientWidth || 600);
+      const larguraMaxima = parseFloat(getComputedStyle(folha).getPropertyValue('--corr-lote-pdf-max'));
+      const largura = Math.min(larguraMaxima, folha.clientWidth || 600);
       const escala = (largura / base.width) * Math.min(2, window.devicePixelRatio || 1);
       const vp = pagina.getViewport({ scale: escala });
       const canvas = criar('canvas');
@@ -22309,6 +22355,21 @@ const CorrecaoCorretor = (() => {
   /** comentários salvos/rascunho → lista de 10 textos (aceita só strings; o resto vira vazio) */
   const obsLimpas = o => (Array.isArray(o) && o.length === 10 ? o.map(t => (typeof t === 'string' ? t.slice(0, MAX_OBS) : '')) : obsVazias());
   const mesmasObs = (a, b) => obsLimpas(a).every((t, i) => t.trim() === obsLimpas(b)[i].trim());
+  function botaoPaginaQuestao(item, i, aoAbrir) {
+    const pagina = i + 1;
+    const botao = criar('button', 'corr-questao-pagina', `Questão ${pagina}`);
+    botao.type = 'button';
+    const leitor = pdf?.cod === item.cod ? pdf.leitor : null;
+    botao.disabled = !leitor || pagina > leitor.total;
+    if (!botao.disabled) {
+      botao.setAttribute('aria-label', `Questão ${pagina}, ir para a página ${pagina} do PDF`);
+      botao.addEventListener('click', () => {
+        leitor.irPara(pagina);
+        aoAbrir?.();
+      });
+    }
+    return botao;
+  }
   function consultaNota(item, editor) {
     const caixa = criar('section', 'corr-bloco corr-consulta');
     const q = questoesValidas(item.nota.questoes), obs = obsLimpas(item.nota.obs);
@@ -22324,7 +22385,7 @@ const CorrecaoCorretor = (() => {
       for (let i = 0; i < NUM_QUESTOES; i++) {
         if (!q && !obs[i]) continue;
         const linha = criar('div', 'corr-consulta-questao');
-        linha.append(criar('strong', '', 'Questão ' + (i + 1)), criar('span', '', q?.[i] != null ? fmtNota(q[i]) + ' / 1,0' : 'Sem nota lançada'));
+        linha.append(botaoPaginaQuestao(item, i), criar('span', '', q?.[i] != null ? fmtNota(q[i]) + ' / 1,0' : 'Sem nota lançada'));
         if (obs[i]) linha.append(criar('p', '', obs[i]));
         caixa.append(linha);
       }
@@ -22427,7 +22488,9 @@ const CorrecaoCorretor = (() => {
       const btn = criar('span', 'corr-obs-btn'); btn.innerHTML = ICONE_COMENTARIO;
       btn.title = 'Comentário para o aluno nesta questão';
       const tdb = criar('td', 'num'); tdb.append(btn);
-      tr.append(criar('td', '', `Questão ${i + 1}`), criar('td', 'num', '1,0'), td, tdb);
+      const tdQuestao = criar('td', '', editor ? `Questão ${i + 1}` : '');
+      if (!editor) tdQuestao.append(botaoPaginaQuestao(item, i, () => selecionar(i, false)));
+      tr.append(tdQuestao, criar('td', 'num', '1,0'), td, tdb);
       // linha do comentário (sempre aberta; o aluno vê este texto junto da nota da questão)
       const trc = criar('tr', 'corr-obs-linha'); trc.hidden = !!editor && i !== indice;
       const tdc = criar('td'); tdc.colSpan = 4;
@@ -22536,7 +22599,10 @@ const CorrecaoCorretor = (() => {
     voltar.type = 'button';
     voltar.addEventListener('click', fechar);
     const cab = criar('div', 'corr-cab');
-    const titulo = criar('h3', '', `${NOME_PROVA_2F[item.pv.prova] || item.pv.prova} `);
+    const titulo = criar('h3', '', NOME_PROVA_2F[item.pv.prova] || item.pv.prova);
+    const esq = criar('div', 'corr-cab-esq');
+    esq.append(voltar, criar('span', 'corr-sep'));
+    cab.append(esq);
 
     const dir = criar('div', 'corr-cab-dir');
     const navegaveis = fila.filter(f => f.estado !== 'sem-envio');
@@ -22545,8 +22611,8 @@ const CorrecaoCorretor = (() => {
       const nav = criar('div', 'corr-nav');
       const iniciaAnterior = navegaveis[pos - 1]?.estado === 'aguardando';
       const iniciaProxima = navegaveis[pos + 1]?.estado === 'aguardando';
-      const bAnt = criar('button', 'btn btn-fantasma btn-pequeno', iniciaAnterior ? '‹ Iniciar anterior' : '‹');
-      const bProx = criar('button', 'btn btn-fantasma btn-pequeno', iniciaProxima ? 'Iniciar próxima ›' : '›');
+      const bAnt = criar('button', 'btn btn-fantasma btn-pequeno', '‹');
+      const bProx = criar('button', 'btn btn-fantasma btn-pequeno', '›');
       bAnt.type = bProx.type = 'button';
       bAnt.title = iniciaAnterior ? 'Iniciar correção da prova anterior' : 'Prova anterior';
       bProx.title = iniciaProxima ? 'Iniciar correção da próxima prova' : 'Próxima prova';
@@ -22561,8 +22627,9 @@ const CorrecaoCorretor = (() => {
       aluno.append(criar('strong', '', alunoDe(item)));
       const matricula = item.ficha?.matricula;
       if (typeof matricula === 'string' && matricula.trim()) aluno.append(criar('small', '', 'Matrícula ' + matricula.trim()));
-      nav.append(bAnt, aluno, bProx);
-      cab.append(nav);
+      nav.append(bAnt, bProx);
+      esq.append(nav);
+      cab.append(aluno);
       dir.append(criar('span', 'item-meta', `${pos + 1} de ${navegaveis.length}`));
     }
     if (ciclos && ciclos.length) {
@@ -22576,9 +22643,7 @@ const CorrecaoCorretor = (() => {
     const chip = criar('span', 'corr-chip', ROTULO[item.estado]);
     if (TIPO[item.estado]) chip.dataset.tipo = TIPO[item.estado];
     dir.append(chip);
-    const esq = criar('div', 'corr-cab-esq');
-    esq.append(voltar, criar('span', 'corr-sep'), titulo);
-    cab.prepend(esq);
+    esq.append(titulo);
     cab.append(dir);
     const itens = [cab];
     if (item.estado === 'desatualizada') itens.push(criar('p', 'item-meta', 'A nota é de uma versão anterior do PDF (a versão mudou depois). Confira com a coordenação.'));
