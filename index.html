@@ -4087,6 +4087,8 @@
   .adm-cic-vazio h3, .adm-cic-vazio p { margin: 0; }
   .adm-cic-vazio p { color: var(--texto-suave); max-width: 34rem; font-size: .92rem; }
   .adm-cic-resumo { display: grid; gap: 8px; margin-bottom: 12px; }
+  .adm-cic-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 480px) { .adm-cic-nums { grid-template-columns: 1fr; } }
   .adm-cic-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .adm-cic-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; border: 1px solid var(--borda); background: var(--sup-2); color: var(--texto-suave); }
   .adm-cic-chip::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--borda); }
@@ -4100,11 +4102,21 @@
   .adm-cic-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 8px; align-items: start; }
   .adm-cic-grade > * { min-width: 0; }
   .adm-cic-grade > .adm-cic-largo { grid-column: 1 / -1; }
+  .adm-cic-faixa { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; padding: 3px 3px 8px; overflow-x: auto; scrollbar-width: thin; }
+  .adm-cic-faixa[hidden] { display: none; }
+  .adm-cic-faixa-rotulo { flex: none; margin-right: 4px; font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--texto-suave); }
+  .adm-cic-faixa button { flex: none; padding: 6px 14px; border: 1px solid var(--borda); border-radius: 10px; background: var(--sup-2); color: var(--texto); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .adm-cic-faixa button:hover { background: var(--sup-3, var(--sup-2)); }
+  .adm-cic-faixa button:focus-visible { outline: 2px solid var(--foco, var(--chip-texto)); outline-offset: 2px; }
+  .adm-cic-faixa button[aria-pressed="true"] { background: var(--chip); color: var(--chip-texto); border-color: var(--chip); }
+  /* botão primário do cabeçalho: chapado, sem brilho/sombra borrada e com a mesma altura do "Atualizar" */
+  .adm-cic-controles .btn { box-shadow: none; min-height: 38px; }
+  .adm-cic-controles .btn:not(.btn-fantasma) { border: 1px solid var(--chip); }
   .adm-cic-etapas { display: flex; gap: 6px; margin: 0 0 12px; padding: 3px 3px 8px; overflow-x: auto; scrollbar-width: thin; }
   .adm-cic-etapas button { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px 7px 8px; border: 1px solid var(--borda); border-radius: 999px; background: var(--sup-2); color: var(--texto); font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
   .adm-cic-etapas button:hover { background: var(--sup-3, var(--sup-2)); }
   .adm-cic-etapas button:focus-visible { outline: 2px solid var(--foco, var(--chip-texto)); outline-offset: 2px; }
-  .adm-cic-etapas button[aria-selected="true"] { background: var(--chip); color: var(--chip-texto); border-color: var(--chip-texto); }
+  .adm-cic-etapas button[aria-selected="true"] { background: var(--chip); color: var(--chip-texto); border-color: var(--chip); }
   .adm-cic-num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; border: 1px solid currentColor; font-size: .74rem; font-weight: 700; font-variant-numeric: tabular-nums; }
   .adm-cic-etapas button[aria-selected="true"] .adm-cic-num { background: var(--chip-texto); color: var(--chip); border-color: var(--chip-texto); }
   .adm-cic-lib { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 12px 16px; border: 1px solid var(--hoje-linha); border-radius: 15px; background: var(--hoje-moldura); box-shadow: var(--hoje-sombra-leve); cursor: pointer; }
@@ -5563,12 +5575,13 @@
       <div class="adm-topo adm-cic-topo">
         <h2>Ciclos da 2ª Fase</h2>
         <div class="adm-cic-controles">
-          <select id="adm-ciclo-sel" class="campo adm-cic-sel" aria-label="Ciclo selecionado"></select>
+          <select id="adm-ciclo-sel" class="campo adm-cic-sel" aria-label="Ciclo selecionado" hidden></select>
           <button id="btn-adm-ciclo-novo" class="btn btn-pequeno" type="button">+ Novo ciclo</button>
           <button id="btn-adm-ciclo-atualizar" class="btn btn-fantasma btn-pequeno" type="button">Atualizar</button>
         </div>
       </div>
       <div class="adm-painel">
+        <div id="adm-ciclo-faixa" class="adm-cic-faixa" role="group" aria-label="Escolher ciclo" hidden></div>
         <p id="adm-ciclos-status" class="item-meta adm-status" role="status"></p>
         <div id="adm-ciclo-vazio" class="adm-cic-vazio" hidden></div>
         <div id="adm-ciclo-resumo" class="adm-cic-resumo" aria-label="Resumo do ciclo" hidden></div>
@@ -19374,7 +19387,15 @@ const CiclosAdmin = (() => {
     sel.replaceChildren(...(ciclos || []).map(c => { const o = criar('option', '', c.nome); o.value = c.id; return o; }));
     if (cicloId) sel.value = cicloId;
     sel.disabled = !ciclos || !ciclos.length;
-    sel.hidden = !cicloAtual();
+    const faixa = $('adm-ciclo-faixa');
+    faixa.hidden = !ciclos || !ciclos.length;
+    faixa.replaceChildren(criar('span', 'adm-cic-faixa-rotulo', 'Ciclo'), ...(ciclos || []).map(c => {
+      const b = criar('button', '', c.nome);
+      b.type = 'button';
+      b.dataset.ciclo = c.id;
+      b.setAttribute('aria-pressed', String(c.id === cicloId));
+      return b;
+    }));
     $('adm-ciclo-abas').hidden = !cicloAtual();
     SUBS.forEach(s => { painelDe(s).hidden = !cicloAtual() || s !== sub; });
     document.querySelectorAll('#adm-ciclo-abas [data-cs]').forEach(b => {
@@ -19413,16 +19434,27 @@ const CiclosAdmin = (() => {
       chip.dataset.on = String(on);
       chips.append(chip);
     });
-    let alunos = '—';
+    let nAlunos = '—', nEnviadas = '—', nCorrigidas = '—', subEnviadas = 'ainda sem dados', subCorrigidas = 'ainda sem dados';
     if (dados && dados.c === c.id) {
       const ativos = alunosAtivos();
       const feitos = ativos.reduce((s, a) => s + PROVAS_2F.filter(x => dados.envios.has(`${a.uid}_${x.id}`)).length, 0);
-      alunos = `${ativos.length} / ${feitos}`;
+      const corrigidas = linhasProvas().filter(l => l.estado === 'corrigida').length;
+      nAlunos = String(ativos.length);
+      nEnviadas = String(feitos);
+      nCorrigidas = String(corrigidas);
+      subEnviadas = `de ${ativos.length * PROVAS_2F.length} esperadas`;
+      subCorrigidas = `de ${feitos} enviadas`;
     }
-    const resumoAlunos = criar('div', 'adm-cic-num-card');
-    resumoAlunos.append(criar('span', 'adm-rotulo', 'Alunos / envios'), criar('strong', '', alunos),
-      criar('span', 'adm-sub', 'alunos ativos / envios criados'));
-    r.replaceChildren(chips, resumoAlunos);
+    const cartao = (rotulo, valor, sub) => {
+      const k = criar('div', 'adm-cic-num-card');
+      k.append(criar('span', 'adm-rotulo', rotulo), criar('strong', '', valor), criar('span', 'adm-sub', sub));
+      return k;
+    };
+    const numeros = criar('div', 'adm-cic-nums');
+    numeros.append(cartao('Alunos', nAlunos, 'ativos no ciclo'),
+      cartao('Provas enviadas', nEnviadas, subEnviadas),
+      cartao('Provas corrigidas', nCorrigidas, subCorrigidas));
+    r.replaceChildren(chips, numeros);
   }
 
   // ---------- Configuração ----------
@@ -19768,6 +19800,13 @@ const CiclosAdmin = (() => {
     renderAba();
     try { await carregarDados(); } catch (e) { status(textoErro2F(e)); }
     renderAba();
+  });
+  $('adm-ciclo-faixa').addEventListener('click', e => {
+    const b = e.target.closest('[data-ciclo]');
+    if (!b || b.dataset.ciclo === cicloId || ocupado) return;
+    const sel = $('adm-ciclo-sel');
+    sel.value = b.dataset.ciclo;
+    sel.dispatchEvent(new Event('change'));
   });
   $('adm-ciclo-abas').addEventListener('click', async e => {
     const b = e.target.closest('[data-cs]');
