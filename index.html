@@ -4269,8 +4269,8 @@
   .corr-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .corr-acoes .btn { min-height: 44px; }
   .corr-dica { margin: 0; text-align: right; }
-  .corr-obs-btn { border: 1px solid transparent; border-radius: 8px; background: none; font-size: 1rem; line-height: 1; padding: 6px; cursor: pointer; opacity: .55; }
-  .corr-obs-btn:hover, .corr-obs-btn:focus-visible { opacity: 1; border-color: var(--hoje-linha); }
+  .corr-obs-btn { display: inline-flex; border: 1px solid transparent; border-radius: 8px; line-height: 1; padding: 6px; opacity: .55; }
+  .corr-tab th svg { vertical-align: middle; opacity: .7; }
   .corr-obs-btn[data-tem="true"] { opacity: 1; background: color-mix(in srgb, var(--chip) 22%, transparent); border-color: var(--chip); }
   .corr-obs-linha td { padding: 6px 12px 10px; background: color-mix(in srgb, var(--chip) 6%, transparent); }
   .corr-obs-linha textarea { width: 100%; resize: vertical; min-height: 64px; }
@@ -4459,6 +4459,8 @@
   .corr-lote-pagina canvas { width: 100%; max-width: 720px; height: auto; background: var(--corr-papel); border-radius: 6px; }
   .corr-lote-pagina p { margin: 0; }
   .corr-lote .corr-tab-rolagem { max-height: none; }
+  .corr-lote-fim { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--hoje-linha); border-radius: 16px; background: var(--hoje-moldura); }
+  .corr-lote-fim-opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
   .corr-lote-nav { display: flex; flex-direction: row; justify-content: center; gap: 8px; }
   .corr-lote-nav .btn { min-width: 40px; padding-inline: 10px; }
   @media (min-width: 1000px) {
@@ -21949,7 +21951,26 @@ const CorrecaoCorretor = (() => {
       if (item.cod === cod) alvo = cartao;
     });
     if (!fila.length) lista.append(criar('p', 'item-meta', 'Nenhuma prova atribuída neste ciclo.'));
-    raiz.replaceChildren(cab, lista);
+    // fim da rolagem: escolher outra questão para corrigir
+    const fim = criar('nav', 'corr-lote-fim');
+    fim.setAttribute('aria-label', 'Escolher outra questão para corrigir');
+    fim.append(criar('h3', '', 'Corrigir outra questão'));
+    const opcoes = criar('div', 'corr-lote-fim-opcoes');
+    for (let i = 0; i < NUM_QUESTOES; i++) {
+      const b = criar('button', 'btn btn-pequeno ' + (i === indice ? '' : 'btn-fantasma'), `Questão ${i + 1}`);
+      b.type = 'button';
+      if (i === indice) { b.disabled = true; b.setAttribute('aria-current', 'true'); }
+      b.addEventListener('click', () => {
+        const alvo = $('corr-questoes-opcoes').querySelector(`input[value="${i}"]`);
+        if (!alvo) return;
+        alvo.checked = true;
+        abrirQuestao();
+        $('corr-lote').scrollIntoView({ block: 'start' });
+      });
+      opcoes.append(b);
+    }
+    fim.append(opcoes);
+    raiz.replaceChildren(cab, lista, fim);
     $('corr-fila').hidden = true;
     raiz.hidden = false;
     if (typeof IntersectionObserver === 'function') {
@@ -22016,7 +22037,7 @@ const CorrecaoCorretor = (() => {
         const alvo = cartao[lado];
         if (!alvo) return;
         alvo.scrollIntoView({ block: 'start', behavior: 'smooth' });
-        const campo = alvo.querySelector('input.campo:not(:disabled)');
+        const campo = alvo.querySelector('tr:not([hidden]) input.campo:not(:disabled)');
         if (campo) { campo.focus({ preventScroll: true }); campo.select(); } else alvo.focus({ preventScroll: true });
       });
       nav.append(b);
@@ -22177,6 +22198,7 @@ const CorrecaoCorretor = (() => {
   function blocoNota(item, editor) {
     if (item.nota && !(editor ? editor.revisao : emRevisao)) return consultaNota(item, editor);
     const indice = editor?.indice;
+    const ICONE_COMENTARIO = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
     const caixa = criar('div', 'corr-bloco');
     caixa.append(criar('h4', '', editor ? `Nota da questão ${indice + 1}` : 'Notas por questão'));
     const pv = item.pv;
@@ -22197,7 +22219,7 @@ const CorrecaoCorretor = (() => {
     const cab = criar('tr');
     [['Questão', ''], ['Máximo', 'num'], ['Nota', 'num'], ['', 'num']].forEach(([t, c], k) => {
       const th = criar('th', c, t); th.scope = 'col';
-      if (k === 3) { th.title = 'Comentário para o aluno'; th.setAttribute('aria-label', 'Comentário para o aluno'); th.textContent = '💬'; }
+      if (k === 3) { th.title = 'Comentário para o aluno'; th.setAttribute('aria-label', 'Comentário para o aluno'); th.innerHTML = ICONE_COMENTARIO; }
       cab.append(th);
     });
     const thead = criar('thead'); thead.append(cab); tabela.append(thead);
@@ -22231,19 +22253,7 @@ const CorrecaoCorretor = (() => {
         atualizar(false);
       });
       campo.addEventListener('keydown', ev => {
-        if (editor) {
-          // Por questão: ↑ ↓ vão para a prova de cima / de baixo (mesma questão), como os botões ▲ ▼
-          if (ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown') return;
-          ev.preventDefault();
-          const cartao = campo.closest('.corr-lote-aluno');
-          let alvo = cartao?.[ev.key === 'ArrowUp' ? 'previousElementSibling' : 'nextElementSibling'];
-          while (alvo && !alvo.querySelector('input.campo:not(:disabled)')) alvo = alvo[ev.key === 'ArrowUp' ? 'previousElementSibling' : 'nextElementSibling'];
-          if (!alvo) return;
-          alvo.scrollIntoView({ block: 'start', behavior: 'smooth' });
-          const prox = alvo.querySelector('input.campo:not(:disabled)');
-          prox.focus({ preventScroll: true }); prox.select();
-          return;
-        }
+        if (editor) return;
         if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') {
           ev.preventDefault();
           const alvo = r.campos[i + (ev.key === 'ArrowUp' ? -1 : 1)];
@@ -22259,13 +22269,12 @@ const CorrecaoCorretor = (() => {
         r.campos[prox].focus(); r.campos[prox].select();
       });
       const td = criar('td', 'num'); td.append(campo);
-      const btn = criar('button', 'corr-obs-btn', '💬'); btn.type = 'button';
-      btn.setAttribute('aria-label', `Comentário da questão ${i + 1} para o aluno`); btn.title = 'Comentário para o aluno nesta questão';
-      btn.setAttribute('aria-expanded', 'false');
+      const btn = criar('span', 'corr-obs-btn'); btn.innerHTML = ICONE_COMENTARIO;
+      btn.title = 'Comentário para o aluno nesta questão';
       const tdb = criar('td', 'num'); tdb.append(btn);
       tr.append(criar('td', '', `Questão ${i + 1}`), criar('td', 'num', '1,0'), td, tdb);
-      // linha do comentário (aparece ao clicar em 💬; o aluno vê este texto junto da nota da questão)
-      const trc = criar('tr', 'corr-obs-linha'); trc.hidden = true;
+      // linha do comentário (sempre aberta; o aluno vê este texto junto da nota da questão)
+      const trc = criar('tr', 'corr-obs-linha'); trc.hidden = !!editor && i !== indice;
       const tdc = criar('td'); tdc.colSpan = 4;
       const ta = criar('textarea', 'campo'); ta.maxLength = MAX_OBS; ta.rows = 3;
       ta.placeholder = `Comentário da questão ${i + 1} para o aluno (opcional, até ${MAX_OBS} caracteres)`;
@@ -22273,11 +22282,7 @@ const CorrecaoCorretor = (() => {
       ta.disabled = !iniciada || operacoesCorrecao.has(item);
       ta.addEventListener('input', () => { g.obs[i] = ta.value.slice(0, MAX_OBS); gravar(); atualizar(false); });
       tdc.append(ta); trc.append(tdc);
-      btn.addEventListener('click', () => {
-        trc.hidden = !trc.hidden;
-        btn.setAttribute('aria-expanded', String(!trc.hidden));
-        if (!trc.hidden) { if (!editor) selecionar(i, true); ta.focus(); }
-      });
+      ta.addEventListener('focus', () => { if (!editor && g.sel !== i) selecionar(i, true); });
       r.linhas.push(tr); r.campos.push(campo); r.obsLinhas.push(trc); r.obsBtns.push(btn); r.obsTas.push(ta);
       corpo.append(tr, trc);
     }
@@ -22315,7 +22320,6 @@ const CorrecaoCorretor = (() => {
       if (sincronizarCampos) {
         r.campos[i].value = x === null ? '' : fmtNota(x); r.campos[i].removeAttribute('aria-invalid');
         r.obsTas[i].value = g.obs[i];
-        if (!r.linhas[i].hidden && g.obs[i].trim()) { r.obsLinhas[i].hidden = false; r.obsBtns[i].setAttribute('aria-expanded', 'true'); }
       }
       r.obsBtns[i].dataset.tem = String(!!g.obs[i].trim());
     });
@@ -22629,22 +22633,36 @@ const CorrecaoCorretor = (() => {
   $('btn-corr-atualizar').addEventListener('click', () => { abrir(); });
   $('btn-corr-ini-atualizar').addEventListener('click', () => { abrir(); });
   $('btn-corr-iniciar').addEventListener('click', iniciarDoInicio);
-  $('btn-corr-inicio').addEventListener('click', () => { fechar(); mostrarVista('inicio'); $('btn-corr-iniciar').focus(); });
-  // Por questão, sem nenhum campo em foco: ↑ ↓ levam ao campo de nota da prova visível (em vez de só rolar a tela)
+  // Correção por questão: as setas ↑ ↓ do teclado fazem o mesmo que os botões ▲ ▼ (prova de cima / de baixo)
   document.addEventListener('keydown', ev => {
-    if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return;
-    if (!loteQuestao || $('tela-correcao').hidden || $('corr-lote').hidden || ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
-    if (ev.target.closest('input, textarea, select, button, a, [contenteditable], .modal, #menu-temas')) return;
-    if (document.querySelector('.modal:not([hidden])')) return;
-    const cartoes = [...$('corr-lote').querySelectorAll('.corr-lote-aluno')].filter(c => c.querySelector('input.campo:not(:disabled)'));
+    if ((ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') || ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+    if (!loteQuestao || $('tela-correcao').hidden || $('corr-lote').hidden) return;
+    if (ev.target.closest('textarea, select, [contenteditable], .modal, #menu-temas, .corr-leitor')) return;
+    if (document.querySelector('.modal:not([hidden])') || !$('menu-temas').hidden) return;
+    const cartoes = [...$('corr-lote').querySelectorAll('.corr-lote-aluno')];
     if (!cartoes.length) return;
-    const dentro = ev.target.closest?.('.corr-lote-aluno');
-    let alvo = dentro && cartoes.includes(dentro) ? dentro : cartoes.find(c => c.getBoundingClientRect().bottom > 80) || cartoes[0];
-    const campo = alvo.querySelector('input.campo:not(:disabled)');
+    let atual = ev.target.closest?.('.corr-lote-aluno');
+    if (!atual) atual = cartoes.find(c => c.getBoundingClientRect().bottom > 80) || cartoes[0]; // sem foco: a prova que está à vista
+    const alvo = ev.key === 'ArrowDown' ? atual.nextElementSibling : atual.previousElementSibling;
     ev.preventDefault();
+    if (!alvo || !alvo.classList.contains('corr-lote-aluno')) return;
     alvo.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    campo.focus({ preventScroll: true }); campo.select();
+    const campo = alvo.querySelector('tr:not([hidden]) input.campo:not(:disabled)');
+    if (campo) { campo.focus({ preventScroll: true }); campo.select(); } else alvo.focus({ preventScroll: true });
   });
+  // Início do corretor: ↓ marca "Por questão" e ↑ volta a "Por aluno" (sem foco em campo; dentro dos rádios o navegador já faz isso)
+  document.addEventListener('keydown', ev => {
+    if ((ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') || ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+    if ($('tela-correcao').hidden || $('corr-inicio').hidden || $('corr-ini-conteudo').hidden) return;
+    if (ev.target.closest('input, textarea, select, [contenteditable], .modal, #menu-temas')) return;
+    if (document.querySelector('.modal:not([hidden])')) return;
+    const alvo = $('corr-inicio').querySelector(`input[name="corr-ini-modo"][value="${ev.key === 'ArrowDown' ? 'questao' : 'aluno'}"]`);
+    if (!alvo) return;
+    ev.preventDefault();
+    if (!alvo.checked) { alvo.checked = true; alvo.dispatchEvent(new Event('change', { bubbles: true })); }
+    alvo.focus();
+  });
+  $('btn-corr-inicio').addEventListener('click', () => { fechar(); mostrarVista('inicio'); $('btn-corr-iniciar').focus(); });
   document.addEventListener('keydown', ev => {
     if ($('tela-correcao').hidden || $('corr-detalhe').hidden || ev.defaultPrevented || ev.repeat || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
     if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
