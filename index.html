@@ -4214,9 +4214,6 @@
   .corr-area > .corr-bloco { min-width: 0; }
   .corr-leitor { display: grid; gap: 8px; outline: none; }
   .corr-leitor:focus-visible .corr-folha { outline: 2px solid var(--chip); outline-offset: 2px; }
-  .corr-leitor-barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
-  .corr-leitor-barra .btn { min-width: 44px; min-height: 40px; }
-  .corr-pagina { min-width: 8.5rem; text-align: center; font-variant-numeric: tabular-nums; }
   .corr-folha { overflow: auto; max-height: 80vh; border: 1px solid var(--hoje-linha); border-radius: 12px; background: var(--hoje-moldura); padding: 6px; }
   :root, :root[data-tema] { --corr-papel: #fff; } /* papel do PDF: branco nos dois temas (o PDF é desenhado para fundo branco) */
   .corr-folha canvas { display: block; margin: 0 auto; background: var(--corr-papel); max-width: 100%; }
@@ -4239,7 +4236,6 @@
   .corr-cab h3 { font-size: 1.05rem; }
   .corr-cab h3 span { font-weight: 400; color: var(--texto-suave); }
   .corr-cab-dir { display: flex; align-items: center; gap: 10px; }
-  .corr-cab-dir .campo { min-height: 40px; }
   .corr-chip { display: inline-block; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--hoje-linha); font-size: .85rem; font-weight: 600; white-space: nowrap; }
   .corr-chip[data-tipo="ok"] { color: var(--ok); border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
   .corr-chip[data-tipo="aviso"] { color: var(--aviso); border-color: var(--aviso); background: color-mix(in srgb, var(--aviso) 12%, transparent); }
@@ -4252,12 +4248,7 @@
   .corr-mini canvas { display: block; width: 64px; background: var(--corr-papel); border-radius: 3px; }
   .corr-mini[aria-current="true"] { outline: 3px solid var(--chip); outline-offset: 0; }
   .corr-mini:focus-visible { outline: 3px solid var(--chip); outline-offset: 1px; }
-  .corr-leitor-principal { display: grid; gap: 8px; min-width: 0; }
-  .corr-leitor-barra { justify-content: flex-start; }
-  .corr-leitor-barra .corr-esp { flex: 1; }
-  .corr-leitor-barra select.campo { min-height: 40px; width: 11rem; }
-  .corr-leitor:fullscreen { background: var(--bg); padding: 12px; }
-  .corr-leitor:fullscreen .corr-folha, .corr-leitor:fullscreen .corr-minis { max-height: calc(100vh - 80px); }
+  .corr-leitor-principal { display: grid; min-width: 0; }
   @media (max-width: 640px) {
     .corr-leitor { grid-template-columns: minmax(0, 1fr); }
     .corr-minis { grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; overflow-y: hidden; max-height: none; order: 2; }
@@ -4275,12 +4266,23 @@
   .corr-questao-pagina:hover:not(:disabled) { text-decoration: underline; }
   .corr-questao-pagina:focus-visible { outline: 2px solid var(--foco, var(--chip)); outline-offset: 2px; border-radius: 2px; }
   .corr-consulta-questao .corr-questao-pagina { justify-self: start; font-weight: 700; }
-  .corr-leitor-barra .corr-pagina { min-width: 6.5rem; }
   .corr-tab tr[data-sel="true"] td { background: color-mix(in srgb, var(--chip) 12%, transparent); }
   .corr-tab .campo { width: 100%; min-width: 4.5rem; min-height: 40px; text-align: center; }
   .corr-tab .campo[aria-invalid="true"] { border-color: var(--erro); }
   .corr-tab .campo[disabled] { opacity: .6; }
-  .corr-total-linha { display: flex; justify-content: space-between; align-items: baseline; padding-top: 8px; border-top: 1px solid var(--hoje-linha); font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .corr-total-linha {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    margin: 0; padding: 10px 12px 10px 14px;
+    border: 1px solid color-mix(in srgb, var(--chip) 34%, var(--hoje-linha));
+    border-inline-start: 4px solid var(--chip); border-radius: 12px;
+    font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums;
+    background: linear-gradient(105deg, color-mix(in srgb, var(--chip) 16%, var(--hoje-painel)), var(--hoje-painel));
+  }
+  .corr-total-linha > :last-child {
+    flex-shrink: 0; padding: 5px 10px; border-radius: 8px; white-space: nowrap;
+    background: color-mix(in srgb, var(--chip) 20%, var(--hoje-moldura));
+    color: color-mix(in srgb, var(--chip) 50%, var(--texto)); font-size: 1.15rem;
+  }
   .corr-obs summary { cursor: pointer; padding: 10px 14px; border: 1px solid var(--hoje-linha); border-radius: 12px; font-weight: 600; }
   .corr-obs textarea { width: 100%; min-height: 90px; margin-top: 8px; resize: vertical; }
   .corr-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -4299,8 +4301,7 @@
     #tela-correcao:has(.corr-aberta) .corr-cabecalho { display: none; }
     .corr-aberta .corr-moldura, .corr-aberta .adm-painel { padding: 0; border: 0; background: none; box-shadow: none; }
   }
-  .corr-pdf-rodape { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-  .corr-pdf-rodape .item-meta { flex: 1; min-width: 12rem; }
+  .corr-pdf-alternativas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
   .corr-cab-esq { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-width: 0; }
   .corr-sep { align-self: stretch; width: 1px; min-height: 24px; background: var(--hoje-linha); }
   .corr-nav { display: flex; flex: none; align-items: center; gap: 8px; }
@@ -4328,7 +4329,7 @@
     .corr-aberta .corr-area { grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 440px); height: 100%; min-height: 0; align-items: stretch; }
     .corr-aberta .corr-area > .corr-bloco { min-height: 0; overflow: hidden; grid-template-rows: none; display: flex; flex-direction: column; align-content: normal; }
     .corr-aberta .corr-leitor { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); }
-    .corr-aberta .corr-leitor-principal { grid-template-rows: auto minmax(0, 1fr); min-height: 0; height: 100%; }
+    .corr-aberta .corr-leitor-principal { grid-template-rows: minmax(0, 1fr); min-height: 0; height: 100%; }
     .corr-aberta .corr-folha { overscroll-behavior: contain; }
     .corr-aberta .corr-folha, .corr-aberta .corr-minis { max-height: none; height: 100%; min-height: 0; }
     .corr-aberta .corr-tab-rolagem { flex: 1; min-height: 0; overflow: auto; }
@@ -21677,7 +21678,10 @@ const CorrecaoCorretor = (() => {
   // Rascunho por conta (uid) + ciclo + prova: { q: 10 décimos|null, n, versao, em }. n/versao = nota gravada vista ao abrir.
   const PREFIXO_RASCUNHO = 'cronometro-simulado:correcao-rascunho:';
   const chaveRascunho = item => `${PREFIXO_RASCUNHO}${uidAtual()}:${item.ciclo}:${item.cod}`;
-  const baseDe = item => ({ n: item.nota ? Number(item.nota.n) || 0 : 0, versao: item.nota ? Number(item.nota.versao) : Number(item.pv.correcao ? item.pv.correcao.versao : 0) });
+  const baseDe = item => ({
+    n: Number(item.nota?.n) || 0,
+    versao: Number(item.nota?.versao ?? item.pv.correcao?.versao ?? item.pv.versao ?? 0)
+  });
   /** → null (sem rascunho) | { descartado: true } | { q } */
   function lerRascunho(item, limparInvalido = true) {
     try {
@@ -21772,10 +21776,7 @@ const CorrecaoCorretor = (() => {
     const documento = await abrirDocumentoPdf(bytes);
     const { doc } = documento;
     const total = doc.numPages;
-    const ZOOM_QUESTAO = -1;
-    let pagina = 1, renderTask = null, fichaRender = 0, vivo = true, ro = null, larguraUsada = 0, alturaUsada = 0, timer = null;
-    let zoom = ZOOM_QUESTAO;
-    const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
+    let pagina = 1, renderTask = null, fichaRender = 0, vivo = true, ro = null, larguraUsada = 0, timer = null;
 
     const el = criar('div', 'corr-leitor');
     el.tabIndex = 0;
@@ -21784,30 +21785,15 @@ const CorrecaoCorretor = (() => {
     const minis = criar('div', 'corr-minis');
     minis.setAttribute('role', 'group'); minis.setAttribute('aria-label', 'Páginas da prova');
     const principal = criar('div', 'corr-leitor-principal');
-    const barra = criar('div', 'corr-leitor-barra');
-    const ant = criar('button', 'btn btn-fantasma btn-pequeno', '‹'); ant.type = 'button'; ant.setAttribute('aria-label', 'Página anterior');
-    const prox = criar('button', 'btn btn-fantasma btn-pequeno', '›'); prox.type = 'button'; prox.setAttribute('aria-label', 'Próxima página');
-    const rotulo = criar('span', 'item-meta corr-pagina'); rotulo.setAttribute('aria-live', 'polite');
-    const esp = criar('span', 'corr-esp');
-    const menos = criar('button', 'btn btn-fantasma btn-pequeno', '−'); menos.type = 'button'; menos.setAttribute('aria-label', 'Diminuir o zoom');
-    const mais = criar('button', 'btn btn-fantasma btn-pequeno', '+'); mais.type = 'button'; mais.setAttribute('aria-label', 'Aumentar o zoom');
-    const selZoom = criar('select', 'campo'); selZoom.setAttribute('aria-label', 'Zoom');
-    const oQuestao = criar('option', '', 'Como em Por questão'); oQuestao.value = String(ZOOM_QUESTAO); selZoom.append(oQuestao);
-    const oPag = criar('option', '', 'Página inteira'); oPag.value = '0'; selZoom.append(oPag);
-    ZOOMS.forEach(z => { const o = criar('option', '', z === 1 ? '100% (largura)' : `${Math.round(z * 100)}%`); o.value = String(z); selZoom.append(o); });
-    const ajustar = criar('button', 'btn btn-fantasma btn-pequeno', '↔'); ajustar.type = 'button'; ajustar.setAttribute('aria-label', 'Ajustar à largura'); ajustar.title = 'Ajustar à largura';
-    ajustar.addEventListener('click', () => mudarZoom(zoom === 0 ? 1 : 0));
-    const cheia = criar('button', 'btn btn-fantasma btn-pequeno', '⛶'); cheia.type = 'button'; cheia.setAttribute('aria-label', 'Tela cheia');
-    cheia.hidden = !el.requestFullscreen; cheia.title = 'Tela cheia';
-    barra.append(ant, rotulo, prox, esp, menos, selZoom, mais, ajustar, cheia);
     const folha = criar('div', 'corr-folha');
     folha.tabIndex = 0;
     folha.setAttribute('role', 'region');
     folha.setAttribute('aria-label', 'Página do PDF');
     const tela = criar('canvas');
     tela.setAttribute('role', 'img');
+    tela.style.maxWidth = 'none';
     folha.append(tela);
-    principal.append(barra, folha);
+    principal.append(folha);
     el.append(minis, principal);
 
     // miniaturas (uma por página, desenhadas em sequência sem travar o leitor)
@@ -21836,51 +21822,22 @@ const CorrecaoCorretor = (() => {
     function marcarMini() {
       botoesMini.forEach((b, i) => { if (i + 1 === pagina) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
       const b = botoesMini[pagina - 1];
-      if (b && b.scrollIntoView && !document.fullscreenElement) { try { b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* nada */ } }
+      if (b && b.scrollIntoView) { try { b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) { /* nada */ } }
     }
-    function mudarZoom(z) {
-      zoom = z; selZoom.value = String(z);
-      ajustar.textContent = z === 0 ? '↔' : '⊡';
-      ajustar.title = z === 0 ? 'Ajustar à largura' : 'Página inteira';
-      ajustar.setAttribute('aria-label', ajustar.title);
-      desenhar();
-    }
-    function larguraPorQuestao(larguraDisponivel) {
-      const referencia = parseFloat(getComputedStyle(folha, '::before').width);
-      return referencia || larguraDisponivel;
-    }
-    function zoomVizinho(direcao) {
-      if (zoom === 0) return direcao < 0 ? ZOOMS[0] : 1;
-      const largura = Math.max(200, (folha.clientWidth || 600) - 16);
-      const atual = zoom === ZOOM_QUESTAO ? larguraPorQuestao(largura) / largura : zoom;
-      return direcao < 0 ? ZOOMS.filter(z => z < atual).pop() : ZOOMS.find(z => z > atual);
-    }
-    menos.addEventListener('click', () => mudarZoom(zoomVizinho(-1) ?? zoom));
-    mais.addEventListener('click', () => mudarZoom(zoomVizinho(1) ?? zoom));
-    selZoom.addEventListener('change', () => mudarZoom(Number(selZoom.value)));
-    cheia.addEventListener('click', () => {
-      try { if (document.fullscreenElement) document.exitFullscreen(); else el.requestFullscreen(); } catch (e) { /* nada */ }
-    });
-
     async function desenhar() {
       if (!vivo) return;
       const minha = ++fichaRender;
       if (renderTask) { try { renderTask.cancel(); } catch (e) { /* nada */ } }
-      rotulo.textContent = `Página ${pagina} de ${total}`;
-      ant.disabled = pagina <= 1; prox.disabled = pagina >= total;
-      menos.disabled = zoomVizinho(-1) === undefined; mais.disabled = zoomVizinho(1) === undefined;
-      tela.style.maxWidth = zoom === ZOOM_QUESTAO || zoom > 1 ? 'none' : '100%';
-      tela.style.maxHeight = zoom === 0 ? '100%' : 'none';
       marcarMini();
       tela.setAttribute('aria-label', `Página ${pagina} de ${total} da prova`);
       try {
         const pg = await doc.getPage(pagina);
         if (!vivo || minha !== fichaRender) return;
         const base = pg.getViewport({ scale: 1 });
-        larguraUsada = folha.clientWidth; alturaUsada = folha.clientHeight;
-        const aw = Math.max(200, (folha.clientWidth || 600) - 16), ah = Math.max(200, (folha.clientHeight || 800) - 16);
-        const largura = zoom === ZOOM_QUESTAO ? larguraPorQuestao(aw) : aw * zoom;
-        const escala = zoom === 0 ? Math.min(aw / base.width, ah / base.height) : largura / base.width;
+        larguraUsada = folha.clientWidth;
+        const referencia = parseFloat(getComputedStyle(folha, '::before').width);
+        const largura = referencia || Math.max(200, (folha.clientWidth || 600) - 16);
+        const escala = largura / base.width;
         const dpr = window.devicePixelRatio || 1;
         const vp = pg.getViewport({ scale: escala });
         tela.width = Math.floor(vp.width * dpr); tela.height = Math.floor(vp.height * dpr);
@@ -21895,8 +21852,6 @@ const CorrecaoCorretor = (() => {
       if (novo !== pagina) folha.scrollTop = 0;
       pagina = novo; desenhar();
     }
-    ant.addEventListener('click', () => irPara(pagina - 1));
-    prox.addEventListener('click', () => irPara(pagina + 1));
     el.addEventListener('keydown', ev => {
       if (ev.target !== el && ev.target.closest && ev.target.closest('input, textarea, select')) return;
       if (ev.key === 'ArrowLeft') { ev.preventDefault(); irPara(pagina - 1); }
@@ -21904,12 +21859,12 @@ const CorrecaoCorretor = (() => {
     });
     if (typeof ResizeObserver === 'function') {
       ro = new ResizeObserver(() => {
-        if (!vivo || !folha.clientWidth || (Math.abs(folha.clientWidth - larguraUsada) < 2 && (zoom !== 0 || Math.abs(folha.clientHeight - alturaUsada) < 2))) return;
+        if (!vivo || !folha.clientWidth || Math.abs(folha.clientWidth - larguraUsada) < 2) return;
         clearTimeout(timer); timer = setTimeout(desenhar, 120);
       });
       ro.observe(folha);
     }
-    mudarZoom(ZOOM_QUESTAO);
+    desenhar();
     return {
       el, total, irPara, atual: () => pagina,
       destruir() {
@@ -22131,6 +22086,16 @@ const CorrecaoCorretor = (() => {
     $('corr-fila').hidden = false;
   }
 
+  function irParaCartaoQuestao(alvo) {
+    if (!alvo?.classList.contains('corr-lote-aluno')) return;
+    alvo.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    const campo = alvo.querySelector('tr:not([hidden]) input.campo:not(:disabled)');
+    if (campo) {
+      campo.focus({ preventScroll: true });
+      campo.select();
+    } else alvo.focus({ preventScroll: true });
+  }
+
   function abrirQuestao(cod) {
     const indice = questaoAtual();
     if (loteQuestao?.indice === indice) return; // alguns atalhos disparam click e change
@@ -22210,13 +22175,7 @@ const CorrecaoCorretor = (() => {
           texto.setAttribute('role', editor.msg.tipo === 'erro' ? 'alert' : 'status');
           nota.append(texto);
         }
-        if (item.estado === 'aguardando') {
-          const iniciarBtn = criar('button', 'btn btn-pequeno', 'Iniciar correção');
-          iniciarBtn.type = 'button';
-          iniciarBtn.disabled = operacoesCorrecao.has(item);
-          iniciarBtn.addEventListener('click', () => iniciar(item, editor));
-          nota.append(iniciarBtn);
-        } else nota.append(blocoNota(item, editor));
+        nota.append(blocoNota(item, editor));
       }
     };
     lote.editores.set(item, editor);
@@ -22233,13 +22192,7 @@ const CorrecaoCorretor = (() => {
     [['▲', 'previousElementSibling', 'Prova anterior (acima)'], ['▼', 'nextElementSibling', 'Próxima prova (abaixo)']].forEach(([seta, lado, rotulo]) => {
       const b = criar('button', 'btn btn-fantasma btn-pequeno', seta);
       b.type = 'button'; b.title = rotulo; b.setAttribute('aria-label', rotulo);
-      b.addEventListener('click', () => {
-        const alvo = cartao[lado];
-        if (!alvo) return;
-        alvo.scrollIntoView({ block: 'start', behavior: 'smooth' });
-        const campo = alvo.querySelector('tr:not([hidden]) input.campo:not(:disabled)');
-        if (campo) { campo.focus({ preventScroll: true }); campo.select(); } else alvo.focus({ preventScroll: true });
-      });
+      b.addEventListener('click', () => irParaCartaoQuestao(cartao[lado]));
       nav.append(b);
     });
     area.append(folha, nav, nota);
@@ -22335,19 +22288,23 @@ const CorrecaoCorretor = (() => {
     if (pdf.estado === 'carregando') { caixa.append(criar('p', 'item-meta', pdf.texto || 'Carregando o PDF…')); return caixa; }
     if (pdf.estado === 'erro') { const p = criar('p', 'msg msg-erro', pdf.erro); p.setAttribute('role', 'alert'); caixa.append(p); return caixa; }
     if (pdf.aviso) { const p = criar('p', 'msg msg-erro', pdf.aviso); p.setAttribute('role', 'alert'); caixa.append(p); }
-    if (pdf.leitor) caixa.append(pdf.leitor.el);
-    else if (pdf.leitorErro) { const p = criar('p', 'msg msg-erro', 'Não foi possível carregar o leitor de PDF (sem internet ou bloqueado). Use "Abrir em nova aba" ou "Baixar".'); p.setAttribute('role', 'alert'); caixa.append(p); }
-    else caixa.append(criar('p', 'item-meta', 'Carregando o leitor…'));
-    const rodape = criar('div', 'corr-pdf-rodape');
-    const meta = criar('details', 'item-meta');
-    meta.append(criar('summary', '', pdf.aviso ? 'Detalhes do arquivo' : 'Arquivo conferido'),
-      criar('p', '', `Conferência de SHA-256, tamanho, estrutura e páginas · ${pdf.paginas} página(s) · ${(pdf.tamanho / 1000000).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} MB`));
+    if (pdf.leitor) {
+      caixa.append(pdf.leitor.el);
+      return caixa;
+    }
+    if (!pdf.leitorErro) {
+      caixa.append(criar('p', 'item-meta', 'Carregando o leitor…'));
+      return caixa;
+    }
+    const p = criar('p', 'msg msg-erro', 'Não foi possível carregar o leitor de PDF (sem internet ou bloqueado). Use "Abrir em nova aba" ou "Baixar".');
+    p.setAttribute('role', 'alert');
+    const alternativas = criar('div', 'corr-pdf-alternativas');
     const abrirA = criar('a', 'btn btn-fantasma btn-pequeno', 'Abrir em nova aba');
     abrirA.href = pdf.url; abrirA.target = '_blank'; abrirA.rel = 'noopener';
     const baixarA = criar('a', 'btn btn-fantasma btn-pequeno', 'Baixar');
     baixarA.href = pdf.url; baixarA.download = pdf.nome;
-    rodape.append(meta, abrirA, baixarA);
-    caixa.append(rodape);
+    alternativas.append(abrirA, baixarA);
+    caixa.append(p, alternativas);
     return caixa;
   }
   const MAX_OBS = 300;
@@ -22419,6 +22376,7 @@ const CorrecaoCorretor = (() => {
     caixa.append(criar('h4', '', editor ? `Nota da questão ${indice + 1}` : 'Notas por questão'));
     const pv = item.pv;
     const iniciada = !!pv.correcao;
+    const bloqueada = operacoesCorrecao.has(item) || (!editor && !iniciada);
     if (iniciada) caixa.firstChild.title = `Correção sobre a versão ${pv.correcao.versao} do PDF, aberta em ${dataHora2F(pv.correcao.em)}.`;
     if (!editor && (!grade || grade.cod !== item.cod)) grade = prepararGrade(item, 0);
     const g = editor ? (editor.grade ||= prepararGrade(item, indice)) : grade;
@@ -22450,7 +22408,7 @@ const CorrecaoCorretor = (() => {
       tr.hidden = !!editor && i !== indice;
       const campo = criar('input', 'campo');
       campo.type = 'text'; campo.inputMode = 'decimal'; campo.autocomplete = 'off'; campo.maxLength = 3;
-      campo.placeholder = '–'; campo.disabled = !iniciada || operacoesCorrecao.has(item);
+      campo.placeholder = '–'; campo.disabled = bloqueada;
       campo.setAttribute('aria-label', `Nota da questão ${i + 1} (0,0 a 1,0). Digite 5 para 0,5 ou 10 para 1,0.`);
       const formatar = () => { if (campo.getAttribute('aria-invalid') !== 'true') campo.value = g.v[i] === null ? '' : fmtNota(g.v[i]); };
       campo.addEventListener('focus', () => { if (!editor && g.sel !== i) selecionar(i, true); });
@@ -22495,9 +22453,9 @@ const CorrecaoCorretor = (() => {
       const trc = criar('tr', 'corr-obs-linha'); trc.hidden = !!editor && i !== indice;
       const tdc = criar('td'); tdc.colSpan = 4;
       const ta = criar('textarea', 'campo'); ta.maxLength = MAX_OBS; ta.rows = 3;
-      ta.placeholder = `Comentário da questão ${i + 1} para o aluno (opcional, até ${MAX_OBS} caracteres)`;
+      if (!editor) ta.placeholder = `Comentário da questão ${i + 1} para o aluno (opcional, até ${MAX_OBS} caracteres)`;
       ta.setAttribute('aria-label', `Comentário da questão ${i + 1}, visível para o aluno`);
-      ta.disabled = !iniciada || operacoesCorrecao.has(item);
+      ta.disabled = bloqueada;
       ta.addEventListener('input', () => { g.obs[i] = ta.value.slice(0, MAX_OBS); gravar(); atualizar(false); });
       tdc.append(ta); trc.append(tdc);
       ta.addEventListener('focus', () => { if (!editor && g.sel !== i) selecionar(i, true); });
@@ -22509,20 +22467,25 @@ const CorrecaoCorretor = (() => {
     r.total.setAttribute('aria-live', 'polite');
     r.rascunho = criar('p', 'item-meta');
     r.rascunho.setAttribute('role', 'status');
-    const acoes = criar('div', 'corr-acoes');
-    r.salvarRasc = criar('button', 'btn btn-fantasma', 'Salvar rascunho');
-    r.salvarRasc.type = 'button';
-    r.salvarRasc.addEventListener('click', () => { gravar(); atualizar(false); });
-    r.finalizar = criar('button', 'btn', item.nota ? 'Finalizar revisão da prova' : 'Finalizar prova');
-    r.finalizar.type = 'button';
-    r.finalizar.addEventListener('click', () => salvarNota(item, editor));
-    acoes.append(r.salvarRasc, r.finalizar);
+    const rodapeNotas = criar('div', 'corr-notas-rodape');
+    rodapeNotas.append(r.total);
+    if (!editor) {
+      const acoes = criar('div', 'corr-acoes');
+      r.salvarRasc = criar('button', 'btn btn-fantasma', 'Salvar rascunho');
+      r.salvarRasc.type = 'button';
+      r.salvarRasc.addEventListener('click', () => { gravar(); atualizar(false); });
+      r.finalizar = criar('button', 'btn', item.nota ? 'Finalizar revisão da prova' : 'Finalizar prova');
+      r.finalizar.type = 'button';
+      r.finalizar.addEventListener('click', () => salvarNota(item, editor));
+      acoes.append(r.salvarRasc, r.finalizar);
+      rodapeNotas.append(acoes);
+    }
     r.dica = criar('p', 'item-meta corr-dica');
-    r.atalhos = criar('p', 'item-meta corr-atalhos', 'Notas: 5 = 0,5 · 10 = 1,0 · ↑ ↓ trocam de questão · Enter avança · Alt + ← → troca de página · Ctrl + Enter finaliza');
-    if (editor) r.atalhos.textContent = 'Notas: 5 = 0,5 · 10 = 1,0';
+    r.atalhos = criar('p', 'item-meta corr-atalhos', 'Notas: 5 = 0,5 · 10 = 1,0 · ↑ ↓ trocam de questão · Enter avança · W/S ou Alt + ← → mudam de página · Ctrl + Enter finaliza');
+    if (editor) r.atalhos.textContent = 'Notas: 5 = 0,5 · 10 = 1,0 · W/S mudam de aluno';
     const rolagemTab = criar('div', 'corr-tab-rolagem'); rolagemTab.append(tabela);
     const linhaStatus = criar('div', 'corr-linha-status'); linhaStatus.append(r.dica, r.rascunho);
-    const rodapeNotas = criar('div', 'corr-notas-rodape'); rodapeNotas.append(r.total, acoes, linhaStatus);
+    rodapeNotas.append(linhaStatus);
     caixa.append(r.sub, r.barra, rolagemTab, r.atalhos, rodapeNotas);
     caixa.firstChild.title = [caixa.firstChild.title, r.atalhos.textContent].filter(Boolean).join(' — ');
     atualizar(true);
@@ -22551,12 +22514,15 @@ const CorrecaoCorretor = (() => {
       : g.v.some(x => x !== null) || g.obs.some(t => t.trim());
     r.rascunho.hidden = !temRascunho || g.salvoLocalmente === null;
     r.rascunho.textContent = g.salvoLocalmente ? 'Rascunho salvo neste aparelho.' : 'Não foi possível salvar o rascunho neste aparelho.';
-    const bloqueada = operacoesCorrecao.has(item) || !item?.pv.correcao;
-    r.salvarRasc.disabled = bloqueada;
-    r.finalizar.disabled = bloqueada || lancadas !== NUM_QUESTOES || invalido;
-    const faltam = NUM_QUESTOES - lancadas;
-    r.dica.textContent = invalido ? 'Corrija a nota digitada (0,0 a 1,0).' : !item?.pv.correcao ? 'Preparando a correção…'
-      : faltam ? `Para finalizar a prova, lance ${faltam === 1 ? 'mais 1 nota' : `mais ${faltam} notas`}.` : '';
+    r.dica.textContent = invalido ? 'Corrija a nota digitada (0,0 a 1,0).' : '';
+    if (r.finalizar) {
+      const bloqueada = operacoesCorrecao.has(item) || !item?.pv.correcao;
+      r.salvarRasc.disabled = bloqueada;
+      r.finalizar.disabled = bloqueada || lancadas !== NUM_QUESTOES || invalido;
+      const faltam = NUM_QUESTOES - lancadas;
+      if (!invalido) r.dica.textContent = !item?.pv.correcao ? 'Preparando a correção…'
+        : faltam ? `Para finalizar a prova, lance ${faltam === 1 ? 'mais 1 nota' : `mais ${faltam} notas`}.` : '';
+    }
     r.dica.hidden = !r.dica.textContent;
   }
   function selecionar(i, pular) {
@@ -22632,14 +22598,6 @@ const CorrecaoCorretor = (() => {
       cab.append(aluno);
       dir.append(criar('span', 'item-meta', `${pos + 1} de ${navegaveis.length}`));
     }
-    if (ciclos && ciclos.length) {
-      const sel = criar('select', 'campo');
-      sel.setAttribute('aria-label', 'Ciclo');
-      ciclos.forEach(c => { const o = criar('option', '', c.nome); o.value = c.id; sel.append(o); });
-      sel.value = cicloId;
-      sel.addEventListener('change', () => { salvarCicloSelecionado2F('correcao', sel.value); selecionarCiclo(sel.value); });
-      dir.append(sel);
-    }
     const chip = criar('span', 'corr-chip', ROTULO[item.estado]);
     if (TIPO[item.estado]) chip.dataset.tipo = TIPO[item.estado];
     dir.append(chip);
@@ -22706,7 +22664,7 @@ const CorrecaoCorretor = (() => {
     if (!atual()) return null;
     if (!val.ok) avisos.push(`o PDF não passou na validação (${String(val.erro || 'arquivo inválido').replace(/\s+/g, ' ').slice(0, 220)})`);
     else if (val.paginas !== Number(vaga.paginas)) avisos.push(`o PDF tem ${val.paginas} página(s), mas o envio registrou ${Number(vaga.paginas) || 0}`);
-    return { bytes, paginas: val.ok ? val.paginas : (Number(vaga.paginas) || 0), tamanho: total,
+    return { bytes, paginas: val.ok ? val.paginas : (Number(vaga.paginas) || 0),
       aviso: avisos.length ? `Atenção: ${avisos.join('; ')}. Não corrija este arquivo sem avisar a coordenação.` : '' };
   }
   function erroPdf(e) {
@@ -22721,9 +22679,9 @@ const CorrecaoCorretor = (() => {
     try {
       const arquivo = await lerPdf(item, atual);
       if (!atual() || !arquivo) return;
-      const { bytes, paginas, tamanho, aviso } = arquivo;
+      const { bytes, aviso } = arquivo;
       const blob = new Blob([bytes], { type: 'application/pdf' });
-      Object.assign(meu, { estado: 'pronto', url: URL.createObjectURL(blob), nome: `${item.cod}.pdf`, paginas, tamanho, aviso });
+      Object.assign(meu, { estado: 'pronto', url: URL.createObjectURL(blob), nome: `${item.cod}.pdf`, aviso });
       criarLeitor(bytes).then(l => {
         if (!atual()) { l.destruir(); return; }
         meu.leitor = l; renderDetalhe();
@@ -22853,22 +22811,30 @@ const CorrecaoCorretor = (() => {
   $('btn-corr-atualizar').addEventListener('click', () => { abrir(); });
   $('btn-corr-ini-atualizar').addEventListener('click', () => { abrir(); });
   $('btn-corr-iniciar').addEventListener('click', iniciarDoInicio);
-  // Correção por questão: as setas ↑ ↓ do teclado fazem o mesmo que os botões ▲ ▼ (prova de cima / de baixo)
   document.addEventListener('keydown', ev => {
-    if ((ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') || ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
-    if (!loteQuestao || $('tela-correcao').hidden || $('corr-lote').hidden) return;
-    if (ev.target.closest('textarea, select, [contenteditable], .modal, #menu-temas, .corr-leitor')) return;
+    const tecla = ev.key.toLowerCase();
+    const letra = tecla === 'w' || tecla === 's';
+    const seta = ev.key === 'ArrowUp' || ev.key === 'ArrowDown';
+    if ((!letra && !seta) || ev.defaultPrevented || ev.isComposing || ev.altKey || ev.ctrlKey || ev.metaKey || (seta && ev.shiftKey)) return;
+    if ($('tela-correcao').hidden || vista !== 'fila') return;
+    if (ev.target.closest?.('textarea, select, [contenteditable], .modal, #menu-temas')) return;
     if (document.querySelector('.modal:not([hidden])') || !$('menu-temas').hidden) return;
-    const cartoes = [...$('corr-lote').querySelectorAll('.corr-lote-aluno')];
-    if (!cartoes.length) return;
-    let atual = ev.target.closest?.('.corr-lote-aluno');
-    if (!atual) atual = cartoes.find(c => c.getBoundingClientRect().bottom > 80) || cartoes[0]; // sem foco: a prova que está à vista
-    const alvo = ev.key === 'ArrowDown' ? atual.nextElementSibling : atual.previousElementSibling;
-    ev.preventDefault();
-    if (!alvo || !alvo.classList.contains('corr-lote-aluno')) return;
-    alvo.scrollIntoView({ block: 'start', behavior: 'smooth' });
-    const campo = alvo.querySelector('tr:not([hidden]) input.campo:not(:disabled)');
-    if (campo) { campo.focus({ preventScroll: true }); campo.select(); } else alvo.focus({ preventScroll: true });
+    const anterior = tecla === 'w' || ev.key === 'ArrowUp';
+    const campo = ev.target.closest?.('input');
+    const painel = $('corr-lote');
+    if (loteQuestao && !painel.hidden) {
+      if (ev.target.closest?.('.corr-leitor')) return;
+      if (letra && (ev.repeat || (campo && !campo.matches('.corr-lote-nota .corr-tab input.campo')))) return;
+      const cartoes = [...painel.querySelectorAll('.corr-lote-aluno')];
+      const atual = ev.target.closest?.('.corr-lote-aluno')
+        ?? cartoes.find(c => c.getBoundingClientRect().bottom > 80) ?? cartoes[0];
+      if (!atual) return;
+      ev.preventDefault();
+      irParaCartaoQuestao(anterior ? atual.previousElementSibling : atual.nextElementSibling);
+    } else if (letra && !campo && !$('corr-detalhe').hidden && pdf?.leitor) {
+      ev.preventDefault();
+      pdf.leitor.irPara(pdf.leitor.atual() + (anterior ? -1 : 1));
+    }
   });
   // Início do corretor: ↓ marca "Por questão" e ↑ volta a "Por aluno" (sem foco em campo; dentro dos rádios o navegador já faz isso)
   document.addEventListener('keydown', ev => {
