@@ -2747,6 +2747,62 @@
     padding: 14px; border: 1px solid var(--borda); border-radius: 14px; background: color-mix(in srgb, var(--texto) 3%, transparent);
   }
   .form-materia-plano .campo { width: 100%; }
+
+  /* Para fazer esta semana: texto livre (uma tarefa por linha) com o dia à direita e a alça para arrastar */
+  .notas-plano { margin-top: 18px; border: 1px solid var(--borda); border-radius: 12px; padding: 12px 6px 6px 14px; }
+  .notas-plano-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-right: 8px; }
+  .notas-plano-topo h3 { margin: 0; font-size: .95rem; }
+  .notas-plano-dica { margin: 4px 8px 8px 0; font-size: .8rem; }
+  .notas-plano-linhas { list-style: none; margin: 0; padding: 0; }
+  .nota-plano {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto 28px; align-items: center; gap: 6px;
+    min-height: 38px; border-bottom: 1px dashed color-mix(in srgb, var(--borda) 75%, transparent);
+  }
+  .nota-plano:last-child { border-bottom: 0; }
+  .txt-nota {
+    min-width: 0; width: 100%; padding: 8px 4px; border: 0; border-radius: 6px; background: transparent;
+    color: var(--texto); font: inherit; font-size: .9rem; line-height: 1.35;
+  }
+  .txt-nota::placeholder { color: var(--texto-suave); opacity: .55; }
+  .txt-nota:focus { outline: none; background: color-mix(in srgb, var(--texto) 4%, transparent); }
+  .nota-plano.vazia .selo-nota, .nota-plano.vazia .alca-nota { visibility: hidden; }
+  .nota-plano.feita .txt-nota { color: var(--texto-suave); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--texto-suave) 60%, transparent); }
+  .nota-plano.levada .txt-nota { color: var(--texto-suave); }
+  .selo-nota {
+    display: inline-flex; align-items: center; gap: 5px; height: 28px; min-width: 28px; padding: 0 7px; justify-content: center;
+    border: 1px solid var(--borda); border-radius: 8px; background: transparent; color: var(--texto-suave);
+    font: inherit; font-size: .76rem; white-space: nowrap; cursor: pointer;
+  }
+  .selo-nota svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .selo-nota:hover:not(:disabled), .selo-nota:focus-visible { color: var(--foco); border-color: var(--foco); }
+  .selo-nota:focus-visible, .alca-nota:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+  .selo-nota.posta {
+    padding: 0 9px; border-radius: 999px; color: var(--texto);
+    border-color: color-mix(in srgb, var(--cor) 40%, var(--borda)); background: color-mix(in srgb, var(--cor) 10%, transparent);
+  }
+  .selo-nota.posta b { color: var(--cor); font-size: .72rem; letter-spacing: .04em; }
+  .nota-plano.feita .selo-nota.posta svg { width: 13px; height: 13px; stroke-width: 3; color: var(--nivel-excelente); }
+  .selo-nota:disabled { cursor: default; border-style: dashed; font-style: italic; }
+  .alca-nota {
+    display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px;
+    background: transparent; color: var(--texto-suave); cursor: grab; touch-action: none;
+  }
+  .alca-nota svg { width: 16px; height: 16px; fill: currentColor; }
+  .alca-nota:hover { background: color-mix(in srgb, var(--texto) 6%, transparent); color: var(--texto); }
+  .nota-plano.arrastando { opacity: .45; }
+  body.arrastando-nota, body.arrastando-nota * { cursor: grabbing !important; user-select: none; }
+  .fantasma-nota {
+    position: fixed; left: 0; top: 0; z-index: 1000; max-width: 260px; padding: 6px 10px; border-radius: 10px; pointer-events: none;
+    border: 1px solid var(--foco); background: var(--bg-2); color: var(--texto); font-size: .84rem;
+    box-shadow: 0 8px 24px -6px rgba(0, 0, 0, .35); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .tabela-plano td.alvo-nota { outline: 2px solid var(--foco); outline-offset: -2px; background: color-mix(in srgb, var(--foco) 12%, transparent); }
+  #planejar-tirar { margin-right: auto; }
+  @media (max-width: 760px) {
+    .notas-plano { padding-left: 10px; }
+    .nota-plano { grid-template-columns: minmax(0, 1fr) auto 34px; }
+    .alca-nota { width: 34px; height: 34px; }
+  }
   .campo-sigla { text-transform: uppercase; }
   .cores-materia-plano { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0; }
   .cor-materia-plano {
@@ -3593,7 +3649,7 @@
   /* Abas Provas Antigas · Livros, ao lado do título (mesmo visual dos atalhos Registrar · Resultados) */
   .conteudo-resultados > .titulo-tela { flex-wrap: wrap; }
   .secoes-edital { display: flex; gap: 10px; flex-wrap: wrap; }
-  .secoes-edital[hidden] { display: none; }
+  .secoes-edital[hidden], .secoes-edital .btn-atalho[hidden] { display: none; }
   .secoes-edital .btn-atalho {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     min-height: 42px; padding: 8px 16px; border-radius: 12px;
@@ -3853,6 +3909,15 @@
   .adm-nota[hidden], .adm-form[hidden] { display: none; }
   .adm-check { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: .9rem; cursor: pointer; }
   .adm-acoes { justify-content: flex-end; gap: 8px; margin-top: 4px; }
+  /* Livros e listas: tipo, quem vê e a caixa recolhível com os usuários */
+  .adm-opcoes { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 0 18px; }
+  .adm-opcoes legend { padding: 0; margin: 6px 0 0; }
+  .adm-recolhivel { border: 1px solid var(--hoje-linha); border-radius: 12px; padding: 0 10px; margin-top: 4px; }
+  .adm-recolhivel[hidden] { display: none; }
+  .adm-recolhivel[open] { padding-bottom: 10px; }
+  .adm-recolhivel > summary { cursor: pointer; padding: 10px 2px; font-size: .9rem; font-weight: 600; }
+  .adm-recolhivel > summary:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; border-radius: 8px; }
+  .adm-recolhivel .adm-membros { margin-top: 8px; }
   .adm-datas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .adm-item-acoes { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; }
   .adm-item-texto { display: grid; gap: 3px; min-width: 0; flex: 1 1 220px; }
@@ -4018,63 +4083,92 @@
   .linha-edital.semana-marcada .semana-edital { border-color: var(--foco); box-shadow: 0 0 0 1px var(--foco); }
   .check-edital, .grau-edital { -webkit-touch-callout: none; }
 
-  /* 2ª FASE: cada ciclo num bloco estilo Painel, notas lado a lado em cartões coloridos */
+  /* 2ª FASE: cada ciclo num bloco estilo Painel: ícone + nome, cartão da média geral com anel e notas em cartões separados.
+     A cor principal vem do tema (--chip); meta batida fica em verde (--nivel-excelente). */
   .ciclos-segunda { display: grid; gap: 14px; margin-top: 16px; container-type: inline-size; }
   .ciclo-seg {
-    padding: 6px; border: 1px solid var(--hoje-linha); border-radius: 22px;
+    position: relative; overflow: hidden; display: grid; gap: 16px; padding: 18px 20px 20px;
+    border: 1px solid var(--hoje-linha); border-radius: 22px;
     background: var(--hoje-moldura); box-shadow: var(--hoje-sombra); transition: border-color .15s;
   }
+  /* Fundo decorativo: duas faixas curvas na cor do tema, no canto de cima à direita */
+  .ciclo-seg::before, .ciclo-seg::after {
+    content: ""; position: absolute; pointer-events: none; border-radius: 50%; transform: rotate(-18deg);
+  }
+  .ciclo-seg::before {
+    width: 62%; height: 150px; right: -10%; top: 40px;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--chip) 13%, transparent) 55%, transparent);
+  }
+  .ciclo-seg::after {
+    width: 46%; height: 100px; right: -14%; top: 0;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--chip) 9%, transparent) 60%, transparent);
+  }
+  .ciclo-seg > * { position: relative; z-index: 1; }
   .ciclo-seg[role="button"] { cursor: pointer; }
   .ciclo-seg[role="button"]:hover { border-color: color-mix(in srgb, var(--chip) 40%, var(--hoje-linha)); }
   .ciclo-seg:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
-  .ciclo-seg.resumo-seg { border-color: color-mix(in srgb, var(--chip) 30%, var(--hoje-linha)); }
-  .cabeca-ciclo-seg { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 12px; padding: 6px 10px 8px 12px; }
-  .titulo-ciclo-seg { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; min-width: 0; }
-  .titulo-ciclo-seg h3 { margin: 0; font-size: 1rem; }
-  .sub-ciclo-seg { color: var(--texto-suave); font-size: .78rem; }
-  /* Média geral do ciclo: cartão retangular, rótulo em cima e número grande na cor do texto (branco no escuro, preto no claro) */
+  .cabeca-ciclo-seg { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .icone-ciclo-seg {
+    flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 13px;
+    color: var(--chip); background: color-mix(in srgb, var(--chip) 14%, var(--hoje-painel));
+  }
+  .icone-ciclo-seg svg { width: 24px; height: 24px; }
+  .titulo-ciclo-seg { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding-left: 14px; border-left: 1px solid var(--hoje-linha); }
+  .titulo-ciclo-seg h3 { margin: 0; font-size: 1.35rem; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; }
+  .sub-ciclo-seg { color: var(--texto-suave); font-size: .8rem; }
+  /* Média geral: faixa do tema à esquerda, número grande e anel com a nota de 0 a 10 */
   .media-ciclo-seg {
-    position: relative; display: inline-flex; flex-direction: column; align-items: flex-start; gap: 3px;
-    padding: 7px 16px 8px 18px; border: 1px solid var(--hoje-linha); border-radius: 12px; overflow: hidden;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--texto) 5%, var(--hoje-painel)), var(--hoje-painel));
+    position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    max-width: 380px; padding: 18px 18px 18px 26px; border: 1px solid var(--hoje-linha); border-radius: 16px;
+    background: linear-gradient(135deg, var(--hoje-painel), color-mix(in srgb, var(--texto) 3%, var(--hoje-painel)));
     box-shadow: var(--hoje-sombra-leve);
   }
-  .media-ciclo-seg::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--chip); }
-  .media-ciclo-seg small { color: var(--texto-suave); font-size: .62rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; line-height: 1; }
-  .media-ciclo-seg strong { color: var(--texto); font-size: 1.55rem; font-weight: 700; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-  .media-ciclo-seg.meta-ok::before { background: var(--nivel-excelente); }
-  .notas-ciclo-seg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-  /* As 7 notas num retângulo só: divisórias finas entre elas, a cor só na faixa de cima de cada matéria */
-  .notas-ciclo-seg {
-    gap: 1px; overflow: hidden; border: 1px solid var(--hoje-linha); border-radius: 15px;
-    background: var(--hoje-painel); box-shadow: var(--hoje-sombra-leve);
+  .media-ciclo-seg::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--chip); }
+  .textos-media-seg { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .textos-media-seg small { color: var(--texto-suave); font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; line-height: 1; }
+  .textos-media-seg strong { color: var(--texto); font-size: 2.5rem; font-weight: 800; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .media-ciclo-seg.meta-ok .textos-media-seg strong { color: var(--nivel-excelente); }
+  .anel-media-seg { position: relative; flex: none; width: 96px; height: 96px; }
+  .anel-media-seg svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .anel-media-seg circle { fill: none; stroke-width: 9; }
+  .anel-media-seg .trilho { stroke: color-mix(in srgb, var(--chip) 15%, transparent); }
+  .anel-media-seg .progresso { stroke: var(--chip); stroke-linecap: round; }
+  .anel-media-seg span {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: .88rem; font-weight: 700; font-variant-numeric: tabular-nums;
   }
+  /* As 7 notas em cartões separados: faixa curva na cor da matéria em cima e fumaça da cor descendo */
+  .notas-ciclo-seg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
   .nota-seg {
-    position: relative; overflow: hidden; display: flex; flex-direction: column; min-width: 0; padding: 13px 12px 11px;
-    box-shadow: -1px 0 0 var(--hoje-linha), 0 -1px 0 var(--hoje-linha);
-    /* Fumaça da cor da matéria descendo da faixa de cima e sumindo */
+    position: relative; overflow: hidden; display: flex; flex-direction: column; min-width: 0; padding: 12px 10px 11px;
+    border: 1px solid var(--hoje-linha); border-top: 3px solid var(--cor); border-radius: 14px;
     background:
-      radial-gradient(90% 75% at 50% 0%, color-mix(in srgb, var(--cor) 17%, transparent), transparent 72%),
-      linear-gradient(180deg, color-mix(in srgb, var(--cor) 6%, transparent), transparent 85%);
+      linear-gradient(180deg, color-mix(in srgb, var(--cor) 13%, transparent), transparent 70%),
+      var(--hoje-painel);
+    box-shadow: var(--hoje-sombra-leve);
   }
-  .nota-seg::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--cor); }
   .nome-nota-seg { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: .76rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .nome-nota-seg .ponto-materia { width: 7px; height: 7px; }
-  .valor-nota-seg { margin-top: 6px; font-size: 1.45rem; font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .nome-nota-seg .ponto-materia { width: 9px; height: 9px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--cor) 25%, transparent); }
+  .valor-nota-seg { margin-top: 8px; font-size: 1.45rem; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
   .nota-seg.meta-ok .valor-nota-seg { color: var(--nivel-excelente); }
   .nota-seg.vazia .valor-nota-seg { color: var(--texto-suave); }
-  .nota-seg .barra-materia { height: 5px; margin: 8px 0; }
-  .pe-nota-seg { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 2px 6px; font-size: .7rem; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
-  .acertos-nota-seg { color: var(--texto); font-weight: 600; }
-  .nota-seg.meta-ok .meta-nota-seg { color: var(--nivel-excelente); font-weight: 600; }
   /* Menos espaço: números menores (as 7 notas seguem numa linha); mais estreito, 4 e depois 3 por linha */
   @container (max-width: 820px) {
-    .nota-seg { padding: 12px 8px 10px; }
+    .nota-seg { padding: 11px 8px 10px; }
     .nome-nota-seg { font-size: .72rem; gap: 5px; }
     .valor-nota-seg { font-size: 1.12rem; }
   }
   @container (max-width: 670px) {
     .notas-ciclo-seg { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @container (max-width: 420px) {
+    .ciclo-seg { padding: 14px 12px 14px; gap: 12px; }
+    .icone-ciclo-seg { width: 40px; height: 40px; border-radius: 11px; }
+    .titulo-ciclo-seg h3 { font-size: 1.15rem; }
+    .media-ciclo-seg { padding: 14px 14px 14px 22px; }
+    .textos-media-seg strong { font-size: 2rem; }
+    .anel-media-seg { width: 78px; height: 78px; }
+    .anel-media-seg span { font-size: .76rem; }
   }
   @container (max-width: 380px) {
     .notas-ciclo-seg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -4657,6 +4751,9 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20z"/><path d="M14 3.5V8h4M10 12h5M10 16h5"/></svg><span>Provas Antigas</span></button>
       <button class="btn btn-fantasma btn-pequeno btn-atalho" type="button" data-secao="livros" aria-pressed="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z"/><path d="M12 6v13.5"/></svg><span>Livros</span></button>
+      <!-- Listas: só aparece para quem o administrador liberou -->
+      <button class="btn btn-fantasma btn-pequeno btn-atalho" type="button" data-secao="listas" aria-pressed="false" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M8.5 8.5l1.5 1.5 2.5-2.5M8.5 14.5l1.5 1.5 2.5-2.5M14.5 9h2M14.5 15h2"/></svg><span>Listas</span></button>
     </div>
     <button id="btn-resultados-voltar" class="btn btn-fantasma btn-pequeno" type="button">← Voltar</button>
   </div>
@@ -4778,7 +4875,7 @@
         <div id="ciclos-segunda" class="ciclos-segunda"></div>
         <p class="grafico-nota">Toque num ciclo para editar. Em verde, o que já bateu a meta.
           Linguagens = média de Português e Redação · Média geral = média de Fase 1, Matemática, Física, Química e Linguagens.
-          "Média de cada" usa só os ciclos completos.</p>
+          A distância para a meta usa a média dos ciclos completos.</p>
 
         <div class="bloco-dicas">
           <h3>Onde está a distância para a meta</h3>
@@ -4853,6 +4950,16 @@
           </div>
           <p id="erro-materia-plano" class="msg msg-erro" role="alert"></p>
         </form>
+
+        <!-- Para fazer esta semana: texto livre, uma tarefa por linha; cada linha vai para um dia (janela ou arrastando) -->
+        <section class="notas-plano" aria-labelledby="titulo-notas-plano">
+          <div class="notas-plano-topo">
+            <h3 id="titulo-notas-plano">Para fazer esta semana</h3>
+            <span id="notas-plano-resumo" class="item-meta"></span>
+          </div>
+          <p class="dica notas-plano-dica">Uma tarefa por linha. Comece com a sigla (ex.: FIS cap. 4) para já escolher a matéria. Use o calendário ou arraste a linha até a grade.</p>
+          <ul id="notas-plano-linhas" class="notas-plano-linhas" aria-label="Para fazer esta semana"></ul>
+        </section>
       </div>
 
       <!-- Todas as semanas já planejadas, da mais recente para a mais antiga -->
@@ -4973,24 +5080,39 @@
       </div>
     </section>
 
-    <!-- LIVROS: aparecem na aba Edital → Livros de todo mundo quando publicados -->
+    <!-- LIVROS E LISTAS: aparecem na aba Edital → Livros ou Listas para quem o administrador escolher -->
     <section id="adm-sec-livros" class="adm-moldura" hidden>
       <div class="adm-topo">
-        <h2>Livros do Edital</h2>
-        <button id="btn-adm-livro-novo" class="btn btn-pequeno" type="button">+ Novo livro</button>
+        <h2>Livros e listas do Edital</h2>
+        <button id="btn-adm-livro-novo" class="btn btn-pequeno" type="button">+ Novo</button>
       </div>
       <form id="adm-form-livro" class="adm-painel adm-form" hidden novalidate>
-        <h3 id="adm-titulo-form-livro">Novo livro</h3>
-        <label class="rotulo" for="adm-livro-nome">Nome do livro</label>
+        <h3 id="adm-titulo-form-livro">Novo item</h3>
+        <fieldset class="adm-opcoes">
+          <legend class="rotulo">Tipo</legend>
+          <label class="adm-check"><input type="radio" name="adm-livro-secao" value="livros" checked> Livro (aba Livros)</label>
+          <label class="adm-check"><input type="radio" name="adm-livro-secao" value="listas"> Lista (aba Listas)</label>
+        </fieldset>
+        <label class="rotulo" for="adm-livro-nome">Nome</label>
         <input id="adm-livro-nome" class="campo" type="text" maxlength="80" autocomplete="off" placeholder="ex.: Tópicos de Física 1">
         <label class="rotulo" for="adm-livro-conteudo">Capítulos e tópicos</label>
         <textarea id="adm-livro-conteudo" class="campo adm-conteudo" rows="12" spellcheck="false"
                   placeholder="1 Cinemática&#10;- 1.1 Referencial&#10;- 1.2 Velocidade média&#10;2 Dinâmica&#10;- 2.1 Leis de Newton"></textarea>
         <p class="item-meta">Uma linha por capítulo; os tópicos começam com <strong>-</strong>.
           <span id="adm-livro-contagem"></span></p>
-        <p id="adm-livro-aviso-edicao" class="adm-nota" hidden>Livro já publicado: para não bagunçar as marcações de quem já estudou,
+        <p id="adm-livro-aviso-edicao" class="adm-nota" hidden>Item já salvo: para não bagunçar as marcações de quem já estudou,
           <strong>só acrescente</strong> capítulos e tópicos no fim (não apague nem mude a ordem).</p>
-        <label class="adm-check"><input id="adm-livro-publicado" type="checkbox"> Publicado (aparece para todos no Edital)</label>
+        <fieldset class="adm-opcoes">
+          <legend class="rotulo">Quem vê</legend>
+          <label class="adm-check"><input type="radio" name="adm-livro-acesso" value="admin" checked> Só admin</label>
+          <label class="adm-check"><input type="radio" name="adm-livro-acesso" value="todos"> Todos</label>
+          <label class="adm-check"><input type="radio" name="adm-livro-acesso" value="escolher"> Escolher um por um</label>
+        </fieldset>
+        <details id="adm-livro-pessoas-caixa" class="adm-recolhivel" hidden>
+          <summary>Usuários <span id="adm-livro-pessoas-contagem" class="item-meta"></span></summary>
+          <input id="adm-livro-busca" class="campo" type="search" autocomplete="off" placeholder="Buscar @usuário">
+          <ul id="adm-livro-pessoas" class="adm-membros" aria-label="Usuários que veem este item"></ul>
+        </details>
         <p id="adm-livro-msg" class="msg msg-erro" role="alert"></p>
         <div class="linha adm-acoes">
           <button id="btn-adm-livro-cancelar" class="btn btn-fantasma btn-pequeno" type="button">Cancelar</button>
@@ -5500,6 +5622,7 @@
     <select id="planejar-materia" class="campo"></select>
     <p id="planejar-ja-tem" class="item-meta planejar-ja-tem" hidden></p>
     <div class="modal-acoes">
+      <button id="planejar-tirar" class="btn btn-fantasma" type="button" hidden>Tirar do plano</button>
       <button id="planejar-cancelar" class="btn btn-fantasma" type="button">Cancelar</button>
       <button id="planejar-confirmar" class="btn" type="button">Planejar</button>
     </div>
@@ -10892,6 +11015,9 @@ function planejarMescla(dados) {
   const planoLa = limparPlano(dados.planejamento);
   const diasPlanoNovos = Object.entries(planoLa.dias)
     .filter(([data, d]) => !plano.dias[data] || d.em > (plano.dias[data].em || ''));
+  // Bloco "Para fazer esta semana": cada semana fica com a versão mudada por último
+  const notasPlanoNovas = Object.entries(planoLa.notas)
+    .filter(([seg, n]) => !plano.notas[seg] || n.em > (plano.notas[seg].em || ''));
   // Matérias do planejamento criadas no outro aparelho (as removidas aqui não voltam)
   const materiasPlanoNovas = planoLa.materias.filter(m =>
     !plano.materias.some(x => x.id === m.id || chaveMateria(x.nome) === chaveMateria(m.nome)) && !plano.removidas.includes(m.id))
@@ -10906,7 +11032,7 @@ function planejarMescla(dados) {
 
   const temMudancas = novos.length || maisRecentes.length || tiposNovos.length || tiposAtualizados.length ||
     tiposRemovidos.length || removidos.length || estudosNovos.length ||
-    gruposNovos.length || ciclosNovos.length || gruposSegundaNovos.length || diasPlanoNovos.length || materiasPlanoNovas.length ||
+    gruposNovos.length || ciclosNovos.length || gruposSegundaNovos.length || diasPlanoNovos.length || materiasPlanoNovas.length || notasPlanoNovas.length ||
     topicosEditalNovos.length || anosProvasNovos.length;
   const partes = [];
   if (novos.length) partes.push(plural(novos.length, 'resultado novo', 'resultados novos'));
@@ -10921,6 +11047,7 @@ function planejarMescla(dados) {
   if (gruposSegundaNovos.length) partes.push(plural(gruposSegundaNovos.length, 'grupo novo da 2ª fase', 'grupos novos da 2ª fase'));
   if (diasPlanoNovos.length) partes.push(plural(diasPlanoNovos.length, 'dia de planejamento', 'dias de planejamento'));
   if (materiasPlanoNovas.length) partes.push(plural(materiasPlanoNovas.length, 'matéria nova no planejamento', 'matérias novas no planejamento'));
+  if (notasPlanoNovas.length) partes.push(plural(notasPlanoNovas.length, 'lista "Para fazer" da semana', 'listas "Para fazer" das semanas'));
   if (topicosEditalNovos.length) partes.push(plural(topicosEditalNovos.length, 'tópico do edital', 'tópicos do edital'));
   function aplicar() {
     maisRecentes.forEach(r => { resultados[resultados.findIndex(x => x.id === r.id)] = r; });
@@ -10959,9 +11086,10 @@ function planejarMescla(dados) {
       segunda.excluidos = [...excluidosSegunda].slice(-500);
       salvarSegunda();
     }
-    if (diasPlanoNovos.length || materiasPlanoNovas.length) {
+    if (diasPlanoNovos.length || materiasPlanoNovas.length || notasPlanoNovas.length) {
       plano.materias.push(...materiasPlanoNovas);
       diasPlanoNovos.forEach(([data, d]) => { plano.dias[data] = d; });
+      notasPlanoNovas.forEach(([seg, n]) => { plano.notas[seg] = n; });
       salvarPlano();
       if (!$('painel-planejamento').hidden) renderPlano();
     }
@@ -11241,7 +11369,7 @@ function montarPerfilExemplo() {
   // Edital: em cada matéria, os primeiros tópicos já vistos (OK), depois alguns para Revisar e outros para Estudar
   const itens = {};
   EDITAL.forEach(m => {
-    if (m.soOk || m.livro) return; // Provas antigas e livros começam sem marcação
+    if (m.soOk || m.livro || m.lista) return; // Provas antigas, livros e listas começam sem marcação
     const ids = m.frentes.flatMap((fr, fi) => fr.topicos.map((_, ti) => idTopicoEdital(m.id, fi, ti)));
     ids.forEach((id, k) => {
       const p = k / ids.length;
@@ -12460,21 +12588,37 @@ function renderSegunda() {
     cartao.append(nome, criar('strong', 'valor-nota-seg', formatarNotaSegunda(valor, CASAS_SEGUNDA[p.chave])));
     return cartao;
   };
+  // Bloco do ciclo: ícone + nome e data; cartão da média geral com anel (0 a 10); notas em cartões separados.
+  // A cor principal (ícone, anel, faixa, fundo decorativo) é a do tema (--chip); meta batida segue em verde.
   const blocoCiclo = (titulo, sub, v, classe = '') => {
     const bloco = criar('section', `ciclo-seg ${classe}`.trim());
     const cab = criar('header', 'cabeca-ciclo-seg');
+    const icone = criar('span', 'icone-ciclo-seg');
+    icone.setAttribute('aria-hidden', 'true');
+    icone.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5 12 5l10 4.5-10 4.5z"/><path d="M6 11.3v4.2c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.2"/><path d="M22 9.5v5"/></svg>';
     const tit = criar('div', 'titulo-ciclo-seg');
-    const incompleto = v.completo === false && temValor(v.media);
-    const mg = criar('div', `media-ciclo-seg${temValor(v.media) && v.media >= meta.media - 1e-9 ? ' meta-ok' : ''}`);
-    mg.append(criar('small', '', 'Média geral'), criar('strong', '', formatarNotaSegunda(v.media, 4) + (incompleto ? '*' : '')));
-    if (incompleto) mg.title = 'Incompleto: as notas que faltam contam 0';
-    // A média geral fica logo ao lado do nome do ciclo
-    tit.append(criar('h3', '', titulo), mg);
+    tit.append(criar('h3', '', titulo));
     if (sub) tit.append(criar('span', 'sub-ciclo-seg', sub));
-    cab.append(tit);
+    cab.append(icone, tit);
+
+    const incompleto = v.completo === false && temValor(v.media);
+    const textoMedia = formatarNotaSegunda(v.media, 4) + (incompleto ? '*' : '');
+    const mg = criar('div', `media-ciclo-seg${temValor(v.media) && v.media >= meta.media - 1e-9 ? ' meta-ok' : ''}`);
+    const textos = criar('div', 'textos-media-seg');
+    textos.append(criar('small', '', 'Média geral'), criar('strong', '', textoMedia));
+    const fracao = temValor(v.media) ? Math.max(0, Math.min(1, v.media / 10)) : 0;
+    const anel = criar('div', 'anel-media-seg');
+    anel.setAttribute('aria-hidden', 'true');
+    anel.innerHTML = `<svg viewBox="0 0 100 100"><circle class="trilho" cx="50" cy="50" r="42"/>`
+      + (fracao > 0 ? `<circle class="progresso" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="${(fracao * 100).toFixed(2)} 100"/>` : '')
+      + '</svg>';
+    anel.append(criar('span', '', formatarNotaSegunda(v.media, 4)));
+    mg.append(textos, anel);
+    mg.title = (incompleto ? 'Incompleto: as notas que faltam contam 0 · ' : '') + `meta ${formatarNotaSegunda(meta.media, 4)}`;
+
     const grade = criar('div', 'notas-ciclo-seg');
     grade.append(...PARTES_SEGUNDA.map(p => cartaoNota(p, v)));
-    bloco.append(cab, grade);
+    bloco.append(cab, mg, grade);
     return bloco;
   };
 
@@ -12491,14 +12635,11 @@ function renderSegunda() {
     const lista = base.map(v => v[k]).filter(temValor);
     medias[k] = lista.length ? media(lista) : null;
   });
-  const resumo = blocoCiclo(
-    completos.length ? `Média de cada (${completos.length})` : 'Média de cada',
-    `meta da média geral: ${formatarNotaSegunda(meta.media, 4)}`, medias, 'resumo-seg');
-
-  // Os ciclos primeiro; a "Média de cada" fecha a lista
+  // Só os ciclos (o bloco "Média de cada" saiu da tela; as médias seguem na "distância para a meta")
   $('ciclos-segunda').replaceChildren(...ciclos.map((c, i) => {
     const v = valores[i];
-    const bloco = blocoCiclo(c.nome, '', v);
+    const bloco = blocoCiclo(c.nome,
+      `${new Date(c.data).toLocaleDateString('pt-BR')} · meta da média geral: ${formatarNotaSegunda(meta.media, 4)}`, v);
     bloco.tabIndex = 0;
     bloco.setAttribute('role', 'button');
     const f1 = fase1DoCiclo(c);
@@ -12506,7 +12647,7 @@ function renderSegunda() {
     bloco.addEventListener('click', () => abrirFormSegunda(c));
     bloco.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirFormSegunda(c); } });
     return bloco;
-  }), resumo);
+  }));
 
   renderFaltaMeta(medias, meta);
 }
@@ -12812,7 +12953,35 @@ function limparPlano(p) {
     });
     dias[data] = dia;
   });
-  return { materias: MATERIAS_PLANO, removidas, dias };
+  return { materias: MATERIAS_PLANO, removidas, dias, notas: limparNotasPlano(p && p.notas) };
+}
+
+/* Bloco "Para fazer esta semana" (texto livre, uma tarefa por linha), por semana (chave = segunda-feira).
+   notas[segunda] = { em, linhas: [{ id, t, p?, v? }] }
+   p = onde a linha foi posta na grade: { d: 'AAAA-MM-DD', per, mat, x } (x = texto que entrou na célula)
+   v = linha que passou para a semana seguinte (não feita) */
+function limparNotasPlano(fonte) {
+  const notas = {};
+  if (!fonte || typeof fonte !== 'object') return notas;
+  Object.keys(fonte).forEach(seg => {
+    const n = fonte[seg];
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(seg) || !n || typeof n !== 'object' || !Array.isArray(n.linhas)) return;
+    const ids = new Set();
+    const linhas = n.linhas.slice(0, 200).map(l => {
+      if (!l || typeof l !== 'object' || typeof l.id !== 'string' || !/^[a-z0-9]{1,16}$/.test(l.id) || ids.has(l.id)) return null;
+      ids.add(l.id);
+      const linha = { id: l.id, t: typeof l.t === 'string' ? l.t.replace(/[\r\n]+/g, ' ').slice(0, 300) : '' };
+      const p = l.p;
+      if (p && typeof p === 'object' && typeof p.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(p.d) &&
+          PERIODOS_PLANO.some(x => x.id === p.per) && typeof p.mat === 'string' && typeof p.x === 'string' && p.x.trim()) {
+        linha.p = { d: p.d, per: p.per, mat: p.mat, x: p.x.trim().slice(0, 300) };
+      }
+      if (l.v === true) linha.v = true;
+      return linha;
+    }).filter(Boolean);
+    notas[seg] = { em: typeof n.em === 'string' ? n.em : '', linhas };
+  });
+  return notas;
 }
 
 const plano = limparPlano(lerJSON(CHAVE_PLANO));
@@ -12900,6 +13069,45 @@ function mudarItemPlano(data, per, mat, mudar) {
   else delete dia[per][mat];
   dia.em = new Date().toISOString();
 }
+/** Põe o texto como uma tarefa da célula (linha nova se já tem algo). false = já estava lá */
+function porNaCelulaPlano(data, per, mat, texto) {
+  let novo = true;
+  mudarItemPlano(data, per, mat, it => {
+    const linhas = linhasDoItem(it);
+    if (linhas.includes(texto)) { novo = false; return; }
+    // Uma linha só, já com ✓: guarda o ✓ dela antes de virar várias tarefas
+    if (linhas.length === 1 && it.f && !(it.ok && it.ok.length)) it.ok = [linhas[0]];
+    it.t = linhas.length ? `${it.t.replace(/\s+$/, '')}\n${texto}` : texto;
+    acertarFeitosItem(it);
+  });
+  return novo;
+}
+/** Tira uma tarefa (texto) da célula; o resto da célula fica como está */
+function tirarDaCelulaPlano(data, per, mat, texto) {
+  if (!itemPlano(data, per, mat)) return;
+  mudarItemPlano(data, per, mat, it => {
+    const linhas = linhasDoItem(it);
+    const i = linhas.indexOf(texto);
+    if (i < 0) return;
+    const restantes = linhas.filter((_, j) => j !== i);
+    // Sobrou uma linha: o ✓ dela volta a ser o "f" da célula
+    if (restantes.length === 1) it.f = (it.ok || []).includes(restantes[0]) || (linhas.length === 1 && it.f);
+    it.t = restantes.join('\n');
+    if (it.ok) it.ok = it.ok.filter(x => x !== texto);
+    acertarFeitosItem(it);
+  });
+}
+/** Troca o texto de uma tarefa da célula (mantém o ✓) */
+function renomearNaCelulaPlano(data, per, mat, antes, depois) {
+  const it0 = itemPlano(data, per, mat);
+  if (!it0 || !linhasDoItem(it0).includes(antes) || linhasDoItem(it0).includes(depois)) return false;
+  mudarItemPlano(data, per, mat, it => {
+    it.t = linhasDoItem(it).map(l => (l === antes ? depois : l)).join('\n');
+    if (it.ok) it.ok = it.ok.map(x => (x === antes ? depois : x));
+    acertarFeitosItem(it);
+  });
+  return true;
+}
 
 /* ----- Tela ----- */
 let modoPlano = 'semana';          // 'semana' | 'todas'
@@ -12980,6 +13188,10 @@ function renderSemanaPlano() {
       datas.forEach((data, i) => {
         const td = criar('td');
         td.dataset.i = i;
+        // (destino ao arrastar uma linha do "Para fazer")
+        td.dataset.data = data;
+        td.dataset.per = per.id;
+        td.dataset.mat = m.id;
         td.append(celulaPlano(data, i, per, m));
         // A linha cresce com o texto de outro dia: clicar em qualquer parte da célula já escreve nela
         td.addEventListener('click', e => { if (!e.target.closest('textarea, button')) td.querySelector('.celula-plano').editar(); });
@@ -12991,6 +13203,7 @@ function renderSemanaPlano() {
   $('tabela-plano').replaceChildren(colunas, cabeca, corpo);
   mostrarDiaPlano(diaPlanoCelular, false);
   atualizarContagemSemana();
+  renderNotasPlano();
 }
 
 /** Uma célula: o texto do que estudar + o ✓ (aparece quando há texto) */
@@ -13114,6 +13327,7 @@ function atualizarContagemSemana() {
   $('plano-dias').querySelectorAll('button').forEach(b => {
     b.classList.toggle('tem-plano', itensDoDia(datas[Number(b.dataset.i)]).length > 0);
   });
+  pintarNotasPlano(); // um ✓ ou uma tarefa apagada na grade muda o selo da linha
 }
 
 /** Semanas com algo escrito, da mais recente para a mais antiga (segunda-feira de cada uma) */
@@ -13350,6 +13564,418 @@ async function removerMateriaPlano(m) {
   salvarPlano();
   renderPlano();
 }
+
+/* ----- Para fazer esta semana: texto livre (uma tarefa por linha) → dias da grade ----- */
+const SVG_CALENDARIO_NOTA = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4M12 13v5M9.5 15.5h5"/></svg>';
+const SVG_CHECK_NOTA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const SVG_ALCA_NOTA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
+
+function novoIdNota() { return Math.random().toString(36).slice(2, 10); }
+function segundaISOPlano() { return dataPlanoISO(semanaPlano); }
+function notasDaSemana(criarSeFalta) {
+  const seg = segundaISOPlano();
+  if (!plano.notas[seg]) trazerPendentesPlano(seg);
+  if (!plano.notas[seg] && criarSeFalta) plano.notas[seg] = { em: '', linhas: [] };
+  return plano.notas[seg] || null;
+}
+function acharNota(id) {
+  const n = plano.notas[segundaISOPlano()];
+  return (id && n && n.linhas.find(l => l.id === id)) || null;
+}
+function tocarNotas() {
+  const n = plano.notas[segundaISOPlano()];
+  if (n) n.em = new Date().toISOString();
+  salvarPlanoDepois();
+}
+/** Onde a linha está na grade agora (null = sem dia: nunca posta, ou apagada/mudada na grade) */
+function estadoNota(l) {
+  if (!l || !l.p) return null;
+  const m = plano.materias.find(x => x.id === l.p.mat);
+  if (!m) return null;
+  const tf = tarefasDoItem(itemPlano(l.p.d, l.p.per, l.p.mat)).find(x => x.texto === l.p.x);
+  return tf ? { m, feito: tf.feito } : null;
+}
+/** "FIS cap. 4" ou "fis: cap. 4" → Física + "cap. 4". Sigla em minúsculas só vale com ":" ou "-" depois */
+function separarSiglaNota(t) {
+  const s = t.replace(/\s+/g, ' ').trim();
+  const r = s.match(/^([^\s:–-]+)\s*([:–-])?\s+(.+)$/) || s.match(/^([^\s:–-]+)\s*([:–-])\s*(.+)$/);
+  if (r && (r[2] || r[1] === r[1].toLocaleUpperCase('pt-BR'))) {
+    const sigla = r[1].toLocaleUpperCase('pt-BR');
+    const m = plano.materias.find(x => x.sigla.toLocaleUpperCase('pt-BR') === sigla);
+    if (m) return { mat: m.id, texto: r[3].trim() };
+  }
+  return { mat: null, texto: s };
+}
+
+/** Semana nova (a de hoje, ou a seguinte no domingo): traz as linhas da última semana não feitas */
+function trazerPendentesPlano(seg) {
+  const deHoje = dataPlanoISO(segundaDaSemana(new Date()));
+  if (seg !== deHoje && seg !== dataPlanoISO(semanaInicialPlano())) return;
+  const antes = Object.keys(plano.notas).filter(s => s < seg).sort().pop();
+  if (!antes) return;
+  const pendentes = plano.notas[antes].linhas.filter(l => l.t.trim() && !l.v && !(estadoNota(l) || {}).feito);
+  if (!pendentes.length) return;
+  const agora = new Date().toISOString();
+  plano.notas[seg] = {
+    em: agora,
+    linhas: pendentes.map(l => {
+      const nova = { id: novoIdNota(), t: l.t };
+      if (estadoNota(l) && l.p.d >= seg) nova.p = { ...l.p }; // já posta num dia desta semana em diante: continua lá
+      return nova;
+    })
+  };
+  pendentes.forEach(l => { l.v = true; });
+  plano.notas[antes].em = agora;
+  salvarPlano();
+}
+
+function linhaNotaPlano(l) {
+  const li = criar('li', 'nota-plano');
+  li.dataset.id = l ? l.id : '';
+  const txt = criar('input', 'txt-nota');
+  txt.type = 'text';
+  txt.maxLength = 300;
+  txt.autocomplete = 'off';
+  txt.spellcheck = false;
+  txt.value = l ? l.t : '';
+  txt.placeholder = 'Escreva uma tarefa e aperte Enter';
+  txt.setAttribute('aria-label', 'Tarefa');
+  const selo = criar('button', 'selo-nota');
+  selo.type = 'button';
+  const alca = criar('button', 'alca-nota');
+  alca.type = 'button';
+  alca.title = 'Arrastar até um dia da grade';
+  alca.setAttribute('aria-label', 'Arrastar até a grade (Enter abre a escolha do dia)');
+  alca.innerHTML = SVG_ALCA_NOTA;
+  li.append(txt, selo, alca);
+  return li;
+}
+
+function renderNotasPlano() {
+  const ul = $('notas-plano-linhas');
+  const ativo = document.activeElement;
+  const foco = ativo && ativo.classList && ativo.classList.contains('txt-nota') && ul.contains(ativo)
+    ? { id: ativo.closest('li').dataset.id, pos: ativo.selectionStart } : null;
+  const notas = notasDaSemana(false);
+  const linhas = notas ? notas.linhas : [];
+  const itens = linhas.map(linhaNotaPlano);
+  if (!linhas.length || linhas[linhas.length - 1].t.trim()) itens.push(linhaNotaPlano(null)); // linha para digitar
+  ul.replaceChildren(...itens);
+  pintarNotasPlano();
+  if (foco && foco.id) focarNota(foco.id, foco.pos);
+}
+
+/** Selos (dia, ✓) e resumo, sem mexer no texto que está sendo digitado */
+function pintarNotasPlano() {
+  const ul = $('notas-plano-linhas');
+  const notas = plano.notas[segundaISOPlano()];
+  const datas = diasDaSemanaPlano(semanaPlano).map(dataPlanoISO);
+  // Sempre uma linha vazia no fim para continuar escrevendo
+  const ultima = ul.lastElementChild;
+  if (ultima && ultima.dataset.id && (acharNota(ultima.dataset.id) || {}).t) ul.append(linhaNotaPlano(null));
+  let total = 0, postas = 0, feitas = 0;
+  ul.querySelectorAll('li.nota-plano').forEach(li => {
+    const l = notas && notas.linhas.find(x => x.id === li.dataset.id);
+    const selo = li.querySelector('.selo-nota');
+    const vazia = !l || !l.t.trim();
+    li.classList.toggle('vazia', vazia);
+    selo.tabIndex = vazia ? -1 : 0;
+    li.querySelector('.alca-nota').tabIndex = vazia ? -1 : 0;
+    if (vazia) { li.classList.remove('feita', 'levada'); selo.replaceChildren(); return; }
+    total++;
+    const st = estadoNota(l);
+    li.classList.toggle('feita', !!(st && st.feito));
+    li.classList.toggle('levada', !!l.v && !st);
+    selo.disabled = !!l.v && !st;
+    selo.classList.toggle('posta', !!st);
+    if (st) {
+      postas++;
+      if (st.feito) feitas++;
+      const d = dataDoPlano(l.p.d);
+      const i = (d.getDay() + 6) % 7;
+      const per = PERIODOS_PLANO.find(x => x.id === l.p.per).nome;
+      const dia = datas.includes(l.p.d) ? DIAS_CURTOS[i] : `${DIAS_CURTOS[i]} ${diaMesPlano(d)}`;
+      selo.style.setProperty('--cor', st.m.cor);
+      selo.innerHTML = st.feito ? SVG_CHECK_NOTA : '';
+      selo.append(criar('span', '', `${dia} · ${per} · `), criar('b', '', st.m.sigla));
+      const onde = `${DIAS_LONGOS[i]}, ${diaMesPlano(d)}, ${per.toLowerCase()}, ${st.m.nome}${st.feito ? ' (feito)' : ''}`;
+      selo.title = `${onde}. Clique para mudar.`;
+      selo.setAttribute('aria-label', `Planejado: ${onde}. Mudar`);
+    } else if (l.v) {
+      selo.style.removeProperty('--cor');
+      selo.replaceChildren(criar('span', '', 'Passou para a semana seguinte'));
+      selo.title = 'Não foi feita: está na lista da semana seguinte';
+      selo.setAttribute('aria-label', selo.title);
+    } else {
+      selo.style.removeProperty('--cor');
+      selo.innerHTML = SVG_CALENDARIO_NOTA;
+      selo.title = 'Escolher o dia';
+      selo.setAttribute('aria-label', `Escolher o dia: ${l.t}`);
+    }
+  });
+  $('notas-plano-resumo').textContent = total
+    ? `${postas} de ${total} no plano${feitas ? ` · ${plural(feitas, 'feita', 'feitas')}` : ''}` : '';
+}
+
+function focarNota(id, pos) {
+  const txt = $('notas-plano-linhas').querySelector(`li[data-id="${CSS.escape(id)}"] .txt-nota`);
+  if (!txt) return;
+  txt.focus();
+  const p = pos === undefined || pos === null ? txt.value.length : Math.min(pos, txt.value.length);
+  txt.setSelectionRange(p, p);
+}
+
+/** Redesenha uma célula da grade (se está na semana mostrada) */
+function atualizarCelulaPlano(data, per, mat) {
+  const td = $('tabela-plano').querySelector(`td[data-data="${data}"][data-per="${per}"][data-mat="${CSS.escape(mat)}"]`);
+  const m = plano.materias.find(x => x.id === mat);
+  if (!td || !m) return;
+  td.replaceChildren(celulaPlano(data, Number(td.dataset.i), PERIODOS_PLANO.find(x => x.id === per), m));
+  td.querySelectorAll('.txt-plano').forEach(ajustarAlturaPlano);
+}
+function depoisDeMudarNotas(celulas) {
+  celulas.forEach(c => atualizarCelulaPlano(c.d, c.per, c.mat));
+  atualizarContagemSemana(); // (pinta os selos também)
+  if (window.planoCarregado && typeof renderHojePlano === 'function') renderHojePlano();
+}
+
+/** Põe (ou muda) a linha numa célula da grade */
+function porNotaNoPlano(l, texto, data, per, mat) {
+  const antes = estadoNota(l) ? { ...l.p } : null;
+  const mesma = antes && antes.d === data && antes.per === per && antes.mat === mat && antes.x === texto;
+  if (antes && !mesma) tirarDaCelulaPlano(antes.d, antes.per, antes.mat, antes.x);
+  if (!mesma) porNaCelulaPlano(data, per, mat, texto);
+  l.p = { d: data, per, mat, x: texto };
+  delete l.v;
+  tocarNotas();
+  salvarPlano();
+  depoisDeMudarNotas(antes ? [antes, l.p] : [l.p]);
+  const d = dataDoPlano(data);
+  const m = plano.materias.find(x => x.id === mat);
+  avisarResultados(`Planejado: ${DIAS_LONGOS[(d.getDay() + 6) % 7]}, ${diaMesPlano(d)}, ${PERIODOS_PLANO.find(x => x.id === per).nome.toLowerCase()}${m ? `, ${m.nome}` : ''}.`);
+}
+function tirarNotaDoPlano(l) {
+  if (!l.p) return;
+  const antes = { ...l.p };
+  if (estadoNota(l)) tirarDaCelulaPlano(antes.d, antes.per, antes.mat, antes.x);
+  delete l.p;
+  tocarNotas();
+  salvarPlano();
+  depoisDeMudarNotas([antes]);
+}
+/** A janela de planejar (a mesma do Edital), já com dia, período e matéria */
+function planejarNota(l) {
+  if (!l || !l.t.trim()) return;
+  const st = estadoNota(l);
+  const { mat, texto } = separarSiglaNota(l.t);
+  const datas = diasDaSemanaPlano(semanaPlano).map(dataPlanoISO);
+  const hoje = dataPlanoISO(new Date());
+  abrirPlanejarTopico(st ? l.p.x : texto, {
+    titulo: 'Planejar tarefa',
+    data: st ? l.p.d : (datas.includes(hoje) ? hoje : datas[0]),
+    per: st ? l.p.per : undefined,
+    mat: st ? l.p.mat : (mat || undefined),
+    depois: (t, d, per, m) => porNotaNoPlano(l, t, d, per, m),
+    tirar: st ? () => tirarNotaDoPlano(l) : null
+  });
+}
+
+/** Linha nova logo depois de "depoisDe" (null = no fim) */
+function inserirNota(depoisDe, t) {
+  const notas = notasDaSemana(true);
+  const nova = { id: novoIdNota(), t };
+  const i = depoisDe ? notas.linhas.indexOf(depoisDe) : -1;
+  if (i >= 0) notas.linhas.splice(i + 1, 0, nova); else notas.linhas.push(nova);
+  return nova;
+}
+/** Linhas vazias somem quando o foco sai do bloco */
+function limparNotasVazias() {
+  const notas = plano.notas[segundaISOPlano()];
+  if (!notas) return;
+  const antes = notas.linhas.length;
+  notas.linhas = notas.linhas.filter(l => l.t.trim() || l.p);
+  if (notas.linhas.length !== antes) { tocarNotas(); renderNotasPlano(); }
+}
+
+(() => {
+  const ul = $('notas-plano-linhas');
+  const linhaDe = el => el.closest('li.nota-plano');
+
+  ul.addEventListener('input', e => {
+    if (!e.target.classList.contains('txt-nota')) return;
+    const li = linhaDe(e.target);
+    let l = acharNota(li.dataset.id);
+    if (!l) { // digitou na linha do fim: vira uma linha de verdade e aparece outra para digitar
+      if (!e.target.value.trim()) return;
+      l = inserirNota(null, '');
+      li.dataset.id = l.id;
+      ul.append(linhaNotaPlano(null));
+    }
+    l.t = e.target.value.replace(/[\r\n]+/g, ' ');
+    tocarNotas();
+    pintarNotasPlano();
+  });
+
+  // Texto mudado de uma linha já posta: a tarefa na grade muda junto (mantém o ✓)
+  ul.addEventListener('change', e => {
+    if (!e.target.classList.contains('txt-nota')) return;
+    const l = acharNota(linhaDe(e.target).dataset.id);
+    if (!l || !estadoNota(l) || !l.t.trim()) return;
+    const novo = separarSiglaNota(l.t).texto;
+    if (novo === l.p.x || !renomearNaCelulaPlano(l.p.d, l.p.per, l.p.mat, l.p.x, novo)) return;
+    l.p.x = novo;
+    tocarNotas();
+    salvarPlano();
+    depoisDeMudarNotas([l.p]);
+  });
+
+  ul.addEventListener('keydown', e => {
+    const txt = e.target;
+    if (!txt.classList.contains('txt-nota')) {
+      // Teclado na alça: Enter/Espaço abre a janela (arrastar é só com o mouse/dedo)
+      if (txt.classList.contains('alca-nota') && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        planejarNota(acharNota(linhaDe(txt).dataset.id));
+      }
+      return;
+    }
+    const li = linhaDe(txt);
+    const l = acharNota(li.dataset.id);
+    const todos = [...ul.querySelectorAll('.txt-nota')];
+    const i = todos.indexOf(txt);
+    const semSelecao = txt.selectionStart === txt.selectionEnd;
+    if (e.key === 'Enter' && !e.isComposing) {
+      e.preventDefault();
+      if (!l) return;
+      // Quebra a linha no cursor: o resto vai para uma linha nova logo abaixo
+      const pos = txt.selectionStart;
+      const resto = l.t.slice(txt.selectionEnd);
+      l.t = l.t.slice(0, pos);
+      const nova = inserirNota(l, resto);
+      tocarNotas();
+      txt.value = l.t;
+      txt.dispatchEvent(new Event('change', { bubbles: true }));
+      renderNotasPlano();
+      focarNota(nova.id, 0);
+    } else if (e.key === 'Backspace' && semSelecao && txt.selectionStart === 0 && i > 0) {
+      const anterior = acharNota(linhaDe(todos[i - 1]).dataset.id);
+      if (!anterior) return;
+      e.preventDefault();
+      const notas = plano.notas[segundaISOPlano()];
+      if (!l) { focarNota(anterior.id); return; }
+      if (!l.t.trim() && !l.p) { // linha vazia: some
+        notas.linhas.splice(notas.linhas.indexOf(l), 1);
+      } else if (!l.p && !anterior.p) { // junta com a de cima
+        const fim = anterior.t.length;
+        anterior.t += l.t;
+        notas.linhas.splice(notas.linhas.indexOf(l), 1);
+        tocarNotas();
+        renderNotasPlano();
+        focarNota(anterior.id, fim);
+        return;
+      }
+      tocarNotas();
+      renderNotasPlano();
+      focarNota(anterior.id);
+    } else if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && !e.altKey) {
+      const alvo = todos[i + (e.key === 'ArrowUp' ? -1 : 1)];
+      if (!alvo) return;
+      e.preventDefault();
+      const pos = txt.selectionStart;
+      alvo.focus();
+      alvo.setSelectionRange(Math.min(pos, alvo.value.length), Math.min(pos, alvo.value.length));
+    }
+  });
+
+  // Colar várias linhas: cada uma vira uma tarefa
+  ul.addEventListener('paste', e => {
+    const txt = e.target;
+    if (!txt.classList.contains('txt-nota')) return;
+    const colado = (e.clipboardData || window.clipboardData).getData('text');
+    if (!/[\r\n]/.test(colado)) return;
+    e.preventDefault();
+    const partes = colado.split(/\r?\n/).map(s => s.replace(/\s+$/, '')).filter(s => s.trim());
+    if (!partes.length) return;
+    const li = linhaDe(txt);
+    let l = acharNota(li.dataset.id) || inserirNota(null, '');
+    const fim = txt.value.slice(txt.selectionEnd);
+    l.t = (txt.value.slice(0, txt.selectionStart) + partes[0]).slice(0, 300);
+    let ultima = l;
+    partes.slice(1).forEach(p => { ultima = inserirNota(ultima, p.slice(0, 300)); });
+    const pos = ultima.t.length;
+    ultima.t = (ultima.t + fim).slice(0, 300);
+    tocarNotas();
+    renderNotasPlano();
+    focarNota(ultima.id, pos);
+  });
+
+  ul.addEventListener('focusout', e => {
+    if (e.relatedTarget && ul.contains(e.relatedTarget)) return;
+    // (depois do clique: o selo clicado ainda existe quando a janela abre)
+    setTimeout(() => { if (!ul.contains(document.activeElement)) limparNotasVazias(); }, 0);
+  });
+
+  ul.addEventListener('click', e => {
+    const selo = e.target.closest('.selo-nota');
+    if (selo && !selo.disabled) planejarNota(acharNota(linhaDe(selo).dataset.id));
+  });
+
+  /* Arrastar pela alça até uma célula da grade (mouse e toque) */
+  let arrasto = null;
+  const terminar = () => {
+    if (!arrasto) return;
+    if (arrasto.fantasma) arrasto.fantasma.remove();
+    if (arrasto.alvo) arrasto.alvo.classList.remove('alvo-nota');
+    arrasto.li.classList.remove('arrastando');
+    document.body.classList.remove('arrastando-nota');
+    arrasto = null;
+  };
+  ul.addEventListener('pointerdown', e => {
+    const alca = e.target.closest('.alca-nota');
+    if (!alca || e.button !== 0) return;
+    const li = linhaDe(alca);
+    const l = acharNota(li.dataset.id);
+    if (!l || !l.t.trim()) return;
+    e.preventDefault();
+    try { alca.setPointerCapture(e.pointerId); } catch (_) { /* sem captura: os eventos ainda chegam pelo documento */ }
+    arrasto = { l, li, alca, id: e.pointerId, x0: e.clientX, y0: e.clientY, fantasma: null, alvo: null };
+  });
+  ul.addEventListener('pointermove', e => {
+    const a = arrasto;
+    if (!a || e.pointerId !== a.id) return;
+    if (!a.fantasma) {
+      if (Math.hypot(e.clientX - a.x0, e.clientY - a.y0) < 6) return;
+      a.fantasma = criar('div', 'fantasma-nota', a.l.t.trim());
+      document.body.append(a.fantasma);
+      a.li.classList.add('arrastando');
+      document.body.classList.add('arrastando-nota');
+    }
+    a.fantasma.style.transform = `translate(${e.clientX + 14}px, ${e.clientY + 10}px)`;
+    const sob = document.elementFromPoint(e.clientX, e.clientY);
+    const td = sob && sob.closest('#tabela-plano td[data-mat]');
+    if (td !== a.alvo) {
+      if (a.alvo) a.alvo.classList.remove('alvo-nota');
+      a.alvo = td || null;
+      if (td) td.classList.add('alvo-nota');
+    }
+    // Perto da borda da tela: rola (a grade fica acima do bloco)
+    if (e.clientY < 70) window.scrollBy(0, -14);
+    else if (e.clientY > window.innerHeight - 70) window.scrollBy(0, 14);
+  });
+  ul.addEventListener('pointerup', e => {
+    const a = arrasto;
+    if (!a || e.pointerId !== a.id) return;
+    const { l, alvo, fantasma } = a;
+    terminar();
+    if (!fantasma) { planejarNota(l); return; } // só clicou na alça: abre a janela
+    if (!alvo) return;
+    const st = estadoNota(l);
+    porNotaNoPlano(l, st ? l.p.x : separarSiglaNota(l.t).texto, alvo.dataset.data, alvo.dataset.per, alvo.dataset.mat);
+  });
+  ul.addEventListener('pointercancel', terminar);
+  ul.addEventListener('lostpointercapture', () => { if (arrasto) terminar(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && arrasto) terminar(); });
+})();
 // Mudou a largura da grade (girou o celular, janela redimensionada, aba que estava escondida):
 // as caixas de texto refazem a altura. Só a largura conta (a altura muda com o próprio ajuste).
 let larguraGradePlano = 0;
@@ -14414,7 +15040,19 @@ EDITAL.push(...LIVROS_EDITAL);
 /* Livros criados na tela Administração (Firestore livros/{id}, só os publicados). A última lista recebida fica
    guardada no aparelho (vale offline e já está pronta ao abrir o app). Ids: "lvn" + letras/números.
    As marcações dos tópicos desses livros NUNCA são descartadas (ver limparEdital), mesmo com o livro fora do ar. */
-const CHAVE_LIVROS_NUVEM = 'cronometro-simulado:livros-nuvem'; // [{ id, nome, frentes }]
+const CHAVE_LIVROS_NUVEM = 'cronometro-simulado:livros-nuvem'; // [{ id, nome, frentes, secao?, restrito? }]
+/* Listas (secao 'listas'): mesmas regras dos livros, mas vão para a aba Listas. restrito = não é para todos
+   (só o admin ou quem ele escolheu): some do aparelho quando a conta sai. */
+const ORDEM_LISTAS = ['matematica', 'fisica', 'quimica', 'portugues'];
+const chaveNomeLista = n => String(n).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+function ordenarLivrosNuvem(a, b) {
+  if (!!a.lista !== !!b.lista) return a.lista ? 1 : -1;
+  if (a.lista) {
+    const ia = ORDEM_LISTAS.indexOf(chaveNomeLista(a.nome)), ib = ORDEM_LISTAS.indexOf(chaveNomeLista(b.nome));
+    if (ia !== ib) return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  }
+  return a.nome.localeCompare(b.nome, 'pt-BR');
+}
 const RE_ID_LIVRO_NUVEM = /^lvn[a-z0-9]{4,20}$/;
 const RE_TOPICO_LIVRO_NUVEM = /^lvn[a-z0-9]{4,20}-\d{1,3}-\d{1,4}$/;
 /** Confere um livro vindo da nuvem ou do aparelho; inválido: null */
@@ -14424,11 +15062,13 @@ function limparLivroNuvem(x) {
     nome: fr && typeof fr.nome === 'string' ? fr.nome.slice(0, 120) : '',
     topicos: fr && Array.isArray(fr.topicos) ? fr.topicos.filter(t => typeof t === 'string' && t.trim()).map(t => t.slice(0, 200)).slice(0, 300) : []
   })).filter(fr => fr.nome && fr.topicos.length);
-  return frentes.length ? { id: x.id, nome: x.nome.trim().slice(0, 80), livro: true, nuvem: true, frentes } : null;
+  if (!frentes.length) return null;
+  const tipo = x.secao === 'listas' || x.lista === true ? { lista: true } : { livro: true };
+  return { id: x.id, nome: x.nome.trim().slice(0, 80), ...tipo, nuvem: true, ...(x.restrito === true ? { restrito: true } : {}), frentes };
 }
 /** Troca os livros da nuvem na lista do Edital (os do código ficam). Devolve true se algo mudou. */
 function aplicarLivrosNuvem(lista) {
-  const novos = (Array.isArray(lista) ? lista : []).map(limparLivroNuvem).filter(Boolean);
+  const novos = (Array.isArray(lista) ? lista : []).map(limparLivroNuvem).filter(Boolean).sort(ordenarLivrosNuvem);
   const antes = JSON.stringify(EDITAL.filter(m => m.nuvem));
   if (antes === JSON.stringify(novos)) return false;
   for (let i = EDITAL.length - 1; i >= 0; i--) if (EDITAL[i].nuvem) EDITAL.splice(i, 1);
@@ -14437,8 +15077,8 @@ function aplicarLivrosNuvem(lista) {
 }
 aplicarLivrosNuvem(lerJSON(CHAVE_LIVROS_NUVEM));
 /* Seções do Edital: as matérias (padrão), Provas antigas e Livros (abas ao lado do título) */
-const SECOES_EDITAL = { edital: 'Edital', provas: 'Provas antigas', livros: 'Livros' };
-function secaoDaMateriaEdital(m) { return m.soOk ? 'provas' : m.livro ? 'livros' : 'edital'; }
+const SECOES_EDITAL = { edital: 'Edital', provas: 'Provas antigas', livros: 'Livros', listas: 'Listas' };
+function secaoDaMateriaEdital(m) { return m.soOk ? 'provas' : m.lista ? 'listas' : m.livro ? 'livros' : 'edital'; }
 function materiasDaSecaoEdital(secao) { return EDITAL.filter(m => secaoDaMateriaEdital(m) === secao); }
 /* Anos criados por você (fora de 2008–ANO_ULTIMA_PROVA): os ids usam o ano (provas-a2027-1), não a posição */
 function anosExtrasValidos(lista) {
@@ -14547,6 +15187,7 @@ function trocarSecaoEdital(secao) {
   if (secao === atual) return;
   edital.ultimas[atual] = edital.materia;
   const lista = materiasDaSecaoEdital(secao);
+  if (!lista.length) return; // ex.: Listas sem nenhuma liberada
   edital.materia = (lista.find(m => m.id === edital.ultimas[secao]) || lista[0]).id;
   salvarEdital();
   renderEdital();
@@ -14561,6 +15202,7 @@ function renderTopoEdital() {
   const atual = materiaAtualEdital();
   const secao = secaoDaMateriaEdital(atual);
   $('secoes-edital').querySelectorAll('[data-secao]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.secao === secao)));
+  $('secoes-edital').querySelector('[data-secao="listas"]').hidden = !materiasDaSecaoEdital('listas').length;
   document.querySelector('#painel-edital .titulo-edital h2').textContent = SECOES_EDITAL[secao];
   // Matérias (ou livros) da seção: todas à mostra, um clique troca. Provas antigas: só uma, sem seletor
   $('materias-edital').hidden = secao === 'provas';
@@ -14694,8 +15336,8 @@ function linhaEdital(id, nome, materia) {
   semana.value = it.s;
   semana.setAttribute('aria-label', `Nº da semana: ${nome}`);
   const nomeEl = criar('span', 'nome-topico', nome);
-  // Livros: botão para mandar o tópico ao Planejamento
-  if (materia && materia.livro) {
+  // Livros e listas: botão para mandar o tópico ao Planejamento
+  if (materia && (materia.livro || materia.lista)) {
     nomeEl.classList.add('com-planejar');
     nomeEl.replaceChildren(criar('span', '', nome));
     const planejar = criar('button', 'btn-planejar-topico');
@@ -14782,9 +15424,9 @@ function markdownDoEdital(m) {
     });
     return l.join('\n');
   }
-  l.push(m.livro ? `# Livro ${m.nome}: minhas marcações (${hoje})` : `# Edital de ${m.nome}: minhas marcações (${hoje})`, '');
+  l.push(m.livro ? `# Livro ${m.nome}: minhas marcações (${hoje})` : m.lista ? `# Listas de ${m.nome}: minhas marcações (${hoje})` : `# Edital de ${m.nome}: minhas marcações (${hoje})`, '');
   l.push('## Pedido', '');
-  l.push(`Sou estudante e estou me preparando para o vestibular. Abaixo estão todos os tópicos ${m.livro ? `do livro ${m.nome}` : `de ${m.nome} do edital`}, ` +
+  l.push(`Sou estudante e estou me preparando para o vestibular. Abaixo estão todos os tópicos ${m.livro ? `do livro ${m.nome}` : m.lista ? `das listas de exercícios de ${m.nome}` : `de ${m.nome} do edital`}, ` +
     'com o que já estudei e o quanto domino cada um. Monte uma **ordem de estudo** para mim:', '');
   l.push('1. Priorize os tópicos marcados como **Estudar** e os **Sem grau** (não estudados), depois os de **Revisar**; os **OK** só entram como revisão rápida no fim.');
   l.push('2. Respeite os pré-requisitos: um tópico que depende de outro vem depois dele, mesmo que a prioridade seja maior.');
@@ -14798,7 +15440,7 @@ function markdownDoEdital(m) {
   l.push('## Resumo', '');
   l.push(`- Tópicos: ${c.total} · estudados: ${c.feitos} (${c.total ? Math.round(c.feitos / c.total * 100) : 0}%)`);
   l.push(`- OK: ${c.ok} · Revisar: ${c.revisar} · Estudar: ${c.estudar} · Sem grau: ${semGrau}`, '');
-  l.push(m.livro ? '## Tópicos por capítulo' : '## Tópicos por frente', '');
+  l.push(m.livro ? '## Tópicos por capítulo' : m.lista ? '## Listas por pasta' : '## Tópicos por frente', '');
   m.frentes.forEach((fr, fi) => {
     const ids = fr.topicos.map((_, ti) => idTopicoEdital(m.id, fi, ti));
     const cf = contarEdital(ids);
@@ -14856,11 +15498,18 @@ function renderJanelaPlanejar() {
   ja.textContent = it ? `Já planejado aí:\n${linhasDoItem(it).join('\n')}\nO tópico entra numa linha nova.` : '';
   $('planejar-confirmar').disabled = !p.data;
 }
-function abrirPlanejarTopico(texto) {
+/** Abre a janela. op (do bloco "Para fazer"): { titulo, data, per, mat, depois(texto, data, per, mat), tirar() } */
+function abrirPlanejarTopico(texto, op = {}) {
   const p = planejarTopico;
-  p.semana = segundaDaSemana(new Date()); // semana de hoje, já com hoje escolhido
-  p.data = dataPlanoISO(new Date());
+  p.depois = op.depois || null;
+  p.tirar = op.tirar || null;
+  p.data = op.data || dataPlanoISO(new Date()); // sem dia escolhido: hoje
+  p.semana = segundaDaSemana(dataDoPlano(p.data));
+  if (op.per) p.per = op.per;
+  if (op.mat && plano.materias.some(m => m.id === op.mat)) p.mat = op.mat;
   if (!plano.materias.some(m => m.id === p.mat)) p.mat = (plano.materias.find(m => m.id === 'mat') || plano.materias[0]).id;
+  $('planejar-titulo').replaceChildren(criar('strong', '', op.titulo || 'Planejar tópico'));
+  $('planejar-tirar').hidden = !p.tirar;
   $('planejar-materia').replaceChildren(...plano.materias.map(m => {
     const o = criar('option', '', m.nome);
     o.value = m.id;
@@ -14883,15 +15532,13 @@ function confirmarPlanejarTopico() {
   const texto = $('planejar-texto').value.replace(/\s+/g, ' ').trim();
   if (!texto) { $('planejar-texto').focus(); return; }
   if (!p.data) return;
-  let repetido = false;
-  mudarItemPlano(p.data, p.per, p.mat, it => {
-    const linhas = linhasDoItem(it);
-    if (linhas.includes(texto)) { repetido = true; return; }
-    // Uma linha só, já com ✓: guarda o ✓ dela antes de virar várias tarefas
-    if (linhas.length === 1 && it.f && !(it.ok && it.ok.length)) it.ok = [linhas[0]];
-    it.t = linhas.length ? `${it.t.replace(/\s+$/, '')}\n${texto}` : texto;
-    acertarFeitosItem(it);
-  });
+  if (p.depois) { // bloco "Para fazer": ele mesmo grava e avisa
+    const depois = p.depois;
+    fecharPlanejarTopico();
+    depois(texto, p.data, p.per, p.mat);
+    return;
+  }
+  const repetido = !porNaCelulaPlano(p.data, p.per, p.mat, texto);
   salvarPlano();
   semanaPlano = segundaDaSemana(dataDoPlano(p.data)); // o Planejamento abre nessa semana
   if (window.planoCarregado && typeof renderHojePlano === 'function') renderHojePlano();
@@ -14926,6 +15573,11 @@ $('planejar-materia').addEventListener('change', e => { planejarTopico.mat = e.t
   renderJanelaPlanejar();
 }));
 $('planejar-cancelar').addEventListener('click', fecharPlanejarTopico);
+$('planejar-tirar').addEventListener('click', () => {
+  const tirar = planejarTopico.tirar;
+  fecharPlanejarTopico();
+  if (tirar) tirar();
+});
 $('planejar-confirmar').addEventListener('click', confirmarPlanejarTopico);
 $('modal-planejar').addEventListener('click', e => { if (e.target === e.currentTarget) fecharPlanejarTopico(); });
 $('modal-planejar').addEventListener('keydown', e => {
@@ -16670,7 +17322,8 @@ const Admin = (() => {
     const c = await carregar();
     return {
       porUid: new Map(c.lista.map(p => [p.uid, p.nome])), total: c.nRegistros,
-      lista: c.lista.filter(p => p.nome).map(p => ({ uid: p.uid, nome: p.nome, ranking: !!p.dias }))
+      lista: c.lista.filter(p => p.nome).map(p => ({ uid: p.uid, nome: p.nome, ranking: !!p.dias })),
+      todas: c.lista.map(p => ({ uid: p.uid, nome: p.nome })) // inclusive as contas sem @usuário
     };
   }
 
@@ -16792,17 +17445,28 @@ const Conteudo = (() => {
     if (lendo) return lendo;
     lendo = (async () => {
       const { mod, db } = await firestore();
-      const [livros, coms] = await Promise.allSettled([
-        mod.getDocs(mod.query(mod.collection(db, 'livros'), mod.where('publicado', '==', true))),
+      const u = Conta.usuario;
+      const colLivros = mod.collection(db, 'livros');
+      // Livros e listas: o admin lê todos; os outros, os para todos (publicado) e os em que foram escolhidos (leitores)
+      const [livros, meus, coms] = await Promise.allSettled([
+        ehSuperadmin() ? mod.getDocs(colLivros) : mod.getDocs(mod.query(colLivros, mod.where('publicado', '==', true))),
+        ehSuperadmin() ? Promise.resolve(null) : mod.getDocs(mod.query(colLivros, mod.where('leitores', 'array-contains', u.uid))),
         // Só os que estão no ar agora (as regras recusam ler os agendados e os encerrados)
         (() => { const agora = mod.Timestamp.now();
           return mod.getDocs(mod.query(mod.collection(db, 'comunicados'), mod.where('inicio', '<=', agora), mod.where('fim', '>', agora), mod.limit(20))); })()
       ]);
       ultimaLeitura = Date.now();
-      if (livros.status === 'fulfilled') {
-        const lista = livros.value.docs.map(d => limparLivroNuvem({ id: d.id, ...d.data() })).filter(Boolean)
-          .map(({ id, nome, frentes }) => ({ id, nome, frentes }))
-          .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+      if (livros.status === 'fulfilled' && Conta.usuario === u) {
+        const docs = new Map();
+        livros.value.docs.forEach(d => docs.set(d.id, d));
+        // Regras antigas recusam a consulta por leitores: fica só com os publicados
+        if (meus.status === 'fulfilled' && meus.value) meus.value.docs.forEach(d => docs.set(d.id, d));
+        const lista = [...docs.values()].map(d => {
+          const x = d.data();
+          return limparLivroNuvem({ id: d.id, nome: x.nome, frentes: x.frentes, secao: x.secao, restrito: x.publicado !== true });
+        }).filter(Boolean)
+          .map(({ id, nome, frentes, lista: ehLista, restrito }) => ({ id, nome, frentes, ...(ehLista ? { secao: 'listas' } : {}), ...(restrito ? { restrito } : {}) }))
+          .sort((a, b) => ordenarLivrosNuvem({ ...a, lista: !!a.secao }, { ...b, lista: !!b.secao }));
         gravar(CHAVE_LIVROS_NUVEM, lista);
         if (aplicarLivrosNuvem(lista) && !$('painel-edital').hidden && !el.telaResultados.hidden) renderEdital();
       }
@@ -16821,7 +17485,15 @@ const Conteudo = (() => {
 
   renderComunicados();
   setInterval(renderComunicados, 60 * 1000); // entra e sai do ar na hora marcada, mesmo com o app aberto
-  Conta.aoMudar(u => { if (u) atualizar(true); });
+  /** Saiu da conta: tira do aparelho os livros e listas que não são para todos */
+  function esquecerRestritos() {
+    const salvos = lerJSON(CHAVE_LIVROS_NUVEM);
+    if (!Array.isArray(salvos) || !salvos.some(x => x && x.restrito)) return;
+    const lista = salvos.filter(x => x && !x.restrito);
+    gravar(CHAVE_LIVROS_NUVEM, lista);
+    if (aplicarLivrosNuvem(lista) && !$('painel-edital').hidden && !el.telaResultados.hidden) renderEdital();
+  }
+  Conta.aoMudar(u => { if (u) atualizar(true); else esquecerRestritos(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { renderComunicados(); atualizar(); } });
   return { atualizar, renderComunicados };
 })();
@@ -16834,6 +17506,8 @@ const AdminConteudo = (() => {
   let livros = null;        // [{ id, nome, frentes, publicado, em }]
   let coms = null;          // [{ id, titulo, texto, tipo, inicio, fim }]
   let editandoLivro = null; // id do livro no formulário (null = novo)
+  let contas = null;        // [{ uid, nome }] todas as contas (menos o admin), para "Escolher um por um"
+  let leitoresSel = new Set(); // uids marcados no formulário
   let editandoCom = null;
   const vistos = new Map(); // id do comunicado → { n, quem: [{ uid, nome, em }] | null, total, erro }
   let vistosAberto = null;
@@ -17029,31 +17703,55 @@ const AdminConteudo = (() => {
     $('adm-livros-status').textContent = 'Carregando…';
     try {
       const { mod, db } = await firestore();
-      const snap = await mod.getDocs(mod.collection(db, 'livros'));
+      const [snap, p] = await Promise.all([
+        mod.getDocs(mod.collection(db, 'livros')),
+        Admin.pessoas().catch(() => null)
+      ]);
+      if (p) contas = p.todas.filter(c => c.uid !== UID_SUPERADMIN);
       livros = snap.docs.map(d => {
         const x = d.data();
-        return { id: d.id, nome: String(x.nome || ''), frentes: Array.isArray(x.frentes) ? x.frentes : [], publicado: x.publicado === true, em: ms(x.em) };
-      }).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+        return {
+          id: d.id, nome: String(x.nome || ''), frentes: Array.isArray(x.frentes) ? x.frentes : [], publicado: x.publicado === true,
+          leitores: Array.isArray(x.leitores) ? x.leitores.filter(u => typeof u === 'string') : [],
+          secao: x.secao === 'listas' ? 'listas' : 'livros', em: ms(x.em)
+        };
+      }).sort((a, b) => (a.secao === b.secao ? 0 : a.secao === 'listas' ? 1 : -1)
+        || ordenarLivrosNuvem({ ...a, lista: a.secao === 'listas' }, { ...b, lista: b.secao === 'listas' }));
       renderLivros();
     } catch (e) { $('adm-livros-status').textContent = erroTexto(e); }
   }
 
+  /** Quem vê: 'todos' (publicado) · 'escolher' (leitores) · 'admin' (nenhum dos dois) */
+  const acessoDe = l => (l.publicado ? 'todos' : l.leitores.length ? 'escolher' : 'admin');
+  const nomeConta = uid => {
+    const c = (contas || []).find(x => x.uid === uid);
+    return c && c.nome ? `@${c.nome}` : `conta sem @usuário (${uid.slice(0, 6)}…)`;
+  };
+
   function renderLivros() {
     if (!livros) return;
+    const nLivros = livros.filter(l => l.secao === 'livros').length;
     $('adm-livros-status').textContent = livros.length
-      ? `${plural(livros.length, 'livro', 'livros')} · ${livros.filter(l => l.publicado).length} publicado(s)`
-      : 'Nenhum livro criado ainda.';
+      ? `${plural(nLivros, 'livro', 'livros')} · ${plural(livros.length - nLivros, 'lista', 'listas')}`
+      : 'Nenhum livro ou lista criado ainda.';
     $('adm-livros').replaceChildren(...livros.map(l => {
       const li = criar('li', 'adm-item adm-item-acoes');
       const info = criar('div', 'adm-quem');
-      info.append(criar('strong', '', l.nome), criar('span', `adm-selo ${l.publicado ? 'adm-selo-voce' : ''}`, l.publicado ? 'publicado' : 'rascunho'));
+      const acesso = acessoDe(l);
+      const rotuloAcesso = acesso === 'todos' ? 'todos' : acesso === 'admin' ? 'só admin' : plural(l.leitores.length, 'pessoa', 'pessoas');
+      info.append(criar('strong', '', l.nome), criar('span', 'adm-selo', l.secao === 'listas' ? 'lista' : 'livro'),
+        criar('span', `adm-selo ${acesso === 'todos' ? 'adm-selo-voce' : ''}`, rotuloAcesso));
       const topicos = l.frentes.reduce((s, f) => s + (Array.isArray(f.topicos) ? f.topicos.length : 0), 0);
-      const meta = criar('span', 'adm-sub', `${plural(l.frentes.length, 'capítulo', 'capítulos')} · ${plural(topicos, 'tópico', 'tópicos')}${l.em ? ` · salvo em ${dataHora(l.em)}` : ''}`);
+      const partes = l.secao === 'listas' ? ['pasta', 'pastas', 'lista', 'listas'] : ['capítulo', 'capítulos', 'tópico', 'tópicos'];
+      const meta = criar('span', 'adm-sub', `${plural(l.frentes.length, partes[0], partes[1])} · ${plural(topicos, partes[2], partes[3])}${l.em ? ` · salvo em ${dataHora(l.em)}` : ''}`);
       const texto = criar('div', 'adm-item-texto');
       texto.append(info, meta);
+      if (acesso === 'escolher') {
+        const nomes = l.leitores.map(nomeConta).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+        texto.append(criar('span', 'adm-sub', nomes.slice(0, 8).join(', ') + (nomes.length > 8 ? ` e mais ${nomes.length - 8}` : '')));
+      }
       const acoes = criar('div', 'adm-item-botoes');
       const botao = (rotulo, fn, extra = '') => { const b = criar('button', `btn btn-fantasma btn-pequeno ${extra}`, rotulo); b.type = 'button'; b.addEventListener('click', fn); acoes.append(b); };
-      botao(l.publicado ? 'Tirar do ar' : 'Publicar', () => salvarLivro({ ...l, publicado: !l.publicado }));
       botao('Editar', () => abrirFormLivro(l));
       botao('Apagar', () => apagarLivro(l), 'adm-perigo');
       li.append(texto, acoes);
@@ -17061,25 +17759,75 @@ const AdminConteudo = (() => {
     }));
   }
 
-  function abrirFormLivro(l) {
+  // ---- Quem vê (formulário) ----
+  const marcado = nome => (document.querySelector(`input[name="${nome}"]:checked`) || {}).value;
+  const marcar = (nome, valor) => { const r = document.querySelector(`input[name="${nome}"][value="${valor}"]`); if (r) r.checked = true; };
+  function contagemLeitores() {
+    $('adm-livro-pessoas-contagem').textContent = `(${leitoresSel.size} selecionado${leitoresSel.size === 1 ? '' : 's'})`;
+  }
+  function renderLeitores() {
+    const busca = $('adm-livro-busca').value.trim().toLowerCase().replace(/^@/, '');
+    const todos = [...(contas || [])];
+    leitoresSel.forEach(uid => { if (!todos.some(c => c.uid === uid)) todos.push({ uid, nome: '' }); }); // escolhido que sumiu da lista
+    const visiveis = todos
+      .filter(c => !busca || (c.nome || '').toLowerCase().includes(busca) || c.uid.toLowerCase().startsWith(busca))
+      .sort((a, b) => (leitoresSel.has(b.uid) - leitoresSel.has(a.uid)) || (!a.nome - !b.nome) || (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
+    contagemLeitores();
+    $('adm-livro-pessoas').replaceChildren(...(visiveis.length ? visiveis.map(c => {
+      const li = criar('li');
+      const rotulo = criar('label', 'adm-membro');
+      const caixa = criar('input');
+      caixa.type = 'checkbox';
+      caixa.checked = leitoresSel.has(c.uid);
+      caixa.addEventListener('change', () => {
+        if (caixa.checked) leitoresSel.add(c.uid); else leitoresSel.delete(c.uid);
+        contagemLeitores();
+      });
+      rotulo.append(caixa, criar('span', c.nome ? '' : 'adm-sem-nome', nomeConta(c.uid)));
+      li.append(rotulo);
+      return li;
+    }) : [criar('li', 'adm-sub', contas ? (busca ? 'Ninguém com esse @usuário.' : 'Nenhuma conta ainda.') : 'Não deu para carregar as contas. Feche e abra o formulário de novo.')]));
+  }
+  function mostrarCaixaLeitores() {
+    const escolher = marcado('adm-livro-acesso') === 'escolher';
+    $('adm-livro-pessoas-caixa').hidden = !escolher;
+    if (escolher) renderLeitores();
+  }
+  function placeholderNome() {
+    $('adm-livro-nome').placeholder = marcado('adm-livro-secao') === 'listas' ? 'ex.: Matemática' : 'ex.: Tópicos de Física 1';
+  }
+
+  async function abrirFormLivro(l) {
     editandoLivro = l ? l.id : null;
-    $('adm-titulo-form-livro').textContent = l ? `Editar: ${l.nome}` : 'Novo livro';
+    leitoresSel = new Set(l ? l.leitores : []);
+    $('adm-titulo-form-livro').textContent = l ? `Editar: ${l.nome}` : 'Novo item';
+    marcar('adm-livro-secao', l ? l.secao : 'livros');
     $('adm-livro-nome').value = l ? l.nome : '';
     $('adm-livro-conteudo').value = l ? textoDoLivro(l) : '';
-    $('adm-livro-publicado').checked = l ? l.publicado : false;
+    marcar('adm-livro-acesso', l ? acessoDe(l) : 'admin'); // novo: só o admin vê até escolher
+    $('adm-livro-busca').value = '';
+    $('adm-livro-pessoas-caixa').open = false;
     $('adm-livro-aviso-edicao').hidden = !l;
     $('adm-livro-msg').textContent = '';
+    placeholderNome();
     contagemFormLivro();
+    mostrarCaixaLeitores();
     $('adm-form-livro').hidden = false;
     $('adm-livro-nome').focus();
+    if (!contas) { // conta nova desde a última leitura: lê de novo
+      try { contas = (await Admin.pessoas()).todas.filter(c => c.uid !== UID_SUPERADMIN); } catch (e) { /* mostra o aviso na caixa */ }
+      if (!$('adm-form-livro').hidden) mostrarCaixaLeitores();
+    }
   }
-  function fecharFormLivro() { $('adm-form-livro').hidden = true; editandoLivro = null; }
+  function fecharFormLivro() { $('adm-form-livro').hidden = true; editandoLivro = null; leitoresSel = new Set(); }
 
   async function salvarLivro(l) {
     const msg = $('adm-form-livro').hidden ? $('adm-livros-status') : $('adm-livro-msg');
     try {
       const { mod, db } = await firestore();
-      await mod.setDoc(mod.doc(db, 'livros', l.id), { nome: l.nome, frentes: l.frentes, publicado: l.publicado, em: mod.serverTimestamp() });
+      await mod.setDoc(mod.doc(db, 'livros', l.id), {
+        nome: l.nome, frentes: l.frentes, publicado: l.publicado, leitores: l.leitores, secao: l.secao, em: mod.serverTimestamp()
+      });
       await carregarLivros(true);
       Conteudo.atualizar(true); // o seu Edital também
       return true;
@@ -17100,16 +17848,33 @@ const AdminConteudo = (() => {
   $('btn-adm-livro-novo').addEventListener('click', () => abrirFormLivro(null));
   $('btn-adm-livro-cancelar').addEventListener('click', fecharFormLivro);
   $('adm-livro-conteudo').addEventListener('input', contagemFormLivro);
+  document.querySelectorAll('input[name="adm-livro-acesso"]').forEach(r => r.addEventListener('change', () => {
+    mostrarCaixaLeitores();
+    if (marcado('adm-livro-acesso') === 'escolher') $('adm-livro-pessoas-caixa').open = true;
+  }));
+  document.querySelectorAll('input[name="adm-livro-secao"]').forEach(r => r.addEventListener('change', placeholderNome));
+  $('adm-livro-busca').addEventListener('input', renderLeitores);
   $('adm-form-livro').addEventListener('submit', async e => {
     e.preventDefault();
     const msg = $('adm-livro-msg');
     msg.textContent = '';
     const nome = $('adm-livro-nome').value.replace(/\s+/g, ' ').trim();
-    if (!nome) { msg.textContent = 'Dê um nome ao livro.'; $('adm-livro-nome').focus(); return; }
+    if (!nome) { msg.textContent = 'Dê um nome.'; $('adm-livro-nome').focus(); return; }
     const r = lerConteudoLivro($('adm-livro-conteudo').value);
     if (r.erro) { msg.textContent = r.erro; $('adm-livro-conteudo').focus(); return; }
+    const acesso = marcado('adm-livro-acesso');
+    if (acesso === 'escolher' && !leitoresSel.size) {
+      msg.textContent = 'Escolha pelo menos um usuário (ou marque "Só admin").';
+      $('adm-livro-pessoas-caixa').open = true;
+      return;
+    }
+    if (leitoresSel.size > 300) { msg.textContent = 'No máximo 300 usuários por item.'; return; }
     const id = editandoLivro || `lvn${idAleatorio(10)}`;
-    if (await salvarLivro({ id, nome, frentes: r.frentes, publicado: $('adm-livro-publicado').checked })) fecharFormLivro();
+    const item = {
+      id, nome, frentes: r.frentes, secao: marcado('adm-livro-secao') === 'listas' ? 'listas' : 'livros',
+      publicado: acesso === 'todos', leitores: acesso === 'escolher' ? [...leitoresSel] : []
+    };
+    if (await salvarLivro(item)) fecharFormLivro();
   });
 
   // ---------- Comunicados ----------
