@@ -3918,6 +3918,52 @@
   .adm-recolhivel > summary { cursor: pointer; padding: 10px 2px; font-size: .9rem; font-weight: 600; }
   .adm-recolhivel > summary:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; border-radius: 8px; }
   .adm-recolhivel .adm-membros { margin-top: 8px; }
+  /* Tipo e Quem pode visualizar: segmento com ícones; usuários em grade */
+  .adm-escolha { display: block; }
+  .adm-seg {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px;
+    background: var(--sup-2, var(--bg)); border: 1px solid var(--hoje-linha); border-radius: 12px;
+  }
+  .adm-seg label {
+    position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; padding: 9px 10px;
+    border-radius: 9px; color: var(--texto-suave); font-size: .9rem; font-weight: 600; cursor: pointer; transition: background-color .15s, color .15s;
+  }
+  .adm-seg label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .adm-seg input { position: absolute; inset: 0; margin: 0; opacity: 0; pointer-events: none; }
+  .adm-seg svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .adm-seg label:hover { background: color-mix(in srgb, var(--texto) 6%, transparent); color: var(--texto); }
+  .adm-seg label:has(input:checked) { background: var(--chip); color: var(--chip-texto); }
+  .adm-seg label:has(input:focus-visible) { outline: 2px solid var(--foco); outline-offset: 1px; }
+  .adm-acesso { display: grid; gap: 12px; padding: 12px; border: 1px solid var(--hoje-linha); border-radius: 14px; background: var(--hoje-moldura); }
+  .adm-acesso .adm-escolha legend { margin-top: 0; }
+  .adm-leitores-caixa { display: grid; gap: 10px; }
+  .adm-leitores-caixa[hidden] { display: none; }
+  .adm-leitores-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .adm-leitores-topo p { margin: 0; font-size: .9rem; }
+  .adm-busca { position: relative; }
+  .adm-busca svg {
+    position: absolute; left: 12px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); pointer-events: none;
+    fill: none; stroke: var(--texto-suave); stroke-width: 1.8; stroke-linecap: round;
+  }
+  .adm-form .adm-busca .campo { padding-left: 36px; }
+  .adm-leitores {
+    list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+    max-height: 300px; overflow: auto;
+  }
+  .adm-leitores .adm-sub { grid-column: 1 / -1; padding: 6px 2px; }
+  .adm-leitor {
+    display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px; border-radius: 10px; cursor: pointer; font-size: .9rem;
+    border: 1px solid var(--hoje-linha); background: var(--hoje-painel); transition: border-color .15s, background-color .15s;
+  }
+  .adm-leitor input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--chip); cursor: pointer; }
+  .adm-leitor span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .adm-leitor:hover { border-color: color-mix(in srgb, var(--texto) 22%, var(--hoje-linha)); }
+  .adm-leitor:has(input:checked) { border-color: color-mix(in srgb, var(--foco) 60%, var(--hoje-linha)); background: color-mix(in srgb, var(--chip) 14%, var(--hoje-painel)); font-weight: 600; }
+  .adm-leitor:has(input:focus-visible) { outline: 2px solid var(--foco); outline-offset: 1px; }
+  .adm-leitores-resumo { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--texto-suave); font-size: .84rem; }
+  .adm-leitores-resumo svg { width: 15px; height: 15px; flex: none; fill: none; stroke: var(--ok); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 560px) { .adm-leitores { grid-template-columns: 1fr; } }
+  @media (max-width: 400px) { .adm-seg svg { display: none; } .adm-seg label { padding: 9px 6px; font-size: .84rem; } }
   .adm-datas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .adm-item-acoes { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; }
   .adm-item-texto { display: grid; gap: 3px; min-width: 0; flex: 1 1 220px; }
@@ -5088,10 +5134,16 @@
       </div>
       <form id="adm-form-livro" class="adm-painel adm-form" hidden novalidate>
         <h3 id="adm-titulo-form-livro">Novo item</h3>
-        <fieldset class="adm-opcoes">
+        <fieldset class="adm-opcoes adm-escolha">
           <legend class="rotulo">Tipo</legend>
-          <label class="adm-check"><input type="radio" name="adm-livro-secao" value="livros" checked> Livro (aba Livros)</label>
-          <label class="adm-check"><input type="radio" name="adm-livro-secao" value="listas"> Lista (aba Listas)</label>
+          <div class="adm-seg">
+            <label title="Aparece na aba Livros"><input type="radio" name="adm-livro-secao" value="livros" checked>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>
+              <span>Livro</span></label>
+            <label title="Aparece na aba Listas"><input type="radio" name="adm-livro-secao" value="listas">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>
+              <span>Lista</span></label>
+          </div>
         </fieldset>
         <label class="rotulo" for="adm-livro-nome">Nome</label>
         <input id="adm-livro-nome" class="campo" type="text" maxlength="80" autocomplete="off" placeholder="ex.: Tópicos de Física 1">
@@ -5102,17 +5154,34 @@
           <span id="adm-livro-contagem"></span></p>
         <p id="adm-livro-aviso-edicao" class="adm-nota" hidden>Item já salvo: para não bagunçar as marcações de quem já estudou,
           <strong>só acrescente</strong> capítulos e tópicos no fim (não apague nem mude a ordem).</p>
-        <fieldset class="adm-opcoes">
-          <legend class="rotulo">Quem vê</legend>
-          <label class="adm-check"><input type="radio" name="adm-livro-acesso" value="admin" checked> Só admin</label>
-          <label class="adm-check"><input type="radio" name="adm-livro-acesso" value="todos"> Todos</label>
-          <label class="adm-check"><input type="radio" name="adm-livro-acesso" value="escolher"> Escolher um por um</label>
-        </fieldset>
-        <details id="adm-livro-pessoas-caixa" class="adm-recolhivel" hidden>
-          <summary>Usuários <span id="adm-livro-pessoas-contagem" class="item-meta"></span></summary>
-          <input id="adm-livro-busca" class="campo" type="search" autocomplete="off" placeholder="Buscar @usuário">
-          <ul id="adm-livro-pessoas" class="adm-membros" aria-label="Usuários que veem este item"></ul>
-        </details>
+        <div class="adm-acesso">
+          <fieldset class="adm-opcoes adm-escolha">
+            <legend class="rotulo">Quem pode visualizar</legend>
+            <div class="adm-seg">
+              <label><input type="radio" name="adm-livro-acesso" value="admin" checked>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/></svg>
+                <span>Só admin</span></label>
+              <label><input type="radio" name="adm-livro-acesso" value="todos">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg>
+                <span>Todos</span></label>
+              <label><input type="radio" name="adm-livro-acesso" value="escolher">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 10-5.5"/><path d="M15.5 18l2 2 4-4.5"/></svg>
+                <span>Personalizado</span></label>
+            </div>
+          </fieldset>
+          <div id="adm-livro-pessoas-caixa" class="adm-leitores-caixa" hidden>
+            <div class="adm-leitores-topo">
+              <p><strong>Usuários</strong> <span id="adm-livro-pessoas-contagem" class="item-meta"></span></p>
+              <button id="btn-adm-livro-todos" class="btn btn-fantasma btn-pequeno" type="button">Selecionar todos</button>
+            </div>
+            <div class="adm-busca">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+              <input id="adm-livro-busca" class="campo" type="search" autocomplete="off" placeholder="Buscar @usuário" aria-label="Buscar usuário">
+            </div>
+            <ul id="adm-livro-pessoas" class="adm-leitores" aria-label="Usuários que veem este item"></ul>
+            <p id="adm-livro-resumo" class="adm-leitores-resumo" aria-live="polite"></p>
+          </div>
+        </div>
         <p id="adm-livro-msg" class="msg msg-erro" role="alert"></p>
         <div class="linha adm-acoes">
           <button id="btn-adm-livro-cancelar" class="btn btn-fantasma btn-pequeno" type="button">Cancelar</button>
@@ -17762,20 +17831,35 @@ const AdminConteudo = (() => {
   // ---- Quem vê (formulário) ----
   const marcado = nome => (document.querySelector(`input[name="${nome}"]:checked`) || {}).value;
   const marcar = (nome, valor) => { const r = document.querySelector(`input[name="${nome}"][value="${valor}"]`); if (r) r.checked = true; };
+  let leitoresVisiveis = []; // os que a busca mostra (para "Selecionar todos")
+  function listaLeitores() {
+    const todos = [...(contas || [])];
+    leitoresSel.forEach(uid => { if (!todos.some(c => c.uid === uid)) todos.push({ uid, nome: '' }); }); // escolhido que sumiu da lista
+    return todos;
+  }
   function contagemLeitores() {
-    $('adm-livro-pessoas-contagem').textContent = `(${leitoresSel.size} selecionado${leitoresSel.size === 1 ? '' : 's'})`;
+    const n = leitoresSel.size;
+    const sel = n === 1 ? 'selecionado' : 'selecionados';
+    $('adm-livro-pessoas-contagem').textContent = contas ? `· ${n} de ${listaLeitores().length} ${sel}` : `· ${n} ${sel}`;
+    const resumo = $('adm-livro-resumo');
+    if (n) {
+      resumo.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>';
+      resumo.append(`${plural(n, 'usuário selecionado', 'usuários selecionados')}.`);
+    } else resumo.textContent = 'Nenhum usuário selecionado.';
+    const btn = $('btn-adm-livro-todos');
+    const tudoMarcado = leitoresVisiveis.length && leitoresVisiveis.every(c => leitoresSel.has(c.uid));
+    btn.hidden = !leitoresVisiveis.length;
+    btn.textContent = tudoMarcado ? 'Limpar' : $('adm-livro-busca').value.trim() ? 'Selecionar resultados' : 'Selecionar todos';
   }
   function renderLeitores() {
     const busca = $('adm-livro-busca').value.trim().toLowerCase().replace(/^@/, '');
-    const todos = [...(contas || [])];
-    leitoresSel.forEach(uid => { if (!todos.some(c => c.uid === uid)) todos.push({ uid, nome: '' }); }); // escolhido que sumiu da lista
-    const visiveis = todos
+    const visiveis = leitoresVisiveis = listaLeitores()
       .filter(c => !busca || (c.nome || '').toLowerCase().includes(busca) || c.uid.toLowerCase().startsWith(busca))
       .sort((a, b) => (leitoresSel.has(b.uid) - leitoresSel.has(a.uid)) || (!a.nome - !b.nome) || (a.nome || '').localeCompare(b.nome || '', 'pt-BR'));
     contagemLeitores();
     $('adm-livro-pessoas').replaceChildren(...(visiveis.length ? visiveis.map(c => {
       const li = criar('li');
-      const rotulo = criar('label', 'adm-membro');
+      const rotulo = criar('label', 'adm-leitor');
       const caixa = criar('input');
       caixa.type = 'checkbox';
       caixa.checked = leitoresSel.has(c.uid);
@@ -17806,7 +17890,6 @@ const AdminConteudo = (() => {
     $('adm-livro-conteudo').value = l ? textoDoLivro(l) : '';
     marcar('adm-livro-acesso', l ? acessoDe(l) : 'admin'); // novo: só o admin vê até escolher
     $('adm-livro-busca').value = '';
-    $('adm-livro-pessoas-caixa').open = false;
     $('adm-livro-aviso-edicao').hidden = !l;
     $('adm-livro-msg').textContent = '';
     placeholderNome();
@@ -17848,10 +17931,12 @@ const AdminConteudo = (() => {
   $('btn-adm-livro-novo').addEventListener('click', () => abrirFormLivro(null));
   $('btn-adm-livro-cancelar').addEventListener('click', fecharFormLivro);
   $('adm-livro-conteudo').addEventListener('input', contagemFormLivro);
-  document.querySelectorAll('input[name="adm-livro-acesso"]').forEach(r => r.addEventListener('change', () => {
-    mostrarCaixaLeitores();
-    if (marcado('adm-livro-acesso') === 'escolher') $('adm-livro-pessoas-caixa').open = true;
-  }));
+  document.querySelectorAll('input[name="adm-livro-acesso"]').forEach(r => r.addEventListener('change', mostrarCaixaLeitores));
+  $('btn-adm-livro-todos').addEventListener('click', () => {
+    const tudoMarcado = leitoresVisiveis.every(c => leitoresSel.has(c.uid));
+    leitoresVisiveis.forEach(c => { if (tudoMarcado) leitoresSel.delete(c.uid); else leitoresSel.add(c.uid); });
+    renderLeitores();
+  });
   document.querySelectorAll('input[name="adm-livro-secao"]').forEach(r => r.addEventListener('change', placeholderNome));
   $('adm-livro-busca').addEventListener('input', renderLeitores);
   $('adm-form-livro').addEventListener('submit', async e => {
@@ -17865,7 +17950,7 @@ const AdminConteudo = (() => {
     const acesso = marcado('adm-livro-acesso');
     if (acesso === 'escolher' && !leitoresSel.size) {
       msg.textContent = 'Escolha pelo menos um usuário (ou marque "Só admin").';
-      $('adm-livro-pessoas-caixa').open = true;
+      $('adm-livro-busca').focus();
       return;
     }
     if (leitoresSel.size > 300) { msg.textContent = 'No máximo 300 usuários por item.'; return; }
