@@ -3921,25 +3921,27 @@
   /* Tipo e Quem pode visualizar: segmento com ícones; usuários em grade */
   .adm-escolha { display: block; }
   .adm-seg {
-    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px;
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); gap: 4px; padding: 4px;
     background: var(--sup-2, var(--bg)); border: 1px solid var(--hoje-linha); border-radius: 12px;
   }
-  .adm-seg label {
-    position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; padding: 9px 10px;
-    border-radius: 9px; color: var(--texto-suave); font-size: .9rem; font-weight: 600; cursor: pointer; transition: background-color .15s, color .15s;
-  }
-  .adm-seg label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .adm-seg label { position: relative; display: flex; cursor: pointer; }
   .adm-seg input { position: absolute; inset: 0; margin: 0; opacity: 0; pointer-events: none; }
+  .adm-seg-op {
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 10px; white-space: nowrap;
+    border-radius: 9px; color: var(--texto-suave); font-size: .9rem; font-weight: 600; transition: background-color .15s, color .15s;
+  }
   .adm-seg svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .adm-seg label:hover { background: color-mix(in srgb, var(--texto) 6%, transparent); color: var(--texto); }
-  .adm-seg label:has(input:checked) { background: var(--chip); color: var(--chip-texto); }
-  .adm-seg label:has(input:focus-visible) { outline: 2px solid var(--foco); outline-offset: 1px; }
+  .adm-seg label:hover .adm-seg-op { background: color-mix(in srgb, var(--texto) 6%, transparent); color: var(--texto); }
+  .adm-seg input:checked + .adm-seg-op { background: var(--chip); color: var(--chip-texto); }
+  .adm-seg input:focus-visible + .adm-seg-op { outline: 2px solid var(--foco); outline-offset: 1px; }
   .adm-acesso { display: grid; gap: 12px; padding: 12px; border: 1px solid var(--hoje-linha); border-radius: 14px; background: var(--hoje-moldura); }
   .adm-acesso .adm-escolha legend { margin-top: 0; }
   .adm-leitores-caixa { display: grid; gap: 10px; }
   .adm-leitores-caixa[hidden] { display: none; }
   .adm-leitores-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .adm-leitores-topo p { margin: 0; font-size: .9rem; }
+  .adm-leitores-topo .btn { flex: none; white-space: nowrap; }
+  .adm-leitores-topo .btn[hidden] { display: none; }
   .adm-busca { position: relative; }
   .adm-busca svg {
     position: absolute; left: 12px; top: 50%; width: 16px; height: 16px; transform: translateY(-50%); pointer-events: none;
@@ -3963,7 +3965,7 @@
   .adm-leitores-resumo { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--texto-suave); font-size: .84rem; }
   .adm-leitores-resumo svg { width: 15px; height: 15px; flex: none; fill: none; stroke: var(--ok); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   @media (max-width: 560px) { .adm-leitores { grid-template-columns: 1fr; } }
-  @media (max-width: 400px) { .adm-seg svg { display: none; } .adm-seg label { padding: 9px 6px; font-size: .84rem; } }
+  @media (max-width: 420px) { .adm-seg svg { display: none; } .adm-seg-op { padding: 9px 6px; font-size: .84rem; } }
   .adm-datas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .adm-item-acoes { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; }
   .adm-item-texto { display: grid; gap: 3px; min-width: 0; flex: 1 1 220px; }
@@ -5138,11 +5140,11 @@
           <legend class="rotulo">Tipo</legend>
           <div class="adm-seg">
             <label title="Aparece na aba Livros"><input type="radio" name="adm-livro-secao" value="livros" checked>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>
-              <span>Livro</span></label>
+              <span class="adm-seg-op"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>
+              <span>Livro</span></span></label>
             <label title="Aparece na aba Listas"><input type="radio" name="adm-livro-secao" value="listas">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>
-              <span>Lista</span></label>
+              <span class="adm-seg-op"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>
+              <span>Lista</span></span></label>
           </div>
         </fieldset>
         <label class="rotulo" for="adm-livro-nome">Nome</label>
@@ -5159,14 +5161,14 @@
             <legend class="rotulo">Quem pode visualizar</legend>
             <div class="adm-seg">
               <label><input type="radio" name="adm-livro-acesso" value="admin" checked>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/></svg>
-                <span>Só admin</span></label>
+                <span class="adm-seg-op"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/></svg>
+                <span>Só admin</span></span></label>
               <label><input type="radio" name="adm-livro-acesso" value="todos">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg>
-                <span>Todos</span></label>
+                <span class="adm-seg-op"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg>
+                <span>Todos</span></span></label>
               <label><input type="radio" name="adm-livro-acesso" value="escolher">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 10-5.5"/><path d="M15.5 18l2 2 4-4.5"/></svg>
-                <span>Personalizado</span></label>
+                <span class="adm-seg-op"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20a6.5 6.5 0 0 1 10-5.5"/><path d="M15.5 18l2 2 4-4.5"/></svg>
+                <span>Personalizado</span></span></label>
             </div>
           </fieldset>
           <div id="adm-livro-pessoas-caixa" class="adm-leitores-caixa" hidden>
