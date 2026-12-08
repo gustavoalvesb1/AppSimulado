@@ -3743,7 +3743,23 @@
   .dias-planejar button { padding: 6px 2px; }
   .opcoes-planejar button[aria-pressed="true"] { border-color: var(--foco); background: color-mix(in srgb, var(--foco) 14%, var(--bg-2)); font-weight: 700; }
   .opcoes-planejar button:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
-  .planejar-ja-tem { margin: 2px 0 0; white-space: pre-line; }
+  /* Janela de planejar: card "Planejamento do dia" com o que já está planejado no dia escolhido */
+  .plan-dia { margin-top: 6px; padding: 14px 16px 8px; border: 1px solid var(--hoje-linha); border-radius: 14px; background: var(--hoje-painel); box-shadow: var(--hoje-sombra-leve); }
+  .plan-dia[hidden] { display: none; }
+  .plan-dia-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .plan-dia-titulo { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: .92rem; font-weight: 600; }
+  .plan-dia-titulo svg { flex: none; width: 17px; height: 17px; fill: none; stroke: var(--foco); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .plan-dia-contagem, .plan-dia-data { color: var(--texto-suave); font-size: .8rem; }
+  .plan-dia-data { margin: 8px 0 10px; }
+  .plan-dia-lista { padding-top: 2px; border-top: 1px solid var(--hoje-linha); }
+  .plan-dia .periodo-resumo { margin: 10px 0 4px; color: var(--cor); font-size: .68rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+  .plan-dia ul { list-style: none; margin: 0; padding: 0; }
+  .plan-dia li { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: .88rem; line-height: 1.35; }
+  .plan-dia .num { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: color-mix(in srgb, var(--texto) 8%, transparent); color: var(--texto-suave); font-size: .72rem; font-variant-numeric: tabular-nums; }
+  .plan-dia .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .plan-dia li.feito .txt { color: var(--texto-suave); text-decoration: line-through; }
+  .plan-dia .per { flex: none; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--foco) 16%, transparent); color: var(--foco); font-size: .72rem; font-weight: 600; }
+  .plan-dia li > svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--texto-suave); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .linha-edital.feito .nome-topico { color: var(--texto-suave); }
   .graus-edital { display: inline-flex; gap: 4px; }
   .grau-edital {
@@ -5691,7 +5707,7 @@
     <div id="planejar-periodos" class="opcoes-planejar" role="group" aria-label="Período"></div>
     <label class="rotulo-planejar" for="planejar-materia">Linha do planejamento</label>
     <select id="planejar-materia" class="campo"></select>
-    <p id="planejar-ja-tem" class="item-meta planejar-ja-tem" hidden></p>
+    <section id="planejar-ja-tem" class="plan-dia" aria-label="Planejamento do dia" hidden></section>
     <div class="modal-acoes">
       <button id="planejar-tirar" class="btn btn-fantasma" type="button" hidden>Tirar do plano</button>
       <button id="planejar-cancelar" class="btn btn-fantasma" type="button">Cancelar</button>
@@ -15563,11 +15579,43 @@ function renderJanelaPlanejar() {
     b.setAttribute('aria-pressed', String(per.id === p.per));
     return b;
   }));
-  const it = p.data ? itemPlano(p.data, p.per, p.mat) : null;
-  const ja = $('planejar-ja-tem');
-  ja.hidden = !it;
-  ja.textContent = it ? `Já planejado aí:\n${linhasDoItem(it).join('\n')}\nO tópico entra numa linha nova.` : '';
+  renderCardDiaPlanejar();
   $('planejar-confirmar').disabled = !p.data;
+}
+/** Card "Planejamento do dia": tudo que já está planejado no dia escolhido, agrupado por matéria */
+const SVG_CAL_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4M9.5 15l1.8 1.8 3.2-3.6"/></svg>';
+function renderCardDiaPlanejar() {
+  const p = planejarTopico;
+  const ja = $('planejar-ja-tem');
+  const dia = p.data ? plano.dias[p.data] : null;
+  const grupos = dia ? plano.materias.map(m => ({
+    m,
+    linhas: PERIODOS_PLANO.flatMap(per => tarefasDoItem(dia[per.id][m.id]).map(t => ({ ...t, per: per.nome })))
+  })).filter(g => g.linhas.length) : [];
+  ja.hidden = !grupos.length;
+  if (!grupos.length) { ja.replaceChildren(); return; }
+  const total = grupos.reduce((n, g) => n + g.linhas.length, 0);
+  const d = dataDoPlano(p.data);
+  const titulo = criar('div', 'plan-dia-titulo');
+  titulo.innerHTML = SVG_CAL_CHECK;
+  titulo.append(criar('span', '', 'Planejamento do dia'));
+  const topo = criar('div', 'plan-dia-topo', '');
+  topo.append(titulo, criar('span', 'plan-dia-contagem', `${total} ${total === 1 ? 'tópico' : 'tópicos'}`));
+  const lista = criar('div', 'plan-dia-lista');
+  let n = 0;
+  grupos.forEach(g => {
+    const ul = criar('ul');
+    g.linhas.forEach(t => {
+      const li = criar('li', t.feito ? 'feito' : '');
+      li.append(criar('span', 'num', String(++n).padStart(2, '0')), criar('span', 'txt', t.texto), criar('span', 'per', t.per));
+      li.insertAdjacentHTML('beforeend', SVG_CAL_CHECK);
+      ul.append(li);
+    });
+    const nomeMat = criar('div', 'periodo-resumo', g.m.nome);
+    nomeMat.style.setProperty('--cor', g.m.cor);
+    lista.append(nomeMat, ul);
+  });
+  ja.replaceChildren(topo, criar('div', 'plan-dia-data', `${DIAS_LONGOS[(d.getDay() + 6) % 7]}, ${diaMesPlano(d)}`), lista);
 }
 /** Abre a janela. op (do bloco "Para fazer"): { titulo, data, per, mat, depois(texto, data, per, mat), tirar() } */
 function abrirPlanejarTopico(texto, op = {}) {
