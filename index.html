@@ -5753,6 +5753,21 @@
       <p id="msg-perfil" class="msg msg-erro" role="alert"></p>
     </section>
 
+    <!-- Backup em arquivo: fica escondido (a nuvem já guarda tudo); serve para guardar uma cópia ou recuperar provas -->
+    <section class="cartao">
+      <details id="det-backup" class="dobra">
+        <summary><span class="dobra-titulo">Avançado: backup em arquivo</span></summary>
+        <p class="dica">Exportar baixa um arquivo com tudo deste perfil. Importar lê um arquivo desses e pergunta se junta com o que já está aqui
+          ou se substitui tudo deste perfil pelo arquivo.</p>
+        <div class="linha">
+          <button id="btn-exportar" class="btn btn-pequeno" type="button">Exportar backup</button>
+          <button id="btn-importar" class="btn btn-fantasma btn-pequeno" type="button">Importar backup</button>
+          <input id="input-importar" type="file" accept=".json,application/json" hidden>
+        </div>
+        <p id="msg-backup" class="msg msg-erro" role="alert"></p>
+      </details>
+    </section>
+
     <!-- Grupos (vieram das antigas Configurações) -->
     <section class="cartao">
       <h2>Grupos de provas</h2>
@@ -11431,6 +11446,147 @@ function planejarMescla(dados) {
   }
   return { temMudancas, partes, voltariam, removidos, guardarExclusoes, aplicar };
 }
+
+/* ---------- Backup em arquivo (escondido no Perfil, em "Avançado") ---------- */
+/** "ITA 2027 — Ana" → "ita-2027-ana" (para o nome do arquivo) */
+function nomeParaArquivo(nome) {
+  return nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'perfil';
+}
+function exportarBackup() {
+  const conteudo = montarBackup();
+  const blob = new Blob([JSON.stringify(conteudo, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = criar('a');
+  link.href = url;
+  link.download = `backup-cronometro-${nomeParaArquivo(perfilAtivo().nome)}-${paraCampoData(conteudo.exportadoEm).slice(0, 10)}.json`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  avisarResultados(`Backup baixado como "${link.download}" (pasta de downloads deste aparelho).`);
+}
+
+/** Junta o arquivo com o perfil ativo (como antes: entra o que falta, vale a versão mais recente) */
+async function juntarBackup(dados, nomeArquivo) {
+  const mescla = planejarMescla(dados);
+  const { voltariam, removidos } = mescla;
+  if (!mescla.temMudancas && !voltariam.length) {
+    mescla.guardarExclusoes();
+    avisarResultados('Tudo o que está nesse backup já está aqui. Nada foi alterado.');
+    return;
+  }
+  const partes = [];
+  if (mescla.temMudancas) {
+    partes.push(...mescla.partes);
+    const ok = await confirmar(
+      `Juntar "${nomeArquivo}" com o perfil "${perfilAtivo().nome}": ${partes.join(', ')}? ` +
+      (removidos.length
+        ? `${plural(removidos.length, 'prova excluída', 'provas excluídas')} no arquivo também ${removidos.length === 1 ? 'será removida' : 'serão removidas'} daqui; o resto não é apagado.`
+        : 'Nada do que já está aqui será apagado.'),
+      'Juntar'
+    );
+    if (!ok) return;
+    mescla.aplicar();
+  }
+  // Provas do arquivo que tinham sido excluídas aqui: pergunta se quer trazer de volta
+  if (voltariam.length && await abrirDialogo({
+    texto: `${voltariam.length === 1 ? 'Uma prova desse backup tinha sido excluída' : `${voltariam.length} provas desse backup tinham sido excluídas`} ` +
+      `aqui (${voltariam.slice(0, 3).map(nomeCurtoResultado).join('; ')}${voltariam.length > 3 ? '; …' : ''}). Quer trazer de volta?`,
+    rotuloConfirmar: 'Trazer de volta',
+    rotuloCancelar: 'Deixar excluídas'
+  })) {
+    // (com data nova, para a exclusão antiga da nuvem ou de outro aparelho não tirar de novo)
+    const agora = new Date().toISOString();
+    const ids = new Set(voltariam.map(r => r.id));
+    for (let i = excluidos.length - 1; i >= 0; i--) if (ids.has(excluidos[i].id)) excluidos.splice(i, 1);
+    gravar(CHAVE_EXCLUIDOS, excluidos);
+    resultados.push(...voltariam.map(r => ({ ...r, atualizadoEm: agora })));
+    partes.push(plural(voltariam.length, 'prova trazida de volta', 'provas trazidas de volta'));
+  }
+  if (!partes.length) return;
+  salvarResultados();
+  renderResultados();
+  trocarAbaTela('historico'); // mostra as provas que chegaram
+  avisarResultados(`Backup importado: ${partes.join(', ')}.`);
+}
+
+/** Troca tudo do perfil ativo pelo arquivo. O que só existia aqui vira exclusão, para sair também da nuvem
+ *  e dos outros aparelhos (senão a junção da sincronização traria de volta) */
+function substituirPeloBackup(dados) {
+  const agora = new Date().toISOString();
+  // Provas do arquivo com data nova: valem contra exclusões antigas (daqui, da nuvem ou de outro aparelho)
+  const doArquivo = dados.resultados.map(limparResultado).filter(Boolean).map(r => ({ ...r, atualizadoEm: agora }));
+  const idsArquivo = new Set(doArquivo.map(r => r.id));
+  const exclusoes = new Map();
+  [...limparExcluidos(dados.excluidos), ...excluidos].forEach(x => { if (!idsArquivo.has(x.id)) exclusoes.set(x.id, x.em); });
+  resultados.forEach(r => { if (!idsArquivo.has(r.id)) exclusoes.set(r.id, agora); });
+  // Sessões de estudo que só existiam aqui: retiradas
+  const estudosArquivo = limparEstudos(dados.estudos);
+  const idsEstudos = new Set(estudosArquivo.map(e => e.id));
+  const retirados = new Set([...limparIdsRetirados(dados.estudosRetirados), ...estudosRetirados]);
+  estudos.forEach(e => { if (!idsEstudos.has(e.id)) retirados.add(e.id); });
+  idsEstudos.forEach(id => retirados.delete(id));
+  // Provas salvas criadas aqui que não estão no arquivo: excluídas (ITA e IME ficam sempre)
+  const tiposArquivo = (Array.isArray(dados.tipos) ? dados.tipos : []).map(limparTipo).filter(Boolean);
+  const idsTipos = new Set(tiposArquivo.map(t => t.id));
+  const tiposFora = new Map();
+  [...limparExcluidos(dados.tiposExcluidos), ...(biblioteca.excluidos || [])].forEach(x => { if (!idsTipos.has(x.id)) tiposFora.set(x.id, x.em); });
+  biblioteca.tipos.forEach(t => { if (!idsTipos.has(t.id) && !ehProvaPadrao(t)) tiposFora.set(t.id, agora); });
+  const novo = {
+    ...dados,
+    resultados: doArquivo,
+    excluidos: [...exclusoes].map(([id, em]) => ({ id, em })),
+    estudos: estudosArquivo,
+    estudosRetirados: [...retirados],
+    tipos: tiposArquivo.map(t => ({ ...t, atualizadoEm: agora })),
+    tiposExcluidos: [...tiposFora].map(([id, em]) => ({ id, em })).slice(-200)
+  };
+  // Nada sobe com os dados de antes, que ainda estão na memória; depois de recarregar, o perfil vai inteiro para a nuvem
+  Sync.pararParaRecarregar();
+  gravarBackupNoPerfil(PERFIL_ATIVO, novo);
+  try { sessionStorage.setItem('cronometro-simulado:abrir-resultados', 'historico'); } catch (e) { /* segue */ }
+  location.reload();
+}
+
+async function importarBackup() {
+  const input = $('input-importar');
+  const arquivo = input.files[0];
+  input.value = ''; // permite escolher o mesmo arquivo de novo
+  if (!arquivo) return;
+  const msg = $('msg-backup');
+  msg.textContent = '';
+  let dados;
+  try { dados = JSON.parse(await arquivo.text()); }
+  catch (e) { msg.textContent = `"${arquivo.name}" não é um arquivo de backup válido.`; return; }
+  if (!dados || dados.app !== ID_APP_BACKUP || !Array.isArray(dados.resultados)) {
+    msg.textContent = `"${arquivo.name}" não parece um backup do Cronômetro de Simulado.`;
+    return;
+  }
+  const nome = perfilAtivo().nome;
+  const outroPerfil = typeof dados.perfil === 'string' && dados.perfil !== nome ? ` (ele foi exportado do perfil "${dados.perfil}")` : '';
+  const juntar = await abrirDialogo({
+    texto: `"${arquivo.name}" tem ${plural(dados.resultados.length, 'prova', 'provas')}${outroPerfil}. ` +
+      `Juntar com o que já está no perfil "${nome}" (nada daqui é apagado) ou substituir tudo deste perfil pelo arquivo?`,
+    rotuloConfirmar: 'Juntar',
+    rotuloCancelar: 'Substituir tudo',
+    aoFechar: null
+  });
+  if (juntar === null) return;
+  if (juntar) { await juntarBackup(dados, arquivo.name); return; }
+  const idsArquivo = new Set(dados.resultados.map(r => r && r.id));
+  const saem = resultados.filter(r => !idsArquivo.has(r.id)).length;
+  const ok = await confirmar(
+    `Substituir tudo do perfil "${nome}" pelo arquivo? Ficam só as provas, estudos, planejamento e edital do arquivo` +
+    (saem ? `; ${plural(saem, 'prova que só existe aqui sai', 'provas que só existem aqui saem')} também da nuvem e dos outros aparelhos` : '') +
+    '. Isso não pode ser desfeito. Se quiser guardar o que está aqui, exporte um backup antes.',
+    'Substituir'
+  );
+  if (ok) substituirPeloBackup(dados);
+}
+$('btn-exportar').addEventListener('click', exportarBackup);
+$('btn-importar').addEventListener('click', () => { $('msg-backup').textContent = ''; $('input-importar').click(); });
+$('input-importar').addEventListener('change', importarBackup);
 
 /* ---------- Eventos dos resultados ---------- */
 // "Resultados" (ícone de gráfico) abre sempre o Desempenho; o Registrar tem o próprio atalho ao lado
@@ -19273,7 +19429,7 @@ const Sync = (() => {
     gravar(CHAVE_SYNC, m);
   }
 
-  return { agora, depois, enviarJa, perfilRemovido, apagarTudoDaNuvem, retomar, pararDeOuvir, mostrar,
+  return { agora, depois, enviarJa, perfilRemovido, apagarTudoDaNuvem, retomar, pararDeOuvir, mostrar, pararParaRecarregar,
     marcarPendente, pendentes, finalizar, liberarPergunta,
     get estado() { return estado; }, get consumo() { return { ...consumo }; } };
 })();
@@ -19471,7 +19627,7 @@ try {
   const aba = sessionStorage.getItem('cronometro-simulado:abrir-resultados');
   if (aba) {
     sessionStorage.removeItem('cronometro-simulado:abrir-resultados');
-    abrirResultados(ABAS_TELA.includes(aba) ? aba : 'perfil');
+    abrirResultados(ABAS_TELA.includes(aba) || JANELAS.includes(aba) ? aba : 'perfil');
   }
 } catch (e) { /* segue na tela de configuração */ }
 
