@@ -2827,7 +2827,9 @@
     position: static; background: none; padding-top: 4px;
   }
   #tela-config .acoes .hoje-plano { grid-area: hoje; }
-  #tela-config .acoes .estudo-inicio { grid-area: estudo; }
+  #tela-config .acoes .inicio-ao-vivo { grid-area: estudo; }
+  .inicio-ao-vivo { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .inicio-ao-vivo:not(:has(> :not([hidden]))) { display: none; }
   #tela-config .acoes .grupo { grid-area: grupo; }
   #tela-config .acoes .grupo:not(:has(:not([hidden]))) { display: none; }
   #tela-config .acoes #btn-ir-prova { grid-area: botao; }
@@ -2926,6 +2928,10 @@
   .anel-estudo .anel-valor { stroke: var(--cor, var(--ok)); transition: stroke-dasharray .9s linear; }
   .estudo-inicio-botoes { display: flex; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--hoje-linha); }
   .estudo-inicio-botoes .btn { flex: 1; }
+  /* Prova em andamento: só o nome e o botão para entrar (sem tempo, de propósito) */
+  .prova-inicio-nome { margin: 0 0 14px; font-size: 1.05rem; font-weight: 600; overflow-wrap: anywhere; }
+  .prova-inicio-nome:empty { display: none; }
+  .prova-inicio .estudo-inicio-painel > .btn { width: 100%; }
   /* Lista do dia */
   .hoje-plano-corpo:not(:empty) { margin-top: 14px; padding-top: 4px; border-top: 1px solid var(--hoje-linha); }
   .hoje-plano .periodo-resumo { margin: 10px 0 4px; color: var(--texto-suave); font-size: .68rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
@@ -3306,8 +3312,7 @@
   @media (min-width: 521px) and (max-width: 820px) {
     #tela-config .acoes:has(.estudo-inicio:not([hidden])) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "botao" "estudo" "hoje" "grupo"; grid-template-rows: none; }
     #tela-config .acoes:has(.estudo-inicio:not([hidden])) .hoje-plano,
-    #tela-config .acoes:has(.estudo-inicio:not([hidden])) .estudo-inicio { max-width: none; width: auto; }
-  }
+    #tela-config .acoes:has(.estudo-inicio:not([hidden])) .estudo-inicio { max-width: none; width: auto; }  }
   @media (max-width: 520px) {
     #tela-config .provas-cartoes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     #tela-config .cartao-prova { min-height: 132px; padding: 14px 14px 13px; border-radius: 16px; }
@@ -3322,7 +3327,8 @@
     #tela-config > .boas-vindas { order: 1; }
     #tela-config > .acoes { display: contents; } /* Hoje, Restaurar e Começar Prova viram itens soltos da coluna */
     #tela-config > .acoes > .hoje-plano { order: 2; margin-bottom: 18px; }
-    #tela-config > .acoes > .estudo-inicio { order: 2; width: auto; margin-bottom: 18px; }
+    #tela-config > .acoes > .inicio-ao-vivo { order: 2; margin-bottom: 18px; }
+    #tela-config > .acoes .estudo-inicio { width: auto; }
     #btn-estudo-inicio-abrir { width: auto; padding: 6px 10px 6px 13px; }
     #tela-config > .acoes > .grupo { order: 4; margin-bottom: 8px; }
     #tela-config > #resumo-config { order: 5; }
@@ -4642,6 +4648,18 @@
         <div id="hoje-plano-corpo" class="hoje-plano-corpo"></div>
       </div>
     </section>
+    <!-- Ao vivo: prova e timer de estudos em andamento (cada quadro só aparece quando há algo rodando) -->
+    <div class="inicio-ao-vivo">
+    <!-- Simulado em andamento (aqui ou em outro aparelho): de propósito, sem tempo nem horário (não atrapalha a prova) -->
+    <section id="prova-inicio" class="estudo-inicio prova-inicio" aria-labelledby="prova-inicio-titulo" hidden>
+      <div class="estudo-inicio-topo">
+        <h2 id="prova-inicio-titulo"><span class="ponto-vivo" aria-hidden="true"></span><span>Prova em andamento</span></h2>
+      </div>
+      <div class="estudo-inicio-painel">
+        <p id="prova-inicio-nome" class="prova-inicio-nome"></p>
+        <button id="btn-prova-inicio-entrar" class="btn" type="button">Entrar na prova</button>
+      </div>
+    </section>
     <!-- Timer de estudos em andamento (só aparece com sessão ativa) — estilo Painel, como o quadro Hoje -->
     <section id="estudo-inicio" class="estudo-inicio" aria-labelledby="estudo-inicio-titulo" hidden>
       <div class="estudo-inicio-topo">
@@ -4667,6 +4685,7 @@
         </div>
       </div>
     </section>
+    </div>
     <div class="grupo">
       <button id="btn-restaurar" class="btn btn-fantasma" type="button" hidden>Restaurar adesivos padrão</button>
     </div>
@@ -5871,7 +5890,8 @@ const CHAVE_TEMA   = 'cronometro-simulado:tema';   // esquema de cores (todos os
 const DADOS_DO_PERFIL = ['v1', 'tipos', 'resultados', 'ultimo-backup', 'ordenacao', 'ordem-manual', 'versao', 'filtro',
                          'excluidos', 'filtro-historico', 'ultimo-gabarito', 'estudos', 'estudo-ativo', 'estudos-retirados',
                          'grupos', 'filtro-grupo', 'ultimo-grupo', 'segunda-fase', 'grupos-ciclos',
-                         'filtro-grupo-segunda', 'ultimo-grupo-segunda', 'estudos-simulado', 'blocos-de-4', 'planejamento', 'edital'];
+                         'filtro-grupo-segunda', 'ultimo-grupo-segunda', 'estudos-simulado', 'blocos-de-4', 'planejamento', 'edital',
+                         'prova-ativa'];
 
 function chaveDoPerfil(idPerfil, nome) {
   return idPerfil === 'principal'
@@ -6442,14 +6462,30 @@ function verificarTempo() {
     return;
   }
   if (recentes.length) {
-    somMarco(); // um bip só, mesmo que vários marcos passem juntos
+    if (provaNaTela()) somMarco(); // um bip só, mesmo que vários marcos passem juntos (só com a prova aberta)
     renderProva(recentes);
   }
 }
 
+/** A tela da prova está aberta neste aparelho? (sons e tela ligada só nesse caso) */
+function provaNaTela() { return !document.getElementById('tela-prova').hidden; }
+
+/** Logo no rodapé da prova: a da prova escolhida (AFA, IME…) ou a do ITA */
+function aplicarLogoProva(tipoId) {
+  const logoTela = document.getElementById('logo-prova-tela');
+  if (!logoTela) return;
+  if (!logoTela.dataset.padrao) logoTela.dataset.padrao = logoTela.src;
+  let logo = null;
+  try { logo = tipoId ? LOGOS_PROVAS[tipoId] : null; } catch (e) { /* na carga, LOGOS_PROVAS ainda não existe: montarCartela aplica depois */ }
+  logoTela.src = logo ? logo.src : logoTela.dataset.padrao;
+}
+
 function prepararProva() {
   const tipo = tipoAtivo();
+  encerrarProvaSalva(); // a prova anterior (se havia) sai dos outros aparelhos também
   prova.fase = 'pronto';
+  prova.id = null;                 // ganha um id ao começar
+  prova.tipoId = tipo ? tipo.id : '';
   // Nome do timer escolhido (mesmo com ajustes não salvos), para já vir selecionado no registro
   prova.nome = tipo ? tipo.nome : '';
   prova.semRegistro = provaSemRegistro(tipo); // 2ª Fase: no fim, só volta ao início
@@ -6462,13 +6498,7 @@ function prepararProva() {
   prova.nomeExtra = provaSemRegistro(tipo) ? ''
     : tipo && tipo.id === PROVA_AFA.id ? 'Redação'
     : (tipo && tipo.blocoExtra) || 'Inglês';
-  // Logo no rodapé da prova: a da prova escolhida (AFA, IME…) ou a do ITA
-  const logoTela = document.getElementById('logo-prova-tela');
-  if (logoTela) {
-    if (!logoTela.dataset.padrao) logoTela.dataset.padrao = logoTela.src;
-    const logo = tipo && typeof LOGOS_PROVAS !== 'undefined' ? LOGOS_PROVAS[tipo.id] : null;
-    logoTela.src = logo ? logo.src : logoTela.dataset.padrao;
-  }
+  aplicarLogoProva(prova.tipoId);
   prova.inicioMs = 0;
   prova.acumuladoMs = 0;
   prova.gabInicioMs = null;
@@ -6482,18 +6512,22 @@ function prepararProva() {
 function iniciarProva() {
   garantirAudio();
   prova.fase = 'rodando';
+  prova.id = novoId();
+  cartelaDaProva = prova.id;
   prova.inicioMs = Date.now();
   prova.acumuladoMs = 0;
   prova.comecouEm = new Date().toISOString();
   prova.foiParaEstudos = false;
   renderProva();
   verificarTempo(); // o marco igual à duração já nasce "passado" e toca o bip
+  salvarProvaAtiva();
 }
 
 function pausarProva() {
   prova.acumuladoMs += Date.now() - prova.inicioMs;
   prova.fase = 'pausado';
   renderProva();
+  salvarProvaAtiva();
 }
 
 function retomarProva() {
@@ -6501,6 +6535,7 @@ function retomarProva() {
   prova.inicioMs = Date.now();
   prova.fase = 'rodando';
   renderProva();
+  salvarProvaAtiva();
 }
 
 /* ---------- Gabarito ----------
@@ -6516,6 +6551,7 @@ function alternarGabarito() {
     terminarGabarito();
   }
   renderGabarito();
+  salvarProvaAtiva();
 }
 
 function terminarGabarito() {
@@ -6539,8 +6575,9 @@ function finalizarProva(recentes = []) {
   prova.passados = prova.passados.map(() => true);
   prova.fase = 'finalizado';
   registrarSimuladoEmEstudos(prova.duracaoMs); // tempo de prova vai para a aba Estudos
-  somFinal();
+  if (provaNaTela()) somFinal(); // só toca onde a prova está aberta
   renderProva(recentes);
+  salvarProvaAtiva();
 }
 
 /** Ação do botão principal (e da barra de espaço) */
@@ -6551,6 +6588,144 @@ function acaoPrincipal() {
     case 'pausado':    retomarProva(); break;
     case 'finalizado': prepararProva(); montarCartela(); renderProva(); break;
   }
+}
+
+/* ---------- Prova em andamento: fica salva no aparelho e sincroniza ----------
+   Fechar a página não perde a prova, e os outros aparelhos da conta acompanham (vai na cópia do perfil).
+   Cada mudança (começar, pausar, retomar, gabarito, blocos, encerrar, fim) marca a hora em "ultimaProva";
+   vale a mais recente, aqui ou no outro aparelho. Saiu da prova (voltou ao início, nova prova, foi
+   registrar): guarda só { id, em, fase: 'encerrada' }, e os outros aparelhos também saem dela. */
+const CHAVE_PROVA_ATIVA = chaveDoPerfil(PERFIL_ATIVO, 'prova-ativa');
+const CAMPOS_PROVA = ['id', 'tipoId', 'nome', 'semRegistro', 'duracaoMs', 'marcos', 'inicioHorario', 'nomeExtra', 'fase',
+  'inicioMs', 'acumuladoMs', 'gabInicioMs', 'gabaritoMs', 'comecouEm', 'foiParaEstudos', 'blocos', 'encerradaAntes'];
+const FASES_SALVAS = ['rodando', 'pausado', 'finalizado'];
+let ultimaProva = { em: '', id: '', encerrada: true };
+var cartelaDaProva; // id da prova cuja cartela está montada ("var": montarCartela pode rodar antes desta linha)
+
+function provaRodando() { return prova.fase === 'rodando' || prova.fase === 'pausado'; }
+
+/** Valida uma prova salva (do navegador ou da nuvem). Inválida → null */
+function limparProvaSalva(p) {
+  if (!p || typeof p !== 'object' || typeof p.id !== 'string' || !p.id || !FASES_SALVAS.includes(p.fase)) return null;
+  const num = v => (Number.isFinite(v) ? v : null);
+  const duracaoMs = num(p.duracaoMs);
+  if (!duracaoMs || duracaoMs <= 0 || duracaoMs > 24 * 3600000) return null;
+  const marcos = Array.isArray(p.marcos) ? p.marcos.filter(m => Number.isFinite(m) && m >= 0).slice(0, 60) : [];
+  const blocos = Array.isArray(p.blocos) ? p.blocos.filter(b => b && typeof b === 'object').slice(0, 300).map(b => ({
+    ingles: b.ingles === true, ...(Number.isFinite(b.inicioMs) ? { inicioMs: b.inicioMs } : {}), fimMs: num(b.fimMs) })) : [];
+  return {
+    id: p.id.slice(0, 40), tipoId: typeof p.tipoId === 'string' ? p.tipoId.slice(0, 60) : '',
+    nome: typeof p.nome === 'string' ? p.nome.slice(0, 80) : '', semRegistro: p.semRegistro === true,
+    duracaoMs, marcos, inicioHorario: num(p.inicioHorario),
+    nomeExtra: typeof p.nomeExtra === 'string' ? p.nomeExtra.slice(0, 40) : '',
+    fase: p.fase, inicioMs: num(p.inicioMs) || 0, acumuladoMs: Math.max(0, num(p.acumuladoMs) || 0),
+    gabInicioMs: num(p.gabInicioMs), gabaritoMs: num(p.gabaritoMs), comecouEm: dataValida(p.comecouEm),
+    foiParaEstudos: p.foiParaEstudos === true, blocos, encerradaAntes: p.encerradaAntes === true
+  };
+}
+function fotoDaProva() {
+  const foto = {};
+  CAMPOS_PROVA.forEach(c => { foto[c] = prova[c] ?? null; });
+  return foto;
+}
+/** Põe uma prova salva no lugar da prova atual (os adesivos que já passaram são recalculados em silêncio) */
+function carregarProva(p) {
+  Object.assign(prova, p);
+  prova.passados = p.fase === 'finalizado' ? prova.marcos.map(() => true)
+    : prova.marcos.map(m => prova.duracaoMs - tempoDecorridoMs() <= m * 60000);
+  aplicarLogoProva(prova.tipoId);
+}
+
+/** Mudou a prova aqui: marca a hora, salva e avisa os outros aparelhos logo */
+function salvarProvaAtiva() {
+  if (!prova.id || !FASES_SALVAS.includes(prova.fase)) return;
+  ultimaProva = { em: new Date().toISOString(), id: prova.id, encerrada: false };
+  gravar(CHAVE_PROVA_ATIVA, { ...fotoDaProva(), em: ultimaProva.em });
+  avisarMudancaProva();
+}
+/** Saiu da prova aqui: os outros aparelhos também saem */
+function encerrarProvaSalva() {
+  if (!ultimaProva.id || ultimaProva.encerrada) return;
+  ultimaProva = { em: new Date().toISOString(), id: ultimaProva.id, encerrada: true };
+  gravar(CHAVE_PROVA_ATIVA, { id: ultimaProva.id, em: ultimaProva.em, fase: 'encerrada' });
+  avisarMudancaProva();
+}
+function avisarMudancaProva() {
+  renderProvaInicio();
+  try { Sync.depois(300); } catch (e) { /* Sync ainda não carregou: vai na próxima rodada */ }
+}
+/** O que vai para a nuvem junto com a cópia do perfil */
+function provaParaNuvem() {
+  if (!ultimaProva.em) return null;
+  if (ultimaProva.encerrada || prova.id !== ultimaProva.id || !FASES_SALVAS.includes(prova.fase)) {
+    return { id: ultimaProva.id, em: ultimaProva.em, fase: 'encerrada' };
+  }
+  return { ...fotoDaProva(), em: ultimaProva.em };
+}
+
+/** Prova vinda da nuvem: vale se for mais recente que a última mudança daqui. Devolve true se mudou algo. */
+function aplicarProvaDaNuvem(p) {
+  if (!p || typeof p !== 'object') return false;
+  const em = dataValida(p.em);
+  if (!em || em <= ultimaProva.em) return false;
+  const naTela = provaNaTela();
+  if (p.fase === 'encerrada') {
+    const id = typeof p.id === 'string' ? p.id.slice(0, 40) : '';
+    ultimaProva = { em, id, encerrada: true };
+    gravar(CHAVE_PROVA_ATIVA, { id, em, fase: 'encerrada' });
+    // Saíram desta prova no outro aparelho: aqui também (a prova terminada continua aqui, para registrar)
+    if (id && prova.id === id && provaRodando()) {
+      prova.fase = 'configurando';
+      if (naTela) { document.title = 'Cronômetro de Simulado'; renderConfig(); mostrarTela('config'); }
+      atualizarTravaTela();
+    }
+    renderProvaInicio();
+    return true;
+  }
+  const nova = limparProvaSalva(p);
+  if (!nova) return false;
+  ultimaProva = { em, id: nova.id, encerrada: false };
+  gravar(CHAVE_PROVA_ATIVA, { ...nova, em });
+  carregarProva(nova);
+  if (naTela) {
+    if (cartelaDaProva !== prova.id) montarCartela();
+    renderProva();
+  }
+  renderProvaInicio();
+  return true;
+}
+
+/** Ao abrir o app: volta a prova que estava rodando ou pausada (aqui ou vinda da nuvem) */
+(function restaurarProvaSalva() {
+  const s = lerJSON(CHAVE_PROVA_ATIVA);
+  const em = s && dataValida(s.em);
+  if (!em) return;
+  const salva = s.fase === 'encerrada' ? null : limparProvaSalva(s);
+  ultimaProva = { em, id: typeof s.id === 'string' ? s.id.slice(0, 40) : '', encerrada: !salva };
+  if (salva && salva.fase !== 'finalizado') carregarProva(salva);
+})();
+
+/** Quadro "Prova em andamento" na tela inicial: de propósito, sem tempo nem horário */
+function renderProvaInicio() {
+  const caixa = document.getElementById('prova-inicio');
+  if (!caixa) return;
+  const botao = document.getElementById('btn-ir-prova');
+  if (botao) {
+    botao.textContent = provaRodando() ? 'Voltar à prova' : 'Começar Prova';
+    if (provaRodando()) botao.disabled = false; // entra na prova mesmo com a configuração incompleta
+  }
+  caixa.hidden = !provaRodando();
+  if (caixa.hidden) return;
+  caixa.classList.toggle('pausado', prova.fase === 'pausado');
+  document.getElementById('prova-inicio-nome').textContent = prova.nome || 'Simulado';
+}
+/** "Entrar na prova": abre a cartela da prova em andamento */
+function entrarNaProva() {
+  garantirAudio(); // aproveita o clique para liberar o áudio
+  if (cartelaDaProva !== prova.id) montarCartela();
+  renderProva();
+  mostrarTela('prova');
+  el.btnPrincipal.focus();
 }
 
 /**
@@ -6585,7 +6760,7 @@ let pedindoTrava = false;
 
 async function atualizarTravaTela() {
   const precisa = (prova.fase === 'rodando' || prova.fase === 'pausado') &&
-                  document.visibilityState === 'visible';
+                  document.visibilityState === 'visible' && provaNaTela(); // na tela inicial, a tela pode apagar
   if (precisa && !travaTela && !pedindoTrava && 'wakeLock' in navigator) {
     pedindoTrava = true;
     try {
@@ -7252,6 +7427,7 @@ function mostrarTela(qual) {
   $('tela-estudos').hidden = qual !== 'estudos';
   if (qual === 'config' && window.planoCarregado) { deslocamentoHoje = 0; renderHojePlano(); } // volta para hoje (o plano pode ter mudado)
   if (window.lateralPronta) sincronizarLateral(qual); // barra lateral: some na prova e marca a tela aberta
+  try { atualizarTravaTela(); } catch (e) { /* ainda carregando */ } // tela ligada só com a prova aberta
   window.scrollTo(0, 0);
 }
 
@@ -7466,6 +7642,7 @@ function renderConfig() {
   // Botão de começar e resumo
   const problemas = problemasDaConfig();
   el.btnIrProva.disabled = problemas.length > 0;
+  try { renderProvaInicio(); } catch (e) { /* ainda carregando */ }
   el.resumoConfig.textContent = problemas.join(' ');
 }
 
@@ -7476,6 +7653,8 @@ var painelBlocosGuardado; // "var" (e não const): montarCartela pode rodar ante
 function painelBlocos() { return painelBlocosGuardado || (painelBlocosGuardado = document.getElementById('painel-blocos')); }
 function montarCartela() {
   painelBlocos(); // guarda o quadro antes de limpar a cartela
+  cartelaDaProva = prova.id;
+  aplicarLogoProva(prova.tipoId);
   el.cartela.replaceChildren();
   el.cartela.classList.toggle('muitos', prova.marcos.length > 10);
   chipsEls = prova.marcos.map(marco => {
@@ -7561,6 +7740,7 @@ function marcarBloco(ingles) {
   void botao.offsetWidth; // reinicia a animação
   botao.classList.add('marcou');
   renderBlocos();
+  salvarProvaAtiva();
 }
 
 function desfazerBloco() {
@@ -7570,6 +7750,7 @@ function desfazerBloco() {
   if (ultimo.ingles && ultimo.fimMs !== null && ultimo.inicioMs !== undefined) ultimo.fimMs = null;
   else prova.blocos.pop();
   renderBlocos();
+  salvarProvaAtiva();
 }
 
 function renderBlocos() {
@@ -7660,6 +7841,7 @@ function registrarProvaDoCronometro() {
   if (prova.fase !== 'finalizado' || prova.semRegistro) return;
   const usadoMs = Math.min(prova.acumuladoMs, prova.duracaoMs);
   const blocos = duracoesDosBlocos(prova.blocos || [], prova.nomeExtra, usadoMs);
+  encerrarProvaSalva(); // registrando aqui: os outros aparelhos saem da prova (não registra duas vezes)
   edicao = null;
   abrirResultados('registrar');
   abrirFormulario({ novo: {
@@ -7835,6 +8017,7 @@ async function restaurarPadrao() {
 }
 
 function irParaProva() {
+  if (provaRodando()) { entrarNaProva(); return; } // já há prova em andamento (aqui ou no outro aparelho): entra nela
   if (problemasDaConfig().length) { renderConfig(); return; }
   garantirAudio(); // aproveita o clique para liberar o áudio
   prepararProva();
@@ -7861,8 +8044,10 @@ async function voltarParaConfig() {
     prova.encerradaAntes = true;
     registrarSimuladoEmEstudos(prova.acumuladoMs); // o tempo feito vai para Estudos
     renderProva();
+    salvarProvaAtiva();
     return;
   }
+  encerrarProvaSalva();
   prova.fase = 'configurando';
   atualizarTravaTela(); // libera a tela para apagar normalmente
   document.title = 'Cronômetro de Simulado';
@@ -9980,7 +10165,7 @@ function provaMaisProxima(clientX) {
 
 function voltarDosResultados() {
   if (prova.fase === 'configurando') { renderConfig(); mostrarTela('config'); }
-  else { renderProva(); mostrarTela('prova'); }
+  else { if (cartelaDaProva !== prova.id) montarCartela(); renderProva(); mostrarTela('prova'); }
 }
 
 async function excluirResultado(r) {
@@ -11985,7 +12170,10 @@ function registrarSimuladoEmEstudos(ms) {
   prova.foiParaEstudos = true;
   const segundos = Math.min(Math.round(ms / 1000), 24 * 3600);
   if (segundos < 60) return; // menos de 1 minuto não conta (como no cronômetro de estudo)
-  estudos.push({ id: novoId(), materia: MATERIA_SIMULADO, inicio: prova.comecouEm || new Date(Date.now() - ms).toISOString(),
+  // id ligado à prova: se dois aparelhos fecharem a mesma prova, a sessão entra uma vez só
+  const id = prova.id ? `s${prova.id}`.slice(0, 40) : novoId();
+  if (estudos.some(e => e.id === id)) return;
+  estudos.push({ id, materia: MATERIA_SIMULADO, inicio: prova.comecouEm || new Date(Date.now() - ms).toISOString(),
                  segundos, manual: false });
   salvarEstudos();
 }
@@ -12546,12 +12734,18 @@ criarCampoTempo($('manual-tempo'), 15); // horas + minutos, de 15 em 15 min
 prepararFormEstudoManual();
 renderBotaoEstudosTopo();
 $('btn-estudo-inicio-abrir').addEventListener('click', abrirEstudos);
-// Outra aba deste aparelho mexeu no timer: acompanha
+// Outra aba deste aparelho mexeu no timer ou na prova: acompanha
 Armazenamento.aoMudar((chave, origem) => {
-  if (origem !== 'outra-aba' || chave !== CHAVE_ESTUDO_ATIVO) return;
-  lerEstudoAtivo();
-  renderEstudos();
+  if (origem !== 'outra-aba') return;
+  if (chave === CHAVE_ESTUDO_ATIVO) { lerEstudoAtivo(); renderEstudos(); }
+  if (chave === CHAVE_PROVA_ATIVA) {
+    // Mesmo caminho da nuvem (só vale se for mais recente que a última mudança daqui)
+    const s = lerJSON(CHAVE_PROVA_ATIVA);
+    if (s) aplicarProvaDaNuvem(s);
+  }
 });
+$('btn-prova-inicio-entrar').addEventListener('click', entrarNaProva);
+renderProvaInicio();
 $('btn-estudo-inicio-pausar').addEventListener('click', pausarOuRetomarEstudo);
 $('btn-estudo-inicio-terminar').addEventListener('click', terminarEstudo);
 renderEstudoInicio();
@@ -18617,6 +18811,8 @@ const Sync = (() => {
     delete copia.exportadoEm;
     const timer = timerParaNuvem(); // timer de estudos em andamento (só na nuvem, não no backup exportado)
     if (timer) copia.timerEstudo = timer;
+    const provaAtiva = provaParaNuvem(); // simulado em andamento (também só na nuvem)
+    if (provaAtiva) copia.provaAtiva = provaAtiva;
     return JSON.stringify(copia);
   }
   function temDadosAqui() {
@@ -18779,6 +18975,7 @@ const Sync = (() => {
           if (mescla.temMudancas) { mescla.aplicar(); salvarResultados(); atualizarTelas(); }
           // Timer de estudos: depois da mescla (a sessão terminada lá já entrou no histórico, sem duplicar)
           if (aplicarTimerDaNuvem(backupLa.timerEstudo) || mescla.temMudancas) renderEstudos();
+          aplicarProvaDaNuvem(backupLa.provaAtiva); // simulado em andamento no outro aparelho
         }
       }
       doPerfil.base = msLa;
