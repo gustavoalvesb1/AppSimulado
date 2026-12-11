@@ -515,9 +515,8 @@
   .titulo-tela h1 { font-size: 1.5rem; margin: 0; }
   .titulo-tela.compacto { margin-bottom: 14px; }
   .titulo-tela.compacto h2 { margin: 0; }
-  #status-backup { margin: 0 0 14px; }
 
-  /* Abas da tela de Resultados (Registrar · Desempenho · Histórico · Perfil e backup) */
+  /* Abas da tela de Resultados (Registrar · Desempenho · Histórico · Perfil) */
   .nav-abas {
     position: sticky;
     top: 0;
@@ -2532,7 +2531,7 @@
     .temas-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
-  /* ---------- Janelas da engrenagem (Histórico, Perfil e backup): mesmo formato das Configurações ---------- */
+  /* ---------- Janelas da engrenagem (Histórico, Perfil): mesmo formato das Configurações ---------- */
   .modal-caixa.caixa-janela {
     width: min(100%, 820px); height: min(780px, calc(100vh - 32px)); max-height: none;
     padding: 0; overflow: hidden; display: flex; flex-direction: column;
@@ -3645,12 +3644,42 @@
   .sync-estado[data-estado="sincronizando"]::before { background: var(--foco); animation: pulsar-sync 1s ease-in-out infinite; }
   .sync-estado[data-estado="erro"]::before { background: var(--nivel-ruim); }
   @keyframes pulsar-sync { 50% { opacity: .3; } }
-  .aviso-entrar { margin: 10px 0 0; font-size: .78rem; }
   .texto-privacidade p { margin: 8px 0; font-size: .86rem; line-height: 1.5; color: var(--texto-suave); }
   .texto-privacidade strong { color: var(--texto); }
   .btn-perigo { color: var(--erro); border-color: color-mix(in srgb, var(--erro) 45%, var(--borda)); }
   .btn-perigo:hover:not(:disabled) { background: color-mix(in srgb, var(--erro) 12%, transparent); }
-  @media (prefers-reduced-motion: reduce) { .sync-estado::before { animation: none !important; } }
+  /* Nuvem no topo da tela inicial: estado da sincronização (tocar abre o balão com o texto) */
+  .nuvem-topo { position: relative; flex: none; display: flex; }
+  .nuvem-topo[hidden] { display: none; }
+  /* A nuvem inteira toma a cor do estado (contorno, fundo suave e símbolo dentro); a borda do botão acompanha */
+  .btn-nuvem { --cor-nuvem: var(--texto-suave); color: var(--cor-nuvem);
+               border-color: color-mix(in srgb, var(--cor-nuvem) 40%, var(--borda)); }
+  .btn-nuvem:hover:not(:disabled) { background: color-mix(in srgb, var(--cor-nuvem) 12%, transparent); }
+  .btn-nuvem[data-estado="ok"] { --cor-nuvem: var(--nivel-excelente); }
+  .btn-nuvem[data-estado="sincronizando"], .btn-nuvem[data-estado="pendente"] { --cor-nuvem: var(--foco); }
+  .btn-nuvem[data-estado="erro"] { --cor-nuvem: var(--nivel-ruim); }
+  .btn-nuvem svg { width: 21px; height: 21px; overflow: visible; }
+  /* (cor no próprio desenho: alguns temas forçam a cor do texto dos botões do topo) */
+  .cabecalho .btn.btn-nuvem svg { stroke: var(--cor-nuvem); }
+  .btn-nuvem .nuvem-corpo { fill: color-mix(in srgb, var(--cor-nuvem) 18%, transparent); }
+  .btn-nuvem .nuvem-ok, .btn-nuvem .nuvem-subindo, .btn-nuvem .nuvem-pendente, .btn-nuvem .nuvem-erro { display: none; stroke-width: 2.1; }
+  .btn-nuvem[data-estado="ok"] .nuvem-ok,
+  .btn-nuvem[data-estado="sincronizando"] .nuvem-subindo,
+  .btn-nuvem[data-estado="pendente"] .nuvem-pendente,
+  .btn-nuvem[data-estado="erro"] .nuvem-erro { display: inline; }
+  /* Enviando: a seta sobe e some, em ciclo */
+  .btn-nuvem .nuvem-subindo { animation: nuvem-subir 1.1s ease-in-out infinite; }
+  @keyframes nuvem-subir { 0% { transform: translateY(1.5px); opacity: 0; } 35% { opacity: 1; } 100% { transform: translateY(-1.5px); opacity: 0; } }
+  .nuvem-balao {
+    position: absolute; top: calc(100% + 8px); left: 0; z-index: 30;
+    width: max-content; max-width: min(280px, 80vw); padding: 10px 12px;
+    border: 1px solid var(--borda); border-radius: 12px; background: var(--bg-2); color: var(--texto);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .3); text-align: left; font-size: .85rem; line-height: 1.4;
+  }
+  .nuvem-balao[hidden] { display: none; }
+  .nuvem-balao p { margin: 0 0 8px; }
+  .nuvem-balao .btn { width: auto; }
+  @media (prefers-reduced-motion: reduce) { .sync-estado::before, .btn-nuvem .nuvem-subindo { animation: none !important; } }
 
   /* ==========================================================
      REGISTRAR no estilo Painel: o formulário é a moldura; Prova · Edição · Data · Grupo
@@ -4480,8 +4509,8 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7h2a4.5 4.5 0 0 0 4.5-4.5C21 6.6 17 3.5 12 3.5z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.5" r="1.2"/></svg><span>Tema</span><i id="amostra-tema-lateral" class="amostra-tema-lateral" aria-hidden="true"></i></button></li>
       <li><button class="item-lateral" type="button" data-ir="historico" title="Histórico">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4v4h4M12 8v4.5l3 1.8"/></svg><span>Histórico</span></button></li>
-      <li><button class="item-lateral" type="button" data-ir="perfil" title="Perfil e backup">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg><span>Perfil e backup</span></button></li>
+      <li><button class="item-lateral" type="button" data-ir="perfil" title="Perfil">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg><span>Perfil</span></button></li>
     </ul>
     <p class="dica-esc" aria-hidden="true"><kbd>Esc</kbd> volta ao Início</p>
   </div>
@@ -4497,6 +4526,23 @@
       <button class="btn btn-fantasma btn-pequeno btn-icone btn-abrir-lateral" type="button"
               aria-label="Abrir o menu" title="Menu" aria-controls="lateral" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <!-- Nuvem: estado da sincronização (o texto aparece ao passar o mouse ou tocar) -->
+      <div id="nuvem-topo" class="nuvem-topo" hidden>
+        <button id="btn-nuvem" class="btn btn-fantasma btn-pequeno btn-icone btn-nuvem" type="button"
+                aria-label="Nuvem" aria-expanded="false" aria-controls="nuvem-balao" data-estado="desligado">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="nuvem-corpo" d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.4 9.1 4.75 4.75 0 0 0 7 18.5z"/>
+            <path class="nuvem-ok" d="M9.4 13.9l1.9 1.9 3.6-3.7"/>
+            <path class="nuvem-subindo" d="M12 16.4v-5M9.9 13.4l2.1-2.1 2.1 2.1"/>
+            <path class="nuvem-pendente" d="M12 11.3v2.9l1.9 1.1"/>
+            <path class="nuvem-erro" d="M12 11v3.1M12 16.4v.1"/>
+          </svg>
+        </button>
+        <div id="nuvem-balao" class="nuvem-balao" hidden>
+          <p id="nuvem-balao-texto" role="status"></p>
+          <button id="btn-nuvem-sync" class="btn btn-fantasma btn-pequeno" type="button">Sincronizar agora</button>
+        </div>
+      </div>
       <!-- Atalhos para Estudos e Resultados (os mesmos ícones da barra lateral) -->
       <button id="btn-ir-registrar" class="btn btn-fantasma btn-pequeno btn-atalho" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5V3h6v1.5M9 11h6M9 15h4"/></svg><span>Registrar</span></button>
@@ -5576,7 +5622,7 @@
 <!-- ============================================================
      DIÁLOGO
      ============================================================ -->
-<!-- Histórico e Perfil e backup: janelas abertas pela barra lateral -->
+<!-- Histórico e Perfil: janelas abertas pela barra lateral -->
 <div id="janela-historico" class="modal janela" hidden role="dialog" aria-modal="true" aria-labelledby="titulo-janela-historico">
   <div class="modal-caixa caixa-janela">
     <header class="config-topo">
@@ -5621,13 +5667,13 @@
 <div id="janela-perfil" class="modal janela" hidden role="dialog" aria-modal="true" aria-labelledby="titulo-janela-perfil">
   <div class="modal-caixa caixa-janela">
     <header class="config-topo">
-      <h2 id="titulo-janela-perfil">Perfil e backup</h2>
+      <h2 id="titulo-janela-perfil">Perfil</h2>
       <button class="btn-x btn-fechar-janela" type="button" aria-label="Fechar">×</button>
     </header>
     <div class="janela-corpo">
       <p class="msg msg-ok janela-msg" role="status"></p>
   <div id="painel-perfil">
-    <!-- Conta (login com Google pelo Firebase). O app funciona igual sem entrar. -->
+    <!-- Conta (login com Google pelo Firebase, obrigatório) -->
     <section class="cartao conta-cartao">
       <h2>Conta</h2>
       <div id="conta-estado" class="conta-estado">
@@ -5648,8 +5694,6 @@
         <button id="btn-conta-sair" class="btn btn-fantasma btn-pequeno" type="button" hidden>Sair</button>
       </div>
       <p id="sync-estado" class="sync-estado item-meta" role="status" hidden></p>
-      <p id="aviso-entrar" class="item-meta aviso-entrar">Ao entrar, uma cópia dos seus dados fica na nuvem (Google Firebase) para sincronizar.
-        Veja "Privacidade e sua conta" abaixo.</p>
       <p id="msg-conta" class="msg msg-erro" role="alert"></p>
     </section>
 
@@ -5658,8 +5702,7 @@
       <details id="det-privacidade" class="dobra">
         <summary><span class="dobra-titulo">Privacidade e sua conta</span></summary>
         <div class="texto-privacidade">
-          <p><strong>Sem entrar com o Google,</strong> tudo fica só neste aparelho. Nada sai dele.</p>
-          <p><strong>Ao entrar,</strong> uma cópia dos seus dados deste app vai para a nuvem para sincronizar entre aparelhos:
+          <p><strong>O que fica na nuvem:</strong> os seus dados deste app ficam guardados na sua conta, para aparecerem em todos os seus aparelhos:
             provas registradas e resultados, provas salvas, horas de estudo, planejamento, edital, 2ª fase e nomes dos perfis.
             Do Google, o app usa só o seu nome, e-mail e foto, para mostrar quem está conectado.</p>
           <p><strong>Onde fica:</strong> no Google Firebase (banco Firestore, servidores em São Paulo).
@@ -5672,11 +5715,10 @@
             "Sair do ranking" (acima, na sua conta) apaga esses dados na hora.</p>
           <p><strong>Vagas:</strong> a sincronização tem um número limitado de contas. Se acabarem, o app continua funcionando normalmente, só sem nuvem.</p>
           <p><strong>Apagar:</strong> "Excluir minha conta" (abaixo) apaga a sua conta e tudo o que está na nuvem, na hora.
-            "Sair e apagar os dados deste aparelho" (abaixo) limpa só este aparelho; a nuvem continua igual.</p>
+            "Sair" (acima) envia o que falta para a nuvem e apaga os dados deste aparelho; eles voltam quando você entrar de novo.</p>
           <p id="contato-privacidade" hidden></p>
         </div>
         <div class="linha">
-          <button id="btn-apagar-aparelho" class="btn btn-fantasma btn-pequeno btn-perigo" type="button" hidden>Sair e apagar os dados deste aparelho</button>
           <button id="btn-excluir-conta" class="btn btn-fantasma btn-pequeno btn-perigo" type="button" hidden>Excluir minha conta e meus dados da nuvem</button>
         </div>
         <p id="msg-excluir-conta" class="msg" role="status"></p>
@@ -5696,10 +5738,10 @@
       <ol id="passos-instalar" class="passos-instalar"></ol>
     </section>
 
-    <!-- Perfis: cada um com suas provas, resultados e backup -->
+    <!-- Perfis: cada um com suas provas e resultados -->
     <section class="cartao">
       <h2><label for="sel-perfil">Perfil</label></h2>
-      <p class="dica">Cada perfil tem suas próprias provas, resultados e backup — ex.: um por pessoa ou por objetivo.</p>
+      <p class="dica">Cada perfil tem suas próprias provas e resultados — ex.: um por pessoa ou por objetivo.</p>
       <div class="linha">
         <select id="sel-perfil" class="campo campo-largo"></select>
       </div>
@@ -5709,17 +5751,6 @@
         <button id="btn-perfil-excluir" class="btn btn-fantasma btn-pequeno" type="button">Excluir</button>
       </div>
       <p id="msg-perfil" class="msg msg-erro" role="alert"></p>
-      <input id="input-backup-perfil" type="file" hidden>
-    </section>
-
-    <section class="cartao">
-      <h2>Backup</h2>
-      <p class="dica">Exportar baixa um arquivo com tudo deste perfil. Importar junta esse arquivo com o que já existe aqui — nada é apagado.</p>
-      <div class="linha">
-        <button id="btn-exportar" class="btn btn-pequeno" type="button">⬇ Exportar backup</button>
-        <button id="btn-importar" class="btn btn-fantasma btn-pequeno" type="button">⬆ Importar backup</button>
-        <input id="input-importar" type="file" hidden>
-      </div>
     </section>
 
     <!-- Grupos (vieram das antigas Configurações) -->
@@ -5920,7 +5951,6 @@ const CHAVE_CONFIG     = chaveDoPerfil(PERFIL_ATIVO, 'v1');            // config
 const CHAVE_TIPOS      = chaveDoPerfil(PERFIL_ATIVO, 'tipos');         // tipos de marcação salvos
 const CHAVE_VERSAO     = chaveDoPerfil(PERFIL_ATIVO, 'versao');        // versão dos dados salvos
 const CHAVE_RESULTADOS = chaveDoPerfil(PERFIL_ATIVO, 'resultados');    // histórico de provas
-const CHAVE_BACKUP     = chaveDoPerfil(PERFIL_ATIVO, 'ultimo-backup'); // data do último backup exportado
 const CHAVE_ORDENACAO  = chaveDoPerfil(PERFIL_ATIVO, 'ordenacao');     // como o histórico está ordenado
 const CHAVE_ORDEM      = chaveDoPerfil(PERFIL_ATIVO, 'ordem-manual');  // ordem escolhida à mão (lista de ids)
 const CHAVE_FILTRO     = chaveDoPerfil(PERFIL_ATIVO, 'filtro');        // prova escolhida na aba Desempenho
@@ -6345,6 +6375,8 @@ function salvarTipos() { gravar(CHAVE_TIPOS, biblioteca); }
 
 // O backup automático em arquivo (pasta do Google Drive) foi retirado: apaga o que ele guardava
 try { if ('indexedDB' in window) indexedDB.deleteDatabase('cronometro-simulado'); } catch (e) { /* nada a limpar */ }
+// O backup em arquivo foi retirado (tudo fica na nuvem): apaga a data do último backup exportado, de todos os perfis
+try { Object.keys(localStorage).filter(k => k.startsWith('cronometro-simulado:') && k.endsWith('ultimo-backup')).forEach(k => localStorage.removeItem(k)); } catch (e) { /* segue */ }
 
 
 /* ================================================================
@@ -8058,10 +8090,9 @@ async function voltarParaConfig() {
 
 
 /* ================================================================
-   11. RESULTADOS (histórico de provas + backup em arquivo)
-   Os resultados ficam no localStorage. "Exportar backup" baixa um
-   arquivo .json com tudo; "Importar backup" lê esse arquivo de volta,
-   juntando com o que já existe (a importação nunca apaga nada).
+   11. RESULTADOS (histórico de provas)
+   Os resultados ficam no localStorage e vão para a nuvem pelo sync
+   (o montarBackup e o planejarMescla abaixo são usados por ele).
    ================================================================ */
 // (Provas padrão, matérias padrão e eliminatórias ficam na seção 1.)
 const OPCAO_OUTRA_PROVA = '__outra';
@@ -8168,9 +8199,6 @@ const elR = {
   qRegistradas: $('q-registradas'),
   qAcertos: $('q-acertos'),
   qNota: $('q-nota-materia'),
-  btnExportar: $('btn-exportar'),
-  btnImportar: $('btn-importar'),
-  inputImportar: $('input-importar'),
   msg: $('msg-resultados'),
   erro: $('erro-resultados'),
   filtro: $('filtro-tipo'),
@@ -8487,9 +8515,6 @@ function avisarResultados(texto) {
     document.querySelectorAll('.janela-msg').forEach(m => { m.textContent = ''; });
   }, 6000);
 }
-
-/** (O aviso laranja de backup pendente foi retirado; a data do último backup continua sendo guardada.) */
-function renderStatusBackup() {}
 
 function caixaNumero(valor, legenda) {
   const caixa = criar('div', 'numero');
@@ -8885,8 +8910,7 @@ async function excluirSelecionadas() {
   if (!n) return;
   const ok = await confirmar(
     `Excluir ${plural(n, 'prova selecionada', 'provas selecionadas')}? ` +
-    (n === 1 ? 'Ao importar este backup no outro aparelho, ela também será excluída lá.'
-             : 'Ao importar este backup no outro aparelho, elas também serão excluídas lá.'),
+    (n === 1 ? 'Ela também sai dos seus outros aparelhos.' : 'Elas também saem dos seus outros aparelhos.'),
     'Excluir'
   );
   if (!ok) return;
@@ -8917,7 +8941,6 @@ function faixasDaProva(nome) {
 }
 
 function renderResultados() {
-  renderStatusBackup();
   renderExemplo();
   renderDesempenho();
   renderHistoricoAba();
@@ -9500,13 +9523,13 @@ function desenharGraficoDesempenho(lista, ordem, fx) {
 }
 
 /* ---------- Abas da tela de Resultados ---------- */
-// Abas de Resultados. Histórico e Perfil e backup não são abas: abrem em janelas, como as Configurações
+// Abas de Resultados. Histórico e Perfil não são abas: abrem em janelas, como as Configurações
 const ABAS_TELA = ['desempenho', 'registrar', 'segunda', 'planejamento', 'edital', 'ranking', 'admin'];
 const JANELAS = ['historico', 'perfil'];
 let abaTela = 'desempenho';
 let abriuJanela = null; // botão que abriu a janela (o foco volta para ele ao fechar)
 
-/** Abre a janela do Histórico ou do Perfil e backup, por cima da tela em que você está */
+/** Abre a janela do Histórico ou do Perfil, por cima da tela em que você está */
 function abrirJanela(nome) {
   JANELAS.forEach(j => { $(`janela-${j}`).hidden = j !== nome; });
   if (nome === 'historico') renderHistoricoAba();
@@ -9562,7 +9585,7 @@ function trocarAbaTela(aba) {
   if (aba === 'admin') AdminConteudo.abrir();
 }
 
-/* Sem engrenagem nem Configurações: Tema, Histórico e Perfil e backup (com grupos e teste de som) ficam no rodapé da barra lateral. */
+/* Sem engrenagem nem Configurações: Tema, Histórico e Perfil (com grupos e teste de som) ficam no rodapé da barra lateral. */
 
 /** Abre a tela de Resultados numa aba (Histórico/Perfil: na aba de antes, com a janela por cima) */
 function abrirResultados(aba = abaTela) {
@@ -10171,7 +10194,7 @@ function voltarDosResultados() {
 async function excluirResultado(r) {
   const ok = await confirmar(
     `Excluir o resultado de ${formatarData(r.data)} (${r.tipo || 'sem prova'})? ` +
-    'Ao importar este backup no outro aparelho, ele também será excluído lá.',
+    'Ele também sai dos seus outros aparelhos.',
     'Excluir'
   );
   if (!ok) return;
@@ -11228,35 +11251,6 @@ function montarBackup() {
   };
 }
 
-/** Ex.: backup-cronometro-principal-2026-11-14.json (com data) ou backup-cronometro-principal.json */
-function nomeDoArquivoBackup({ comData = true, extensao = 'json' } = {}) {
-  const data = comData ? `-${paraCampoData(new Date().toISOString()).slice(0, 10)}` : '';
-  return `backup-cronometro-${nomeParaArquivo(perfilAtivo().nome)}${data}.${extensao}`;
-}
-
-function marcarBackupFeito(quando) {
-  gravar(CHAVE_BACKUP, quando);
-  if (!el.telaResultados.hidden) renderStatusBackup();
-}
-
-function exportarBackup() {
-  const conteudo = montarBackup();
-  const blob = new Blob([JSON.stringify(conteudo, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const link = criar('a');
-  link.href = url;
-  link.download = nomeDoArquivoBackup();
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 5000);
-
-  marcarBackupFeito(conteudo.exportadoEm);
-  renderResultados();
-  avisarResultados(`Backup baixado como "${link.download}" (pasta de downloads deste aparelho). Guarde bem esse arquivo.`);
-}
-
-
 /**
  * Calcula como juntar um backup (arquivo importado ou cópia da nuvem) com o perfil ativo, sem mudar nada ainda.
  * Devolve: temMudancas, partes (resumo em texto), voltariam (provas excluídas aqui que o backup traz),
@@ -11345,7 +11339,8 @@ function planejarMescla(dados) {
     (!ciclosAqui.has(c.id) || c.atualizadoEm > ciclosAqui.get(c.id).atualizadoEm));
 
   // Planejamento: cada dia fica com a versão mudada por último (aqui ou lá)
-  const planoLa = limparPlano(dados.planejamento);
+  // (cópia parcial do sync, sem a fatia do planejamento: nada a juntar — e as 4 matérias padrão não voltam)
+  const planoLa = dados.planejamento ? limparPlano(dados.planejamento) : { materias: [], removidas: [], dias: {}, notas: {} };
   const diasPlanoNovos = Object.entries(planoLa.dias)
     .filter(([data, d]) => !plano.dias[data] || d.em > (plano.dias[data].em || ''));
   // Bloco "Para fazer esta semana": cada semana fica com a versão mudada por último
@@ -11355,10 +11350,11 @@ function planejarMescla(dados) {
   const materiasPlanoNovas = planoLa.materias.filter(m =>
     !plano.materias.some(x => x.id === m.id || chaveMateria(x.nome) === chaveMateria(m.nome)) && !plano.removidas.includes(m.id))
     .slice(0, Math.max(0, MAX_MATERIAS_PLANO - plano.materias.length));
-  // Edital: cada tópico fica com a versão marcada por último (aqui ou lá)
+  // Edital: cada tópico fica com a versão marcada por último (aqui ou lá). Tópico que só existe lá sempre entra,
+  // mesmo sem data (as marcações herdadas da planilha não têm data; sem isso, um aparelho limpo as apagaria da nuvem)
   const topicosEditalNovos = dados.edital
     ? Object.entries(limparEdital(dados.edital).itens)
-        .filter(([id, it]) => it.em && (!edital.itens[id] || it.em > (edital.itens[id].em || '')))
+        .filter(([id, it]) => !edital.itens[id] || (it.em && it.em > (edital.itens[id].em || '')))
     : [];
   // Anos de provas antigas criados no outro aparelho
   const anosProvasNovos = dados.edital ? anosExtrasValidos(dados.edital.anos).filter(a => !edital.anos.includes(a)) : [];
@@ -11436,80 +11432,10 @@ function planejarMescla(dados) {
   return { temMudancas, partes, voltariam, removidos, guardarExclusoes, aplicar };
 }
 
-async function importarBackup() {
-  const arquivo = elR.inputImportar.files[0];
-  elR.inputImportar.value = ''; // permite escolher o mesmo arquivo de novo
-  if (!arquivo) return;
-  elR.erro.textContent = '';
-  elR.msg.textContent = '';
-  $('msg-perfil').textContent = '';
-
-  let dados;
-  try {
-    dados = JSON.parse(await arquivo.text());
-  } catch (e) {
-    elR.erro.textContent = $('msg-perfil').textContent = `"${arquivo.name}" não é um arquivo de backup válido.`;
-    return;
-  }
-  if (!dados || dados.app !== ID_APP_BACKUP || !Array.isArray(dados.resultados)) {
-    elR.erro.textContent = $('msg-perfil').textContent = `"${arquivo.name}" não parece um backup do Cronômetro de Simulado.`;
-    return;
-  }
-
-  const mescla = planejarMescla(dados);
-  const { voltariam, removidos } = mescla;
-  if (!mescla.temMudancas && !voltariam.length) {
-    mescla.guardarExclusoes();
-    avisarResultados('Tudo o que está nesse backup já está aqui. Nada foi alterado.');
-    return;
-  }
-
-  const partes = [];
-  if (mescla.temMudancas) {
-    partes.push(...mescla.partes);
-    const ok = await confirmar(
-      `Importar de "${arquivo.name}" para o perfil "${perfilAtivo().nome}": ${partes.join(', ')}? ` +
-      (typeof dados.perfil === 'string' && dados.perfil !== perfilAtivo().nome
-        ? `Atenção: este backup foi exportado do perfil "${dados.perfil}". `
-        : '') +
-      (removidos.length
-        ? `${plural(removidos.length, 'prova excluída', 'provas excluídas')} no outro aparelho também ${removidos.length === 1 ? 'será removida' : 'serão removidas'} daqui; o resto não é apagado.`
-        : 'Nada do que já está aqui será apagado.'),
-      'Importar'
-    );
-    if (!ok) return;
-    mescla.aplicar();
-  }
-
-  // Provas do backup que tinham sido excluídas aqui: pergunta se quer trazer de volta
-  if (voltariam.length && await abrirDialogo({
-    texto: `${voltariam.length === 1 ? 'Uma prova desse backup tinha sido excluída' : `${voltariam.length} provas desse backup tinham sido excluídas`} ` +
-      `aqui (${voltariam.slice(0, 3).map(nomeCurtoResultado).join('; ')}${voltariam.length > 3 ? '; …' : ''}). Quer trazer de volta?`,
-    rotuloConfirmar: 'Trazer de volta',
-    rotuloCancelar: 'Deixar excluídas'
-  })) {
-    const ids = new Set(voltariam.map(r => r.id));
-    for (let i = excluidos.length - 1; i >= 0; i--) if (ids.has(excluidos[i].id)) excluidos.splice(i, 1);
-    gravar(CHAVE_EXCLUIDOS, excluidos);
-    resultados.push(...voltariam);
-    partes.push(plural(voltariam.length, 'prova trazida de volta', 'provas trazidas de volta'));
-  }
-  if (!partes.length) return;
-
-  salvarResultados();
-  renderResultados();
-  trocarAbaTela('historico'); // mostra as provas que chegaram
-  avisarResultados(`Backup importado: ${partes.join(', ')}.` +
-    (armazenamentoFunciona() ? '' : ' Atenção: este navegador não está salvando dados (janela anônima?) — ao fechar, tudo se perde.'));
-}
-
 /* ---------- Eventos dos resultados ---------- */
 // "Resultados" (ícone de gráfico) abre sempre o Desempenho; o Registrar tem o próprio atalho ao lado
 el.btnAbrirResultados.addEventListener('click', () => abrirResultados('desempenho'));
 elR.btnVoltar.addEventListener('click', voltarDosResultados);
-elR.btnExportar.addEventListener('click', exportarBackup);
-elR.btnImportar.addEventListener('click', () => elR.inputImportar.click());
-elR.inputImportar.addEventListener('change', importarBackup);
 elR.filtro.addEventListener('change', () => {
   filtroDesempenho = elR.filtro.value;
   gravar(CHAVE_FILTRO, filtroDesempenho);
@@ -11560,20 +11486,13 @@ const elP = {
   novo: $('btn-perfil-novo'),
   renomear: $('btn-perfil-renomear'),
   excluir: $('btn-perfil-excluir'),
-  msg: $('msg-perfil'),
-  arquivo: $('input-backup-perfil')
+  msg: $('msg-perfil')
 };
 
 function perfilAtivo() {
   return perfis.perfis.find(p => p.id === PERFIL_ATIVO) || perfis.perfis[0];
 }
 function salvarPerfis() { gravar(CHAVE_PERFIS, perfis); }
-
-/** "ITA 2027 — Ana" → "ita-2027-ana" (para o nome do arquivo de backup) */
-function nomeParaArquivo(nome) {
-  return nome.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'perfil';
-}
 
 function renderPerfis() {
   elP.sel.replaceChildren(...perfis.perfis.map(p => new Option(p.nome, p.id)));
@@ -11751,58 +11670,17 @@ document.querySelectorAll('[data-ver-exemplo]').forEach(b => b.addEventListener(
 document.querySelectorAll('[data-ir-registrar]').forEach(b => b.addEventListener('click', () => trocarAbaTela('registrar')));
 $('btn-sair-exemplo').addEventListener('click', sairDoExemplo);
 
-/** Abre o seletor de arquivo e devolve o conteúdo do backup (ou null) */
-function escolherArquivoBackup() {
-  return new Promise(resolve => {
-    const input = elP.arquivo;
-    input.value = '';
-    const terminar = valor => {
-      input.removeEventListener('change', aoEscolher);
-      input.removeEventListener('cancel', aoDesistir);
-      resolve(valor);
-    };
-    async function aoEscolher() {
-      const arquivo = input.files[0];
-      if (!arquivo) return terminar(null);
-      try {
-        const dados = JSON.parse(await arquivo.text());
-        if (dados && dados.app === ID_APP_BACKUP && Array.isArray(dados.resultados)) return terminar(dados);
-      } catch (e) { /* cai na mensagem abaixo */ }
-      elP.msg.textContent = `"${arquivo.name}" não é um backup do Cronômetro de Simulado. O perfil não foi criado.`;
-      terminar(null);
-    }
-    function aoDesistir() { terminar(null); }
-    input.addEventListener('change', aoEscolher);
-    input.addEventListener('cancel', aoDesistir);
-    input.click();
-  });
-}
-
 async function criarPerfil() {
   elP.msg.textContent = '';
   const nome = await pedirTexto(
-    'Nome do novo perfil (ex.: "ITA 2027" ou o nome de quem vai usar):', '', 'Continuar',
+    'Nome do novo perfil (ex.: "ITA 2027" ou o nome de quem vai usar):', '', 'Criar',
     valor => validarNomePerfil(valor)
   );
   if (nome === false) return;
 
-  const escolha = await abrirDialogo({
-    texto: `Como o perfil "${nome}" deve começar? Vazio (só com as provas padrão) ou com os resultados e provas de um arquivo de backup.`,
-    rotuloConfirmar: 'Com um backup…',
-    rotuloCancelar: 'Vazio',
-    aoFechar: null // Esc: desiste de criar
-  });
-  if (escolha === null) return;
-
-  let backup = null;
-  if (escolha === true) {
-    backup = await escolherArquivoBackup();
-    if (!backup) return;
-  }
-
   // Grava os dados iniciais do novo perfil nas chaves dele
   const id = novoId();
-  gravarBackupNoPerfil(id, backup);
+  gravarBackupNoPerfil(id, null); // começa vazio (só com as provas padrão)
   perfis.perfis.push({ id, nome });
   trocarParaPerfil(id);
 }
@@ -11850,7 +11728,7 @@ async function excluirPerfil() {
   const perfil = perfilAtivo();
   const ok = await confirmar(
     `Excluir o perfil "${perfil.nome}" e todos os dados dele (${plural(resultados.length, 'resultado', 'resultados')}, ` +
-    'provas e configuração)? Isso não pode ser desfeito — se quiser guardar, exporte um backup antes.',
+    'provas e configuração), aqui e na nuvem? Isso não pode ser desfeito.',
     'Excluir perfil'
   );
   if (!ok) return;
@@ -12021,7 +11899,7 @@ const CHAVE_BOAS_VINDAS = 'cronometro-simulado:boas-vindas-vista';
 // Versão do tutorial: ao mudar, ele abre de novo uma vez para todos (2 = lançamento oficial)
 const VERSAO_TUTORIAL = '2';
 
-/** Lista de grupos (janela Perfil e backup): mudar a ordem, renomear e apagar (sempre sobra um) */
+/** Lista de grupos (janela Perfil): mudar a ordem, renomear e apagar (sempre sobra um) */
 function renderGruposOpcoes() {
   $('lista-grupos').replaceChildren(...grupos.map((g, i) => linhaDeGrupo({
     g, i, total: grupos.length, rotulo: 'grupo',
@@ -16607,30 +16485,44 @@ $('btn-conta-entrar').addEventListener('click', async () => {
   catch (e) { $('msg-conta').textContent = textoErroConta(e); }
   finally { botao.disabled = false; }
 });
-// Sair: os dados continuam neste aparelho. Apagar o aparelho fica só em Privacidade (botão próprio, com confirmação)
+/** Apaga os dados do app deste aparelho (ficam as preferências do aparelho: tema, id, tutorial já visto; e, se pedido, a marca da conta conectada) */
+function apagarDadosDoAparelho({ manterConta = false } = {}) {
+  const ficam = new Set(['cronometro-simulado:tema', 'cronometro-simulado:aparelho', 'cronometro-simulado:boas-vindas-vista',
+    ...(manterConta ? [CHAVE_CONTA_UID] : [])]);
+  Armazenamento.chaves().filter(chave => !ficam.has(chave)).forEach(chave => removerSalvo(chave));
+  try { sessionStorage.clear(); } catch (e) { /* segue */ }
+}
+// Sair: envia o que falta para a nuvem e apaga os dados deste aparelho (voltam ao entrar de novo)
 $('btn-conta-sair').addEventListener('click', async () => {
-  $('msg-conta').textContent = '';
+  const msg = $('msg-conta');
+  msg.textContent = '';
   const sair = await abrirDialogo({
-    texto: 'Sair da conta? Os seus dados continuam neste aparelho e na nuvem. Para entrar de novo, use "Entrar com Google".',
-    rotuloConfirmar: 'Sair e manter os dados',
+    texto: 'Sair da conta? O que falta é enviado para a nuvem e os dados saem deste aparelho. Eles voltam quando você entrar de novo.',
+    rotuloConfirmar: 'Sair',
     rotuloCancelar: 'Cancelar',
     aoFechar: false
   });
   if (!sair) return;
+  const botao = $('btn-conta-sair');
+  botao.disabled = true;
+  msg.textContent = 'Enviando para a nuvem…';
+  const faltam = await Sync.finalizar();
+  msg.textContent = '';
+  if (faltam.length) {
+    const nomes = faltam.map(id => `"${(perfis.perfis.find(p => p.id === id) || {}).nome || id}"`).join(', ');
+    const outros = faltam.some(id => id !== PERFIL_ATIVO);
+    const mesmoAssim = await abrirDialogo({
+      texto: `Nem tudo foi para a nuvem (${faltam.length === 1 ? 'perfil' : 'perfis'} ${nomes}). Se sair agora, o que não foi enviado se perde. ` +
+        (outros ? 'Com internet, abra cada um desses perfis para enviá-lo e tente sair de novo.' : 'Conecte-se à internet e tente sair de novo.'),
+      rotuloConfirmar: 'Sair e perder',
+      rotuloCancelar: 'Ficar',
+      aoFechar: false
+    });
+    if (!mesmoAssim) { botao.disabled = false; Sync.retomar(); Sync.depois(500); return; }
+  }
   try { await Conta.sair(); }
-  catch (e) { $('msg-conta').textContent = textoErroConta(e); }
-});
-$('btn-apagar-aparelho').addEventListener('click', async () => {
-  const sincronizado = typeof Sync !== 'undefined' && Sync.estado.tipo === 'ok';
-  const ok = await confirmar('Sair da conta e APAGAR todos os dados do app deste aparelho? ' +
-    (sincronizado ? 'A cópia na nuvem continua e volta quando você entrar de novo.'
-      : 'Atenção: a última sincronização não terminou — o que não subiu para a nuvem se perde.') +
-    ' Isso não pode ser desfeito.', 'Apagar deste aparelho');
-  if (!ok) return;
-  try { await Conta.sair(); }
-  catch (e) { $('msg-excluir-conta').textContent = textoErroConta(e); return; }
-  Armazenamento.chaves().forEach(chave => removerSalvo(chave));
-  try { sessionStorage.clear(); } catch (e) { /* segue */ }
+  catch (e) { botao.disabled = false; Sync.retomar(); msg.textContent = textoErroConta(e); return; }
+  apagarDadosDoAparelho();
   location.reload();
 });
 // Carrega o login em segundo plano, depois que o app já abriu (sem internet: fica para depois)
@@ -17090,7 +16982,7 @@ const Ranking = (() => {
     const u = Conta.usuario;
     $('ranking-convite-msg').textContent = '';
     if (!u) return;
-    if (!NomeUsuario.local(u.uid)) { $('ranking-convite-msg').textContent = 'Escolha um nome de usuário antes (Perfil e backup → Conta).'; return; }
+    if (!NomeUsuario.local(u.uid)) { $('ranking-convite-msg').textContent = 'Escolha um nome de usuário antes (Perfil → Conta).'; return; }
     const botao = $('btn-ranking-participar');
     botao.disabled = true;
     if ((await Moderacao.atualizar()).semRanking) { foraPeloAdmin(u.uid); render(); return; }
@@ -18540,32 +18432,65 @@ const AdminConteudo = (() => {
 })();
 
 /* ================================================================
-   SYNC — etapa 4 do plano de back end.
-   Na nuvem (Firestore, em usuarios/{uid}/chaves/…) ficam:
-     · "perfis-nuvem": a lista de perfis (sem o Exemplo) e os perfis excluídos;
-     · "<perfil>:nuvem": uma cópia de cada perfil no MESMO formato do backup em arquivo.
-   Ao receber, a cópia da nuvem é JUNTADA com a deste aparelho pela mesma lógica do
-   "Importar backup" (planejarMescla): nada se perde, vence a mudança mais recente e as
-   exclusões de um lado valem no outro. Depois, se algo mudou aqui, a cópia sobe de novo.
-   O perfil ativo sincroniza na hora; os outros, quando forem abertos neste aparelho.
-   Primeiro login com dados dos dois lados: pergunta (juntar / só a nuvem / só este aparelho).
+   SYNC v2 — os dados de cada perfil ficam na nuvem em "fatias" (Firestore, usuarios/{uid}/chaves/…):
+     · "indice": um documento por conta com a lista de perfis e, para cada perfil, a versão (hash) e o
+       número de partes de cada fatia. É o único documento escutado em tempo real.
+     · "[perfil-<id>:]f-<fatia>": base (exclusões, provas salvas, grupos, sessões retiradas), seg (2ª fase),
+       plano, edital, vivo (timer e simulado em andamento), r<ano> (resultados) e e<ano> (estudos).
+       Fatia grande vai em partes: f-<fatia>, f-<fatia>~1 … ~9.
+   Economia (plano Spark: leituras e gravações por dia):
+     · uma mudança grava só a(s) fatia(s) que mudaram + o índice, num lote;
+     · o outro aparelho recebe o índice pela escuta (1 leitura) e lê só as fatias cuja versão mudou;
+     · não há leitura periódica: abrir o app ou voltar a ele lê no máximo o índice.
+   A junção usa a lógica do planejarMescla: nada se perde, vence a mudança mais recente e as exclusões
+   de um lado valem no outro. Primeiro login com dados dos dois lados: pergunta (juntar / só a nuvem / só este aparelho).
+   Formato antigo (v1: "perfis-nuvem" e "<perfil>:nuvem" com o perfil inteiro): lido uma vez por perfil,
+   convertido para fatias e apagado no mesmo lote.
+   Os dados deste aparelho pertencem a uma conta (CHAVE_DONO_DADOS): entrando com outra conta, o sync
+   não roda (os dados de uma pessoa nunca vão para a conta de outra).
    ================================================================ */
-const CHAVE_SYNC = 'cronometro-simulado:sync';         // só deste aparelho: { uid, perfis: { id: { base, enviado } }, removidos }
+const CHAVE_SYNC = 'cronometro-simulado:sync';         // só deste aparelho: { uid, registrado, listaNuvem, perfis: { id: { visto, enviado } }, removidos, limpos }
 const CHAVE_APARELHO = 'cronometro-simulado:aparelho'; // id aleatório deste aparelho
 const CHAVE_VISTO = 'cronometro-simulado:visto-nuvem';  // "uid|AAAA-MM-DD" do último "visto" gravado na nuvem
-const CHAVE_NUVEM_PERFIS = 'cronometro-simulado:perfis-nuvem';
-const TAMANHO_PARTE_NUVEM = 400000;                    // as regras aceitam até 450 mil caracteres por documento (e 9 partes)
+const CHAVE_DONO_DADOS = 'cronometro-simulado:dono-dados'; // uid da conta dona dos dados deste aparelho
+const CHAVE_PENDENTES = 'cronometro-simulado:sync-pendente'; // perfis com mudanças que ainda não subiram
+const CHAVE_NUVEM_PERFIS = 'cronometro-simulado:perfis-nuvem'; // (formato antigo) lista de perfis
+const CHAVE_INDICE = 'cronometro-simulado:indice';     // (v2) índice das fatias + lista de perfis
+const BYTES_PARTE_NUVEM = 900000;                      // cada documento tem no máximo 1 MiB
+const MAX_PARTES_NUVEM = 10;                           // f-<fatia> + ~1…~9 (como nas regras)
 const MAX_PERFIS_NUVEM = 20;                           // perfis (além do Principal) com cópia na nuvem, como nas regras
 const CHAVES_QUE_SINCRONIZAM = ['resultados', 'excluidos', 'tipos', 'grupos', 'segunda-fase', 'estudos',
                                 'estudos-retirados', 'planejamento', 'edital'];
+// Campos de cada fatia fixa (as de resultados e estudos são por ano)
+const CAMPOS_DAS_FATIAS = {
+  base: ['excluidos', 'tipos', 'tiposExcluidos', 'grupos', 'estudosRetirados'],
+  seg: ['segundaFase'],
+  plano: ['planejamento'],
+  edital: ['edital'],
+  vivo: ['timerEstudo', 'provaAtiva']
+};
+const NOME_FATIA = /^(base|seg|plano|edital|vivo|rsem|esem|r20\d\d|e20\d\d)$/;
+
+/** Conta dona dos dados deste aparelho ('' = nenhuma ainda) */
+function donoDosDados() {
+  const dono = lerTexto(CHAVE_DONO_DADOS);
+  if (dono) return dono;
+  const m = lerJSON(CHAVE_SYNC); // aparelhos de antes desta marca: a conta que sincronizou por último
+  return m && typeof m.uid === 'string' ? m.uid : '';
+}
 
 const Sync = (() => {
   let fs = null;            // módulo firebase-firestore + db
   let rodando = null;       // promessa da sincronização em andamento
   let deNovo = false;       // algo mudou durante a sincronização: roda mais uma vez no fim
   let temporizador = null;
+  let agendado = false;     // há uma rodada marcada (enviada já ao esconder/fechar o app)
   let pausado = false;      // excluindo a conta: não sincroniza
+  let moderacaoDe = '';     // uid cuja moderação já foi lida nesta sessão (lida 1× por sessão, não a cada rodada)
   let estado = { tipo: 'desligado', texto: '' };
+  // Contagem de operações desta sessão (para medir o consumo; não inclui as leituras feitas pelas regras)
+  const consumo = { leituras: 0, gravacoes: 0, exclusoes: 0 };
+  const contar = (tipo, n = 1) => { consumo[tipo] += n; };
 
   function aparelho() {
     let id = lerTexto(CHAVE_APARELHO);
@@ -18584,6 +18509,15 @@ const Sync = (() => {
       limpos: ok && Array.isArray(m.limpos) ? m.limpos.filter(x => typeof x === 'string').slice(-200) : [] // removidos já apagados da nuvem
     };
   }
+  /** Estado do sync de um perfil neste aparelho: visto = versão de cada fatia já juntada; enviado = versão local no último acerto */
+  function metaDoPerfil(meta, id) {
+    const p = meta.perfis[id] && typeof meta.perfis[id] === 'object' ? meta.perfis[id] : {};
+    return {
+      visto: p.visto && typeof p.visto === 'object' ? p.visto : {},
+      enviado: p.enviado && typeof p.enviado === 'object' ? p.enviado : {},
+      ...(p.base ? { base: p.base } : {}) // (formato antigo) este aparelho já sincronizou este perfil
+    };
+  }
 
   /** Ocupa uma vaga na nuvem (só na primeira vez). Sem vaga: erro 'lotado' */
   async function garantirVaga(uid, meta) {
@@ -18591,14 +18525,17 @@ const Sync = (() => {
     const { mod, db } = await carregarFirestore();
     const refRegistro = mod.doc(db, 'registros', uid);
     const refContagem = mod.doc(db, 'meta', 'contagem');
+    contar('leituras');
     if (!(await mod.getDoc(refRegistro)).exists()) {
       await mod.runTransaction(db, async t => {
+        contar('leituras', 2);
         if ((await t.get(refRegistro)).exists()) return; // outro aparelho desta conta já ocupou a vaga
         const contagem = await t.get(refContagem);
         const n = contagem.exists() ? Number(contagem.data().n) || 0 : 0;
         if (n >= LIMITE_CONTAS_NUVEM) throw Object.assign(new Error('lotado'), { code: 'lotado' });
         t.set(refRegistro, { em: mod.serverTimestamp() });
         if (contagem.exists()) t.update(refContagem, { n: n + 1 }); else t.set(refContagem, { n: 1 });
+        contar('gravacoes', 2);
       });
     }
     meta.registrado = true;
@@ -18611,19 +18548,22 @@ const Sync = (() => {
     if (lerTexto(CHAVE_VISTO) === hoje) return;
     try {
       const { mod, db } = await carregarFirestore();
+      contar('gravacoes');
       await mod.updateDoc(mod.doc(db, 'registros', uid), { visto: mod.serverTimestamp() });
       gravar(CHAVE_VISTO, hoje);
     } catch (e) { /* segue */ }
   }
 
-  /** Lista de perfis da conta na nuvem (as regras só aceitam cópia de perfil listado; máximo 20) */
+  /** Lista de perfis da conta na nuvem (as regras só aceitam fatia de perfil listado; máximo 20) */
   async function lerListaPerfis(uid) {
     const { mod, db } = await carregarFirestore();
+    contar('leituras');
     const atual = await mod.getDoc(mod.doc(db, 'usuarios', uid));
     return atual.exists() && Array.isArray(atual.data().perfis) ? atual.data().perfis.filter(x => typeof x === 'string') : [];
   }
   async function gravarListaPerfis(uid, lista) {
     const { mod, db } = await carregarFirestore();
+    contar('gravacoes');
     await mod.setDoc(mod.doc(db, 'usuarios', uid), { perfis: lista });
   }
   async function garantirPerfilNaLista(uid, meta, idPerfil) {
@@ -18650,6 +18590,7 @@ const Sync = (() => {
     if (!u) throw Object.assign(new Error('sem-conta'), { code: 'sem-conta' });
     pausado = true;
     clearTimeout(temporizador);
+    agendado = false;
     pararDeOuvir();
     // Espera a sincronização em andamento (no máximo 8 s: ela pode estar parada numa pergunta)
     if (rodando) { try { await Promise.race([rodando, new Promise(r => setTimeout(r, 8000))]); } catch (e) { /* segue */ } }
@@ -18677,15 +18618,73 @@ const Sync = (() => {
       if (contagem.exists() && atual > 0) t.update(refContagem, { n: atual - 1 });
     });
     removerSalvo(CHAVE_SYNC);
+    removerSalvo(CHAVE_DONO_DADOS); // a conta acabou: os dados que ficam no aparelho não têm mais dono
   }
   function retomar() { pausado = false; }
+
+  /* ----- Pendências: perfis com mudanças deste aparelho que ainda não subiram (o Sair confere antes de apagar) ----- */
+  function lerPendentes() {
+    const l = lerJSON(CHAVE_PENDENTES);
+    return Array.isArray(l) ? l.filter(x => typeof x === 'string') : [];
+  }
+  const PENDENTE_LISTA = ':lista'; // a lista de perfis mudou (sobe em qualquer rodada, de qualquer perfil)
+  function marcarPendente(id) {
+    if (id === ID_PERFIL_EXEMPLO) return; // o Exemplo não vai para a nuvem
+    const lista = lerPendentes();
+    if (!lista.includes(id)) gravar(CHAVE_PENDENTES, [...lista, id]);
+    if (estado.tipo === 'ok') mostrar('pendente', 'Alterações esperando para ir para a nuvem…');
+  }
+  function tirarPendente(id) {
+    const lista = lerPendentes();
+    if (lista.includes(id)) gravar(CHAVE_PENDENTES, lista.filter(x => x !== id));
+  }
+  /** Perfis (que ainda existem) com algo que não subiu: os marcados e os que têm dados aqui e nunca sincronizaram */
+  function pendentes() {
+    const lista = new Set(lerPendentes());
+    const u = Conta.usuario;
+    const meta = u ? lerMeta(u.uid) : null;
+    // Lista de perfis pendente: vai na próxima rodada do perfil aberto
+    if (lista.delete(PENDENTE_LISTA)) lista.add(PERFIL_ATIVO);
+    if (meta) perfis.perfis.forEach(p => {
+      if (p.id === ID_PERFIL_EXEMPLO) return;
+      const m = metaDoPerfil(meta, p.id);
+      // Já sincronizou nesta versão: as mudanças dele estão marcadas. Só na versão antiga (base) não dá para saber
+      // se ficou algo sem subir (ela guardava só um resumo): conta como pendente até o perfil ser aberto uma vez.
+      if (Object.keys(m.enviado).length) return;
+      if (CHAVES_QUE_SINCRONIZAM.some(n => lerTexto(chaveDoPerfil(p.id, n)))) lista.add(p.id);
+    });
+    return [...lista].filter(id => perfis.perfis.some(p => p.id === id));
+  }
+  /** Antes de sair da conta: envia o que falta (no máximo ~20 s) e para. Devolve os perfis que ficaram sem subir */
+  async function finalizar() {
+    for (let i = 0; i < 3 && (rodando || agendado || pendentes().includes(PERFIL_ATIVO)); i++) {
+      const limite = new Promise(r => setTimeout(() => r('tempo'), 20000));
+      const fim = await Promise.race([agora().then(() => 'ok'), limite]);
+      clearTimeout(temporizador);
+      agendado = false;
+      if (fim === 'tempo' || (estado.tipo !== 'ok' && estado.tipo !== 'pendente') || !navigator.onLine) break;
+    }
+    pausado = true;
+    clearTimeout(temporizador);
+    pararDeOuvir();
+    return pendentes();
+  }
+  let perguntouOutraConta = false;
+  function liberarPergunta() { perguntouOutraConta = false; }
   function gravarMeta(meta) { gravar(CHAVE_SYNC, meta); }
 
-  /** Resumo curto de um texto, para saber se a cópia mudou desde o último envio */
+  /** Resumo curto de um texto (reserva, se o navegador não tiver crypto.subtle) */
   function resumo(texto) {
     let h = 2166136261;
     for (let i = 0; i < texto.length; i++) { h ^= texto.charCodeAt(i); h = Math.imul(h, 16777619); }
     return `${(h >>> 0).toString(36)}:${texto.length}`;
+  }
+  /** Versão de uma fatia: SHA-256 do texto (16 caracteres) */
+  async function versaoDe(texto) {
+    try {
+      const buf = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto)));
+      return btoa(String.fromCharCode(...buf.slice(0, 12))).replace(/\+/g, '-').replace(/\//g, '_');
+    } catch (e) { return resumo(texto); }
   }
 
   function mostrar(tipo, texto) {
@@ -18696,6 +18695,15 @@ const Sync = (() => {
     p.textContent = texto;
     $('btn-sync-agora').hidden = !Conta.usuario;
     $('btn-sync-agora').disabled = tipo === 'sincronizando';
+    // Nuvem do topo: o ícone muda com o estado; o texto fica no título e no balão
+    const nuvem = $('btn-nuvem');
+    $('nuvem-topo').hidden = !Conta.usuario || tipo === 'desligado';
+    nuvem.dataset.estado = tipo;
+    nuvem.title = texto;
+    nuvem.setAttribute('aria-label', `Nuvem: ${texto}`);
+    $('nuvem-balao-texto').textContent = texto;
+    $('btn-nuvem-sync').disabled = tipo === 'sincronizando';
+    if ($('nuvem-topo').hidden) fecharBalaoNuvem();
   }
   function hora() { return new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
 
@@ -18706,60 +18714,32 @@ const Sync = (() => {
     fs = { mod, db: mod.getFirestore(app) };
     return fs;
   }
+  function refChave(mod, db, uid, chave) { return mod.doc(db, 'usuarios', uid, 'chaves', chave); }
+  function chaveFatia(idPerfil, nome) { return chaveDoPerfil(idPerfil, `f-${nome}`); }
+  function chaveParte(chave, i) { return i ? `${chave}~${i}` : chave; }
 
-  /** O que uma rodada lê: a lista de perfis e a cópia do perfil ativo (os outros perfis ficam para quando forem abertos) */
-  function prefixosDaRodada() {
-    const p = [CHAVE_NUVEM_PERFIS];
-    if (PERFIL_ATIVO !== ID_PERFIL_EXEMPLO) p.push(chaveDoPerfil(PERFIL_ATIVO, 'nuvem'));
-    return p;
-  }
+  /* ----- Formato antigo (v1): lido só na migração ----- */
   /** Consulta de um documento e das suas partes (chave, chave~1…~N) */
   function consultaPrefixo(mod, db, uid, prefixo) {
     return mod.query(mod.collection(db, 'usuarios', uid, 'chaves'),
+      // (limite "~": com só "~", as partes "chave~1"… ficariam de fora, porque vêm depois de "chave~")
       mod.where(mod.documentId(), '>=', prefixo), mod.where(mod.documentId(), '<=', `${prefixo}~`));
   }
   function ehDoPrefixo(id, prefixo) { return id === prefixo || id.startsWith(`${prefixo}~`); }
-  /** Lê só os documentos dos prefixos pedidos (em paralelo): Map(chave → { valor, ms }) */
+  /** Lê só os documentos dos prefixos pedidos (em paralelo): Map(chave → { valor }) */
   async function lerNuvem(uid, prefixos) {
     const { mod, db } = await carregarFirestore();
     const consultas = await Promise.all(prefixos.map(p => mod.getDocs(consultaPrefixo(mod, db, uid, p))));
     const mapa = new Map();
-    consultas.forEach((docs, i) => docs.forEach(d => {
-      if (!ehDoPrefixo(d.id, prefixos[i])) return;
-      const dados = d.data();
-      mapa.set(d.id, { valor: typeof dados.valor === 'string' ? dados.valor : '', ms: dados.atualizadoEm ? dados.atualizadoEm.toMillis() : 0 });
-    }));
-    return mapa;
-  }
-
-  /* ----- Ouvir a nuvem: quando outro aparelho grava, sincroniza aqui em instantes (sem esperar os 3 min) ----- */
-  let ouvindo = null; // { uid, parar }
-  function pararDeOuvir() {
-    if (ouvindo && ouvindo.parar) ouvindo.parar();
-    ouvindo = null;
-  }
-  async function ouvir(uid) {
-    if (ouvindo && ouvindo.uid === uid) return;
-    pararDeOuvir();
-    const marca = { uid, parar: null };
-    ouvindo = marca;
-    try {
-      const { mod, db } = await carregarFirestore();
-      if (ouvindo !== marca) return;
-      const meu = aparelho();
-      const paradas = prefixosDaRodada().map(prefixo => {
-        let pronto = false; // a primeira leitura do servidor só marca o ponto de partida (a rodada já leu isso)
-        return mod.onSnapshot(consultaPrefixo(mod, db, uid, prefixo), snap => {
-          if (snap.metadata.hasPendingWrites) return; // gravação deste aparelho, ainda a caminho
-          const deOutro = pronto && snap.docChanges().some(c =>
-            c.type !== 'removed' && ehDoPrefixo(c.doc.id, prefixo) && c.doc.data().aparelho !== meu);
-          if (!snap.metadata.fromCache) pronto = true;
-          if (deOutro) depois(300);
-        }, () => { if (ouvindo === marca) pararDeOuvir(); }); // sem permissão/conexão: tenta de novo na próxima rodada
+    consultas.forEach((docs, i) => {
+      contar('leituras', Math.max(1, docs.size)); // consulta vazia também custa 1 leitura
+      docs.forEach(d => {
+        if (!ehDoPrefixo(d.id, prefixos[i])) return;
+        const dados = d.data();
+        mapa.set(d.id, { valor: typeof dados.valor === 'string' ? dados.valor : '' });
       });
-      if (ouvindo === marca) marca.parar = () => paradas.forEach(p => p());
-      else paradas.forEach(p => p());
-    } catch (e) { if (ouvindo === marca) ouvindo = null; }
+    });
+    return mapa;
   }
   /** Junta as partes de um texto grande ("@partes:N" + chave~1…~N). Faltou parte → null */
   function textoDaNuvem(mapa, chave) {
@@ -18775,59 +18755,176 @@ const Sync = (() => {
     }
     return texto;
   }
-  /** Grava um texto (dividido em partes se for grande) num só lote; apaga partes que sobraram */
-  async function gravarNaNuvem(uid, mapa, chave, texto) {
-    const { mod, db } = await carregarFirestore();
-    const lote = mod.writeBatch(db);
-    const ref = c => mod.doc(db, 'usuarios', uid, 'chaves', c);
-    const base = { atualizadoEm: mod.serverTimestamp(), aparelho: aparelho() };
-    const partes = [];
-    for (let i = 0; i < texto.length; i += TAMANHO_PARTE_NUVEM) partes.push(texto.slice(i, i + TAMANHO_PARTE_NUVEM));
-    if (partes.length <= 1) lote.set(ref(chave), { ...base, valor: texto });
-    else {
-      lote.set(ref(chave), { ...base, valor: `@partes:${partes.length}` });
-      partes.forEach((p, i) => lote.set(ref(`${chave}~${i + 1}`), { ...base, valor: p }));
-    }
-    mapa.forEach((_, c) => {
-      const m = c.startsWith(`${chave}~`) && /~(\d+)$/.exec(c);
-      if (m && (partes.length <= 1 || Number(m[1]) > partes.length)) lote.delete(ref(c));
-    });
-    await lote.commit();
-    const salvo = await mod.getDoc(ref(chave));
-    return salvo.exists() && salvo.data().atualizadoEm ? salvo.data().atualizadoEm.toMillis() : Date.now();
+  /** Documentos de um prefixo do formato antigo que estão no mapa (para apagar) */
+  function chavesDoPrefixo(mapa, prefixo) { return [...mapa.keys()].filter(c => ehDoPrefixo(c, prefixo)); }
+
+  /* ----- Fatias (v2) ----- */
+  function anoDe(iso) {
+    const a = typeof iso === 'string' ? iso.slice(0, 4) : '';
+    return /^20\d\d$/.test(a) ? a : 'sem';
   }
-  async function apagarDaNuvem(uid, mapa, chave) {
-    const alvos = [...mapa.keys()].filter(c => c === chave || c.startsWith(`${chave}~`));
-    if (!alvos.length) return;
+  /** Os dados do perfil ativo, fatia por fatia: Map(nome → { texto, h }). Fatia vazia (sem resultados no ano etc.) não entra. */
+  async function fatiasDoPerfil() {
+    const c = montarBackup();
+    const textos = new Map();
+    Object.entries(CAMPOS_DAS_FATIAS).forEach(([nome, campos]) => {
+      const o = {};
+      campos.forEach(k => { if (k in c) o[k] = c[k]; });
+      if (nome !== 'vivo') textos.set(nome, JSON.stringify(o));
+    });
+    const timer = timerParaNuvem(); // timer de estudos em andamento
+    const provaAtiva = provaParaNuvem(); // simulado em andamento
+    if (timer || provaAtiva) textos.set('vivo', JSON.stringify({ ...(timer ? { timerEstudo: timer } : {}), ...(provaAtiva ? { provaAtiva } : {}) }));
+    const porAno = (lista, campo, letra, chave) => {
+      const grupos = new Map();
+      lista.forEach(x => {
+        const nome = letra + anoDe(x[campo]);
+        if (!grupos.has(nome)) grupos.set(nome, []);
+        grupos.get(nome).push(x);
+      });
+      grupos.forEach((itens, nome) => textos.set(nome, JSON.stringify({ [chave]: itens })));
+    };
+    porAno(c.resultados, 'data', 'r', 'resultados');
+    porAno(c.estudos, 'inicio', 'e', 'estudos');
+    const fatias = new Map();
+    for (const [nome, texto] of textos) fatias.set(nome, { texto, h: await versaoDe(texto) });
+    return fatias;
+  }
+  /** Fatias recebidas (Map nome → texto) num objeto no formato do backup, para o planejarMescla.
+      Só traz os campos das fatias que vieram (o que não veio não é mexido). */
+  function backupDasFatias(textos) {
+    const b = { app: ID_APP_BACKUP, formato: FORMATO_BACKUP, resultados: [], estudos: [] };
+    textos.forEach((texto, nome) => {
+      let o = null;
+      try { o = JSON.parse(texto); } catch (e) { /* fatia ruim: ignora */ }
+      if (!o || typeof o !== 'object') return;
+      if (CAMPOS_DAS_FATIAS[nome]) CAMPOS_DAS_FATIAS[nome].forEach(k => { if (k in o) b[k] = o[k]; });
+      else if (nome[0] === 'r' && Array.isArray(o.resultados)) b.resultados.push(...o.resultados);
+      else if (nome[0] === 'e' && Array.isArray(o.estudos)) b.estudos.push(...o.estudos);
+    });
+    return b;
+  }
+  /** Divide um texto em partes de até BYTES_PARTE_NUVEM bytes (sem quebrar um caractere no meio) */
+  function dividirEmPartes(texto) {
+    const cod = new TextEncoder();
+    const partes = [];
+    let i = 0;
+    while (i < texto.length) {
+      let n = Math.min(BYTES_PARTE_NUVEM, texto.length - i);
+      while (n > 1 && cod.encode(texto.slice(i, i + n)).length > BYTES_PARTE_NUVEM) n = Math.floor(n * 0.9);
+      const c = texto.charCodeAt(i + n - 1);
+      if (i + n < texto.length && c >= 0xD800 && c <= 0xDBFF) n--; // não separa um par de surrogates
+      partes.push(texto.slice(i, i + n));
+      i += n;
+    }
+    return partes.length ? partes : [''];
+  }
+  /** Entrada de um perfil no índice, validada: { nome: { h, n } } */
+  function entradaDoIndice(indice, idPerfil) {
+    const bruta = indice && indice.p && indice.p[idPerfil];
+    const e = {};
+    if (!bruta || typeof bruta !== 'object') return e;
+    Object.entries(bruta).forEach(([nome, x]) => {
+      if (!NOME_FATIA.test(nome) || !x || typeof x.h !== 'string') return;
+      const n = Number.isInteger(x.n) && x.n >= 1 && x.n <= MAX_PARTES_NUVEM ? x.n : 1;
+      e[nome] = { h: x.h, n };
+    });
+    return e;
+  }
+  /** Lê as fatias pedidas: Map(nome → { texto, h }) só das que chegaram inteiras; faltou alguma → 'incompletas' */
+  async function lerFatias(uid, idPerfil, entrada, nomes) {
     const { mod, db } = await carregarFirestore();
-    const lote = mod.writeBatch(db);
-    alvos.forEach(c => lote.delete(mod.doc(db, 'usuarios', uid, 'chaves', c)));
-    await lote.commit();
+    const textos = new Map();
+    let incompletas = 0;
+    await Promise.all(nomes.map(async nome => {
+      const chave = chaveFatia(idPerfil, nome);
+      const docs = await Promise.all(Array.from({ length: entrada[nome].n }, (_, i) => mod.getDoc(refChave(mod, db, uid, chaveParte(chave, i)))));
+      contar('leituras', docs.length);
+      if (docs.some(d => !d.exists() || typeof d.data().valor !== 'string')) { incompletas++; return; }
+      const texto = docs.map(d => d.data().valor).join('');
+      try { JSON.parse(texto); } catch (e) { incompletas++; return; } // partes de versões diferentes (gravação no meio)
+      textos.set(nome, { texto, h: await versaoDe(texto) });
+    }));
+    return { textos, incompletas };
   }
 
-  /** Cópia do perfil ativo para a nuvem: o backup, sem a hora de exportação (para o resumo não mudar à toa) */
-  function copiaDoPerfil() {
-    const copia = montarBackup();
-    delete copia.exportadoEm;
-    const timer = timerParaNuvem(); // timer de estudos em andamento (só na nuvem, não no backup exportado)
-    if (timer) copia.timerEstudo = timer;
-    const provaAtiva = provaParaNuvem(); // simulado em andamento (também só na nuvem)
-    if (provaAtiva) copia.provaAtiva = provaAtiva;
-    return JSON.stringify(copia);
+  /* ----- Escutar o índice: quando outro aparelho grava, sincroniza aqui em instantes ----- */
+  let ouvindo = null; // { uid, parar, indice, pronto }
+  function pararDeOuvir() {
+    if (ouvindo && ouvindo.parar) ouvindo.parar();
+    ouvindo = null;
   }
+  /** Índice lido de um snapshot: { p, lista (texto ou null) } ou null se não existe */
+  function indiceDoSnapshot(snap) {
+    if (!snap.exists()) return null;
+    const d = snap.data() || {};
+    return { p: d.p && typeof d.p === 'object' ? d.p : {}, lista: typeof d.lista === 'string' ? d.lista : null };
+  }
+  let listaVista = null; // texto da lista de perfis juntada na última rodada
+  /** O índice tem algo que este aparelho ainda não juntou? (lista de perfis ou versão de fatia do perfil ativo) */
+  function indiceTemNovidade(uid, indice) {
+    if (!indice) return false;
+    if (indice.lista !== listaVista) return true;
+    if (PERFIL_ATIVO === ID_PERFIL_EXEMPLO) return false;
+    const { visto } = metaDoPerfil(lerMeta(uid), PERFIL_ATIVO);
+    const entrada = entradaDoIndice(indice, PERFIL_ATIVO);
+    return Object.keys(entrada).some(n => entrada[n].h !== visto[n]) || Object.keys(visto).some(n => !entrada[n]);
+  }
+  /** Liga a escuta do índice (se ainda não estiver ligada) e espera a primeira resposta do servidor */
+  function ouvir(uid) {
+    if (ouvindo && ouvindo.uid === uid) return ouvindo.pronto;
+    pararDeOuvir();
+    const marca = { uid, parar: null, indice: null };
+    ouvindo = marca;
+    marca.pronto = (async () => {
+      const { mod, db } = await carregarFirestore();
+      if (ouvindo !== marca) throw Object.assign(new Error('unavailable'), { code: 'unavailable' });
+      await new Promise((resolve, reject) => {
+        let primeiro = true;
+        const limite = setTimeout(() => { if (primeiro) reject(Object.assign(new Error('unavailable'), { code: 'unavailable' })); }, 20000);
+        let ultimo = null; // dados do último aviso tratado (avisos só de metadados são ignorados)
+        // includeMetadataChanges: ao ligar de novo a escuta, o índice já está no cache e a confirmação do servidor
+        // (fromCache → false, sem mudar os dados) só chega com essa opção
+        const parar = mod.onSnapshot(refChave(mod, db, uid, CHAVE_INDICE), { includeMetadataChanges: true }, snap => {
+          if (snap.metadata.fromCache) return; // espera o servidor
+          const texto = JSON.stringify(snap.exists() ? snap.data() : null);
+          if (!primeiro && texto === ultimo) return;
+          ultimo = texto;
+          marca.indice = indiceDoSnapshot(snap);
+          if (!snap.metadata.hasPendingWrites) contar('leituras');
+          if (primeiro) { primeiro = false; clearTimeout(limite); resolve(); return; }
+          // O índice mudou em algo que este aparelho ainda não juntou: sincroniza aqui.
+          // (compara as versões, não quem gravou: duas gravações quase juntas chegam num aviso só)
+          if (!snap.metadata.hasPendingWrites && indiceTemNovidade(uid, marca.indice)) depois(300);
+        }, e => {
+          clearTimeout(limite);
+          if (ouvindo === marca) ouvindo = null; // sem permissão/conexão: liga de novo na próxima rodada
+          if (primeiro) reject(e);
+        });
+        marca.parar = parar;
+        if (ouvindo !== marca) parar();
+      });
+      return marca;
+    })();
+    marca.pronto.catch(() => { if (ouvindo === marca) pararDeOuvir(); });
+    return marca.pronto;
+  }
+
   function temDadosAqui() {
     return resultados.length > 0 || estudos.length > 0 || segunda.ciclos.length > 0 ||
       Object.keys(plano.dias).length > 0 || Object.values(edital.itens).some(it => it.em) ||
-      biblioteca.tipos.some(t => !ehProvaPadrao(t));
+      // (a AFA já vem no app: só conta se foi editada aqui)
+      biblioteca.tipos.some(t => !ehProvaPadrao(t) && (t.atualizadoEm || !BACKUP_PADRAO.tipos.some(p => p.id === t.id)));
   }
 
-  /* ----- Lista de perfis ----- */
-  async function sincronizarPerfis(uid, mapa, meta) {
+  /* ----- Lista de perfis (vai no índice) ----- */
+  /** Junta a lista de lá com a daqui. Devolve o texto da lista juntada (para subir se mudou) */
+  function juntarPerfis(textoLa, meta) {
     let la = { perfis: [], removidos: [] };
-    try { la = JSON.parse(textoDaNuvem(mapa, CHAVE_NUVEM_PERFIS) || '{}'); } catch (e) { /* lista vazia */ }
+    try { la = JSON.parse(textoLa || '{}') || la; } catch (e) { /* lista vazia */ }
     const listaLa = Array.isArray(la.perfis) ? la.perfis.filter(p => p && /^[a-z0-9]+$/.test(p.id) && typeof p.nome === 'string') : [];
     const removidos = [...new Set([...(Array.isArray(la.removidos) ? la.removidos : []), ...meta.removidos])]
-      .filter(id => id !== 'principal' && id !== ID_PERFIL_EXEMPLO).slice(-200);
+      .filter(id => typeof id === 'string' && id !== 'principal' && id !== ID_PERFIL_EXEMPLO).slice(-200);
     meta.removidos = removidos;
     let mudouAqui = false;
     // Perfis excluídos em outro aparelho saem daqui (menos o que está aberto)
@@ -18854,29 +18951,15 @@ const Sync = (() => {
       mudouAqui = true;
     });
     if (mudouAqui) { salvarPerfis(); renderPerfis(); }
-    // Sobe a lista juntada (sem o Exemplo), se for diferente da que está lá
-    const lista = { perfis: perfis.perfis.filter(p => p.id !== ID_PERFIL_EXEMPLO)
-      .map(p => ({ id: p.id, nome: p.nome, ...(p.em ? { em: p.em } : {}) })), removidos };
-    const texto = JSON.stringify(lista);
-    if (texto !== textoDaNuvem(mapa, CHAVE_NUVEM_PERFIS)) await gravarNaNuvem(uid, mapa, CHAVE_NUVEM_PERFIS, texto);
-    // Dados de perfis excluídos não ficam na nuvem
-    // (a rodada só lê o perfil ativo: cada perfil excluído é procurado e apagado uma vez, e fica em meta.limpos)
-    const faltam = removidos.filter(id => !meta.limpos.includes(id)).slice(0, 20); // no máximo 20 por rodada
-    if (faltam.length) {
-      const prefixos = faltam.map(id => chaveDoPerfil(id, 'nuvem'));
-      const achados = await lerNuvem(uid, prefixos);
-      await Promise.all(prefixos.map(p => apagarDaNuvem(uid, achados, p)));
-      meta.limpos = [...meta.limpos, ...faltam];
-    }
-    meta.limpos = meta.limpos.filter(id => removidos.includes(id));
-    await tirarPerfisDaLista(uid, meta, removidos);
+    return JSON.stringify({ perfis: perfis.perfis.filter(p => p.id !== ID_PERFIL_EXEMPLO)
+      .map(p => ({ id: p.id, nome: p.nome, ...(p.em ? { em: p.em } : {}) })), removidos });
   }
 
   /* ----- Primeiro login com dados dos dois lados ----- */
   async function perguntarPrimeiraVez() {
     const juntar = await abrirDialogo({
       texto: `A sua conta já tem dados na nuvem para o perfil "${perfilAtivo().nome}", e este aparelho também tem. ` +
-        'Juntar tudo soma os dois lados (como o Importar backup) e não apaga nada.',
+        'Juntar tudo soma os dois lados e não apaga nada.',
       rotuloConfirmar: 'Juntar tudo',
       rotuloCancelar: 'Escolher um lado…',
       aoFechar: null
@@ -18885,7 +18968,7 @@ const Sync = (() => {
     if (juntar) return 'juntar';
     const nuvem = await abrirDialogo({
       texto: 'Com qual lado ficar? "Só a nuvem" troca os dados deste perfil aqui pelos da nuvem. ' +
-        '"Só este aparelho" envia os daqui para a nuvem no lugar dos que estão lá. Se não tiver certeza, exporte um backup antes.',
+        '"Só este aparelho" envia os daqui para a nuvem no lugar dos que estão lá. Se não tiver certeza, escolha Juntar tudo.',
       rotuloConfirmar: 'Só a nuvem',
       rotuloCancelar: 'Só este aparelho',
       aoFechar: null
@@ -18895,10 +18978,15 @@ const Sync = (() => {
   }
 
   /** Troca os dados do perfil ativo pela cópia da nuvem e recarrega */
-  function ficarComANuvem(backup) {
+  /** Antes de trocar os dados guardados e recarregar: nada mais sobe (o que está na memória é o de antes,
+   *  e o envio ao fechar a página o mandaria para a nuvem por cima do que acabou de chegar) */
+  function pararParaRecarregar() { pausado = true; agendado = false; clearTimeout(temporizador); pararDeOuvir(); }
+
+  function ficarComANuvem(backup, { abrirPerfil = true } = {}) {
+    pararParaRecarregar();
     CHAVES_QUE_SINCRONIZAM.forEach(nome => removerSalvo(chaveDoPerfil(PERFIL_ATIVO, nome)));
     gravarBackupNoPerfil(PERFIL_ATIVO, backup);
-    try { sessionStorage.setItem('cronometro-simulado:abrir-resultados', 'perfil'); } catch (e) { /* segue */ }
+    if (abrirPerfil) try { sessionStorage.setItem('cronometro-simulado:abrir-resultados', 'perfil'); } catch (e) { /* segue */ }
     location.reload();
   }
 
@@ -18912,63 +19000,130 @@ const Sync = (() => {
     const u = Conta.usuario;
     if (!u) { mostrar('desligado', ''); return; }
     if (!navigator.onLine) { mostrar('pendente', 'Sem conexão — sincroniza quando a internet voltar.'); return; }
+    // Dados de outra conta neste aparelho: não junta (os dados de uma pessoa nunca vão para a conta de outra)
+    const dono = donoDosDados();
+    if (dono && dono !== u.uid) {
+      pararDeOuvir();
+      mostrar('erro', 'Este aparelho tem dados de outra conta. A sincronização está parada para não misturar os dados. Toque em "Sincronizar agora" para escolher.');
+      if (perguntouOutraConta) return;
+      perguntouOutraConta = true;
+      const apagar = await abrirDialogo({
+        texto: 'Este aparelho tem dados de outra conta Google. Para usar a sua conta aqui, esses dados saem deste aparelho ' +
+          '(o que a outra conta já enviou continua na nuvem dela). Se eles forem seus, saia e entre com a outra conta.',
+        rotuloConfirmar: 'Apagar e usar minha conta',
+        rotuloCancelar: 'Sair',
+        aoFechar: null
+      });
+      if (apagar === true) {
+        pararParaRecarregar();
+        apagarDadosDoAparelho({ manterConta: true });
+        gravar(CHAVE_DONO_DADOS, u.uid);
+        location.reload();
+      } else if (apagar === false) {
+        try { await Conta.sair(); } catch (e) { /* segue */ }
+      }
+      return;
+    }
     mostrar('sincronizando', 'Sincronizando…');
-    // Moderação, vaga e leitura da nuvem andam juntas (antes era uma depois da outra)
     const meta = lerMeta(u.uid);
-    const pModeracao = Moderacao.atualizar();
+    // Moderação: lida uma vez por sessão (e de novo quando o banco recusar uma gravação), não a cada rodada
+    const pModeracao = moderacaoDe === u.uid ? Promise.resolve(Moderacao.estado(u.uid))
+      : Moderacao.atualizar().then(m => { contar('leituras'); moderacaoDe = u.uid; return m; });
     const pVaga = (meta.registrado ? Promise.resolve() : pModeracao.then(m => m.suspensa ? null : garantirVaga(u.uid, meta)))
       .then(() => false, e => { if (e && e.code === 'lotado') return true; throw e; });
-    const pNuvem = lerNuvem(u.uid, prefixosDaRodada());
-    pVaga.catch(() => {}); pNuvem.catch(() => {}); // os erros são tratados abaixo
+    const pIndice = ouvir(u.uid);
+    pVaga.catch(() => {}); pIndice.catch(() => {}); // os erros são tratados abaixo
     if ((await pModeracao).suspensa) {
       pararDeOuvir();
       mostrar('erro', 'Conta suspensa pelo administrador: a sincronização está parada. Os dados deste aparelho continuam aqui.');
       return;
     }
     const semVaga = await pVaga;
+    // Sem vaga: só a conta do responsável grava na nuvem (as regras aceitam a conta dele sem registro)
+    if (semVaga && u.uid !== UID_SUPERADMIN) throw Object.assign(new Error('lotado'), { code: 'lotado' });
+    if (semVaga) meta.registrado = true;
     gravarMeta(meta);
     if (!semVaga) marcarVisto(u.uid); // sem esperar
-    let mapa;
-    try { mapa = await pNuvem; }
-    catch (e) {
-      // Sem vaga e o banco recusou: avisa que lotou (a conta do responsável entra mesmo assim)
-      if (semVaga && e && e.code === 'permission-denied') throw Object.assign(new Error('lotado'), { code: 'lotado' });
-      throw e;
-    }
-    // Sem vaga, mas o banco deixou ler: é a conta do responsável (não precisa de vaga; não tenta de novo)
-    if (semVaga) { meta.registrado = true; gravarMeta(meta); }
-    await sincronizarPerfis(u.uid, mapa, meta);
-    gravarMeta(meta);
-    ouvir(u.uid); // sem esperar: a partir daqui, mudança feita em outro aparelho chega em instantes
+    const indice = (await pIndice).indice; // null = conta ainda no formato antigo (ou nova)
 
-    if (PERFIL_ATIVO === ID_PERFIL_EXEMPLO) {
-      mostrar('ok', `Lista de perfis sincronizada às ${hora()}. O perfil Exemplo não vai para a nuvem.`);
-      return;
-    }
-    const chave = chaveDoPerfil(PERFIL_ATIVO, 'nuvem');
-    const doPerfil = meta.perfis[PERFIL_ATIVO] || {};
-    const textoLa = textoDaNuvem(mapa, chave);
-    const msLa = mapa.has(chave) ? mapa.get(chave).ms : 0;
-    if (mapa.has(chave) && textoLa === null) throw new Error('copia-incompleta');
-    let enviarMesmoAssim = false;
+    // Formato antigo: lido só quando o índice ainda não tem a lista ou o perfil ativo (uma vez por perfil)
+    const ativoNaNuvem = PERFIL_ATIVO !== ID_PERFIL_EXEMPLO;
+    const entrada = entradaDoIndice(indice, PERFIL_ATIVO);
+    const prefixosV1 = [];
+    if (!indice || indice.lista === null) prefixosV1.push(CHAVE_NUVEM_PERFIS);
+    const chaveV1 = chaveDoPerfil(PERFIL_ATIVO, 'nuvem');
+    if (ativoNaNuvem && !Object.keys(entrada).length) prefixosV1.push(chaveV1);
+    const mapaV1 = prefixosV1.length ? await lerNuvem(u.uid, prefixosV1) : new Map();
+    if (ativoNaNuvem && mapaV1.has(chaveV1) && textoDaNuvem(mapaV1, chaveV1) === null) throw new Error('copia-incompleta');
 
-    // 1) Chegou coisa nova da nuvem? Junta com a daqui
-    if (textoLa && (!doPerfil.base || msLa > doPerfil.base)) {
+    const { mod, db } = await carregarFirestore();
+    const lote = mod.writeBatch(db);
+    let operacoes = 0;
+    const apagarDoc = chave => { lote.delete(refChave(mod, db, u.uid, chave)); contar('exclusoes'); operacoes++; };
+    const APAGAR = '__apagar__';
+    const indiceNovo = {}; // p.<perfil> = APAGAR ou { <fatia>: { h, n } ou APAGAR }
+
+    // 1) Lista de perfis
+    const textoListaLa = indice && indice.lista !== null ? indice.lista : textoDaNuvem(mapaV1, CHAVE_NUVEM_PERFIS);
+    const textoLista = juntarPerfis(textoListaLa, meta);
+    const listaMudou = !indice || textoLista !== indice.lista;
+    if (mapaV1.size) chavesDoPrefixo(mapaV1, CHAVE_NUVEM_PERFIS).forEach(apagarDoc); // (formato antigo) a lista agora vai no índice
+    // Perfis excluídos: as fatias deles saem da nuvem
+    meta.removidos.forEach(id => {
+      const e = entradaDoIndice(indice, id);
+      if (!Object.keys(e).length) return;
+      Object.entries(e).forEach(([nome, x]) => { for (let i = 0; i < x.n; i++) apagarDoc(chaveParte(chaveFatia(id, nome), i)); });
+      indiceNovo[id] = APAGAR;
+    });
+    // (formato antigo) cópias de perfis excluídos: procuradas e apagadas uma vez (no máximo 20 por rodada)
+    const faltam = meta.removidos.filter(id => !meta.limpos.includes(id)).slice(0, 20);
+    if (faltam.length) {
+      const prefixos = faltam.map(id => chaveDoPerfil(id, 'nuvem'));
+      const achados = await lerNuvem(u.uid, prefixos);
+      prefixos.forEach(p => chavesDoPrefixo(achados, p).forEach(apagarDoc));
+      meta.limpos = [...meta.limpos, ...faltam];
+    }
+    meta.limpos = meta.limpos.filter(id => meta.removidos.includes(id));
+
+    // 2) Perfil ativo
+    let doPerfil = null, depoisDaJuncao = null;
+    if (ativoNaNuvem) {
+      doPerfil = metaDoPerfil(meta, PERFIL_ATIVO);
+      const antes = await fatiasDoPerfil();
+      // O que mudou lá desde a última vez
+      const baixar = Object.keys(entrada).filter(nome => entrada[nome].h !== doPerfil.visto[nome]);
+      const { textos, incompletas } = baixar.length ? await lerFatias(u.uid, PERFIL_ATIVO, entrada, baixar) : { textos: new Map(), incompletas: 0 };
+      if (incompletas) throw new Error('copia-incompleta');
       let backupLa = null;
-      try { backupLa = JSON.parse(textoLa); } catch (e) { /* cópia ruim: ignora */ }
-      if (backupLa && backupLa.app === ID_APP_BACKUP && Array.isArray(backupLa.resultados)) {
+      if (textos.size) backupLa = backupDasFatias(new Map([...textos].map(([n, x]) => [n, x.texto])));
+      else if (mapaV1.has(chaveV1)) {
+        try { backupLa = JSON.parse(textoDaNuvem(mapaV1, chaveV1)); } catch (e) { /* cópia ruim: ignora */ }
+        if (!backupLa || backupLa.app !== ID_APP_BACKUP || !Array.isArray(backupLa.resultados)) backupLa = null;
+      }
+      let forcar = false;
+      if (backupLa) {
         let escolha = 'juntar';
-        if (!doPerfil.base && temDadosAqui()) {
+        const primeiraVez = !Object.keys(doPerfil.visto).length && !doPerfil.base;
+        if (primeiraVez && temDadosAqui()) {
           escolha = await perguntarPrimeiraVez();
           if (escolha === null) { mostrar('pendente', 'Sincronização adiada. Toque em "Sincronizar agora" para escolher.'); return; }
+        } else if (primeiraVez) {
+          // Aparelho sem dados deste perfil (ex.: depois de sair da conta): fica com a cópia inteira da nuvem.
+          // Juntar não serviria: a junção não traz as metas da 2ª fase nem as matérias removidas do planejamento,
+          // e os valores padrão deste aparelho iriam para a nuvem por cima dos da pessoa.
+          escolha = 'nuvem';
         }
         if (escolha === 'nuvem') {
-          meta.perfis[PERFIL_ATIVO] = { base: msLa, enviado: '' };
+          // (as fatias que ainda não foram lidas não mudaram desde a última vez: na primeira vez, todas foram lidas)
+          // (base: depois de recarregar, não pergunta de novo; junta o que veio, que já é igual ao daqui)
+          // ("vivo" fica de fora: o cronômetro e o simulado em andamento são aplicados pela junção, depois de recarregar)
+          meta.perfis[PERFIL_ATIVO] = { visto: Object.fromEntries([...textos].filter(([n]) => n !== 'vivo').map(([n, x]) => [n, x.h])), enviado: {}, base: 1 };
           gravarMeta(meta);
-          ficarComANuvem(backupLa);
+          gravar(CHAVE_DONO_DADOS, u.uid);
+          ficarComANuvem(backupLa, { abrirPerfil: primeiraVez && temDadosAqui() });
           return;
         }
-        if (escolha === 'aparelho') enviarMesmoAssim = true;
+        if (escolha === 'aparelho') forcar = true;
         else {
           const mescla = planejarMescla(backupLa);
           mescla.guardarExclusoes();
@@ -18978,20 +19133,81 @@ const Sync = (() => {
           aplicarProvaDaNuvem(backupLa.provaAtiva); // simulado em andamento no outro aparelho
         }
       }
-      doPerfil.base = msLa;
+      // Lido de lá: a versão vista é a do texto que chegou (pode ser mais nova que a do índice)
+      textos.forEach((x, nome) => { doPerfil.visto[nome] = x.h; });
+      if (mapaV1.has(chaveV1)) chavesDoPrefixo(mapaV1, chaveV1).forEach(apagarDoc); // convertido: sai o formato antigo
+
+      // 3) O que subir: fatia diferente da de lá E mudada aqui desde o último acerto (ou que lá não existe)
+      depoisDaJuncao = await fatiasDoPerfil();
+      const nomes = new Set([...depoisDaJuncao.keys(), ...Object.keys(entrada)]);
+      const doAtivo = {};
+      for (const nome of nomes) {
+        const aqui = depoisDaJuncao.get(nome);
+        const la = entrada[nome];
+        const versaoLa = textos.has(nome) ? textos.get(nome).h : (la ? la.h : '');
+        if (aqui && aqui.h === versaoLa) continue;
+        const mudouAqui = forcar || (antes.get(nome) ? antes.get(nome).h : '') !== (doPerfil.enviado[nome] || '');
+        if (aqui && (mudouAqui || !la)) {
+          const partes = dividirEmPartes(aqui.texto);
+          if (partes.length > MAX_PARTES_NUVEM) throw Object.assign(new Error('grande-demais'), { code: 'grande-demais' });
+          const chave = chaveFatia(PERFIL_ATIVO, nome);
+          const base = { atualizadoEm: mod.serverTimestamp(), aparelho: aparelho() };
+          partes.forEach((valor, i) => { lote.set(refChave(mod, db, u.uid, chaveParte(chave, i)), { ...base, valor }); contar('gravacoes'); operacoes++; });
+          for (let i = partes.length; i < (la ? la.n : 0); i++) apagarDoc(chaveParte(chave, i)); // partes que sobraram
+          doAtivo[nome] = { h: aqui.h, n: partes.length };
+        } else if (!aqui && la && mudouAqui) {
+          for (let i = 0; i < la.n; i++) apagarDoc(chaveParte(chaveFatia(PERFIL_ATIVO, nome), i));
+          doAtivo[nome] = APAGAR;
+        }
+      }
+      if (Object.keys(doAtivo).length) {
+        await garantirPerfilNaLista(u.uid, meta, PERFIL_ATIVO);
+        indiceNovo[PERFIL_ATIVO] = doAtivo;
+      }
     }
 
-    // 2) Algo mudou aqui desde o último envio? Sobe a cópia
-    const texto = copiaDoPerfil();
-    const r = resumo(texto);
-    if (enviarMesmoAssim || !textoLa || r !== doPerfil.enviado) {
-      await garantirPerfilNaLista(u.uid, meta, PERFIL_ATIVO);
-      doPerfil.base = await gravarNaNuvem(u.uid, mapa, chave, texto);
-      doPerfil.enviado = r;
+    // 4) Um lote só: fatias + índice (+ apagar o formato antigo)
+    const mudaIndice = listaMudou || Object.keys(indiceNovo).length;
+    if (mudaIndice) {
+      const dados = { atualizadoEm: mod.serverTimestamp(), aparelho: aparelho(), ...(listaMudou ? { lista: textoLista } : {}) };
+      // Índice novo: documento inteiro. Índice que já existe: só os campos que mudaram (outro aparelho pode ter mexido em outros)
+      // (mapa vazio numa gravação com merge substituiria o que está lá: só entram mapas com algo dentro)
+      const p = {};
+      Object.entries(indiceNovo).forEach(([id, x]) => {
+        if (x === APAGAR) { if (indice) p[id] = mod.deleteField(); return; }
+        const campos = {};
+        Object.entries(x).forEach(([nome, v]) => {
+          if (v !== APAGAR) campos[nome] = v;
+          else if (indice) campos[nome] = mod.deleteField();
+        });
+        if (Object.keys(campos).length) p[id] = campos;
+      });
+      if (!indice) lote.set(refChave(mod, db, u.uid, CHAVE_INDICE), { ...dados, p, lista: textoLista });
+      else lote.set(refChave(mod, db, u.uid, CHAVE_INDICE), { ...dados, ...(Object.keys(p).length ? { p } : {}) }, { merge: true });
+      contar('gravacoes');
+      operacoes++;
     }
-    meta.perfis[PERFIL_ATIVO] = doPerfil;
+    if (operacoes) await lote.commit();
+    await tirarPerfisDaLista(u.uid, meta, meta.removidos);
+
+    // Acertado: o que está aqui agora é a base para saber o que muda depois
+    if (doPerfil) {
+      const subiu = indiceNovo[PERFIL_ATIVO] || {};
+      Object.entries(subiu).forEach(([nome, x]) => {
+        if (x === APAGAR) delete doPerfil.visto[nome];
+        else doPerfil.visto[nome] = x.h;
+      });
+      // Fatia que saiu da nuvem (apagada em outro aparelho): não fica como vista
+      Object.keys(doPerfil.visto).forEach(nome => { if (!entrada[nome] && !subiu[nome]) delete doPerfil.visto[nome]; });
+      doPerfil.enviado = Object.fromEntries([...depoisDaJuncao].map(([n, x]) => [n, x.h]));
+      delete doPerfil.base;
+      meta.perfis[PERFIL_ATIVO] = doPerfil;
+    }
     gravarMeta(meta);
-    mostrar('ok', `Sincronizado às ${hora()}.`);
+    listaVista = textoLista;
+    gravar(CHAVE_DONO_DADOS, u.uid);
+    if (!deNovo) { tirarPendente(PENDENTE_LISTA); if (ativoNaNuvem) tirarPendente(PERFIL_ATIVO); }
+    mostrar('ok', ativoNaNuvem ? `Sincronizado às ${hora()}.` : `Lista de perfis sincronizada às ${hora()}. O perfil Exemplo não vai para a nuvem.`);
   }
 
   function textoErro(e) {
@@ -19001,6 +19217,7 @@ const Sync = (() => {
     if (codigo === 'copia-incompleta') return 'A cópia na nuvem está incompleta (talvez outro aparelho esteja enviando). Tentando de novo em instantes.';
     if (codigo === 'muitos-perfis') return `A nuvem guarda até ${MAX_PERFIS_NUVEM} perfis além do Principal. Este perfil fica só neste aparelho; exclua um perfil antigo para liberar espaço.`;
     if (codigo === 'lotado') return `As vagas da nuvem estão esgotadas (${LIMITE_CONTAS_NUVEM} contas). O app continua funcionando normalmente neste aparelho.`;
+    if (codigo === 'grande-demais') return 'Os dados de um ano deste perfil passaram do limite da nuvem. Eles continuam neste aparelho.';
     return `Não foi possível sincronizar (${codigo || 'erro desconhecido'}).`;
   }
 
@@ -19009,10 +19226,12 @@ const Sync = (() => {
     if (pausado) return Promise.resolve();
     if (rodando) { deNovo = true; return rodando; }
     clearTimeout(temporizador);
+    agendado = false;
     rodando = (async () => {
       try { await rodada(); }
       catch (e) {
         if (e && e.code === 'permission-denied' && Conta.usuario) {
+          moderacaoDe = ''; // pode ter sido suspensa: lê a moderação de novo na próxima
           // A conta ainda existe? (excluída em outro aparelho → sai daqui, em vez de ocupar uma vaga de novo)
           if (!(await Conta.contaAindaExiste())) {
             mostrar('desligado', '');
@@ -19024,22 +19243,26 @@ const Sync = (() => {
           const m = lerJSON(CHAVE_SYNC);
           if (m && m.registrado) { m.registrado = false; gravar(CHAVE_SYNC, m); }
         }
+        if (e && (e.message === 'copia-incompleta')) deNovo = true;
         mostrar(navigator.onLine ? 'erro' : 'pendente', textoErro(e));
       }
       finally {
         rodando = null;
-        if (deNovo) { deNovo = false; depois(1500); }
+        if (deNovo) { deNovo = false; depois(3000); }
       }
     })();
     return rodando;
   }
   /** Agenda uma sincronização (várias mudanças seguidas viram uma só) */
-  function depois(ms = 1500) {
-    if (!Conta.usuario) return;
+  function depois(ms = 4000) {
+    if (!Conta.usuario || pausado) return;
     if (rodando) { deNovo = true; return; }
     clearTimeout(temporizador);
+    agendado = true;
     temporizador = setTimeout(agora, ms);
   }
+  /** Saindo do app (aba escondida ou fechando): envia já o que estava esperando */
+  function enviarJa() { if (agendado) agora(); }
   /** Este aparelho excluiu um perfil: os outros aparelhos também tiram */
   function perfilRemovido(id) {
     const u = Conta.usuario;
@@ -19050,13 +19273,16 @@ const Sync = (() => {
     gravar(CHAVE_SYNC, m);
   }
 
-  return { agora, depois, perfilRemovido, apagarTudoDaNuvem, retomar, pararDeOuvir, get estado() { return estado; }, mostrar };
+  return { agora, depois, enviarJa, perfilRemovido, apagarTudoDaNuvem, retomar, pararDeOuvir, mostrar,
+    marcarPendente, pendentes, finalizar, liberarPergunta,
+    get estado() { return estado; }, get consumo() { return { ...consumo }; } };
 })();
 
 function registrarPerfilRemovidoNoSync(id) { Sync.perfilRemovido(id); }
 
-// Quando sincronizar: ao entrar, ao mudar algo que vai para a nuvem (1,5 s depois), quando outro aparelho
-// grava (escuta em tempo real), ao voltar para o app e a cada 3 min (rede de segurança)
+// Quando sincronizar: ao entrar, alguns segundos depois de mudar algo que vai para a nuvem (várias mudanças
+// viram um envio só), quando outro aparelho grava (escuta do índice), ao voltar para o app (só lê se algo mudou)
+// e, se havia envio esperando, ao esconder ou fechar o app. Sem leitura periódica (economia do plano Spark).
 Conta.aoMudar(u => {
   if (u) Sync.agora();
   else { Sync.pararDeOuvir(); Sync.mostrar('desligado', ''); }
@@ -19064,12 +19290,31 @@ Conta.aoMudar(u => {
 Armazenamento.aoMudar((chave, origem) => {
   if (origem !== 'local' || !Conta.usuario) return;
   const vale = chave === CHAVE_PERFIS || CHAVES_QUE_SINCRONIZAM.some(nome => chave === chaveDoPerfil(PERFIL_ATIVO, nome));
-  if (vale) Sync.depois();
+  // (trocar de perfil também grava a lista, com o novo ativo: isso não é mudança nos dados do perfil)
+  if (vale) { Sync.marcarPendente(chave === CHAVE_PERFIS ? ':lista' : PERFIL_ATIVO); Sync.depois(); }
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Conta.usuario) Sync.depois(500); });
+document.addEventListener('visibilitychange', () => {
+  if (!Conta.usuario) return;
+  if (document.hidden) Sync.enviarJa(); else Sync.depois(500);
+});
+window.addEventListener('pagehide', () => { if (Conta.usuario) Sync.enviarJa(); });
 window.addEventListener('online', () => { if (Conta.usuario) Sync.depois(1000); });
-setInterval(() => { if (!document.hidden && Conta.usuario) Sync.agora(); }, 3 * 60 * 1000);
-$('btn-sync-agora').addEventListener('click', () => Sync.agora());
+$('btn-sync-agora').addEventListener('click', () => { Sync.liberarPergunta(); Sync.agora(); });
+
+/* ----- Nuvem do topo: tocar abre o balão com o estado e "Sincronizar agora" ----- */
+function fecharBalaoNuvem() {
+  $('nuvem-balao').hidden = true;
+  $('btn-nuvem').setAttribute('aria-expanded', 'false');
+}
+$('btn-nuvem').addEventListener('click', e => {
+  e.stopPropagation();
+  const abrir = $('nuvem-balao').hidden;
+  $('nuvem-balao').hidden = !abrir;
+  $('btn-nuvem').setAttribute('aria-expanded', String(abrir));
+});
+$('btn-nuvem-sync').addEventListener('click', () => { Sync.liberarPergunta(); Sync.agora(); });
+document.addEventListener('click', e => { if (!$('nuvem-topo').contains(e.target)) fecharBalaoNuvem(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('nuvem-balao').hidden) fecharBalaoNuvem(); });
 
 /* ----- Privacidade e "Excluir minha conta" ----- */
 if (CONTATO_PRIVACIDADE) {
@@ -19079,8 +19324,6 @@ if (CONTATO_PRIVACIDADE) {
 function renderPrivacidade() {
   const conectado = !!Conta.usuario;
   $('btn-excluir-conta').hidden = !conectado;
-  $('btn-apagar-aparelho').hidden = !conectado;
-  $('aviso-entrar').hidden = conectado;
 }
 Conta.aoMudar(renderPrivacidade);
 renderPrivacidade();
@@ -19092,7 +19335,7 @@ $('btn-excluir-conta').addEventListener('click', async () => {
   if (!navigator.onLine) { msg.textContent = 'Sem conexão. Conecte-se à internet para excluir a conta.'; return; }
   const confirmado = await pedirTexto(
     'Isso apaga a sua conta e TODOS os seus dados da nuvem, em todos os aparelhos, e não pode ser desfeito. ' +
-    'Se quiser guardar uma cópia, exporte um backup antes. Para confirmar, digite EXCLUIR:',
+    'Para confirmar, digite EXCLUIR:',
     '', 'Excluir conta',
     valor => (valor.trim().toUpperCase() === 'EXCLUIR' ? null : 'Digite EXCLUIR para confirmar.')
   );
@@ -19254,7 +19497,7 @@ try {
 /* ================================================================
    TUTORIAL — passo a passo guiado, na ordem de uso do app:
    escolher a prova → começar → registrar → ver o desempenho → organizar a semana → edital/estudos → dados.
-   Abre sozinho na primeira visita (na tela inicial) e de novo em Perfil e backup → "Ver o passo a passo".
+   Abre sozinho na primeira visita (na tela inicial) e de novo em Perfil → "Ver o passo a passo".
    Cada passo destaca uma parte da tela; se ela não estiver à vista (ex.: barra lateral no celular),
    destaca a alternativa (botão Resultados ou menu ☰) ou mostra o cartão no centro.
    ================================================================ */
@@ -19277,8 +19520,8 @@ const Tutorial = (() => {
       texto: 'No Edital, marque cada tópico como Estudar, Revisar ou OK. Em Estudos, cronometre suas horas por matéria.',
       noMenu: 'Abra o menu ☰: lá estão o Edital (cada tópico como Estudar, Revisar ou OK) e Estudos (horas por matéria).' },
     { alvo: ['#lateral [data-ir="perfil"]', '.btn-abrir-lateral'], titulo: 'Seus dados ficam seguros',
-      texto: 'Tudo fica salvo neste aparelho. Em Perfil e backup você faz backup ou entra com Google para usar no celular e no computador.',
-      noMenu: 'Tudo fica salvo neste aparelho. No menu ☰ → Perfil e backup você faz backup ou entra com Google para usar em outros aparelhos.' },
+      texto: 'Tudo fica salvo na nuvem da sua conta Google e aparece no celular e no computador. A nuvem no topo da tela inicial mostra se está tudo enviado; em Perfil fica a sua conta.',
+      noMenu: 'Tudo fica salvo na nuvem da sua conta Google e aparece nos seus outros aparelhos. A nuvem no topo da tela inicial mostra se está tudo enviado; no menu ☰ → Perfil fica a sua conta.' },
     { titulo: 'Pronto!',
       texto: 'Quer ver o app cheio de dados antes de começar? O exemplo abre num perfil separado, sem misturar com os seus.',
       final: true }
