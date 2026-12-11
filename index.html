@@ -4292,7 +4292,7 @@
      A cor principal vem do tema (--chip); meta batida fica em verde (--nivel-excelente). */
   .ciclos-segunda { display: grid; gap: 14px; margin-top: 16px; container-type: inline-size; }
   .ciclo-seg {
-    position: relative; overflow: hidden; display: grid; gap: 16px; padding: 18px 20px 20px;
+    position: relative; overflow: hidden; display: grid; gap: 22px; padding: 22px 26px 24px;
     border: 1px solid var(--hoje-linha); border-radius: 22px;
     background: var(--hoje-moldura); box-shadow: var(--hoje-sombra); transition: border-color .15s;
   }
@@ -4312,68 +4312,60 @@
   .ciclo-seg[role="button"] { cursor: pointer; }
   .ciclo-seg[role="button"]:hover { border-color: color-mix(in srgb, var(--chip) 40%, var(--hoje-linha)); }
   .ciclo-seg:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
-  .cabeca-ciclo-seg { display: flex; align-items: center; gap: 14px; min-width: 0; }
-  .icone-ciclo-seg {
-    flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 13px;
-    color: var(--chip); background: color-mix(in srgb, var(--chip) 14%, var(--hoje-painel));
-  }
-  .icone-ciclo-seg svg { width: 24px; height: 24px; }
-  .titulo-ciclo-seg { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding-left: 14px; border-left: 1px solid var(--hoje-linha); }
-  .titulo-ciclo-seg h3 { margin: 0; font-size: 1.35rem; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; }
-  .sub-ciclo-seg { color: var(--texto-suave); font-size: .8rem; }
-  /* Média geral: faixa do tema à esquerda, número grande e anel com a nota de 0 a 10 */
-  .media-ciclo-seg {
-    position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    max-width: 380px; padding: 18px 18px 18px 26px; border: 1px solid var(--hoje-linha); border-radius: 16px;
-    background: linear-gradient(135deg, var(--hoje-painel), color-mix(in srgb, var(--texto) 3%, var(--hoje-painel)));
-    box-shadow: var(--hoje-sombra-leve);
-  }
-  .media-ciclo-seg::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--chip); }
-  .textos-media-seg { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .textos-media-seg small { color: var(--texto-suave); font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; line-height: 1; }
-  .textos-media-seg strong { color: var(--texto); font-size: 2.5rem; font-weight: 800; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  /* Cabeça: ícone do tema + nome do ciclo à esquerda, data à direita */
+  .cabeca-ciclo-seg { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .icone-ciclo-seg { flex: none; display: grid; place-items: center; color: var(--chip); }
+  .icone-ciclo-seg svg { width: 28px; height: 28px; }
+  .cabeca-ciclo-seg h3 { margin: 0; min-width: 0; font-size: 1.45rem; font-weight: 600; line-height: 1.15; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .data-ciclo-seg { margin-left: auto; flex: none; color: var(--texto-suave); font-size: .95rem; font-variant-numeric: tabular-nums; }
+  /* Média geral: número grande à esquerda e barra de 0 a 10 com a marca da meta à direita */
+  .media-ciclo-seg { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 12px 40px; }
+  .textos-media-seg { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .textos-media-seg small { color: var(--texto-suave); font-size: 1.15rem; font-weight: 500; line-height: 1.2; }
+  .textos-media-seg strong { color: var(--texto); font-size: 3.4rem; font-weight: 800; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
   .media-ciclo-seg.meta-ok .textos-media-seg strong { color: var(--nivel-excelente); }
-  .anel-media-seg { position: relative; flex: none; width: 96px; height: 96px; }
-  .anel-media-seg svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-  .anel-media-seg circle { fill: none; stroke-width: 9; }
-  .anel-media-seg .trilho { stroke: color-mix(in srgb, var(--chip) 15%, transparent); }
-  .anel-media-seg .progresso { stroke: var(--chip); stroke-linecap: round; }
-  .anel-media-seg span {
-    position: absolute; inset: 0; display: grid; place-items: center;
-    font-size: .88rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  .barra-media-seg { position: relative; height: 14px; margin: 44px 0 14px; border-radius: 999px; background: color-mix(in srgb, var(--texto) 12%, transparent); }
+  .barra-media-seg .progresso { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; background: var(--chip); }
+  .media-ciclo-seg.meta-ok .barra-media-seg .progresso { background: var(--nivel-excelente); }
+  .marca-meta-seg { position: absolute; top: -10px; bottom: -10px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--texto); }
+  .marca-meta-seg span {
+    position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+    color: var(--texto); font-size: .92rem; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums;
   }
-  /* As 7 notas em cartões separados: faixa curva na cor da matéria em cima e fumaça da cor descendo */
-  .notas-ciclo-seg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
-  .nota-seg {
-    position: relative; overflow: hidden; display: flex; flex-direction: column; min-width: 0; padding: 12px 10px 11px;
-    border: 1px solid var(--hoje-linha); border-top: 3px solid var(--cor); border-radius: 14px;
-    background:
-      linear-gradient(180deg, color-mix(in srgb, var(--cor) 13%, transparent), transparent 70%),
-      var(--hoje-painel);
-    box-shadow: var(--hoje-sombra-leve);
+  .marca-meta-seg.perto-inicio span { transform: translateX(-6px); }
+  .marca-meta-seg.perto-fim span { transform: translateX(calc(-100% + 6px)); }
+  /* As 7 notas numa linha, abaixo de um traço fino: ponto na cor da parte + nome, nota grande */
+  .notas-ciclo-seg {
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 16px 12px;
+    padding-top: 20px; border-top: 1px solid var(--hoje-linha);
   }
-  .nome-nota-seg { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: .76rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .nome-nota-seg .ponto-materia { width: 9px; height: 9px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--cor) 25%, transparent); }
-  .valor-nota-seg { margin-top: 8px; font-size: 1.45rem; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+  .nota-seg { display: flex; flex-direction: column; gap: 8px; min-width: 0; color: var(--texto); }
+  .nome-nota-seg { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: .95rem; font-weight: 500; white-space: nowrap; }
+  .nome-nota-seg .texto-nome-seg { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .nome-nota-seg .ponto-materia { flex: none; width: 11px; height: 11px; border-radius: 50%; box-shadow: none; }
+  .valor-nota-seg { font-size: 1.7rem; font-weight: 800; line-height: 1.05; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
   .nota-seg.meta-ok .valor-nota-seg { color: var(--nivel-excelente); }
   .nota-seg.vazia .valor-nota-seg { color: var(--texto-suave); }
-  /* Menos espaço: números menores (as 7 notas seguem numa linha); mais estreito, 4 e depois 3 por linha */
+  /* Menos espaço: números menores; mais estreito, a barra desce para baixo do número e as notas viram 4 e depois 3 por linha */
   @container (max-width: 820px) {
-    .nota-seg { padding: 11px 8px 10px; }
-    .nome-nota-seg { font-size: .72rem; gap: 5px; }
-    .valor-nota-seg { font-size: 1.12rem; }
+    .nome-nota-seg { font-size: .8rem; gap: 6px; }
+    .nome-nota-seg .ponto-materia { width: 9px; height: 9px; }
+    .valor-nota-seg { font-size: 1.3rem; }
+    .textos-media-seg strong { font-size: 2.8rem; }
   }
   @container (max-width: 670px) {
     .notas-ciclo-seg { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .media-ciclo-seg { grid-template-columns: minmax(0, 1fr); }
+    .barra-media-seg { margin: 34px 0 10px; }
   }
   @container (max-width: 420px) {
-    .ciclo-seg { padding: 14px 12px 14px; gap: 12px; }
-    .icone-ciclo-seg { width: 40px; height: 40px; border-radius: 11px; }
-    .titulo-ciclo-seg h3 { font-size: 1.15rem; }
-    .media-ciclo-seg { padding: 14px 14px 14px 22px; }
-    .textos-media-seg strong { font-size: 2rem; }
-    .anel-media-seg { width: 78px; height: 78px; }
-    .anel-media-seg span { font-size: .76rem; }
+    .ciclo-seg { padding: 14px 14px 16px; gap: 14px; }
+    .icone-ciclo-seg svg { width: 24px; height: 24px; }
+    .cabeca-ciclo-seg h3 { font-size: 1.2rem; }
+    .data-ciclo-seg { font-size: .82rem; }
+    .textos-media-seg small { font-size: 1rem; }
+    .textos-media-seg strong { font-size: 2.4rem; }
+    .barra-media-seg { height: 12px; }
   }
   @container (max-width: 380px) {
     .notas-ciclo-seg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -13204,39 +13196,43 @@ function renderSegunda() {
     const cartao = criar('div', `nota-seg${ok ? ' meta-ok' : ''}${temValor(valor) ? '' : ' vazia'}`);
     cartao.style.setProperty('--cor', p.cor);
     const nome = criar('span', 'nome-nota-seg');
-    nome.append(criar('span', 'ponto-materia'), p.nome);
+    nome.append(criar('span', 'ponto-materia'), criar('span', 'texto-nome-seg', p.nome));
     // Só a nota no cartão; acertos e meta ficam no texto de ajuda (passar o mouse)
     const metaTexto = p.acertos ? `${Math.round(meta[p.acertos])}/${p.de}` : formatarNotaSegunda(meta[p.chave], Math.min(2, CASAS_SEGUNDA[p.chave]));
     cartao.title = `${p.titulo ? p.titulo + ' · ' : ''}${p.acertos && temValor(v[p.acertos]) ? `${Math.round(v[p.acertos])}/${p.de} · ` : ''}meta ${metaTexto}`;
     cartao.append(nome, criar('strong', 'valor-nota-seg', formatarNotaSegunda(valor, CASAS_SEGUNDA[p.chave])));
     return cartao;
   };
-  // Bloco do ciclo: ícone + nome e data; cartão da média geral com anel (0 a 10); notas em cartões separados.
-  // A cor principal (ícone, anel, faixa, fundo decorativo) é a do tema (--chip); meta batida segue em verde.
-  const blocoCiclo = (titulo, sub, v, classe = '') => {
+  // Bloco do ciclo: ícone + nome, data à direita; média geral grande com barra (0 a 10) e marca da meta;
+  // abaixo de um traço, as 7 notas numa linha. Cor principal (ícone, barra, fundo decorativo) = tema (--chip).
+  const blocoCiclo = (titulo, data, v, classe = '') => {
     const bloco = criar('section', `ciclo-seg ${classe}`.trim());
     const cab = criar('header', 'cabeca-ciclo-seg');
     const icone = criar('span', 'icone-ciclo-seg');
     icone.setAttribute('aria-hidden', 'true');
     icone.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5 12 5l10 4.5-10 4.5z"/><path d="M6 11.3v4.2c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.2"/><path d="M22 9.5v5"/></svg>';
-    const tit = criar('div', 'titulo-ciclo-seg');
-    tit.append(criar('h3', '', titulo));
-    if (sub) tit.append(criar('span', 'sub-ciclo-seg', sub));
-    cab.append(icone, tit);
+    cab.append(icone, criar('h3', '', titulo));
+    if (data) cab.append(criar('span', 'data-ciclo-seg', data));
 
     const incompleto = v.completo === false && temValor(v.media);
     const textoMedia = formatarNotaSegunda(v.media, 4) + (incompleto ? '*' : '');
     const mg = criar('div', `media-ciclo-seg${temValor(v.media) && v.media >= meta.media - 1e-9 ? ' meta-ok' : ''}`);
     const textos = criar('div', 'textos-media-seg');
     textos.append(criar('small', '', 'Média geral'), criar('strong', '', textoMedia));
-    const fracao = temValor(v.media) ? Math.max(0, Math.min(1, v.media / 10)) : 0;
-    const anel = criar('div', 'anel-media-seg');
-    anel.setAttribute('aria-hidden', 'true');
-    anel.innerHTML = `<svg viewBox="0 0 100 100"><circle class="trilho" cx="50" cy="50" r="42"/>`
-      + (fracao > 0 ? `<circle class="progresso" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="${(fracao * 100).toFixed(2)} 100"/>` : '')
-      + '</svg>';
-    anel.append(criar('span', '', formatarNotaSegunda(v.media, 4)));
-    mg.append(textos, anel);
+    const pct = x => Math.max(0, Math.min(100, x * 10));
+    const barra = criar('div', 'barra-media-seg');
+    barra.setAttribute('aria-hidden', 'true');
+    const prog = criar('div', 'progresso');
+    prog.style.width = `${temValor(v.media) ? pct(v.media).toFixed(2) : 0}%`;
+    barra.append(prog);
+    if (temValor(meta.media)) {
+      const posMeta = pct(meta.media);
+      const marca = criar('div', `marca-meta-seg${posMeta < 12 ? ' perto-inicio' : posMeta > 88 ? ' perto-fim' : ''}`);
+      marca.style.left = `${posMeta.toFixed(2)}%`;
+      marca.append(criar('span', '', `Meta ${formatarNotaSegunda(meta.media, 4)}`));
+      barra.append(marca);
+    }
+    mg.append(textos, barra);
     mg.title = (incompleto ? 'Incompleto: as notas que faltam contam 0 · ' : '') + `meta ${formatarNotaSegunda(meta.media, 4)}`;
 
     const grade = criar('div', 'notas-ciclo-seg');
@@ -13261,8 +13257,7 @@ function renderSegunda() {
   // Só os ciclos (o bloco "Média de cada" saiu da tela; as médias seguem na "distância para a meta")
   $('ciclos-segunda').replaceChildren(...ciclos.map((c, i) => {
     const v = valores[i];
-    const bloco = blocoCiclo(c.nome,
-      `${new Date(c.data).toLocaleDateString('pt-BR')} · meta da média geral: ${formatarNotaSegunda(meta.media, 4)}`, v);
+    const bloco = blocoCiclo(c.nome, new Date(c.data).toLocaleDateString('pt-BR'), v);
     bloco.tabIndex = 0;
     bloco.setAttribute('role', 'button');
     const f1 = fase1DoCiclo(c);
