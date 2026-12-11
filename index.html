@@ -2543,6 +2543,76 @@
   .janela-msg { margin: 0 0 12px; }
   .janela-msg:empty { display: none; }
   #janela-perfil .modal-caixa.caixa-janela { width: min(100%, 560px); height: auto; max-height: calc(100vh - 32px); }
+  /* Conta e preferências: cabeçalho da conta, sincronização, perfil de estudo e lista que abre no lugar */
+  .pf { display: flex; flex-direction: column; }
+  .pf-ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8;
+            stroke-linecap: round; stroke-linejoin: round; }
+  .pf-link { display: inline-flex; align-items: center; gap: 8px; padding: 4px 0; border: 0; background: none;
+             color: var(--texto); font: inherit; cursor: pointer; text-align: left; }
+  .pf-link:hover { text-decoration: underline; }
+  .pf-link:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; border-radius: 6px; }
+  .pf-conta { display: flex; align-items: center; gap: 18px; padding: 4px 0 18px; }
+  .pf-avatar.conta-avatar { width: 84px; height: 84px; font-size: 1.8rem; }
+  .pf-conta-texto { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+  .pf-nome { font-size: 1.35rem; font-weight: 800; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pf-detalhe { color: var(--texto-suave); font-size: .92rem; white-space: pre-line; overflow-wrap: anywhere; }
+  .pf-editar { margin-top: 4px; font-size: .9rem; }
+  .pf-conta-texto .btn-google { margin-top: 8px; }
+  .pf > #msg-conta:empty { display: none; }
+  .pf-sync { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+             padding: 14px 0; border-top: 1px solid var(--borda); }
+  .pf-sync:has(#sync-estado[hidden]) { display: none; }
+  .pf-sync .sync-estado { margin: 0; }
+  .pf-btn-sync { display: inline-flex; align-items: center; gap: 8px; }
+  .pf-btn-sync .pf-ico { width: 17px; height: 17px; }
+  .pf-perfil { padding: 18px 0; border-top: 1px solid var(--borda); }
+  .pf-perfil-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .pf-perfil-topo h3 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+  .pf-destaque { color: var(--foco); font-weight: 600; }
+  .pf-sel-caixa { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px;
+                  border: 1.5px solid var(--chip); border-radius: 14px; background: color-mix(in srgb, var(--chip) 10%, transparent); }
+  .pf-sel-caixa:focus-within { outline: 3px solid var(--foco); outline-offset: 2px; }
+  .pf-sel-ico { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 10px;
+                color: var(--foco); background: color-mix(in srgb, var(--chip) 22%, transparent); }
+  .pf-sel { flex: 1; min-width: 0; appearance: none; -webkit-appearance: none; border: 0; background: none; outline: none;
+            color: var(--texto); font: inherit; font-size: 1.1rem; font-weight: 700; padding: 6px 28px 6px 0; cursor: pointer; }
+  .pf-sel option { color: var(--texto); background: var(--bg-2); }
+  .pf-sel-seta { position: absolute; right: 14px; pointer-events: none; }
+  .pf-lista { border-top: 1px solid var(--borda); }
+  .pf-item { border-bottom: 1px solid var(--borda); }
+  .pf-item > summary { display: flex; align-items: center; gap: 16px; padding: 14px 6px; list-style: none; cursor: pointer; border-radius: 10px; }
+  .pf-item > summary::-webkit-details-marker { display: none; }
+  .pf-item > summary:hover { background: color-mix(in srgb, var(--texto) 4%, transparent); }
+  .pf-item > summary:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+  .pf-item-ico { width: 24px; height: 24px; }
+  .pf-item-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .pf-item-titulo { font-weight: 700; font-size: 1.02rem; }
+  .pf-item-sub { color: var(--texto-suave); font-size: .86rem; }
+  .pf-item-seta { transition: transform .15s; color: var(--texto-suave); }
+  .pf-item[open] > summary .pf-item-seta { transform: rotate(90deg); }
+  .pf-item-corpo { padding: 2px 6px 18px 46px; }
+  .pf-item-corpo > .dica:first-child { margin-top: 0; }
+  .pf-sub-titulo { margin: 16px 0 4px; font-size: .95rem; }
+  .pf-item-corpo > .pf-sub-titulo:first-child { margin-top: 0; }
+  .pf-sair { display: flex; align-items: center; gap: 16px; margin-top: 8px; padding: 14px 6px; border: 0; border-radius: 10px;
+             background: none; color: var(--texto); font: inherit; font-size: 1rem; cursor: pointer; text-align: left; }
+  .pf-sair .pf-ico { width: 24px; height: 24px; }
+  .pf-sair:hover { background: color-mix(in srgb, var(--texto) 4%, transparent); }
+  .pf-sair:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+  .pf-voltar { align-self: flex-start; color: var(--texto-suave); }
+  .pf-perfis-titulo { margin: 10px 0 4px; font-size: 1.15rem; font-weight: 800; }
+  .pf-lista-perfis { list-style: none; margin: 10px 0 14px; padding: 0; border-top: 1px solid var(--borda); }
+  .pf-lista-perfis li { border-bottom: 1px solid var(--borda); }
+  .pf-lista-perfis button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+                            padding: 12px 6px; border: 0; background: none; color: var(--texto); font: inherit; cursor: pointer; text-align: left; }
+  .pf-lista-perfis button:hover:not(:disabled) { background: color-mix(in srgb, var(--texto) 4%, transparent); }
+  .pf-lista-perfis button:disabled { cursor: default; }
+  .pf-lista-perfis .pf-em-uso { color: var(--foco); font-size: .82rem; font-weight: 700; }
+  @media (max-width: 640px) {
+    .pf-avatar.conta-avatar { width: 64px; height: 64px; }
+    .pf-nome { font-size: 1.15rem; }
+    .pf-item-corpo { padding-left: 6px; }
+  }
   @media (max-width: 640px) {
     .modal-caixa.caixa-janela { height: calc(100vh - 24px); border-radius: 16px; }
     .janela-corpo { padding: 16px 16px 24px; }
@@ -5667,138 +5737,189 @@
 <div id="janela-perfil" class="modal janela" hidden role="dialog" aria-modal="true" aria-labelledby="titulo-janela-perfil">
   <div class="modal-caixa caixa-janela">
     <header class="config-topo">
-      <h2 id="titulo-janela-perfil">Perfil</h2>
+      <h2 id="titulo-janela-perfil">Conta e preferências</h2>
       <button class="btn-x btn-fechar-janela" type="button" aria-label="Fechar">×</button>
     </header>
     <div class="janela-corpo">
       <p class="msg msg-ok janela-msg" role="status"></p>
-  <div id="painel-perfil">
-    <!-- Conta (login com Google pelo Firebase, obrigatório) -->
-    <section class="cartao conta-cartao">
-      <h2>Conta</h2>
-      <div id="conta-estado" class="conta-estado">
-        <span id="conta-avatar" class="conta-avatar" aria-hidden="true"></span>
-        <div class="conta-texto">
-          <strong id="conta-nome">Sem conta</strong>
-          <span id="conta-detalhe" class="item-meta">Entre para guardar seus dados na nuvem e usar em outros aparelhos.</span>
-        </div>
-      </div>
-      <div class="linha">
+  <div id="painel-perfil" class="pf">
+    <!-- Conta (login com Google pelo Firebase): foto, @usuario, nome e e-mail -->
+    <section class="pf-conta" aria-label="Conta">
+      <span id="conta-avatar" class="conta-avatar pf-avatar" aria-hidden="true"></span>
+      <div class="pf-conta-texto">
+        <strong id="conta-nome" class="pf-nome">Sem conta</strong>
+        <span id="conta-detalhe" class="pf-detalhe">Entre para guardar seus dados na nuvem e usar em outros aparelhos.</span>
+        <button id="btn-mudar-usuario" class="pf-link pf-editar" type="button" hidden>
+          <svg class="pf-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>
+          Editar nome de usuário</button>
         <button id="btn-conta-entrar" class="btn btn-pequeno btn-google" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.5-2.7c-1 .7-2.3 1.1-3.8 1.1-2.9 0-5.4-2-6.3-4.6H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.7 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.1a11 11 0 0 0 0 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.1-3.1A11 11 0 0 0 2.1 7.1l3.6 2.8C6.6 7.4 9.1 5.4 12 5.4z"/></svg>
           Entrar com Google</button>
-        <button id="btn-sync-agora" class="btn btn-fantasma btn-pequeno" type="button" hidden>Sincronizar agora</button>
-        <button id="btn-mudar-usuario" class="btn btn-fantasma btn-pequeno" type="button" hidden>Mudar nome de usuário</button>
-        <!-- Só aparece para quem participa do ranking (a opção fica aqui, não na tela do ranking) -->
-        <button id="btn-ranking-sair" class="btn btn-fantasma btn-pequeno" type="button" hidden>Sair do ranking</button>
-        <button id="btn-conta-sair" class="btn btn-fantasma btn-pequeno" type="button" hidden>Sair</button>
       </div>
+    </section>
+    <p id="msg-conta" class="msg msg-erro" role="alert"></p>
+
+    <!-- Sincronização: estado (bolinha + texto) e "Sincronizar agora"; some sem conta -->
+    <div class="pf-sync">
       <p id="sync-estado" class="sync-estado item-meta" role="status" hidden></p>
-      <p id="msg-conta" class="msg msg-erro" role="alert"></p>
+      <button id="btn-sync-agora" class="btn btn-fantasma btn-pequeno pf-btn-sync" type="button" hidden>
+        <svg class="pf-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>
+        Sincronizar agora</button>
+    </div>
+
+    <!-- Perfil de estudo: cada perfil tem suas próprias provas e resultados -->
+    <section class="pf-perfil">
+      <div class="pf-perfil-topo">
+        <h3><label for="sel-perfil">Perfil de estudo</label></h3>
+        <button id="btn-gerenciar-perfis" class="pf-link pf-destaque" type="button">Gerenciar perfis</button>
+      </div>
+      <div class="pf-sel-caixa">
+        <span class="pf-sel-ico" aria-hidden="true"><svg class="pf-ico" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5z"/><path d="M12 6v13"/></svg></span>
+        <select id="sel-perfil" class="pf-sel"></select>
+        <svg class="pf-ico pf-sel-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
     </section>
 
-    <!-- Privacidade (LGPD): o que fica guardado, onde, quem vê e como apagar -->
-    <section class="cartao privacidade-cartao">
-      <details id="det-privacidade" class="dobra">
-        <summary><span class="dobra-titulo">Privacidade e sua conta</span></summary>
-        <div class="texto-privacidade">
-          <p><strong>O que fica na nuvem:</strong> os seus dados deste app ficam guardados na sua conta, para aparecerem em todos os seus aparelhos:
-            provas registradas e resultados, provas salvas, horas de estudo, planejamento, edital, 2ª fase e nomes dos perfis.
-            Do Google, o app usa só o seu nome, e-mail e foto, para mostrar quem está conectado.</p>
-          <p><strong>Onde fica:</strong> no Google Firebase (banco Firestore, servidores em São Paulo).
-            O tema, os filtros e o perfil Exemplo não vão para a nuvem.</p>
-          <p><strong>Para quê:</strong> só para guardar e sincronizar os seus dados. Nada é vendido, compartilhado ou usado para anúncios.</p>
-          <p><strong>Quem acessa:</strong> pelas regras do banco, só você lê e grava os seus dados. O responsável pelo app,
-            como administrador do projeto no Firebase, tecnicamente consegue ver o banco, mas não usa os dados para nada além de manter o app funcionando.</p>
-          <p><strong>Ranking (opcional):</strong> só se você clicar em "Participar do ranking". Aí outros participantes veem
-            o seu @usuario e as horas de estudo cronometradas por dia e por matéria (últimos 35 dias) — nada além disso.
-            "Sair do ranking" (acima, na sua conta) apaga esses dados na hora.</p>
-          <p><strong>Vagas:</strong> a sincronização tem um número limitado de contas. Se acabarem, o app continua funcionando normalmente, só sem nuvem.</p>
-          <p><strong>Apagar:</strong> "Excluir minha conta" (abaixo) apaga a sua conta e tudo o que está na nuvem, na hora.
-            "Sair" (acima) envia o que falta para a nuvem e apaga os dados deste aparelho; eles voltam quando você entrar de novo.</p>
-          <p id="contato-privacidade" hidden></p>
+    <!-- Lista: cada linha abre no lugar (acordeão) -->
+    <div class="pf-lista">
+      <!-- Baixar o app (PWA): botão "Instalar agora" quando o navegador deixa, e o passo a passo de cada aparelho
+           (abre no aparelho em uso; dá para ver os outros) -->
+      <details id="sec-instalar" class="pf-item">
+        <summary>
+          <svg class="pf-ico pf-item-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>
+          <span class="pf-item-texto"><span class="pf-item-titulo">Instalar aplicativo</span></span>
+          <svg class="pf-ico pf-item-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </summary>
+        <div class="pf-item-corpo">
+          <p id="texto-instalar" class="dica">Instale para abrir pela tela inicial, em tela cheia e mesmo sem internet.
+            É grátis, ocupa pouquíssimo espaço e seus dados continuam os mesmos.</p>
+          <div class="linha">
+            <button id="btn-instalar" class="btn btn-pequeno" type="button" hidden>Instalar agora</button>
+          </div>
+          <div id="aparelhos-instalar" class="segmento grupos-desempenho pilulas-campo" role="radiogroup" aria-label="Aparelho"></div>
+          <ol id="passos-instalar" class="passos-instalar"></ol>
         </div>
-        <div class="linha">
-          <button id="btn-excluir-conta" class="btn btn-fantasma btn-pequeno btn-perigo" type="button" hidden>Excluir minha conta e meus dados da nuvem</button>
-        </div>
-        <p id="msg-excluir-conta" class="msg" role="status"></p>
       </details>
-    </section>
 
-    <!-- Baixar o app (PWA): botão "Instalar agora" quando o navegador deixa, e o passo a passo de cada aparelho
-         (abre no aparelho em uso; dá para ver os outros) -->
-    <section id="sec-instalar" class="cartao">
-      <h2>Baixar o app</h2>
-      <p id="texto-instalar" class="dica">Instale para abrir pela tela inicial, em tela cheia e mesmo sem internet.
-        É grátis, ocupa pouquíssimo espaço e seus dados continuam os mesmos.</p>
-      <div class="linha">
-        <button id="btn-instalar" class="btn btn-pequeno" type="button" hidden>Instalar agora</button>
-      </div>
-      <div id="aparelhos-instalar" class="segmento grupos-desempenho pilulas-campo" role="radiogroup" aria-label="Aparelho"></div>
-      <ol id="passos-instalar" class="passos-instalar"></ol>
-    </section>
-
-    <!-- Perfis: cada um com suas provas e resultados -->
-    <section class="cartao">
-      <h2><label for="sel-perfil">Perfil</label></h2>
-      <p class="dica">Cada perfil tem suas próprias provas e resultados — ex.: um por pessoa ou por objetivo.</p>
-      <div class="linha">
-        <select id="sel-perfil" class="campo campo-largo"></select>
-      </div>
-      <div class="linha">
-        <button id="btn-perfil-novo" class="btn btn-fantasma btn-pequeno" type="button">+ Novo perfil…</button>
-        <button id="btn-perfil-renomear" class="btn btn-fantasma btn-pequeno" type="button">Renomear</button>
-        <button id="btn-perfil-excluir" class="btn btn-fantasma btn-pequeno" type="button">Excluir</button>
-      </div>
-      <p id="msg-perfil" class="msg msg-erro" role="alert"></p>
-    </section>
-
-    <!-- Backup em arquivo: fica escondido (a nuvem já guarda tudo); serve para guardar uma cópia ou recuperar provas -->
-    <section class="cartao">
-      <details id="det-backup" class="dobra">
-        <summary><span class="dobra-titulo">Avançado: backup em arquivo</span></summary>
-        <p class="dica">Exportar baixa um arquivo com tudo deste perfil. Importar lê um arquivo desses e pergunta se junta com o que já está aqui
-          ou se substitui tudo deste perfil pelo arquivo.</p>
-        <div class="linha">
-          <button id="btn-exportar" class="btn btn-pequeno" type="button">Exportar backup</button>
-          <button id="btn-importar" class="btn btn-fantasma btn-pequeno" type="button">Importar backup</button>
-          <input id="input-importar" type="file" accept=".json,application/json" hidden>
+      <details class="pf-item">
+        <summary>
+          <svg class="pf-ico pf-item-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.5 2 4.5 4.9"/></svg>
+          <span class="pf-item-texto"><span class="pf-item-titulo">Grupos de estudo</span><span class="pf-item-sub">Grupos de provas e da 2ª fase</span></span>
+          <svg class="pf-ico pf-item-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </summary>
+        <div class="pf-item-corpo">
+          <h4 class="pf-sub-titulo">Grupos de provas</h4>
+          <p class="dica">Separam as provas no Desempenho. Para criar, toque no + ao lado dos grupos (no Desempenho ou no Registrar). Ao apagar um grupo,
+            as provas dele vão para o primeiro da lista — nenhuma prova é apagada.</p>
+          <ul id="lista-grupos" class="lista-grupos config-lista"></ul>
+          <h4 class="pf-sub-titulo">Grupos da 2ª fase</h4>
+          <p class="dica">Separam os ciclos na aba "2ª fase". Para criar, toque no + ao lado dos grupos nessa aba. Ao apagar um grupo,
+            os ciclos dele vão para o primeiro da lista — nenhum ciclo é apagado.</p>
+          <ul id="lista-grupos-segunda" class="lista-grupos config-lista"></ul>
         </div>
-        <p id="msg-backup" class="msg msg-erro" role="alert"></p>
       </details>
-    </section>
 
-    <!-- Grupos (vieram das antigas Configurações) -->
-    <section class="cartao">
-      <h2>Grupos de provas</h2>
-      <p class="dica">Separam as provas no Desempenho. Para criar, toque no + ao lado dos grupos (no Desempenho ou no Registrar). Ao apagar um grupo,
-        as provas dele vão para o primeiro da lista — nenhuma prova é apagada.</p>
-      <ul id="lista-grupos" class="lista-grupos config-lista"></ul>
-    </section>
+      <details class="pf-item">
+        <summary>
+          <svg class="pf-ico pf-item-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v4"/><path d="M8 20h8"/></svg>
+          <span class="pf-item-texto"><span class="pf-item-titulo">Ranking e privacidade</span></span>
+          <svg class="pf-ico pf-item-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </summary>
+        <div class="pf-item-corpo">
+          <p class="dica">O ranking é opcional: você entra pela aba Ranking. Quem participa mostra aos outros participantes só o @usuario
+            e as horas de estudo cronometradas por dia e por matéria (últimos 35 dias). Sair apaga esses dados na hora.</p>
+          <!-- Só aparece para quem participa do ranking (a opção fica aqui, não na tela do ranking) -->
+          <div class="linha">
+            <button id="btn-ranking-sair" class="btn btn-fantasma btn-pequeno" type="button" hidden>Sair do ranking</button>
+          </div>
+        </div>
+      </details>
 
-    <section class="cartao">
-      <h2>Grupos da 2ª fase</h2>
-      <p class="dica">Separam os ciclos na aba "2ª fase". Para criar, toque no + ao lado dos grupos nessa aba. Ao apagar um grupo,
-        os ciclos dele vão para o primeiro da lista — nenhum ciclo é apagado.</p>
-      <ul id="lista-grupos-segunda" class="lista-grupos config-lista"></ul>
-    </section>
+      <details class="pf-item">
+        <summary>
+          <svg class="pf-ico pf-item-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/></svg>
+          <span class="pf-item-texto"><span class="pf-item-titulo">Ajuda e testes</span><span class="pf-item-sub">Tutorial, perfil de exemplo e teste de som</span></span>
+          <svg class="pf-ico pf-item-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </summary>
+        <div class="pf-item-corpo">
+          <h4 class="pf-sub-titulo">Tutorial e exemplo</h4>
+          <p class="dica">Reveja o passo a passo do app ou abra o perfil Exemplo (separado dos seus dados) para ver tudo preenchido.</p>
+          <div class="linha">
+            <button id="btn-ver-tutorial" class="btn btn-fantasma btn-pequeno" type="button">Ver o passo a passo</button>
+            <button class="btn btn-fantasma btn-pequeno" type="button" data-ver-exemplo>Abrir o exemplo</button>
+          </div>
+          <h4 class="pf-sub-titulo">Som dos adesivos</h4>
+          <p class="dica">Toca o bipe dos adesivos de tempo, para conferir o volume antes da prova.</p>
+          <div class="linha">
+            <button id="btn-testar-som" class="btn btn-fantasma btn-pequeno" type="button">Testar som</button>
+          </div>
+        </div>
+      </details>
 
-    <section class="cartao">
-      <h2>Tutorial e exemplo</h2>
-      <p class="dica">Reveja o passo a passo do app ou abra o perfil Exemplo (separado dos seus dados) para ver tudo preenchido.</p>
-      <div class="linha">
-        <button id="btn-ver-tutorial" class="btn btn-fantasma btn-pequeno" type="button">Ver o passo a passo</button>
-        <button class="btn btn-fantasma btn-pequeno" type="button" data-ver-exemplo>Abrir o exemplo</button>
-      </div>
-    </section>
+      <!-- Dados e backup: privacidade (LGPD), backup em arquivo e excluir a conta -->
+      <details id="det-backup" class="pf-item">
+        <summary>
+          <svg class="pf-ico pf-item-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>
+          <span class="pf-item-texto"><span class="pf-item-titulo">Dados e backup</span><span class="pf-item-sub">Privacidade, backup em arquivo e excluir conta</span></span>
+          <svg class="pf-ico pf-item-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </summary>
+        <div class="pf-item-corpo">
+          <h4 class="pf-sub-titulo">Privacidade e sua conta</h4>
+          <div id="det-privacidade" class="texto-privacidade">
+            <p><strong>O que fica na nuvem:</strong> os seus dados deste app ficam guardados na sua conta, para aparecerem em todos os seus aparelhos:
+              provas registradas e resultados, provas salvas, horas de estudo, planejamento, edital, 2ª fase e nomes dos perfis.
+              Do Google, o app usa só o seu nome, e-mail e foto, para mostrar quem está conectado.</p>
+            <p><strong>Onde fica:</strong> no Google Firebase (banco Firestore, servidores em São Paulo).
+              O tema, os filtros e o perfil Exemplo não vão para a nuvem.</p>
+            <p><strong>Para quê:</strong> só para guardar e sincronizar os seus dados. Nada é vendido, compartilhado ou usado para anúncios.</p>
+            <p><strong>Quem acessa:</strong> pelas regras do banco, só você lê e grava os seus dados. O responsável pelo app,
+              como administrador do projeto no Firebase, tecnicamente consegue ver o banco, mas não usa os dados para nada além de manter o app funcionando.</p>
+            <p><strong>Ranking (opcional):</strong> só se você clicar em "Participar do ranking". Aí outros participantes veem
+              o seu @usuario e as horas de estudo cronometradas por dia e por matéria (últimos 35 dias) — nada além disso.
+              "Sair do ranking" (em Ranking e privacidade, acima) apaga esses dados na hora.</p>
+            <p><strong>Vagas:</strong> a sincronização tem um número limitado de contas. Se acabarem, o app continua funcionando normalmente, só sem nuvem.</p>
+            <p><strong>Apagar:</strong> "Excluir minha conta" (abaixo) apaga a sua conta e tudo o que está na nuvem, na hora.
+              "Sair da conta" (no fim desta janela) envia o que falta para a nuvem e apaga os dados deste aparelho; eles voltam quando você entrar de novo.</p>
+            <p id="contato-privacidade" hidden></p>
+          </div>
+          <h4 class="pf-sub-titulo">Backup em arquivo</h4>
+          <!-- Fica aqui dentro (a nuvem já guarda tudo); serve para guardar uma cópia ou recuperar provas -->
+          <p class="dica">Exportar baixa um arquivo com tudo deste perfil. Importar lê um arquivo desses e pergunta se junta com o que já está aqui
+            ou se substitui tudo deste perfil pelo arquivo.</p>
+          <div class="linha">
+            <button id="btn-exportar" class="btn btn-pequeno" type="button">Exportar backup</button>
+            <button id="btn-importar" class="btn btn-fantasma btn-pequeno" type="button">Importar backup</button>
+            <input id="input-importar" type="file" accept=".json,application/json" hidden>
+          </div>
+          <p id="msg-backup" class="msg msg-erro" role="alert"></p>
+          <div class="linha">
+            <button id="btn-excluir-conta" class="btn btn-fantasma btn-pequeno btn-perigo" type="button" hidden>Excluir minha conta e meus dados da nuvem</button>
+          </div>
+          <p id="msg-excluir-conta" class="msg" role="status"></p>
+        </div>
+      </details>
+    </div>
 
-    <section class="cartao">
-      <h2>Som dos adesivos</h2>
-      <p class="dica">Toca o bipe dos adesivos de tempo, para conferir o volume antes da prova.</p>
-      <div class="linha">
-        <button id="btn-testar-som" class="btn btn-fantasma btn-pequeno" type="button">Testar som</button>
-      </div>
-    </section>
+    <button id="btn-conta-sair" class="pf-sair" type="button" hidden>
+      <svg class="pf-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4M18 12H9"/></svg>
+      Sair da conta</button>
+  </div>
+
+  <!-- Gerenciar perfis: subtela dentro da mesma janela (Voltar devolve para a lista) -->
+  <div id="pf-perfis" class="pf" hidden>
+    <button id="btn-pf-voltar" class="pf-link pf-voltar" type="button">
+      <svg class="pf-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      Voltar</button>
+    <h3 class="pf-perfis-titulo">Gerenciar perfis</h3>
+    <p class="dica">Cada perfil tem suas próprias provas e resultados — ex.: um por pessoa ou por objetivo.
+      Toque num perfil para usá-lo; Renomear e Excluir valem para o perfil em uso.</p>
+    <ul id="pf-lista-perfis" class="pf-lista-perfis"></ul>
+    <div class="linha">
+      <button id="btn-perfil-novo" class="btn btn-fantasma btn-pequeno" type="button">+ Novo perfil…</button>
+      <button id="btn-perfil-renomear" class="btn btn-fantasma btn-pequeno" type="button">Renomear</button>
+      <button id="btn-perfil-excluir" class="btn btn-fantasma btn-pequeno" type="button">Excluir</button>
+    </div>
+    <p id="msg-perfil" class="msg msg-erro" role="alert"></p>
   </div>
     </div>
   </div>
@@ -9548,7 +9669,10 @@ let abriuJanela = null; // botão que abriu a janela (o foco volta para ele ao f
 function abrirJanela(nome) {
   JANELAS.forEach(j => { $(`janela-${j}`).hidden = j !== nome; });
   if (nome === 'historico') renderHistoricoAba();
-  if (nome === 'perfil') { renderPerfis(); renderGruposOpcoes(); renderGruposSegundaOpcoes(); }
+  if (nome === 'perfil') {
+    renderPerfis(); renderGruposOpcoes(); renderGruposSegundaOpcoes();
+    $('painel-perfil').hidden = false; $('pf-perfis').hidden = true; // sempre abre na lista principal
+  }
   const janela = $(`janela-${nome}`);
   janela.querySelector('.janela-corpo').scrollTop = 0;
   janela.querySelector('.btn-fechar-janela').focus();
@@ -11662,7 +11786,37 @@ function renderPerfis() {
   if (!funciona) {
     elP.msg.textContent = 'Os perfis precisam que o navegador salve dados — não funcionam em janela anônima nem na visualização.';
   }
+  // Subtela "Gerenciar perfis": tocar num perfil passa a usá-lo (mesma troca do seletor)
+  $('pf-lista-perfis').replaceChildren(...perfis.perfis.map(p => {
+    const emUso = p.id === PERFIL_ATIVO;
+    const botao = document.createElement('button');
+    botao.type = 'button';
+    botao.disabled = emUso || !funciona;
+    const nome = document.createElement('span');
+    nome.textContent = p.nome;
+    botao.append(nome);
+    if (emUso) {
+      const selo = document.createElement('span');
+      selo.className = 'pf-em-uso';
+      selo.textContent = 'Em uso';
+      botao.append(selo);
+    }
+    botao.addEventListener('click', () => trocarParaPerfil(p.id));
+    const li = document.createElement('li');
+    li.append(botao);
+    return li;
+  }));
 }
+
+/** Janela Conta e preferências: alterna entre a lista principal e a subtela de perfis */
+function mostrarSubtelaPerfis(abrir) {
+  $('painel-perfil').hidden = abrir;
+  $('pf-perfis').hidden = !abrir;
+  $('janela-perfil').querySelector('.janela-corpo').scrollTop = 0;
+  (abrir ? $('btn-pf-voltar') : $('btn-gerenciar-perfis')).focus();
+}
+$('btn-gerenciar-perfis').addEventListener('click', () => mostrarSubtelaPerfis(true));
+$('btn-pf-voltar').addEventListener('click', () => mostrarSubtelaPerfis(false));
 
 function validarNomePerfil(nome, idIgnorado = null) {
   if (!nome) return 'Dê um nome ao perfil.';
@@ -16617,7 +16771,8 @@ function renderConta() {
   if (u) {
     const apelido = typeof NomeUsuario !== 'undefined' ? NomeUsuario.local(u.uid) : '';
     $('conta-nome').textContent = apelido ? `@${apelido}` : (u.nome || u.email);
-    $('conta-detalhe').textContent = apelido ? [u.nome, u.email].filter(Boolean).join(' · ') : (u.nome ? u.email : 'Conectado');
+    // Nome e e-mail em linhas separadas (o CSS quebra no \n)
+    $('conta-detalhe').textContent = apelido ? [u.nome, u.email].filter(Boolean).join('\n') : (u.nome ? u.email : 'Conectado');
     if (u.foto) {
       const img = document.createElement('img');
       img.src = u.foto; img.alt = ''; img.referrerPolicy = 'no-referrer';
