@@ -11998,21 +11998,81 @@ function limparIdsRetirados(lista) {
 const estudosRetirados = new Set(limparIdsRetirados(lerJSON(CHAVE_ESTUDOS_RETIRADOS)));
 function salvarEstudosRetirados() { gravar(CHAVE_ESTUDOS_RETIRADOS, limparIdsRetirados([...estudosRetirados])); }
 
-/* Sessão em andamento: { materia, inicio (ISO), acumuladoMs, desdeMs (última retomada) ou null se pausada } */
-let estudoAtivo = (() => {
-  const s = lerJSON(CHAVE_ESTUDO_ATIVO);
-  if (!s || typeof s.materia !== 'string' || !dataValida(s.inicio) || !Number.isFinite(s.acumuladoMs)) return null;
-  return { materia: s.materia, inicio: dataValida(s.inicio), acumuladoMs: Math.max(0, s.acumuladoMs),
+/* Sessão em andamento: { id, materia, inicio (ISO), acumuladoMs, desdeMs (última retomada) ou null se pausada }
+   Sincroniza entre aparelhos (vai na cópia do perfil): cada mudança (começar, pausar, retomar, terminar,
+   descartar) marca a hora em "ultimoTimer"; vale a mudança mais recente, aqui ou no outro aparelho.
+   Salvo no navegador: a sessão + { em } ou, sem sessão, { encerradoEm, id } (para a marca não se perder). */
+function limparTimerEstudo(s) {
+  if (!s || typeof s.materia !== 'string' || !s.materia.trim() || !dataValida(s.inicio) || !Number.isFinite(s.acumuladoMs)) return null;
+  return { id: typeof s.id === 'string' && s.id ? s.id.slice(0, 40) : novoId(), materia: s.materia.trim().slice(0, 40),
+           inicio: dataValida(s.inicio), acumuladoMs: Math.min(Math.max(0, s.acumuladoMs), 24 * 3600 * 1000),
            desdeMs: Number.isFinite(s.desdeMs) ? s.desdeMs : null };
-})();
-
-function salvarEstudoAtivo() {
-  if (estudoAtivo) gravar(CHAVE_ESTUDO_ATIVO, estudoAtivo);
+}
+let estudoAtivo = null;
+let ultimoTimer = { em: '', id: '' }; // última mudança do timer (hora ISO e id da sessão)
+function lerEstudoAtivo() {
+  const s = lerJSON(CHAVE_ESTUDO_ATIVO);
+  estudoAtivo = limparTimerEstudo(s);
+  ultimoTimer = {
+    em: (s && (dataValida(s.em) || dataValida(s.encerradoEm))) || '',
+    id: estudoAtivo ? estudoAtivo.id : (s && typeof s.id === 'string' ? s.id : '')
+  };
+  // Sessão de antes desta versão (sem id): grava o id novo para não mudar a cada abertura
+  if (estudoAtivo && !(s && s.id)) gravarTimerEstudo();
+}
+function gravarTimerEstudo() {
+  if (estudoAtivo) gravar(CHAVE_ESTUDO_ATIVO, { ...estudoAtivo, em: ultimoTimer.em });
+  else if (ultimoTimer.em) gravar(CHAVE_ESTUDO_ATIVO, { encerradoEm: ultimoTimer.em, id: ultimoTimer.id });
   else removerSalvo(CHAVE_ESTUDO_ATIVO);
 }
-function msEstudoAtivo() {
-  if (!estudoAtivo) return 0;
-  return estudoAtivo.acumuladoMs + (estudoAtivo.desdeMs ? Date.now() - estudoAtivo.desdeMs : 0);
+lerEstudoAtivo();
+
+/** Mudou o timer aqui: marca a hora, salva e avisa os outros aparelhos logo (sem esperar os 4 s de sempre) */
+function salvarEstudoAtivo() {
+  const id = estudoAtivo ? estudoAtivo.id : ultimoTimer.id;
+  ultimoTimer = { em: new Date().toISOString(), id };
+  gravarTimerEstudo();
+  try { Sync.depois(300); } catch (e) { /* Sync ainda não carregou: vai na próxima rodada */ }
+}
+function msDaSessao(s) {
+  return s ? s.acumuladoMs + (s.desdeMs ? Math.max(0, Date.now() - s.desdeMs) : 0) : 0;
+}
+function msEstudoAtivo() { return msDaSessao(estudoAtivo); }
+
+/** Guarda uma sessão terminada no histórico (uma vez só: o id é o da sessão, então os dois aparelhos não duplicam).
+    Devolve os segundos. */
+function guardarSessaoEstudo(s) {
+  const segundos = Math.round(msDaSessao(s) / 1000);
+  if (segundos >= 60 && !estudos.some(e => e.id === s.id) && !estudosRetirados.has(s.id)) {
+    estudos.push({ id: s.id, materia: s.materia, inicio: s.inicio, segundos: Math.min(segundos, 24 * 3600), manual: false });
+    salvarEstudos();
+  }
+  return segundos;
+}
+
+/** Timer vindo da nuvem ({ em, id, ativo }): vale se for mais recente que a última mudança daqui.
+    Devolve true se mudou algo. */
+function aplicarTimerDaNuvem(t) {
+  if (!t || typeof t !== 'object') return false;
+  const em = dataValida(t.em);
+  if (!em || em <= ultimoTimer.em) return false;
+  const ativo = t.ativo ? limparTimerEstudo(t.ativo) : null;
+  if (t.ativo && !ativo) return false;
+  const idLa = ativo ? ativo.id : (typeof t.id === 'string' ? t.id.slice(0, 40) : '');
+  if (estudoAtivo && estudoAtivo.id !== idLa) {
+    // Lá terminou outra sessão: a daqui continua e passa a valer para todos
+    if (!ativo) { salvarEstudoAtivo(); return false; }
+    // Lá começou outra sessão: a daqui não se perde, vai para o histórico
+    guardarSessaoEstudo(estudoAtivo);
+  }
+  estudoAtivo = ativo;
+  ultimoTimer = { em, id: idLa };
+  gravarTimerEstudo();
+  return true;
+}
+/** O que vai para a nuvem junto com a cópia do perfil */
+function timerParaNuvem() {
+  return ultimoTimer.em ? { em: ultimoTimer.em, id: ultimoTimer.id, ativo: estudoAtivo } : null;
 }
 
 /** 45000 s → "12h30" (horas e minutos) */
@@ -12044,7 +12104,7 @@ async function comecarEstudo(materia) {
     if (!ok) return;
     terminarEstudo();
   }
-  estudoAtivo = { materia, inicio: new Date().toISOString(), acumuladoMs: 0, desdeMs: Date.now() };
+  estudoAtivo = { id: novoId(), materia, inicio: new Date().toISOString(), acumuladoMs: 0, desdeMs: Date.now() };
   salvarEstudoAtivo();
   renderEstudos();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -12064,11 +12124,9 @@ function pausarOuRetomarEstudo() {
 
 function terminarEstudo() {
   if (!estudoAtivo) return;
-  const segundos = Math.round(msEstudoAtivo() / 1000);
   const materia = estudoAtivo.materia;
+  const segundos = guardarSessaoEstudo(estudoAtivo);
   if (segundos >= 60) {
-    estudos.push({ id: novoId(), materia, inicio: estudoAtivo.inicio, segundos: Math.min(segundos, 24 * 3600), manual: false });
-    salvarEstudos();
     avisarEstudos(`${materia}: ${formatarHorasEstudo(segundos)} salvos.`);
   } else {
     avisarEstudos('Sessão com menos de 1 minuto: não foi salva.');
@@ -12488,6 +12546,12 @@ criarCampoTempo($('manual-tempo'), 15); // horas + minutos, de 15 em 15 min
 prepararFormEstudoManual();
 renderBotaoEstudosTopo();
 $('btn-estudo-inicio-abrir').addEventListener('click', abrirEstudos);
+// Outra aba deste aparelho mexeu no timer: acompanha
+Armazenamento.aoMudar((chave, origem) => {
+  if (origem !== 'outra-aba' || chave !== CHAVE_ESTUDO_ATIVO) return;
+  lerEstudoAtivo();
+  renderEstudos();
+});
 $('btn-estudo-inicio-pausar').addEventListener('click', pausarOuRetomarEstudo);
 $('btn-estudo-inicio-terminar').addEventListener('click', terminarEstudo);
 renderEstudoInicio();
@@ -18322,7 +18386,8 @@ const Sync = (() => {
       registrado: ok && m.registrado === true, // esta conta já ocupa uma vaga na nuvem
       listaNuvem: ok && Array.isArray(m.listaNuvem) ? m.listaNuvem.filter(x => typeof x === 'string') : null, // perfis liberados
       perfis: ok && m.perfis && typeof m.perfis === 'object' ? m.perfis : {},
-      removidos: ok && Array.isArray(m.removidos) ? m.removidos.filter(x => typeof x === 'string').slice(-200) : []
+      removidos: ok && Array.isArray(m.removidos) ? m.removidos.filter(x => typeof x === 'string').slice(-200) : [],
+      limpos: ok && Array.isArray(m.limpos) ? m.limpos.filter(x => typeof x === 'string').slice(-200) : [] // removidos já apagados da nuvem
     };
   }
 
@@ -18391,6 +18456,7 @@ const Sync = (() => {
     if (!u) throw Object.assign(new Error('sem-conta'), { code: 'sem-conta' });
     pausado = true;
     clearTimeout(temporizador);
+    pararDeOuvir();
     // Espera a sincronização em andamento (no máximo 8 s: ela pode estar parada numa pergunta)
     if (rodando) { try { await Promise.race([rodando, new Promise(r => setTimeout(r, 8000))]); } catch (e) { /* segue */ } }
     const { mod, db } = await carregarFirestore();
@@ -18447,16 +18513,59 @@ const Sync = (() => {
     return fs;
   }
 
-  /** Lê todos os documentos do usuário: Map(chave → { valor, ms }) */
-  async function lerNuvem(uid) {
+  /** O que uma rodada lê: a lista de perfis e a cópia do perfil ativo (os outros perfis ficam para quando forem abertos) */
+  function prefixosDaRodada() {
+    const p = [CHAVE_NUVEM_PERFIS];
+    if (PERFIL_ATIVO !== ID_PERFIL_EXEMPLO) p.push(chaveDoPerfil(PERFIL_ATIVO, 'nuvem'));
+    return p;
+  }
+  /** Consulta de um documento e das suas partes (chave, chave~1…~N) */
+  function consultaPrefixo(mod, db, uid, prefixo) {
+    return mod.query(mod.collection(db, 'usuarios', uid, 'chaves'),
+      mod.where(mod.documentId(), '>=', prefixo), mod.where(mod.documentId(), '<=', `${prefixo}~`));
+  }
+  function ehDoPrefixo(id, prefixo) { return id === prefixo || id.startsWith(`${prefixo}~`); }
+  /** Lê só os documentos dos prefixos pedidos (em paralelo): Map(chave → { valor, ms }) */
+  async function lerNuvem(uid, prefixos) {
     const { mod, db } = await carregarFirestore();
-    const docs = await mod.getDocs(mod.collection(db, 'usuarios', uid, 'chaves'));
+    const consultas = await Promise.all(prefixos.map(p => mod.getDocs(consultaPrefixo(mod, db, uid, p))));
     const mapa = new Map();
-    docs.forEach(d => {
+    consultas.forEach((docs, i) => docs.forEach(d => {
+      if (!ehDoPrefixo(d.id, prefixos[i])) return;
       const dados = d.data();
       mapa.set(d.id, { valor: typeof dados.valor === 'string' ? dados.valor : '', ms: dados.atualizadoEm ? dados.atualizadoEm.toMillis() : 0 });
-    });
+    }));
     return mapa;
+  }
+
+  /* ----- Ouvir a nuvem: quando outro aparelho grava, sincroniza aqui em instantes (sem esperar os 3 min) ----- */
+  let ouvindo = null; // { uid, parar }
+  function pararDeOuvir() {
+    if (ouvindo && ouvindo.parar) ouvindo.parar();
+    ouvindo = null;
+  }
+  async function ouvir(uid) {
+    if (ouvindo && ouvindo.uid === uid) return;
+    pararDeOuvir();
+    const marca = { uid, parar: null };
+    ouvindo = marca;
+    try {
+      const { mod, db } = await carregarFirestore();
+      if (ouvindo !== marca) return;
+      const meu = aparelho();
+      const paradas = prefixosDaRodada().map(prefixo => {
+        let pronto = false; // a primeira leitura do servidor só marca o ponto de partida (a rodada já leu isso)
+        return mod.onSnapshot(consultaPrefixo(mod, db, uid, prefixo), snap => {
+          if (snap.metadata.hasPendingWrites) return; // gravação deste aparelho, ainda a caminho
+          const deOutro = pronto && snap.docChanges().some(c =>
+            c.type !== 'removed' && ehDoPrefixo(c.doc.id, prefixo) && c.doc.data().aparelho !== meu);
+          if (!snap.metadata.fromCache) pronto = true;
+          if (deOutro) depois(300);
+        }, () => { if (ouvindo === marca) pararDeOuvir(); }); // sem permissão/conexão: tenta de novo na próxima rodada
+      });
+      if (ouvindo === marca) marca.parar = () => paradas.forEach(p => p());
+      else paradas.forEach(p => p());
+    } catch (e) { if (ouvindo === marca) ouvindo = null; }
   }
   /** Junta as partes de um texto grande ("@partes:N" + chave~1…~N). Faltou parte → null */
   function textoDaNuvem(mapa, chave) {
@@ -18506,6 +18615,8 @@ const Sync = (() => {
   function copiaDoPerfil() {
     const copia = montarBackup();
     delete copia.exportadoEm;
+    const timer = timerParaNuvem(); // timer de estudos em andamento (só na nuvem, não no backup exportado)
+    if (timer) copia.timerEstudo = timer;
     return JSON.stringify(copia);
   }
   function temDadosAqui() {
@@ -18553,7 +18664,15 @@ const Sync = (() => {
     const texto = JSON.stringify(lista);
     if (texto !== textoDaNuvem(mapa, CHAVE_NUVEM_PERFIS)) await gravarNaNuvem(uid, mapa, CHAVE_NUVEM_PERFIS, texto);
     // Dados de perfis excluídos não ficam na nuvem
-    for (const id of removidos) await apagarDaNuvem(uid, mapa, chaveDoPerfil(id, 'nuvem'));
+    // (a rodada só lê o perfil ativo: cada perfil excluído é procurado e apagado uma vez, e fica em meta.limpos)
+    const faltam = removidos.filter(id => !meta.limpos.includes(id)).slice(0, 20); // no máximo 20 por rodada
+    if (faltam.length) {
+      const prefixos = faltam.map(id => chaveDoPerfil(id, 'nuvem'));
+      const achados = await lerNuvem(uid, prefixos);
+      await Promise.all(prefixos.map(p => apagarDaNuvem(uid, achados, p)));
+      meta.limpos = [...meta.limpos, ...faltam];
+    }
+    meta.limpos = meta.limpos.filter(id => removidos.includes(id));
     await tirarPerfisDaLista(uid, meta, removidos);
   }
 
@@ -18598,18 +18717,23 @@ const Sync = (() => {
     if (!u) { mostrar('desligado', ''); return; }
     if (!navigator.onLine) { mostrar('pendente', 'Sem conexão — sincroniza quando a internet voltar.'); return; }
     mostrar('sincronizando', 'Sincronizando…');
-    if ((await Moderacao.atualizar()).suspensa) {
+    // Moderação, vaga e leitura da nuvem andam juntas (antes era uma depois da outra)
+    const meta = lerMeta(u.uid);
+    const pModeracao = Moderacao.atualizar();
+    const pVaga = (meta.registrado ? Promise.resolve() : pModeracao.then(m => m.suspensa ? null : garantirVaga(u.uid, meta)))
+      .then(() => false, e => { if (e && e.code === 'lotado') return true; throw e; });
+    const pNuvem = lerNuvem(u.uid, prefixosDaRodada());
+    pVaga.catch(() => {}); pNuvem.catch(() => {}); // os erros são tratados abaixo
+    if ((await pModeracao).suspensa) {
+      pararDeOuvir();
       mostrar('erro', 'Conta suspensa pelo administrador: a sincronização está parada. Os dados deste aparelho continuam aqui.');
       return;
     }
-    const meta = lerMeta(u.uid);
-    let semVaga = false;
-    try { await garantirVaga(u.uid, meta); }
-    catch (e) { if (e && e.code === 'lotado') semVaga = true; else throw e; }
+    const semVaga = await pVaga;
     gravarMeta(meta);
     if (!semVaga) marcarVisto(u.uid); // sem esperar
     let mapa;
-    try { mapa = await lerNuvem(u.uid); }
+    try { mapa = await pNuvem; }
     catch (e) {
       // Sem vaga e o banco recusou: avisa que lotou (a conta do responsável entra mesmo assim)
       if (semVaga && e && e.code === 'permission-denied') throw Object.assign(new Error('lotado'), { code: 'lotado' });
@@ -18619,6 +18743,7 @@ const Sync = (() => {
     if (semVaga) { meta.registrado = true; gravarMeta(meta); }
     await sincronizarPerfis(u.uid, mapa, meta);
     gravarMeta(meta);
+    ouvir(u.uid); // sem esperar: a partir daqui, mudança feita em outro aparelho chega em instantes
 
     if (PERFIL_ATIVO === ID_PERFIL_EXEMPLO) {
       mostrar('ok', `Lista de perfis sincronizada às ${hora()}. O perfil Exemplo não vai para a nuvem.`);
@@ -18652,6 +18777,8 @@ const Sync = (() => {
           const mescla = planejarMescla(backupLa);
           mescla.guardarExclusoes();
           if (mescla.temMudancas) { mescla.aplicar(); salvarResultados(); atualizarTelas(); }
+          // Timer de estudos: depois da mescla (a sessão terminada lá já entrou no histórico, sem duplicar)
+          if (aplicarTimerDaNuvem(backupLa.timerEstudo) || mescla.temMudancas) renderEstudos();
         }
       }
       doPerfil.base = msLa;
@@ -18710,7 +18837,7 @@ const Sync = (() => {
     return rodando;
   }
   /** Agenda uma sincronização (várias mudanças seguidas viram uma só) */
-  function depois(ms = 4000) {
+  function depois(ms = 1500) {
     if (!Conta.usuario) return;
     if (rodando) { deNovo = true; return; }
     clearTimeout(temporizador);
@@ -18726,15 +18853,16 @@ const Sync = (() => {
     gravar(CHAVE_SYNC, m);
   }
 
-  return { agora, depois, perfilRemovido, apagarTudoDaNuvem, retomar, get estado() { return estado; }, mostrar };
+  return { agora, depois, perfilRemovido, apagarTudoDaNuvem, retomar, pararDeOuvir, get estado() { return estado; }, mostrar };
 })();
 
 function registrarPerfilRemovidoNoSync(id) { Sync.perfilRemovido(id); }
 
-// Quando sincronizar: ao entrar, ao mudar algo que vai para a nuvem, ao voltar para o app e a cada 3 min
+// Quando sincronizar: ao entrar, ao mudar algo que vai para a nuvem (1,5 s depois), quando outro aparelho
+// grava (escuta em tempo real), ao voltar para o app e a cada 3 min (rede de segurança)
 Conta.aoMudar(u => {
   if (u) Sync.agora();
-  else Sync.mostrar('desligado', '');
+  else { Sync.pararDeOuvir(); Sync.mostrar('desligado', ''); }
 });
 Armazenamento.aoMudar((chave, origem) => {
   if (origem !== 'local' || !Conta.usuario) return;
