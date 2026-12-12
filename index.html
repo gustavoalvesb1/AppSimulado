@@ -19503,8 +19503,14 @@ function escolherCelulasPlano(texto, op = {}) {
   $('plano-semana').classList.add('escolhendo-plano');
   if (el.telaResultados.hidden || abaTela !== 'planejamento') abrirResultados('planejamento');
   else renderPlano();
-  $('escolha-plano').scrollIntoView({ block: 'start' });
-  window.scrollBy(0, -8);
+  // A faixa é "grudenta": rolar até ela não move a página. Rola até o começo da semana (faixa, setas e grade)
+  // (no quadro seguinte: trocar de aba volta a página para o topo depois desta função)
+  requestAnimationFrame(() => {
+    if (!escolhaPlano.ativa) return;
+    const topo = $('plano-semana').getBoundingClientRect().top + window.scrollY - 8;
+    const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: Math.max(0, topo), behavior: suave ? 'smooth' : 'auto' });
+  });
   $('escolha-plano-tarefa').focus({ preventScroll: true });
 }
 /** Marca as células escolhidas na grade desenhada e atualiza a contagem */
