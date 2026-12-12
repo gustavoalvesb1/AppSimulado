@@ -4376,6 +4376,22 @@
   .estudo-rewind h2 { display: inline-flex; align-items: center; gap: 8px; }
   .icone-rewind { width: 18px; height: 18px; fill: none; stroke: var(--chip); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .estudo-rewind .btn-rewind { margin-left: auto; }
+  /* Rewind em destaque: moldura e fundo na cor do tema, ícone em círculo e botão cheio */
+  :root .estudo-rewind {
+    border-color: color-mix(in srgb, var(--chip) 55%, var(--borda));
+    background: var(--hoje-painel, var(--bg-2));
+    box-shadow: 0 18px 40px -26px var(--chip);
+  }
+  /* Tema claro: fundo branco, em contraste com o fundo da tela */
+  :is(:root[data-tema="editorial-claro"], :root[data-modo="claro"]) #tela-estudos.tela-dash .estudo-rewind.dash { background: #fff; }
+  :root .estudo-rewind .dash-topo { padding: 14px 16px; }
+  :root .estudo-rewind h2 { font-size: 1.15rem; gap: 12px; }
+  :root .estudo-rewind .icone-rewind { width: 40px; height: 40px; padding: 9px; border-radius: 50%; box-sizing: border-box;
+    background: color-mix(in srgb, var(--chip) 22%, transparent); }
+  :root .estudo-rewind .item-meta { font-size: .9rem; color: var(--texto); opacity: .8; }
+  :root .estudo-rewind .btn-rewind { background: var(--chip); color: var(--chip-texto); border-color: var(--chip); font-weight: 700;
+    padding: 10px 18px; font-size: .92rem; box-shadow: 0 8px 20px -8px var(--chip); }
+  :root .estudo-rewind .btn-rewind:hover { filter: brightness(1.08); transform: translateY(-1px); }
   /* Estatísticas: Destaques das matérias · Atenção */
   .est-periodo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
   .est-periodo .segmento button { padding: 5px 11px; font-size: .82rem; }
@@ -12868,7 +12884,7 @@ function trocarParaPerfil(id, aba = 'perfil') {
 const ID_PERFIL_EXEMPLO = 'exemplo';
 
 // Versão do conteúdo do Exemplo: um Exemplo de versão anterior é refeito do zero ao abrir de novo
-const VERSAO_EXEMPLO = '2';
+const VERSAO_EXEMPLO = '3'; // 3: estudos de 3 meses e metas, para o Rewind
 
 function verExemplo() {
   gravar(CHAVE_BOAS_VINDAS, VERSAO_TUTORIAL); // quem abre o exemplo não precisa do tutorial automático depois
@@ -12879,11 +12895,56 @@ function verExemplo() {
 }
 
 /**
+ * Estudos do Exemplo (os mesmos dados da prévia do Rewind): os 2 meses anteriores e este mês até agora,
+ * com mais constância a cada mês, sorteio fixo (sempre igual), um Simulado de 5h no meio do mês passado
+ * e metas mensais por matéria no mês passado e neste. Grava 'estudos' e 'estudos-metas' do perfil Exemplo.
+ */
+function gravarEstudosExemplo() {
+  const sessoes = [];
+  let s = 20261211;
+  const rnd = () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const pesos = [['Matemática', 30], ['Física', 24], ['Química', 18], ['Português', 7], ['Redação', 4], ['Inglês', 7]];
+  const somaPesos = pesos.reduce((a, [, p]) => a + p, 0);
+  const sortear = () => { let r = rnd() * somaPesos; for (const [m, p] of pesos) { if ((r -= p) < 0) return m; } return 'Matemática'; };
+  const agora = new Date();
+  const gerarMes = (ano, m, prob, escala) => {
+    const ultimo = new Date(ano, m + 1, 0).getDate();
+    for (let d = 1; d <= ultimo; d++) {
+      if (new Date(ano, m, d) > agora) break;
+      const ds = (new Date(ano, m, d).getDay() + 6) % 7; // segunda = 0
+      if (rnd() > (ds >= 5 ? prob * 0.65 : prob)) continue;
+      const n = 1 + Math.floor(rnd() * 2.4);
+      let ini = new Date(ano, m, d, 7 + Math.floor(rnd() * 7) + (ds >= 5 ? 2 : 0), Math.floor(rnd() * 4) * 15);
+      for (let k = 0; k < n && ini.getHours() < 22 && ini <= agora; k++) {
+        const seg = Math.round((30 + rnd() * 65) * escala) * 60;
+        sessoes.push({ id: `exest${sessoes.length + 1}`, materia: sortear(), inicio: ini.toISOString(), segundos: seg, manual: false });
+        ini = new Date(ini.getTime() + seg * 1000 + (25 + rnd() * 120) * 60000);
+      }
+    }
+  };
+  const mesAntes = k => new Date(agora.getFullYear(), agora.getMonth() - k, 1);
+  [[2, 0.5, 0.75], [1, 0.72, 0.85], [0, 0.78, 0.95]].forEach(([k, prob, escala]) => {
+    const d = mesAntes(k);
+    gerarMes(d.getFullYear(), d.getMonth(), prob, escala);
+  });
+  const passado = mesAntes(1);
+  sessoes.push({ id: `exest${sessoes.length + 1}`, materia: 'Simulado', inicio: new Date(passado.getFullYear(), passado.getMonth(), 14, 8, 0).toISOString(), segundos: 5 * 3600, manual: false });
+  // Metas mensais por matéria: mês passado e este mês
+  const em = new Date().toISOString();
+  const chaveMes = d => chaveMesRewind(d.getFullYear(), d.getMonth());
+  gravar(chaveDoPerfil(ID_PERFIL_EXEMPLO, 'estudos-metas'), {
+    [chaveMes(passado)]: { materias: { 'Matemática': 8 * 3600, 'Física': 6 * 3600, 'Química': 5 * 3600, 'Inglês': 2 * 3600 }, em },
+    [chaveMes(mesAntes(0))]: { materias: { 'Matemática': 10 * 3600, 'Física': 8 * 3600, 'Química': 6 * 3600 }, em }
+  });
+  gravar(chaveDoPerfil(ID_PERFIL_EXEMPLO, 'estudos'), sessoes);
+}
+
+/**
  * Monta o perfil Exemplo completo, com datas sempre recentes (o último simulado foi há 2 dias):
  * - Resultados: 8 provas antigas do ITA + 5 Ciclos Poliedro (1ª fase), marcados questão a questão;
  * - 2ª fase: os 5 ciclos com as notas das dissertativas e metas;
  * - Planejamento: esta semana e a próxima (os dias que passaram já estão feitos; hoje, só a manhã);
- * - Estudos: horas por matéria nas últimas 3 semanas;
+ * - Estudos: 3 meses de sessões e metas mensais (dados da prévia do Rewind; ver gravarEstudosExemplo);
  * - Edital: parte dos tópicos já estudados (OK), alguns para Revisar e alguns para Estudar, com a semana.
  */
 function montarPerfilExemplo() {
@@ -12941,19 +13002,7 @@ function montarPerfilExemplo() {
   });
   salvar('planejamento', { materias: MATERIAS_PLANO_PADRAO, removidas: [], dias });
 
-  // Estudos: últimas 3 semanas (sem domingos), 2 a 3 sessões por dia
-  const ROTINA = [['Matemática', 8, 110], ['Física', 14, 90], ['Química', 19, 75], ['Português', 14, 60], ['Redação', 19, 50]];
-  const sessoes = [];
-  for (let n = 21; n >= 1; n--) {
-    const d = new Date(Date.now() - n * DIA);
-    if (d.getDay() === 0) continue;
-    ROTINA.forEach(([materia, hora, min], k) => {
-      if ((n + k) % 3 === 0) return; // nem toda matéria todo dia
-      d.setHours(hora, 0, 0, 0);
-      sessoes.push({ id: `exest${n}x${k}`, materia, inicio: d.toISOString(), segundos: (min + ((n * 7 + k * 13) % 31) - 15) * 60, manual: false });
-    });
-  }
-  salvar('estudos', sessoes);
+  gravarEstudosExemplo();
 
   // Edital: em cada matéria, os primeiros tópicos já vistos (OK), depois alguns para Revisar e outros para Estudar
   const itens = {};
@@ -12975,6 +13024,12 @@ function montarPerfilExemplo() {
 // Exemplo criado por uma versão anterior: as provas que faltam entram (as excluídas não voltam) e
 // o antigo grupo "Ciclos Poliedro" some, com as provas dele indo para "Ciclos". Ficam só os 2 grupos padrão.
 if (PERFIL_ATIVO === ID_PERFIL_EXEMPLO) {
+  // Exemplo de versão anterior aberto agora: troca só os estudos e as metas (para o Rewind), antes de serem lidos
+  if (lerTexto(chaveDoPerfil(ID_PERFIL_EXEMPLO, 'exemplo-versao')) !== VERSAO_EXEMPLO) {
+    gravarEstudosExemplo();
+    removerSalvo(chaveDoPerfil(ID_PERFIL_EXEMPLO, 'estudos-retirados'));
+    gravar(chaveDoPerfil(ID_PERFIL_EXEMPLO, 'exemplo-versao'), VERSAO_EXEMPLO);
+  }
   const antigo = grupoPorId('ciclos-poliedro');
   if (antigo) {
     resultados.forEach(r => { if (r.grupo === 'ciclos-poliedro') r.grupo = GRUPO_SIMULADOS; });
