@@ -2951,10 +2951,12 @@
   .notas-plano-dica { margin: 4px 8px 8px 0; font-size: .8rem; }
   .notas-plano-linhas { list-style: none; margin: 0; padding: 0; }
   .nota-plano {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto 28px; align-items: center; gap: 6px;
-    min-height: 38px; border-bottom: 1px dashed color-mix(in srgb, var(--borda) 75%, transparent);
+    display: grid; grid-template-columns: minmax(0, 1fr) auto 36px; align-items: center; gap: 8px;
+    min-height: 46px; border-bottom: 1px dashed color-mix(in srgb, var(--borda) 75%, transparent);
   }
   .nota-plano:last-child { border-bottom: 0; }
+  .nota-texto { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .nota-texto .txt-nota { flex: 1; }
   .txt-nota {
     min-width: 0; width: 100%; padding: 8px 4px; border: 0; border-radius: 6px; background: transparent;
     color: var(--texto); font: inherit; font-size: .9rem; line-height: 1.35;
@@ -2979,12 +2981,22 @@
   .selo-nota.posta b { color: var(--cor); font-size: .72rem; letter-spacing: .04em; }
   .nota-plano.feita .selo-nota.posta svg { width: 13px; height: 13px; stroke-width: 3; color: var(--nivel-excelente); }
   .selo-nota:disabled { cursor: default; border-style: dashed; font-style: italic; }
-  .alca-nota {
-    display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px;
-    background: transparent; color: var(--texto-suave); cursor: grab; touch-action: none;
+  /* Sem dia ainda: botão "Agendar" em destaque */
+  .selo-nota.agendar {
+    height: 36px; padding: 0 15px; gap: 7px; border: 1px solid var(--chip-borda, transparent); border-radius: 11px;
+    background: var(--chip); color: var(--chip-texto); font-size: .86rem; font-weight: 650; letter-spacing: .005em;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 8px 18px -10px var(--chip);
+    transition: background .15s, box-shadow .15s, transform .08s;
   }
-  .alca-nota svg { width: 16px; height: 16px; fill: currentColor; }
-  .alca-nota:hover { background: color-mix(in srgb, var(--texto) 6%, transparent); color: var(--texto); }
+  .selo-nota.agendar svg { width: 18px; height: 18px; stroke-width: 2.1; }
+  .selo-nota.agendar:hover, .selo-nota.agendar:focus-visible { color: var(--chip-texto); border-color: var(--chip-borda, transparent); background: var(--chip-hover); }
+  .selo-nota.agendar:active { transform: scale(.97); }
+  .alca-nota {
+    display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--borda); border-radius: 10px;
+    background: transparent; color: var(--texto-suave); cursor: grab; touch-action: none; transition: background .15s, border-color .15s, color .15s;
+  }
+  .alca-nota svg { width: 19px; height: 19px; fill: currentColor; }
+  .alca-nota:hover { border-color: color-mix(in srgb, var(--texto) 30%, var(--borda)); background: color-mix(in srgb, var(--texto) 6%, transparent); color: var(--texto); }
   .nota-plano.arrastando { opacity: .45; }
   body.arrastando-nota, body.arrastando-nota * { cursor: grabbing !important; user-select: none; }
   .fantasma-nota {
@@ -2994,10 +3006,41 @@
   }
   .tabela-plano td.alvo-nota { outline: 2px solid var(--foco); outline-offset: -2px; background: color-mix(in srgb, var(--foco) 12%, transparent); }
   #planejar-tirar { margin-right: auto; }
+  /* Escolher células na grade (só PC) */
+  .escolha-plano {
+    position: sticky; top: 8px; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+    margin-bottom: 12px; padding: 10px 14px; border: 1px solid var(--foco); border-radius: 14px;
+    background: color-mix(in srgb, var(--foco) 10%, var(--bg-2));
+  }
+  .escolha-plano[hidden] { display: none; }
+  .escolha-plano-texto { flex: 1 1 340px; display: grid; gap: 4px; min-width: 0; }
+  .escolha-plano-texto .campo { width: 100%; max-width: none; }
+  .escolha-plano-rotulo { font-size: .8rem; font-weight: 600; color: var(--texto-suave); }
+  .escolha-plano-contagem { white-space: nowrap; }
+  .escolha-plano-contagem.erro { color: var(--erro); font-weight: 600; }
+  .escolha-plano-acoes { display: flex; gap: 8px; margin-left: auto; }
+  .escolhendo-plano .tabela-plano td { cursor: pointer; }
+  .escolhendo-plano .tabela-plano td * { pointer-events: none; }
+  .escolhendo-plano .tabela-plano td:hover { background: color-mix(in srgb, var(--foco) 7%, transparent); }
+  .escolhendo-plano .tabela-plano td:focus-visible { outline: 2px dashed var(--foco); outline-offset: -3px; }
+  .tabela-plano td.escolhida, .escolhendo-plano .tabela-plano td.escolhida:hover {
+    outline: 2px solid var(--foco); outline-offset: -2px; background: color-mix(in srgb, var(--foco) 16%, transparent);
+  }
+  .escolhendo-plano .materias-plano, .escolhendo-plano .form-materia-plano, .escolhendo-plano .notas-plano { opacity: .45; pointer-events: none; }
+  /* Para fazer: tarefas escritas direto na grade (sigla da matéria na frente; o texto se edita na grade) */
+  .notas-plano-grade:not(:empty) { border-top: 1px dashed color-mix(in srgb, var(--borda) 75%, transparent); }
+  .txt-grade { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 8px 4px; font-size: .9rem; line-height: 1.35; color: var(--texto); }
+  .txt-grade .texto-grade { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sigla-grade {
+    flex: none; padding: 1px 6px; border: 1px solid color-mix(in srgb, var(--cor) 45%, var(--borda)); border-radius: 6px;
+    background: color-mix(in srgb, var(--cor) 10%, transparent); color: var(--cor); font-size: .68rem; font-weight: 700; letter-spacing: .04em;
+  }
+  .nota-plano.feita .texto-grade { color: var(--texto-suave); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--texto-suave) 60%, transparent); }
   @media (max-width: 760px) {
     .notas-plano { padding-left: 10px; }
-    .nota-plano { grid-template-columns: minmax(0, 1fr) auto 34px; }
-    .alca-nota { width: 34px; height: 34px; }
+    .nota-plano { grid-template-columns: minmax(0, 1fr) auto 38px; }
+    .alca-nota { width: 38px; height: 38px; }
+    .selo-nota.agendar { height: 38px; }
   }
   .campo-sigla { text-transform: uppercase; }
   .cores-materia-plano { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0; }
@@ -4522,7 +4565,7 @@
   }
   .painel-frente { overflow: hidden; border: 1px solid var(--hoje-linha); border-radius: 17px; background: var(--hoje-painel); box-shadow: var(--hoje-sombra-leve); }
   .linha-edital {
-    display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 56px; align-items: center; gap: 12px;
+    display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 62px; align-items: center; gap: 12px;
     padding: 8px 14px; border-top: 1px solid var(--hoje-linha); transition: background .15s;
   }
   .linha-edital:first-child { border-top: 0; }
@@ -4591,10 +4634,16 @@
   .grau-edital:hover { color: var(--texto); border-color: color-mix(in srgb, var(--cor) 65%, var(--hoje-linha)); background: color-mix(in srgb, var(--cor) 10%, transparent); }
   .grau-edital[aria-pressed="true"] { background: var(--cor); border-color: var(--cor); color: var(--bg); }
   .grau-edital:focus-visible { outline: 2px solid var(--foco); outline-offset: 1px; }
-  .semana-edital {
+  .dia-edital {
     width: 100%; min-width: 0; height: 34px; padding: 0 4px; border: 1px solid var(--hoje-linha); border-radius: 9px;
-    background: var(--bg); color: var(--texto); font: inherit; font-size: .92rem; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums;
+    background: var(--bg); color: var(--texto-suave); font: inherit; font-size: .88rem; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums;
+    white-space: nowrap; cursor: pointer; transition: border-color .15s, color .15s;
   }
+  .dia-edital.com-dia { color: var(--texto); }
+  .dia-edital[aria-disabled="true"] { cursor: default; opacity: .7; }
+  .dia-edital:not([aria-disabled="true"]):hover { border-color: var(--foco); color: var(--texto); }
+  /* Calendário do navegador: fica sob o botão Dia clicado, invisível */
+  .campo-dia-edital { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
   .linha-edital.so-ok { grid-template-columns: 28px minmax(0, 1fr) auto; }
   /* ----- Ranking ----- */
   .titulo-ranking { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -4941,19 +4990,18 @@
   }
   .anos-provas .pilula-mais:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .anos-provas .pilula-mais:hover { transform: none; } }
-  .semana-edital::placeholder { color: var(--texto-suave); opacity: .6; }
-  .semana-edital:focus { outline: 2px solid var(--foco); outline-offset: 1px; border-color: transparent; }
+  .dia-edital:focus-visible { outline: 2px solid var(--foco); outline-offset: 1px; border-color: transparent; }
   @media (max-width: 640px) {
     .cabeca-colunas { display: none; }
-    /* Semana ao lado do nome; os 3 graus ganham a linha de baixo inteira (não cortam em tela estreita) */
-    .linha-edital { grid-template-columns: 26px minmax(0, 1fr) 52px; grid-template-areas: "check nome semana" ". graus graus"; row-gap: 8px; column-gap: 10px; padding: 10px 12px; }
+    /* Dia ao lado do nome; os 3 graus ganham a linha de baixo inteira (não cortam em tela estreita) */
+    .linha-edital { grid-template-columns: 26px minmax(0, 1fr) 60px; grid-template-areas: "check nome dia" ". graus graus"; row-gap: 8px; column-gap: 10px; padding: 10px 12px; }
     .graus-edital { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .grau-edital { white-space: nowrap; }
     .linha-edital:nth-child(2) { border-top: 0; }
     .check-edital { grid-area: check; }
     .nome-topico { grid-area: nome; }
     .graus-edital { grid-area: graus; }
-    .semana-edital { grid-area: semana; }
+    .dia-edital { grid-area: dia; }
     .grau-edital { min-width: 0; padding: 6px 8px; }
     /* Provas antigas: só o OK, na mesma linha do nome */
     .linha-edital.so-ok { grid-template-columns: 26px minmax(0, 1fr) auto; grid-template-areas: "check nome graus"; }
@@ -4961,11 +5009,9 @@
     .linha-edital.so-ok .grau-edital { min-width: 56px; }
   }
   @media (prefers-reduced-motion: reduce) { .check-edital, .check-edital svg, .grau-edital { transition: none; } }
-  /* Arrastando para marcar vários: sem selecionar texto; caixas de semana selecionadas em destaque */
+  /* Arrastando para marcar vários: sem selecionar texto */
   .acoes-edital { display: flex; justify-content: flex-end; margin: 4px 0 10px; }
   body.arrastando-edital, body.arrastando-edital * { user-select: none; -webkit-user-select: none; cursor: grabbing; }
-  .linha-edital.semana-marcada { background: color-mix(in srgb, var(--foco) 9%, transparent); }
-  .linha-edital.semana-marcada .semana-edital { border-color: var(--foco); box-shadow: 0 0 0 1px var(--foco); }
   .check-edital, .grau-edital { -webkit-touch-callout: none; }
 
   /* 2ª FASE: cada ciclo num bloco estilo Painel: ícone + nome, cartão da média geral com anel e notas em cartões separados.
@@ -5994,6 +6040,19 @@
 
       <!-- Uma semana, para escrever e marcar o que foi feito -->
       <div id="plano-semana">
+        <!-- Escolher células (só PC): aparece ao planejar um tópico dos Livros ou uma linha do "Para fazer" -->
+        <div id="escolha-plano" class="escolha-plano" role="region" aria-label="Escolher onde planejar" hidden>
+          <div class="escolha-plano-texto">
+            <label class="escolha-plano-rotulo" for="escolha-plano-tarefa">Clique nas células onde quer colocar (pode escolher várias, em qualquer dia, manhã ou tarde):</label>
+            <input id="escolha-plano-tarefa" class="campo" type="text" maxlength="300" autocomplete="off">
+          </div>
+          <span id="escolha-plano-contagem" class="item-meta escolha-plano-contagem" aria-live="polite"></span>
+          <div class="escolha-plano-acoes">
+            <button id="escolha-plano-tirar" class="btn btn-fantasma btn-pequeno" type="button" hidden>Tirar do plano</button>
+            <button id="escolha-plano-cancelar" class="btn btn-fantasma btn-pequeno" type="button">Cancelar</button>
+            <button id="escolha-plano-confirmar" class="btn btn-pequeno" type="button">Planejar</button>
+          </div>
+        </div>
         <p class="dica">Todo domingo, escreva o que vai estudar de manhã e à tarde até o próximo domingo. Marque ✓ no que fizer.</p>
         <div class="barra-semana">
           <button id="plano-anterior" class="btn btn-fantasma btn-pequeno btn-icone" type="button" aria-label="Semana anterior" title="Semana anterior">‹</button>
@@ -6040,8 +6099,10 @@
             <h3 id="titulo-notas-plano">Para fazer esta semana</h3>
             <span id="notas-plano-resumo" class="item-meta"></span>
           </div>
-          <p class="dica notas-plano-dica">Uma tarefa por linha. Comece com a sigla (ex.: FIS cap. 4) para já escolher a matéria. Use o calendário ou arraste a linha até a grade.</p>
+          <p class="dica notas-plano-dica">Uma tarefa por linha. Comece com a sigla (ex.: FIS cap. 4) para já escolher a matéria. Use o botão Agendar ou arraste a linha até a grade.</p>
           <ul id="notas-plano-linhas" class="notas-plano-linhas" aria-label="Para fazer esta semana"></ul>
+          <!-- O que foi escrito direto na grade desta semana (uma linha por matéria + nome) -->
+          <ul id="notas-plano-grade" class="notas-plano-linhas notas-plano-grade" aria-label="Tarefas escritas na grade"></ul>
         </section>
       </div>
 
@@ -6065,7 +6126,7 @@
         <!-- Matérias: todas à mostra, um clique troca -->
         <div id="materias-edital" class="segmento grupos-desempenho" role="tablist" aria-label="Matéria"></div>
       </div>
-      <p id="dica-edital" class="dica">Escolha o grau de revisão (OK e Revisar já marcam o ✓ de estudado) e escreva a semana (ex.: 01, 12).</p>
+      <p id="dica-edital" class="dica">Escolha o grau de revisão (OK e Revisar já marcam o ✓ de estudado). Ao marcar OK, o dia de hoje fica registrado; clique no dia para mudar.</p>
       <div id="resumo-edital" class="resumo-edital"></div>
       <div class="acoes-edital">
         <button id="btn-baixar-edital" class="btn btn-pequeno" type="button"
@@ -8542,6 +8603,7 @@ const el = {
 let chipsEls = [];
 
 function mostrarTela(qual) {
+  if (qual !== 'resultados' && escolhaPlano && escolhaPlano.ativa) { escolhaPlano.voltar = null; sairEscolhaPlano(false); } // saiu do Planejamento
   el.telaConfig.hidden = qual !== 'config';
   el.telaProva.hidden = qual !== 'prova';
   el.telaResultados.hidden = qual !== 'resultados';
@@ -10732,6 +10794,7 @@ function trocarAbaTela(aba) {
   if (!ABAS_TELA.includes(aba)) aba = 'desempenho';
   if (aba === 'admin' && !ehSuperadmin()) aba = 'desempenho'; // ex.: ?abrir=admin em outra conta
   cancelarAvanco();
+  if (aba !== 'planejamento' && escolhaPlano && escolhaPlano.ativa) { escolhaPlano.voltar = null; sairEscolhaPlano(false); }
   fecharJanelas(); // ex.: "Ver questões" e "Editar" no Histórico levam para uma aba
   // Vindo de uma janela aberta na tela inicial: mostra a tela de Resultados
   if (el.telaResultados.hidden) { mostrarTela('resultados'); renderResultados(); }
@@ -16810,8 +16873,14 @@ let modoPlano = 'semana';          // 'semana' | 'todas'
 let semanaPlano = semanaInicialPlano();
 let diaPlanoCelular = null;        // dia mostrado no celular (0 = segunda); null = hoje
 let mesPlano = '__todos';
+// Escolher células na grade (só PC): Livros e "Para fazer" abrem a semana para clicar em uma ou mais células.
+// (var: trocarAbaTela e renderPlano podem rodar antes desta linha)
+var MQ_ESCOLHA_PC = window.matchMedia('(min-width: 761px) and (hover: hover) and (pointer: fine)');
+var escolhaPlano = { ativa: false, celulas: new Set(), nota: null, voltar: null, modoAntes: null, foco: null, tirar: null };
 
 function renderPlano() {
+  // Trocou para Dia ou Todas no meio da escolha: a escolha acaba (e fica o modo que a pessoa escolheu)
+  if (escolhaPlano.ativa && modoPlano !== 'semana') { escolhaPlano.modoAntes = null; escolhaPlano.voltar = null; sairEscolhaPlano(false); return; }
   document.querySelectorAll('#modo-plano button').forEach(b => {
     const ativo = b.dataset.modo === modoPlano;
     b.setAttribute('aria-selected', String(ativo));
@@ -16900,6 +16969,7 @@ function renderSemanaPlano() {
   mostrarDiaPlano(diaPlanoCelular, false);
   atualizarContagemSemana();
   renderNotasPlano();
+  if (escolhaPlano.ativa) pintarEscolhaPlano();
 }
 
 /** Uma célula: o texto do que estudar + o ✓ (aparece quando há texto) */
@@ -17343,7 +17413,12 @@ function linhaNotaPlano(l) {
   alca.title = 'Arrastar até um dia da grade';
   alca.setAttribute('aria-label', 'Arrastar até a grade (Enter abre a escolha do dia)');
   alca.innerHTML = SVG_ALCA_NOTA;
-  li.append(txt, selo, alca);
+  // Sigla da matéria à esquerda (aparece quando a linha já está na grade)
+  const sigla = criar('span', 'sigla-grade');
+  sigla.hidden = true;
+  const texto = criar('div', 'nota-texto');
+  texto.append(sigla, txt);
+  li.append(texto, selo, alca);
   return li;
 }
 
@@ -17377,13 +17452,17 @@ function pintarNotasPlano() {
     li.classList.toggle('vazia', vazia);
     selo.tabIndex = vazia ? -1 : 0;
     li.querySelector('.alca-nota').tabIndex = vazia ? -1 : 0;
-    if (vazia) { li.classList.remove('feita', 'levada'); selo.replaceChildren(); return; }
+    const sigla = li.querySelector('.sigla-grade');
+    if (vazia) { li.classList.remove('feita', 'levada'); selo.classList.remove('agendar'); selo.replaceChildren(); sigla.hidden = true; return; }
     total++;
     const st = estadoNota(l);
+    sigla.hidden = !st;
+    if (st) { sigla.textContent = st.m.sigla; sigla.title = st.m.nome; sigla.style.setProperty('--cor', st.m.cor); }
     li.classList.toggle('feita', !!(st && st.feito));
     li.classList.toggle('levada', !!l.v && !st);
     selo.disabled = !!l.v && !st;
     selo.classList.toggle('posta', !!st);
+    selo.classList.toggle('agendar', !st && !l.v);
     if (st) {
       postas++;
       if (st.feito) feitas++;
@@ -17393,7 +17472,7 @@ function pintarNotasPlano() {
       const dia = datas.includes(l.p.d) ? DIAS_CURTOS[i] : `${DIAS_CURTOS[i]} ${diaMesPlano(d)}`;
       selo.style.setProperty('--cor', st.m.cor);
       selo.innerHTML = st.feito ? SVG_CHECK_NOTA : '';
-      selo.append(criar('span', '', `${dia} · ${per} · `), criar('b', '', st.m.sigla));
+      selo.append(criar('span', '', `${dia} · ${per}`));
       const onde = `${DIAS_LONGOS[i]}, ${diaMesPlano(d)}, ${per.toLowerCase()}, ${st.m.nome}${st.feito ? ' (feito)' : ''}`;
       selo.title = `${onde}. Clique para mudar.`;
       selo.setAttribute('aria-label', `Planejado: ${onde}. Mudar`);
@@ -17405,13 +17484,97 @@ function pintarNotasPlano() {
     } else {
       selo.style.removeProperty('--cor');
       selo.innerHTML = SVG_CALENDARIO_NOTA;
+      selo.append(criar('span', '', 'Agendar'));
       selo.title = 'Escolher o dia';
       selo.setAttribute('aria-label', `Escolher o dia: ${l.t}`);
     }
   });
+  const grade = renderTarefasGradeNotas(notas);
+  total += grade.total; postas += grade.total; feitas += grade.feitas;
   $('notas-plano-resumo').textContent = total
     ? `${postas} de ${total} no plano${feitas ? ` · ${plural(feitas, 'feita', 'feitas')}` : ''}` : '';
 }
+
+/** Tarefas escritas direto na grade da semana mostrada, uma por matéria + nome (as que vieram de uma linha
+   do "Para fazer" já aparecem nela). Cada uma: { mat, m, texto, cels: [{ d, per, i, feito }] } */
+function tarefasDaGradeSemana(notas) {
+  const datas = diasDaSemanaPlano(semanaPlano).map(dataPlanoISO);
+  const chave = (mat, t) => `${mat}|${t.replace(/\s+/g, ' ').trim().toLocaleLowerCase('pt-BR')}`;
+  const daLista = new Set();
+  (notas ? notas.linhas : []).forEach(l => { if (estadoNota(l)) daLista.add(chave(l.p.mat, l.p.x)); });
+  const grupos = new Map();
+  datas.forEach((d, i) => PERIODOS_PLANO.forEach(per => plano.materias.forEach(m => {
+    tarefasDoItem(itemPlano(d, per.id, m.id)).forEach(tf => {
+      const k = chave(m.id, tf.texto);
+      if (daLista.has(k)) return;
+      if (!grupos.has(k)) grupos.set(k, { mat: m.id, m, texto: tf.texto, cels: [] });
+      grupos.get(k).cels.push({ d, per: per.id, i, feito: tf.feito, x: tf.texto }); // x: o texto exato nessa célula
+    });
+  })));
+  return [...grupos.values()];
+}
+/** "Seg, Qua · Tarde" (mesmo período) ou "Seg manhã, Qua tarde" */
+function textoDiasGrade(cels) {
+  const nomePer = id => PERIODOS_PLANO.find(x => x.id === id).nome;
+  const pers = new Set(cels.map(c => c.per));
+  if (pers.size === 1) return `${[...new Set(cels.map(c => DIAS_CURTOS[c.i]))].join(', ')} · ${nomePer(cels[0].per)}`;
+  return cels.map(c => `${DIAS_CURTOS[c.i]} ${nomePer(c.per).toLowerCase()}`).join(', ');
+}
+function renderTarefasGradeNotas(notas) {
+  const ul = $('notas-plano-grade');
+  const tarefas = tarefasDaGradeSemana(notas);
+  let feitas = 0;
+  ul.replaceChildren(...tarefas.map(t => {
+    const feita = t.cels.every(c => c.feito);
+    if (feita) feitas++;
+    const li = criar('li', `nota-plano da-grade${feita ? ' feita' : ''}`);
+    li.dataset.mat = t.mat;
+    li.dataset.texto = t.texto;
+    const txt = criar('div', 'txt-grade');
+    const sigla = criar('span', 'sigla-grade', t.m.sigla);
+    sigla.style.setProperty('--cor', t.m.cor);
+    sigla.title = t.m.nome;
+    txt.append(sigla, criar('span', 'texto-grade', t.texto));
+    txt.title = `${t.texto} (${t.m.nome}). Para mudar o texto, edite na grade.`;
+    const selo = criar('button', 'selo-nota posta');
+    selo.type = 'button';
+    selo.style.setProperty('--cor', t.m.cor);
+    if (feita) selo.innerHTML = SVG_CHECK_NOTA;
+    const dias = textoDiasGrade(t.cels);
+    selo.append(criar('span', '', dias));
+    const onde = t.cels.map(c => `${DIAS_LONGOS[c.i]} ${PERIODOS_PLANO.find(x => x.id === c.per).nome.toLowerCase()}${c.feito ? ' (feito)' : ''}`).join(', ');
+    selo.title = `${onde}, ${t.m.nome}. Clique para mudar.`;
+    selo.setAttribute('aria-label', `${t.texto}, ${t.m.nome}: ${onde}. Mudar`);
+    li.append(txt, selo, criar('span'));
+    return li;
+  }));
+  return { total: tarefas.length, feitas };
+}
+// Selo de uma tarefa da grade: no PC, escolher as células (já marcadas onde ela está); no celular, vai ao dia
+$('notas-plano-grade').addEventListener('click', e => {
+  const selo = e.target.closest('.selo-nota');
+  if (!selo) return;
+  const li = selo.closest('li.da-grade');
+  const t = tarefasDaGradeSemana(plano.notas[segundaISOPlano()]).find(x => x.mat === li.dataset.mat && x.texto === li.dataset.texto);
+  if (!t) return;
+  const cels = t.cels.map(c => ({ d: c.d, per: c.per, mat: t.mat, x: c.x }));
+  if (MQ_ESCOLHA_PC.matches) {
+    escolherCelulasPlano(t.texto, {
+      celulas: cels,
+      grade: { texto: t.texto, cels },
+      tirar: () => {
+        cels.forEach(c => tirarDaCelulaPlano(c.d, c.per, c.mat, c.x));
+        salvarPlano();
+        renderSemanaPlano();
+        if (window.planoCarregado && typeof renderHojePlano === 'function') renderHojePlano();
+        avisarResultados(`"${t.texto}" saiu do plano.`);
+      }
+    });
+    return;
+  }
+  mostrarDiaPlano(t.cels[0].i, true);
+  $('plano-dias').scrollIntoView({ block: 'start', behavior: 'smooth' });
+});
 
 function focarNota(id, pos) {
   const txt = $('notas-plano-linhas').querySelector(`li[data-id="${CSS.escape(id)}"] .txt-nota`);
@@ -17466,6 +17629,15 @@ function planejarNota(l) {
   const { mat, texto } = separarSiglaNota(l.t);
   const datas = diasDaSemanaPlano(semanaPlano).map(dataPlanoISO);
   const hoje = dataPlanoISO(new Date());
+  if (MQ_ESCOLHA_PC.matches) { // PC: clicar nas células da própria grade
+    escolherCelulasPlano(st ? l.p.x : texto, {
+      nota: l,
+      celulas: st ? [l.p] : [],
+      semana: st ? segundaDaSemana(dataDoPlano(l.p.d)) : semanaPlano,
+      tirar: st ? () => tirarNotaDoPlano(l) : null
+    });
+    return;
+  }
   abrirPlanejarTopico(st ? l.p.x : texto, {
     titulo: 'Planejar tarefa',
     data: st ? l.p.d : (datas.includes(hoje) ? hoje : datas[0]),
@@ -18817,7 +18989,8 @@ function limparEdital(e) {
       itens[id] = {
         f: it.f === true,
         g: GRAUS_EDITAL.some(x => x.id === it.g) ? it.g : '',
-        s: typeof it.s === 'string' ? it.s.replace(/\D/g, '').slice(0, 2) : '',
+        s: typeof it.s === 'string' ? it.s.replace(/\D/g, '').slice(0, 2) : '', // (antigo nº da semana: guardado, não aparece mais)
+        d: typeof it.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(it.d) ? it.d : '', // dia em que marcou OK
         em: typeof it.em === 'string' ? it.em : ''
       };
     });
@@ -18826,6 +18999,7 @@ function limparEdital(e) {
   Object.values(itens).forEach(it => {
     if (it.f && !it.g) it.g = 'revisar';
     it.f = estudadoPeloGrau(it.g);
+    if (it.g !== 'ok') it.d = '';
   });
   const materia = e && EDITAL.some(m => m.id === e.materia) ? e.materia : EDITAL[0].id;
   const anos = anosExtrasValidos(e && e.anos);
@@ -18859,9 +19033,22 @@ function salvarEditalDepois() { clearTimeout(temporizadorEdital); temporizadorEd
 window.addEventListener('pagehide', () => { if (temporizadorEdital) salvarEdital(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && temporizadorEdital) salvarEdital(); });
 
-function itemEdital(id) { return edital.itens[id] || { f: false, g: '', s: '', em: '' }; }
+function itemEdital(id) { return edital.itens[id] || { f: false, g: '', s: '', d: '', em: '' }; }
+/** Data de hoje como AAAA-MM-DD (dia local) */
+function hojeISOEdital() { const h = new Date(); return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`; }
 function mudarItemEdital(id, mudanca) {
-  edital.itens[id] = { ...itemEdital(id), ...mudanca, em: new Date().toISOString() };
+  const antes = itemEdital(id);
+  const novo = { ...antes, ...mudanca, em: new Date().toISOString() };
+  // Dia: virou OK agora = hoje; deixou de ser OK = sem dia
+  if (novo.g !== 'ok') novo.d = '';
+  else if (antes.g !== 'ok' && !('d' in mudanca)) novo.d = hojeISOEdital();
+  edital.itens[id] = novo;
+}
+/** "12/12" (de outro ano: "12/12/25") */
+function textoDiaEdital(d) {
+  if (!d) return '–';
+  const [a, m, dd] = d.split('-');
+  return `${dd}/${m}${Number(a) !== new Date().getFullYear() ? `/${a.slice(2)}` : ''}`;
 }
 
 /** Contagens de uma matéria (ou de uma frente, passando os ids) */
@@ -19023,14 +19210,10 @@ function linhaEdital(id, nome, materia) {
     b.setAttribute('aria-pressed', String(it.g === g.id));
     graus.append(b);
   });
-  const semana = criar('input', 'semana-edital');
-  semana.type = 'text';
-  semana.inputMode = 'numeric';
-  semana.maxLength = 2;
-  semana.autocomplete = 'off';
-  semana.placeholder = '–';
-  semana.value = it.s;
-  semana.setAttribute('aria-label', `Nº da semana: ${nome}`);
+  const dia = criar('button', 'dia-edital');
+  dia.type = 'button';
+  dia.dataset.nome = nome;
+  pintarDiaEdital(dia, it);
   const nomeEl = criar('span', 'nome-topico', nome);
   // Livros e listas: botão para mandar o tópico ao Planejamento
   if (materia && (materia.livro || materia.lista)) {
@@ -19045,7 +19228,7 @@ function linhaEdital(id, nome, materia) {
     nomeEl.append(planejar);
   }
   linha.append(check, nomeEl, graus);
-  if (!soOk) linha.append(semana); // Provas antigas: sem semana
+  if (!soOk) linha.append(dia); // Provas antigas: sem dia
   return linha;
 }
 
@@ -19066,7 +19249,7 @@ function renderEdital() {
       colunas.classList.add('so-ok');
       colunas.append(criar('span', '', '✓'), criar('span', '', 'Prova'), criar('span', '', 'Feita'));
     } else {
-      colunas.append(criar('span', '', '✓'), criar('span', '', 'Tópico'), criar('span', '', 'Grau de revisão'), criar('span', '', 'Semana'));
+      colunas.append(criar('span', '', '✓'), criar('span', '', 'Tópico'), criar('span', '', 'Grau de revisão'), criar('span', '', 'Dia'));
     }
     painel.append(colunas, ...fr.topicos.map((nome, ti) => linhaEdital(ids[ti], nome, atual)));
     caixa.append(cab, painel);
@@ -19141,10 +19324,10 @@ function markdownDoEdital(m) {
     const ids = fr.topicos.map((_, ti) => idTopicoEdital(m.id, fi, ti));
     const cf = contarEdital(ids);
     l.push(`### ${fr.nome} (${cf.feitos}/${cf.total} estudados)`, '');
-    l.push('| Tópico | Grau | Semana |', '|---|---|---|');
+    l.push('| Tópico | Grau | Dia do OK |', '|---|---|---|');
     fr.topicos.forEach((nome, ti) => {
       const it = itemEdital(ids[ti]);
-      l.push(`| ${String(nome).replace(/\|/g, '/')} | ${nomeGrau(it.g)} | ${it.s || '–'} |`);
+      l.push(`| ${String(nome).replace(/\|/g, '/')} | ${nomeGrau(it.g)} | ${textoDiaEdital(it.d)} |`);
     });
     l.push('');
   });
@@ -19279,8 +19462,166 @@ function confirmarPlanejarTopico() {
 }
 $('lista-edital').addEventListener('click', e => {
   const b = e.target.closest('.btn-planejar-topico');
-  if (b) abrirPlanejarTopico(b.dataset.planejar);
+  if (!b) return;
+  // PC: vai para a semana do Planejamento e escolhe as células; celular: a janela de sempre
+  if (MQ_ESCOLHA_PC.matches) escolherCelulasPlano(b.dataset.planejar, { voltar: abaTela, semana: segundaDaSemana(new Date()) });
+  else abrirPlanejarTopico(b.dataset.planejar);
 });
+
+/* ----- Escolher células na grade da semana (só PC): uma ou mais células = dia + período + matéria ----- */
+const chaveCelulaPlano = (d, per, mat) => `${d}|${per}|${mat}`;
+function celulasEscolhidasPlano() {
+  const ordemPer = id => PERIODOS_PLANO.findIndex(p => p.id === id);
+  const ordemMat = id => plano.materias.findIndex(m => m.id === id);
+  return [...escolhaPlano.celulas].map(k => { const [d, per, mat] = k.split('|'); return { d, per, mat }; })
+    .filter(c => plano.materias.some(m => m.id === c.mat))
+    .sort((a, b) => a.d.localeCompare(b.d) || ordemPer(a.per) - ordemPer(b.per) || ordemMat(a.mat) - ordemMat(b.mat));
+}
+/** "terça, 8/12, manhã, Física" */
+function textoCelulaPlano(c, comMateria = true) {
+  const d = dataDoPlano(c.d);
+  const m = plano.materias.find(x => x.id === c.mat);
+  return `${DIAS_LONGOS[(d.getDay() + 6) % 7]}, ${diaMesPlano(d)}, ${PERIODOS_PLANO.find(x => x.id === c.per).nome.toLowerCase()}${comMateria && m ? `, ${m.nome}` : ''}`;
+}
+/** Entra no modo de escolha. op: { nota (linha do "Para fazer"), celulas [{d, per, mat}], semana, voltar (aba ao cancelar), tirar() } */
+function escolherCelulasPlano(texto, op = {}) {
+  const e = escolhaPlano;
+  if (e.ativa) sairEscolhaPlano(false);
+  e.foco = document.activeElement;
+  e.nota = op.nota || null;
+  e.voltar = op.voltar && op.voltar !== 'planejamento' ? op.voltar : null;
+  e.tirar = op.tirar || null;
+  e.grade = op.grade || null;
+  e.celulas = new Set((op.celulas || []).map(c => chaveCelulaPlano(c.d, c.per, c.mat)));
+  e.modoAntes = modoPlano !== 'semana' ? modoPlano : null;
+  modoPlano = 'semana';
+  if (op.semana) semanaPlano = op.semana;
+  e.ativa = true;
+  $('escolha-plano-tarefa').value = texto;
+  $('escolha-plano-tirar').hidden = !e.tirar;
+  $('escolha-plano').hidden = false;
+  $('plano-semana').classList.add('escolhendo-plano');
+  if (el.telaResultados.hidden || abaTela !== 'planejamento') abrirResultados('planejamento');
+  else renderPlano();
+  $('escolha-plano').scrollIntoView({ block: 'start' });
+  window.scrollBy(0, -8);
+  $('escolha-plano-tarefa').focus({ preventScroll: true });
+}
+/** Marca as células escolhidas na grade desenhada e atualiza a contagem */
+function pintarEscolhaPlano(erro = '') {
+  const e = escolhaPlano;
+  const datas = diasDaSemanaPlano(semanaPlano).map(dataPlanoISO);
+  $('tabela-plano').querySelectorAll('td[data-data]').forEach(td => {
+    const sel = e.celulas.has(chaveCelulaPlano(td.dataset.data, td.dataset.per, td.dataset.mat));
+    td.classList.toggle('escolhida', sel);
+    td.tabIndex = 0;
+    td.title = sel ? 'Escolhida (clique para tirar)' : 'Clique para escolher';
+    td.querySelectorAll('textarea, button').forEach(x => { x.tabIndex = -1; });
+  });
+  const cels = celulasEscolhidasPlano();
+  const fora = cels.filter(c => !datas.includes(c.d)).length;
+  const conta = $('escolha-plano-contagem');
+  conta.classList.toggle('erro', !!erro);
+  conta.textContent = erro || (!cels.length ? 'Nenhuma célula escolhida'
+    : `${cels.length} ${cels.length === 1 ? 'célula escolhida' : 'células escolhidas'}${fora ? ` (${fora} em outra semana)` : ''}`);
+}
+function alternarCelulaEscolha(td) {
+  const k = chaveCelulaPlano(td.dataset.data, td.dataset.per, td.dataset.mat);
+  if (escolhaPlano.celulas.has(k)) escolhaPlano.celulas.delete(k);
+  else escolhaPlano.celulas.add(k);
+  pintarEscolhaPlano();
+}
+/** Sai do modo. voltar = volta para a aba de onde veio (Cancelar/Esc) */
+function sairEscolhaPlano(voltar) {
+  const e = escolhaPlano;
+  if (!e.ativa) return;
+  e.ativa = false;
+  $('escolha-plano').hidden = true;
+  $('plano-semana').classList.remove('escolhendo-plano');
+  $('tabela-plano').querySelectorAll('td.escolhida').forEach(td => td.classList.remove('escolhida'));
+  if (e.modoAntes) modoPlano = e.modoAntes;
+  e.modoAntes = null;
+  const aba = voltar ? e.voltar : null;
+  e.voltar = null;
+  if (aba && !el.telaResultados.hidden && abaTela === 'planejamento') trocarAbaTela(aba);
+  else if (!el.telaResultados.hidden && abaTela === 'planejamento') renderPlano();
+  if (voltar && e.foco && document.contains(e.foco) && e.foco.offsetParent) e.foco.focus();
+}
+function confirmarEscolhaPlano() {
+  const e = escolhaPlano;
+  const texto = $('escolha-plano-tarefa').value.replace(/\s+/g, ' ').trim();
+  if (!texto) { $('escolha-plano-tarefa').focus(); pintarEscolhaPlano('Escreva o que estudar.'); return; }
+  const cels = celulasEscolhidasPlano();
+  if (!cels.length) { pintarEscolhaPlano('Escolha pelo menos uma célula.'); return; }
+  const l = e.nota;
+  e.voltar = null;
+  sairEscolhaPlano(false);
+  let novos = 0;
+  if (l) {
+    // Linha do "Para fazer": fica ligada a uma célula (a que já tinha, se continua escolhida; senão a primeira);
+    // as outras recebem a mesma tarefa
+    const antes = estadoNota(l) ? { ...l.p } : null;
+    const principal = (antes && cels.find(c => c.d === antes.d && c.per === antes.per && c.mat === antes.mat)) || cels[0];
+    const mesma = antes && principal.d === antes.d && principal.per === antes.per && principal.mat === antes.mat && antes.x === texto;
+    if (antes && !mesma) tirarDaCelulaPlano(antes.d, antes.per, antes.mat, antes.x);
+    cels.forEach(c => { if (porNaCelulaPlano(c.d, c.per, c.mat, texto)) novos++; });
+    l.p = { d: principal.d, per: principal.per, mat: principal.mat, x: texto };
+    delete l.v;
+    tocarNotas();
+    salvarPlano();
+    depoisDeMudarNotas(antes ? [antes, ...cels] : cels);
+  } else {
+    const g = e.grade;
+    if (g) { // tarefa escrita na grade: sai das células desmarcadas; nas que ficam, troca o texto se mudou
+      const k = c => chaveCelulaPlano(c.d, c.per, c.mat);
+      const novas = new Set(cels.map(k));
+      g.cels.forEach(c => {
+        if (!novas.has(k(c))) tirarDaCelulaPlano(c.d, c.per, c.mat, c.x);
+        else if (texto !== c.x && !renomearNaCelulaPlano(c.d, c.per, c.mat, c.x, texto)) tirarDaCelulaPlano(c.d, c.per, c.mat, c.x);
+      });
+    }
+    cels.forEach(c => { if (porNaCelulaPlano(c.d, c.per, c.mat, texto)) novos++; });
+    salvarPlano();
+    renderSemanaPlano();
+    if (window.planoCarregado && typeof renderHojePlano === 'function') renderHojePlano();
+  }
+  avisarResultados(cels.length === 1
+    ? (novos || l || e.grade ? `Planejado: ${textoCelulaPlano(cels[0])}.` : `"${texto}" já estava planejado nessa célula.`)
+    : `Planejado em ${cels.length} células: ${cels.map(c => textoCelulaPlano(c)).join('; ')}.`);
+}
+// Na escolha, clicar numa célula marca/desmarca (sem abrir a edição do texto)
+$('tabela-plano').addEventListener('click', ev => {
+  if (!escolhaPlano.ativa) return;
+  const td = ev.target.closest('td[data-data]');
+  if (!td) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  alternarCelulaEscolha(td);
+}, true);
+$('tabela-plano').addEventListener('keydown', ev => {
+  if (!escolhaPlano.ativa || (ev.key !== 'Enter' && ev.key !== ' ')) return;
+  const td = ev.target.closest('td[data-data]');
+  if (!td) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  alternarCelulaEscolha(td);
+}, true);
+$('escolha-plano-confirmar').addEventListener('click', confirmarEscolhaPlano);
+$('escolha-plano-cancelar').addEventListener('click', () => sairEscolhaPlano(true));
+$('escolha-plano-tirar').addEventListener('click', () => {
+  const tirar = escolhaPlano.tirar;
+  escolhaPlano.voltar = null;
+  sairEscolhaPlano(false);
+  if (tirar) tirar();
+});
+$('escolha-plano-tarefa').addEventListener('keydown', ev => {
+  if (ev.key === 'Enter') { ev.preventDefault(); confirmarEscolhaPlano(); }
+});
+$('escolha-plano-tarefa').addEventListener('input', () => { if ($('escolha-plano-contagem').classList.contains('erro')) pintarEscolhaPlano(); });
+document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && escolhaPlano.ativa && !ev.defaultPrevented && el.modal.hidden) { ev.preventDefault(); sairEscolhaPlano(true); }
+}, true);
+MQ_ESCOLHA_PC.addEventListener('change', () => { if (!MQ_ESCOLHA_PC.matches) { escolhaPlano.voltar = null; sairEscolhaPlano(false); } });
 $('planejar-dias').addEventListener('click', e => {
   const b = e.target.closest('button[data-data]');
   if (!b) return;
@@ -19343,6 +19684,18 @@ function pintarLinhaEdital(linha) {
   linha.classList.toggle('feito', it.f);
   linha.querySelector('.check-edital').setAttribute('aria-checked', String(it.f));
   linha.querySelectorAll('.grau-edital').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.grau === it.g)));
+  const dia = linha.querySelector('.dia-edital');
+  if (dia) pintarDiaEdital(dia, it);
+}
+/** O botão Dia: a data do OK (clicar troca a data); sem OK fica "–" */
+function pintarDiaEdital(b, it) {
+  const ok = it.g === 'ok';
+  b.textContent = ok ? textoDiaEdital(it.d) : '–';
+  b.classList.toggle('com-dia', ok && !!it.d);
+  b.setAttribute('aria-disabled', String(!ok));
+  const quando = it.d ? textoDiaEdital(it.d) : 'sem dia';
+  b.title = ok ? `OK em ${quando}. Clique para mudar o dia.` : 'Marque OK para registrar o dia';
+  b.setAttribute('aria-label', ok ? `Dia do OK: ${quando}, ${b.dataset.nome}. Mudar` : `Dia do OK: ${b.dataset.nome} (marque OK primeiro)`);
 }
 /* O ✓ acompanha o grau: OK e Revisar = estudado; Estudar ou sem grau = não estudado.
    Marcar o ✓ sem grau põe "Revisar"; tirar o ✓ limpa o grau. */
@@ -19356,22 +19709,13 @@ function marcarGrauEdital(linha, g) {
   mudarItemEdital(linha.dataset.id, { g, f: estudadoPeloGrau(g) });
   pintarLinhaEdital(linha);
 }
-function marcarSemanaEdital(linha, s) {
-  mudarItemEdital(linha.dataset.id, { s });
-  const campo = linha.querySelector('.semana-edital');
-  if (campo.value !== s) campo.value = s;
-}
 
 /* ----- Clicar, segurar e arrastar: marca vários tópicos de uma vez -----
    Começando no ✓ ou num grau, tudo entre a primeira e a linha atual recebe o mesmo valor
-   (voltar o arrasto desfaz). Começando na semana, as caixas ficam selecionadas e o número
-   digitado vai para todas. No mouse basta arrastar; no toque, segure um instante antes. */
+   (voltar o arrasto desfaz). No mouse basta arrastar; no toque, segure um instante antes. */
 let arrastoEdital = null;
 let ignorarCliqueEdital = false;
 function linhasDaListaEdital() { return [...document.querySelectorAll('#lista-edital .linha-edital[data-id]')]; }
-function limparSelecaoSemana() {
-  document.querySelectorAll('#lista-edital .linha-edital.semana-marcada').forEach(l => l.classList.remove('semana-marcada'));
-}
 
 function aplicarArrastoEdital(linhaAtual) {
   const a = arrastoEdital;
@@ -19381,10 +19725,6 @@ function aplicarArrastoEdital(linhaAtual) {
   if (i0 < 0 || i1 < 0) return;
   const [de, ate] = i0 <= i1 ? [i0, i1] : [i1, i0];
   const dentro = new Set(linhas.slice(de, ate + 1).map(l => l.dataset.id));
-  if (a.tipo === 'semana') {
-    linhas.forEach(l => l.classList.toggle('semana-marcada', dentro.has(l.dataset.id)));
-    return;
-  }
   // Quem saiu do intervalo volta a ser como era
   a.originais.forEach((orig, id) => {
     if (dentro.has(id)) return;
@@ -19406,10 +19746,6 @@ function ativarArrastoEdital() {
   const a = arrastoEdital;
   a.ativo = true;
   document.body.classList.add('arrastando-edital');
-  if (a.tipo === 'semana') {
-    limparSelecaoSemana();
-    if (document.activeElement && document.activeElement.closest('.semana-edital')) document.activeElement.blur();
-  }
   aplicarArrastoEdital(linhaEditalPorId(a.inicio));
 }
 
@@ -19442,9 +19778,7 @@ $('lista-edital').addEventListener('pointerdown', e => {
   const g = e.target.closest('.grau-edital');
   if (e.target.closest('.check-edital')) { tipo = 'check'; valor = !itemEdital(id).f; }
   else if (g) { tipo = 'grau'; valor = itemEdital(id).g === g.dataset.grau ? '' : g.dataset.grau; }
-  else if (e.target.closest('.semana-edital')) { tipo = 'semana'; }
   else return;
-  if (tipo !== 'semana' || !linha.classList.contains('semana-marcada')) limparSelecaoSemana();
   arrastoEdital = { tipo, valor, inicio: id, ativo: false, toque: e.pointerType !== 'mouse', x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, originais: new Map(), espera: null };
   // No toque, arrastar logo é rolar a página: só vira seleção depois de segurar
   if (arrastoEdital.toque) {
@@ -19487,21 +19821,12 @@ function terminarArrastoEdital(cancelado) {
   if (!a.ativo) return;
   ignorarCliqueEdital = true; // o clique que vem junto com o soltar não conta
   setTimeout(() => { ignorarCliqueEdital = false; }, 0);
-  if (a.tipo === 'semana') {
-    if (cancelado) { limparSelecaoSemana(); return; }
-    const marcadas = document.querySelectorAll('#lista-edital .linha-edital.semana-marcada');
-    if (marcadas.length < 2) { limparSelecaoSemana(); return; }
-    const campo = linhaEditalPorId(a.inicio).querySelector('.semana-edital');
-    campo.focus();
-    campo.select();
-    return;
-  }
   salvarEdital();
 }
 document.addEventListener('pointerup', e => { if (e.isPrimary) terminarArrastoEdital(false); });
 document.addEventListener('pointercancel', e => {
   // O navegador assumiu o gesto (rolagem): se a seleção já estava ativa, fica o que foi marcado
-  if (e.isPrimary) terminarArrastoEdital(!(arrastoEdital && arrastoEdital.ativo && arrastoEdital.tipo !== 'semana'));
+  if (e.isPrimary) terminarArrastoEdital(!(arrastoEdital && arrastoEdital.ativo));
 });
 
 $('lista-edital').addEventListener('click', e => {
@@ -19515,6 +19840,8 @@ $('lista-edital').addEventListener('click', e => {
     atualizarContasEdital();
     return;
   }
+  const dia = e.target.closest('.dia-edital');
+  if (dia) { abrirDiaEdital(dia); return; }
   const g = e.target.closest('.grau-edital');
   if (g) {
     marcarGrauEdital(linha, itemEdital(id).g === g.dataset.grau ? '' : g.dataset.grau); // tocar de novo desmarca
@@ -19523,41 +19850,33 @@ $('lista-edital').addEventListener('click', e => {
   }
 });
 
-/* Nº da semana: só números, até 2 dígitos ("1" vira "01" ao sair do campo).
-   Com várias caixas selecionadas (arrastando), o número vai para todas. */
-function linhasDaSemana(campo) {
-  const linha = campo.closest('.linha-edital');
-  return linha.classList.contains('semana-marcada')
-    ? [...document.querySelectorAll('#lista-edital .linha-edital.semana-marcada')]
-    : [linha];
+/* Dia do OK: clicar abre o calendário do navegador para trocar a data (só com OK marcado) */
+const campoDiaEdital = criar('input', 'campo-dia-edital');
+campoDiaEdital.type = 'date';
+campoDiaEdital.tabIndex = -1;
+campoDiaEdital.setAttribute('aria-hidden', 'true');
+document.body.append(campoDiaEdital);
+let linhaDiaEdital = null;
+function abrirDiaEdital(b) {
+  const linha = b.closest('.linha-edital[data-id]');
+  const it = itemEdital(linha.dataset.id);
+  if (it.g !== 'ok') return;
+  linhaDiaEdital = linha;
+  const r = b.getBoundingClientRect();
+  campoDiaEdital.style.left = `${r.left + scrollX}px`;
+  campoDiaEdital.style.top = `${r.bottom + scrollY}px`;
+  campoDiaEdital.max = hojeISOEdital();
+  campoDiaEdital.value = it.d || hojeISOEdital();
+  try { campoDiaEdital.showPicker(); } catch (erro) { campoDiaEdital.focus(); campoDiaEdital.click(); }
 }
-$('lista-edital').addEventListener('input', e => {
-  const campo = e.target.closest('.semana-edital');
-  if (!campo) return;
-  const limpo = campo.value.replace(/\D/g, '').slice(0, 2);
-  if (limpo !== campo.value) campo.value = limpo;
-  linhasDaSemana(campo).forEach(l => marcarSemanaEdital(l, limpo));
-  salvarEditalDepois();
-});
-$('lista-edital').addEventListener('change', e => {
-  const campo = e.target.closest('.semana-edital');
-  if (!campo) return;
-  if (/^\d$/.test(campo.value)) {
-    const s = `0${campo.value}`;
-    linhasDaSemana(campo).forEach(l => marcarSemanaEdital(l, s));
-  }
+campoDiaEdital.addEventListener('change', () => {
+  const linha = linhaDiaEdital;
+  if (!linha || !document.contains(linha) || !/^\d{4}-\d{2}-\d{2}$/.test(campoDiaEdital.value)) return;
+  if (itemEdital(linha.dataset.id).g !== 'ok') return;
+  mudarItemEdital(linha.dataset.id, { d: campoDiaEdital.value });
+  pintarLinhaEdital(linha);
   salvarEdital();
-});
-$('lista-edital').addEventListener('focusout', e => {
-  if (!e.target.closest('.semana-edital') || arrastoEdital) return;
-  // Saiu das caixas selecionadas: a seleção acaba
-  const destino = e.relatedTarget && e.relatedTarget.closest('.linha-edital.semana-marcada .semana-edital');
-  if (!destino) limparSelecaoSemana();
-});
-$('lista-edital').addEventListener('keydown', e => {
-  if (!e.target.closest('.semana-edital')) return;
-  if (e.key === 'Enter') e.target.blur();
-  if (e.key === 'Escape') { limparSelecaoSemana(); e.target.blur(); }
+  linha.querySelector('.dia-edital').focus();
 });
 
 /* ================================================================
