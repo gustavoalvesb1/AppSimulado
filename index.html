@@ -19622,6 +19622,79 @@ document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape' && escolhaPlano.ativa && !ev.defaultPrevented && el.modal.hidden) { ev.preventDefault(); sairEscolhaPlano(true); }
 }, true);
 MQ_ESCOLHA_PC.addEventListener('change', () => { if (!MQ_ESCOLHA_PC.matches) { escolhaPlano.voltar = null; sairEscolhaPlano(false); } });
+
+/* ----- Arrastar uma tarefa de uma célula da grade para outra: move (o navegador sozinho só copiava o texto) ----- */
+let tarefaArrastadaPlano = null; // { d, per, mat, texto, td }
+/** A tarefa (linha inteira) sob a seleção que começou o arrasto */
+function tarefaDoArrastoPlano(e, td) {
+  const it = itemPlano(td.dataset.data, td.dataset.per, td.dataset.mat);
+  const tarefas = tarefasDoItem(it);
+  if (!tarefas.length) return null;
+  const li = e.target.closest && e.target.closest('.tarefas-plano li');
+  if (li) return (li.querySelector('.texto-tarefa') || li).textContent.trim();
+  const txt = td.querySelector('.txt-plano');
+  if (txt && (e.target === txt || txt.contains(e.target))) {
+    const linha = txt.value.slice(0, txt.selectionStart).split('\n').length - 1;
+    const texto = (txt.value.split('\n')[linha] || '').trim();
+    return tarefas.some(t => t.texto === texto) ? texto : null;
+  }
+  const sel = String(window.getSelection() || '').trim();
+  const t = tarefas.find(x => x.texto === sel || (sel && x.texto.includes(sel)));
+  return t ? t.texto : null;
+}
+function limparAlvoArrastoPlano() { $('tabela-plano').querySelectorAll('td.alvo-nota').forEach(td => td.classList.remove('alvo-nota')); }
+$('tabela-plano').addEventListener('dragstart', e => {
+  tarefaArrastadaPlano = null;
+  if (escolhaPlano.ativa) { e.preventDefault(); return; }
+  const td = e.target.closest && e.target.closest('td[data-data]');
+  if (!td) return;
+  const texto = tarefaDoArrastoPlano(e, td);
+  if (!texto) return;
+  tarefaArrastadaPlano = { d: td.dataset.data, per: td.dataset.per, mat: td.dataset.mat, texto, td };
+  try { e.dataTransfer.effectAllowed = 'copyMove'; } catch (_) { /* (alguns navegadores não deixam mudar) */ }
+});
+$('tabela-plano').addEventListener('dragover', e => {
+  const a = tarefaArrastadaPlano;
+  const td = e.target.closest && e.target.closest('td[data-data]');
+  if (!a || !td || td === a.td) { limparAlvoArrastoPlano(); return; }
+  e.preventDefault(); // aceita soltar aqui (sem o navegador colar o texto)
+  try { e.dataTransfer.dropEffect = 'copy'; } catch (_) { /* idem */ } // ("copy": o navegador não apaga nada na origem; quem move é o app)
+  if (!td.classList.contains('alvo-nota')) { limparAlvoArrastoPlano(); td.classList.add('alvo-nota'); }
+});
+$('tabela-plano').addEventListener('drop', e => {
+  const a = tarefaArrastadaPlano;
+  const td = e.target.closest && e.target.closest('td[data-data]');
+  if (!a || !td || td === a.td) return; // na mesma célula: o navegador move o texto como sempre
+  e.preventDefault();
+  tarefaArrastadaPlano = null;
+  limparAlvoArrastoPlano();
+  moverTarefaPlano(a, { d: td.dataset.data, per: td.dataset.per, mat: td.dataset.mat });
+});
+$('tabela-plano').addEventListener('dragend', () => { tarefaArrastadaPlano = null; limparAlvoArrastoPlano(); });
+/** Tira a tarefa da célula de origem e põe na de destino (com o ✓ que tinha); a linha do "Para fazer" ligada a ela vai junto */
+function moverTarefaPlano(de, para) {
+  const tf = tarefasDoItem(itemPlano(de.d, de.per, de.mat)).find(t => t.texto === de.texto);
+  if (!tf) return;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  tirarDaCelulaPlano(de.d, de.per, de.mat, de.texto);
+  const nova = porNaCelulaPlano(para.d, para.per, para.mat, de.texto);
+  if (nova && tf.feito) {
+    mudarItemPlano(para.d, para.per, para.mat, it => {
+      if (!tarefasDoItem(it).find(t => t.texto === de.texto).feito) alternarLinhaPlano(it, de.texto);
+    });
+  }
+  // Linhas do "Para fazer" (de qualquer semana) ligadas à tarefa: passam a apontar para o novo lugar
+  Object.values(plano.notas).forEach(n => n.linhas.forEach(l => {
+    if (l.p && l.p.d === de.d && l.p.per === de.per && l.p.mat === de.mat && l.p.x === de.texto) {
+      l.p = { d: para.d, per: para.per, mat: para.mat, x: de.texto };
+      n.em = new Date().toISOString();
+    }
+  }));
+  salvarPlano();
+  renderSemanaPlano();
+  if (window.planoCarregado && typeof renderHojePlano === 'function') renderHojePlano();
+  avisarResultados(`"${de.texto}" foi para ${textoCelulaPlano(para)}.`);
+}
 $('planejar-dias').addEventListener('click', e => {
   const b = e.target.closest('button[data-data]');
   if (!b) return;
