@@ -3179,7 +3179,8 @@
 
   /* ==========================================================
      REWIND MENSAL: stories em tela cheia (abre por abrirRewind(ano, mes))
-     Celular: ocupa a tela toda. Computador: coluna central (420px) sobre o fundo escurecido.
+     Celular: ocupa a tela toda. Tablet / janela estreita: coluna central (420px) sobre o fundo escurecido.
+     Computador (1000px de largura e 600px de altura ou mais): janela larga com barra lateral e duas colunas.
      ========================================================== */
   /* Cor de destaque (mapa, 1º estudo do dia, palavras em destaque); no claro, o amarelo escurece para ter contraste */
   :root { --rewind-destaque: var(--chip); --rewind-destaque-texto: var(--bg); }
@@ -3223,6 +3224,9 @@
   .rewind-nav { display: flex; justify-content: space-between; gap: 10px; padding: 0 14px 22px; }
   .rewind-nav .btn { padding: 7px 13px; font-size: .84rem; color: var(--texto); background: var(--sup-2); }
   .rewind-nav .btn:hover:not(:disabled) { background: var(--sup-3); color: var(--texto); }
+  /* Barra lateral e contador só existem no computador (bloco "Rewind no computador", no fim desta seção) */
+  .rewind-principal { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .rewind-trilho, .rewind-contador { display: none; }
   .rw-eyebrow { margin: 0; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-suave); }
   .rw-titulo { margin: 0; font-family: var(--fonte-titulo); font-size: 1.7rem; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
   .rw-titulo em { font-style: normal; color: var(--rewind-destaque); }
@@ -3252,7 +3256,9 @@
   .parada .ponto-parada { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--cor); }
   .parada .info-parada { flex: 1; min-width: 0; font-size: .92rem; overflow-wrap: anywhere; }
   .parada .info-parada small { display: block; color: var(--texto-suave); }
-  .parada .dias-parada { color: var(--aviso); font-weight: 600; }
+  .parada .dias-parada { flex: none; display: flex; flex-direction: column; align-items: center; min-width: 40px; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .parada .dias-parada b { font-size: 1.35rem; font-weight: 700; color: var(--texto); }
+  .parada .dias-parada small { font-size: .7rem; color: var(--texto-suave); }
   .paradas-lista .vazio-paradas { margin: 0; color: var(--texto-suave); font-size: .9rem; }
   .estudo-paradas .link-discreto { flex: none; margin: 0; padding: 4px; text-underline-offset: 3px; border-radius: 6px; }
   .estudo-paradas .link-discreto:focus-visible { outline: 2px solid var(--foco); outline-offset: 1px; }
@@ -3470,19 +3476,139 @@
   /* Recorde semanal */
   .rw-semana-top { text-align: center; }
   .rw-semana-top .rw-numero { font-size: 3.8rem; }
-  .rw-mini-semanas { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
-  .rw-mini-semanas span { width: 34px; height: 6px; border-radius: 6px; background: var(--sup-3); }
-  .rw-mini-semanas span.rw-top { background: var(--rewind-destaque); }
+  .rw-mini-semanas { display: flex; justify-content: center; align-items: flex-end; gap: 10px; margin-top: 12px; }
+  .rw-mini-semanas > div { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 38px; }
+  .rw-mini-semanas b { font-size: .72rem; font-weight: 600; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+  .rw-mini-semanas span { width: 34px; border-radius: 5px; background: var(--sup-3); }
+  .rw-mini-semanas small { font-size: .68rem; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+  .rw-mini-semanas .rw-top span { background: var(--rewind-destaque); }
+  .rw-mini-semanas .rw-top b { color: var(--texto); }
   /* Ritmo semanal (colunas + tendência tracejada; .rw-media vem do gráfico de horários) */
   .rw-ritmo .rw-ritmo-col { fill: var(--sup-3); }
   .rw-ritmo .rw-ritmo-valor { fill: var(--texto); font-weight: 600; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--hoje-painel); stroke-width: 3px; stroke-linejoin: round; }
   .rw-ritmo .rw-ritmo-ponta { fill: var(--rewind-destaque); }
+  .rw-ritmo .rw-ritmo-total { fill: var(--texto-suave); font-size: 10px; font-weight: 600; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--hoje-painel); stroke-width: 3px; stroke-linejoin: round; }
   .rw-ritmo-resumo { display: flex; align-items: center; gap: 10px; margin: 0; font-size: .9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
   .rw-nota { font-size: .78rem; }
   @media (max-width: 380px) {
     .rw-titulo { font-size: 1.5rem; }
     .rw-numero { font-size: 3.8rem; }
     .rw-colunas { gap: 5px; }
+  }
+  /* ----- Rewind no computador: janela larga, barra lateral (meses e capítulos) e story em duas colunas -----
+     Mesma condição do REWIND_PC no JS. Vale só para o #rewind: o histórico (#rewind-hist) continua na coluna
+     de 420px (no computador ele só aparece quando ainda não há nenhum mês com estudo). */
+  @media (min-width: 1000px) and (min-height: 600px) {
+    #rewind > .rewind-caixa {
+      flex-direction: row; width: min(1260px, calc(100% - 64px)); height: min(790px, calc(100% - 48px)); padding: 0;
+      border: 1px solid var(--borda); border-radius: 28px; box-shadow: 0 40px 120px -40px rgba(0, 0, 0, .75);
+    }
+    :root[data-modo="claro"] #rewind > .rewind-caixa { box-shadow: 0 40px 100px -40px rgba(16, 24, 40, .35); }
+    #rewind > .rewind-caixa::before { inset: -45% 30% auto -10%; height: 80%; }
+
+    /* Barra lateral: meses (os mais recentes em cima) e os capítulos do mês aberto */
+    #rewind .rewind-trilho {
+      flex: none; display: flex; flex-direction: column; width: 272px; padding: 22px 14px 18px; overflow-y: auto;
+      border-right: 1px solid var(--hoje-linha); background: color-mix(in srgb, var(--texto) 2.5%, var(--bg));
+    }
+    .rewind-marca { display: flex; align-items: center; gap: 10px; padding: 0 10px 8px; font-family: var(--fonte-titulo); font-size: 1.4rem; font-weight: 700; letter-spacing: -.015em; }
+    .rewind-marca-ic {
+      display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 11px;
+      background: color-mix(in srgb, var(--rewind-destaque) 16%, transparent); color: var(--rewind-destaque);
+    }
+    .rewind-marca-ic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .rewind-rot { margin: 16px 10px 6px; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-suave); }
+    .rewind-meses { flex: none; display: grid; gap: 4px; max-height: 196px; margin: -2px; padding: 2px; overflow-y: auto; }
+    .rewind-mes {
+      display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border: 1px solid transparent; border-radius: 12px;
+      background: none; color: var(--texto); font: inherit; text-align: left; cursor: pointer; transition: background .15s;
+    }
+    .rewind-mes:hover { background: var(--sup-2); }
+    .rewind-mes[aria-current="true"] { border-color: var(--hoje-linha); background: var(--hoje-painel); box-shadow: var(--hoje-sombra-leve); }
+    .rewind-mes-nome { flex: 1; min-width: 0; font-size: .92rem; font-weight: 600; }
+    .rewind-mes-nome small { display: block; font-size: .74rem; font-weight: 400; color: var(--texto-suave); }
+    .rewind-mes .rw-selo {
+      display: inline-block; margin: 1px 6px 0 0; padding: 0 7px; border: 1px solid var(--borda); border-radius: 999px;
+      font-size: .66rem; line-height: 1.5; font-weight: 500; color: var(--texto-suave); vertical-align: 1px;
+    }
+    .rewind-mes-h { font-family: var(--fonte-titulo); font-size: .95rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .rewind-caps { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+    .rewind-cap {
+      display: flex; align-items: center; gap: 11px; width: 100%; padding: 6px 10px; border: 0; border-radius: 10px;
+      background: none; color: var(--texto-suave); font: inherit; font-size: .9rem; text-align: left; cursor: pointer;
+      transition: background .15s, color .15s;
+    }
+    .rewind-cap:hover { background: var(--sup-2); color: var(--texto); }
+    .rewind-cap-num {
+      display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 8px; background: var(--sup-2);
+      font-size: .74rem; font-weight: 650; font-variant-numeric: tabular-nums;
+    }
+    .rewind-cap.visto { color: var(--texto); }
+    .rewind-cap.visto .rewind-cap-num { background: var(--sup-3); }
+    .rewind-cap[aria-current="step"] { color: var(--texto); font-weight: 650; background: color-mix(in srgb, var(--rewind-destaque) 13%, transparent); }
+    .rewind-cap[aria-current="step"] .rewind-cap-num { background: var(--rewind-destaque); color: var(--rewind-destaque-texto); }
+    .rewind-mes:focus-visible, .rewind-cap:focus-visible { outline: 2px solid var(--foco); outline-offset: 1px; }
+    .rewind-dica { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: auto 0 0; padding: 16px 10px 0; font-size: .75rem; color: var(--texto-suave); }
+    .rewind-dica kbd {
+      display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px;
+      border: 1px solid var(--hoje-linha); border-bottom-width: 2px; border-radius: 6px; background: var(--hoje-painel);
+      font: 600 .7rem var(--fonte); color: var(--texto);
+    }
+
+    /* Área do story */
+    #rewind .rewind-principal { min-width: 0; }
+    #rewind .rewind-progresso { gap: 6px; padding: 14px 22px 0 34px; }
+    #rewind .rewind-progresso button { position: relative; flex: 1; height: 16px; padding: 0; border: 0; background: none; cursor: pointer; }
+    #rewind .rewind-progresso button::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 4px; border-radius: 4px;
+      background: color-mix(in srgb, var(--texto) 15%, transparent); transition: background .15s;
+    }
+    #rewind .rewind-progresso button.feito::before { background: color-mix(in srgb, var(--texto) 70%, transparent); }
+    #rewind .rewind-progresso button:hover::before { background: color-mix(in srgb, var(--texto) 45%, transparent); }
+    #rewind .rewind-progresso button.atual::before, #rewind .rewind-progresso button.atual:hover::before { background: var(--rewind-destaque); }
+    #rewind .rewind-progresso button::after { /* nome do capítulo ao passar o mouse */
+      content: attr(data-nome); position: absolute; top: 20px; left: 50%; z-index: 3; transform: translate(-50%, -3px);
+      padding: 4px 9px; border-radius: 8px; background: var(--sup-3); color: var(--texto); font-size: .74rem; font-weight: 600;
+      white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s, transform .12s;
+    }
+    #rewind .rewind-progresso button:hover::after { opacity: 1; transform: translate(-50%, 0); }
+    /* Nas pontas, o nome alinha pela borda do traço (não passa da janela nem cobre o botão de fechar) */
+    #rewind .rewind-progresso button:first-child::after { left: 0; transform: translate(0, -3px); }
+    #rewind .rewind-progresso button:last-child::after { left: auto; right: 0; transform: translate(0, -3px); }
+    #rewind .rewind-progresso button:first-child:hover::after, #rewind .rewind-progresso button:last-child:hover::after { transform: none; }
+    #rewind .rewind-cab { padding: 8px 14px 0 34px; font-size: .88rem; }
+    #rewind .rewind-story { padding: 20px 52px 24px; -webkit-user-select: text; user-select: text; }
+    #rewind .rewind-nav { align-items: center; padding: 14px 22px 18px 34px; border-top: 1px solid var(--hoje-linha); }
+    #rewind .rewind-nav .btn { min-height: 40px; }
+    #rewind-prox {
+      background: var(--chip); border-color: var(--chip-borda, var(--chip)); color: var(--chip-texto);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 10px 20px -14px var(--chip);
+    }
+    #rewind-prox:hover:not(:disabled) { background: var(--chip-hover); border-color: var(--chip-borda, var(--chip-hover)); color: var(--chip-texto); }
+    .rewind-contador { display: block; font-size: .82rem; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+
+    /* Duas colunas: à esquerda a frase (título, número, explicação, detalhes do dia); à direita o gráfico */
+    .rewind-conteudo.rw-duas {
+      display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px 64px; align-items: center;
+      width: 100%; max-width: 1060px; margin: auto;
+    }
+    .rewind-conteudo.rw-so-texto { grid-template-columns: minmax(0, 620px); justify-content: center; }
+    .rw-col-texto { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+    .rw-col-visual { display: flex; flex-direction: column; gap: 14px; min-width: 0; width: 100%; max-width: clamp(360px, 62vh, 540px); justify-self: center; }
+    .rw-duas .rw-eyebrow { font-size: .8rem; }
+    .rw-duas .rw-titulo { font-size: clamp(1.9rem, 2.5vw, 2.5rem); line-height: 1.12; }
+    .rw-duas .rw-numero { font-size: clamp(4.8rem, 7vw, 6.6rem); }
+    .rw-duas .rw-sub { font-size: 1rem; line-height: 1.5; }
+    .rw-col-texto .rw-numeros { justify-items: start; gap: 18px; margin-top: 8px; padding-top: 18px; border-top: 1px solid var(--hoje-linha); text-align: left; }
+    .rw-col-texto .rw-numeros b { font-size: 1.8rem; }
+    .rw-col-texto .rw-det, .rw-col-texto .rw-info { min-height: 0; }
+    .rw-col-texto .rw-destaques { margin-top: 6px; }
+  }
+  /* Computador com tela baixa: a dica de teclado sai da barra lateral para os capítulos caberem sem rolar */
+  @media (min-width: 1000px) and (min-height: 600px) and (max-height: 720px) {
+    #rewind .rewind-dica { display: none; }
+    .rewind-rot { margin-top: 12px; }
+    .rewind-cap { padding-block: 5px; }
   }
 
   /* ==========================================================
@@ -3578,6 +3704,22 @@
   body.modo-gaveta.com-lateral { padding-left: 0; }
   .modo-gaveta .btn.btn-abrir-lateral { display: inline-flex; flex: none; }
   .modo-gaveta .cabecalho .barra-topo .btn.btn-abrir-lateral { flex: none; width: 44px; }
+  /* ☰ com a mesma moldura dos atalhos do topo; linhas de tamanhos diferentes */
+  .btn.btn-abrir-lateral {
+    min-height: 42px; border-radius: 12px; padding: 8px 12px;
+    background: var(--bg-2); border: 1px solid var(--borda); color: var(--texto);
+    transition: border-color .15s, background .15s;
+  }
+  .btn.btn-abrir-lateral:hover { border-color: color-mix(in srgb, var(--foco) 55%, var(--borda)); background: var(--sup-2, var(--bg-2)); }
+  .btn-abrir-lateral svg { width: 20px; height: 20px; stroke-width: 2.2; }
+  /* Tela inicial: ☰ na ponta esquerda; nuvem e atalhos encostados na direita (nunca saem da tela) */
+  .modo-gaveta .cabecalho .barra-topo .btn.btn-abrir-lateral { margin-right: auto; }
+  .modo-gaveta #tela-config .cabecalho .barra-topo .btn-atalho { flex: 0 1 auto; min-width: 0; }
+  @media (max-width: 400px) {
+    .modo-gaveta #tela-config .cabecalho .barra-topo { gap: 6px; }
+    .modo-gaveta #tela-config .barra-topo .btn-atalho { padding: 8px 10px; gap: 6px; }
+    .modo-gaveta .btn-atalho .seta-atalho { display: none; }
+  }
   .modo-gaveta .btn-recolher-lateral, .modo-gaveta .dica-esc { display: none; }
   .modo-gaveta .lateral {
     top: 10px; bottom: 10px; left: 10px; z-index: 41; width: min(272px, calc(100vw - 56px)); max-height: none;
@@ -6273,18 +6415,31 @@
   </div>
 </div>
 
-<!-- Rewind mensal: stories em tela cheia (abre por abrirRewind(ano, mes); o conteúdo é montado no JS) -->
+<!-- Rewind mensal: stories em tela cheia (abre por abrirRewind(ano, mes); o conteúdo é montado no JS).
+     Computador (REWIND_PC): janela larga com a barra lateral (meses e capítulos) e o story em duas colunas -->
 <div id="rewind" class="rewind" hidden role="dialog" aria-modal="true" aria-labelledby="rewind-cab" tabindex="-1">
   <div class="rewind-caixa">
-    <div id="rewind-progresso" class="rewind-progresso" aria-hidden="true"></div>
-    <div class="rewind-cab">
-      <span id="rewind-cab"></span>
-      <button id="rewind-fechar" class="btn-x" type="button" aria-label="Fechar o Rewind" title="Fechar (Esc)">×</button>
-    </div>
-    <div id="rewind-story" class="rewind-story" aria-live="polite"></div>
-    <div class="rewind-nav">
-      <button id="rewind-ant" class="btn btn-fantasma" type="button">← Anterior</button>
-      <button id="rewind-prox" class="btn btn-fantasma" type="button">Próximo →</button>
+    <aside class="rewind-trilho" aria-label="Meses e capítulos do Rewind">
+      <div class="rewind-marca" aria-hidden="true">
+        <span class="rewind-marca-ic"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 8v4l3 2"/></svg></span>Rewind</div>
+      <p id="rewind-rot-meses" class="rewind-rot">Mês</p>
+      <div id="rewind-meses" class="rewind-meses" role="group" aria-labelledby="rewind-rot-meses"></div>
+      <p id="rewind-rot-caps" class="rewind-rot">Capítulos</p>
+      <ol id="rewind-caps" class="rewind-caps" aria-labelledby="rewind-rot-caps"></ol>
+      <p class="rewind-dica" aria-hidden="true"><kbd>←</kbd><kbd>→</kbd> navegar · <kbd>Esc</kbd> fechar</p>
+    </aside>
+    <div class="rewind-principal">
+      <div id="rewind-progresso" class="rewind-progresso" aria-hidden="true"></div>
+      <div class="rewind-cab">
+        <span id="rewind-cab"></span>
+        <button id="rewind-fechar" class="btn-x" type="button" aria-label="Fechar o Rewind" title="Fechar (Esc)">×</button>
+      </div>
+      <div id="rewind-story" class="rewind-story" aria-live="polite"></div>
+      <div class="rewind-nav">
+        <button id="rewind-ant" class="btn btn-fantasma" type="button">← Anterior</button>
+        <span id="rewind-contador" class="rewind-contador" aria-hidden="true"></span>
+        <button id="rewind-prox" class="btn btn-fantasma" type="button">Próximo →</button>
+      </div>
     </div>
   </div>
 </div>
@@ -6346,7 +6501,7 @@
   <div class="modal-caixa caixa-metas">
     <h2 id="metas-titulo" class="dispensa-titulo">Metas do mês</h2>
     <p id="metas-texto" class="dispensa-texto">Todas opcionais. Deixe em branco a matéria sem meta.</p>
-    <form id="form-metas" novalidate>
+    <form id="form-metas-mes" novalidate>
       <div id="metas-linhas" class="metas-linhas"></div>
       <p id="metas-erro" class="msg msg-erro" role="alert"></p>
       <div class="modal-acoes">
@@ -13258,7 +13413,14 @@ const DIAS_CURTOS_REWIND = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
 const DIAS_LONGOS_REWIND = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
 const TELAS_REWIND = [telaRewindAbertura, telaRewindMaterias, telaRewindHorarios, telaRewindMapa,
                       telaRewindSemana, telaRewindRecorde, telaRewindRitmo, telaRewindMenos, telaRewindMeta];
+/* Nome de cada tela (capítulos da barra lateral e do progresso no computador), na ordem de TELAS_REWIND */
+const CAPITULOS_REWIND = ['Resumo', 'Matérias', 'Horários', 'Dia a dia', 'Dias da semana', 'Recorde semanal', 'Ritmo semanal', 'Atenção', 'Próximo mês'];
+/* Computador: janela larga com barra lateral e story em duas colunas (mesma condição do @media "Rewind no computador") */
+const REWIND_PC = window.matchMedia('(min-width: 1000px) and (min-height: 600px)');
+/* No computador, estes blocos da tela vão para a coluna da esquerda (a frase); gráficos e quadros vão para a direita */
+const CLASSES_TEXTO_REWIND = ['rw-eyebrow', 'rw-titulo', 'rw-numero', 'rw-sub', 'rw-numeros', 'rw-det', 'rw-info', 'rw-ritmo-resumo', 'rw-destaques'];
 let rewindDados = null, rewindPasso = 0, rewindFocoAnterior = null;
+let rewindVistas = new Set(); // telas já abertas neste mês (marca os capítulos vistos na barra lateral)
 
 /** Dia da semana com segunda = 0 */
 function diaSemanaRewind(ano, mes, dia) { return (new Date(ano, mes, dia).getDay() + 6) % 7; }
@@ -13318,25 +13480,103 @@ function linhaComparaRewind(dir, principal, detalhe) {
 }
 /** "março" (mesmo ano da referência) ou "março de 2025" */
 function nomeMesRewind(ano, mes, anoRef) { return `${NOMES_MESES_REWIND[mes]}${ano !== anoRef ? ` de ${ano}` : ''}`; }
+/** "Clique" com mouse, "Toque" no celular (textos de ajuda do gráfico e do mapa) */
+function verboToqueRewind() { return window.matchMedia('(pointer: fine)').matches ? 'Clique' : 'Toque'; }
+/** "Novembro 2026" */
+function tituloMesRewind(ano, mes) { const n = NOMES_MESES_REWIND[mes]; return `${n[0].toUpperCase()}${n.slice(1)} ${ano}`; }
 
 function abrirRewind(ano, mes) {
   ano = Number(ano); mes = Number(mes);
   if (!Number.isInteger(ano) || !Number.isInteger(mes) || mes < 0 || mes > 11) return;
-  const raiz = $('rewind');
+  const raiz = $('rewind'), jaAberto = !raiz.hidden;
   marcarRewindVisto(ano, mes); // abrir o Rewind do mês anterior some com o aviso
   rewindDados = dadosDoRewind(ano, mes);
   rewindPasso = 0;
-  const nome = NOMES_MESES_REWIND[mes];
-  $('rewind-cab').replaceChildren(criar('b', '', 'Rewind'),
-    ` · ${nome} ${ano}${rewindDados.parcial ? ` · parcial até ${rewindDados.diasNoMes} ${nome.slice(0, 3)}` : ''}`);
-  if (raiz.hidden) {
-    rewindFocoAnterior = document.activeElement;
-    raiz.hidden = false;
-    document.body.classList.add('com-rewind');
-    window.addEventListener('keydown', teclasRewind, true);
+  rewindVistas = new Set();
+  if (jaAberto) { // trocou de mês pela barra lateral (computador): o foco fica no botão do mês
+    manterFocoRewind(() => { desenharMesesRewind(); desenharTelaRewind(); });
+    return;
   }
+  rewindFocoAnterior = document.activeElement;
+  raiz.hidden = false;
+  document.body.classList.add('com-rewind');
+  window.addEventListener('keydown', teclasRewind, true);
+  desenharMesesRewind();
   desenharTelaRewind();
   raiz.focus({ preventScroll: true });
+}
+
+/** Redesenha e devolve o foco ao "mesmo" botão (data-rw-foco: mês, capítulo ou traço do progresso), se ele continuar na tela */
+function manterFocoRewind(desenhar) {
+  const raiz = $('rewind'), ativo = document.activeElement;
+  const chave = ativo && raiz.contains(ativo) && ativo.dataset ? ativo.dataset.rwFoco : '';
+  desenhar();
+  const alvo = chave ? raiz.querySelector(`[data-rw-foco="${chave}"]`) : null;
+  if (alvo) alvo.focus({ preventScroll: true });
+  else if (!raiz.contains(document.activeElement)) raiz.focus({ preventScroll: true });
+}
+
+/** Barra lateral (computador): meses com estudo, do mais recente ao mais antigo; clicar troca o mês */
+function desenharMesesRewind() {
+  const lista = $('rewind-meses');
+  if (!REWIND_PC.matches || !rewindDados) { lista.replaceChildren(); return; }
+  const hoje = new Date();
+  lista.replaceChildren(...mesesComEstudo().map(m => {
+    const nome = NOMES_MESES_REWIND[m.mes];
+    const b = criar('button', 'rewind-mes');
+    b.type = 'button';
+    b.dataset.rwFoco = `mes-${chaveMesRewind(m.ano, m.mes)}`;
+    const aberto = m.ano === rewindDados.ano && m.mes === rewindDados.mes;
+    if (aberto) b.setAttribute('aria-current', 'true');
+    const titulo = criar('span', 'rewind-mes-nome', tituloMesRewind(m.ano, m.mes)), sub = criar('small');
+    if (m.parcial) sub.append(criar('span', 'rw-selo', 'parcial'), `até ${hoje.getDate()} de ${nome}`);
+    else sub.textContent = 'mês fechado';
+    titulo.append(sub);
+    b.append(titulo, criar('span', 'rewind-mes-h', formatarHorasEstudo(m.segundos)));
+    b.addEventListener('click', () => { if (!aberto) abrirRewind(m.ano, m.mes); });
+    return b;
+  }));
+  // O mês aberto fica à vista na lista (ela rola sozinha quando há muitos meses)
+  const sel = lista.querySelector('[aria-current="true"]');
+  if (sel) {
+    const r = sel.getBoundingClientRect(), rl = lista.getBoundingClientRect();
+    if (r.top < rl.top) lista.scrollTop -= rl.top - r.top;
+    else if (r.bottom > rl.bottom) lista.scrollTop += r.bottom - rl.bottom;
+  }
+}
+/** Barra lateral (computador): os capítulos do mês aberto; o atual em destaque e os já vistos mais fortes */
+function desenharCapitulosRewind() {
+  $('rewind-caps').replaceChildren(...CAPITULOS_REWIND.map((nome, i) => {
+    const li = criar('li'), b = criar('button', `rewind-cap${rewindVistas.has(i) ? ' visto' : ''}`);
+    b.type = 'button';
+    b.dataset.rwFoco = `cap-${i}`;
+    if (i === rewindPasso) b.setAttribute('aria-current', 'step');
+    const num = criar('span', 'rewind-cap-num', String(i + 1));
+    num.setAttribute('aria-hidden', 'true');
+    b.append(num, nome);
+    b.addEventListener('click', () => irParaRewind(i));
+    li.append(b);
+    return li;
+  }));
+}
+/** Computador: separa a tela em duas colunas (frase | gráfico); sem gráfico, fica uma coluna só */
+function dividirColunasRewind(c) {
+  const texto = criar('div', 'rw-col-texto'), visual = criar('div', 'rw-col-visual');
+  [...c.children].forEach(el => (CLASSES_TEXTO_REWIND.some(k => el.classList.contains(k)) ? texto : visual).append(el));
+  c.classList.add('rw-duas');
+  if (visual.children.length) c.replaceChildren(texto, visual);
+  else { c.classList.add('rw-so-texto'); c.replaceChildren(texto); }
+}
+/** Cabeçalho: no celular "Rewind · novembro 2026"; no computador o mês e o capítulo (a marca Rewind está na barra lateral) */
+function desenharCabecalhoRewind() {
+  const R = rewindDados, nome = NOMES_MESES_REWIND[R.mes];
+  if (REWIND_PC.matches) {
+    $('rewind-cab').replaceChildren(criar('span', 'rw-sr', 'Rewind, '),
+      `${tituloMesRewind(R.ano, R.mes)}${R.parcial ? ' (parcial)' : ''} · `, criar('b', '', CAPITULOS_REWIND[rewindPasso]));
+  } else {
+    $('rewind-cab').replaceChildren(criar('b', '', 'Rewind'),
+      ` · ${nome} ${R.ano}${R.parcial ? ` · parcial até ${R.diasNoMes} ${nome.slice(0, 3)}` : ''}`);
+  }
 }
 
 function fecharRewind() {
@@ -13355,19 +13595,35 @@ function fecharRewind() {
 }
 
 function desenharTelaRewind() {
-  const total = TELAS_REWIND.length, raiz = $('rewind');
-  $('rewind-progresso').replaceChildren(...TELAS_REWIND.map((_, i) => criar('span', i <= rewindPasso ? 'feito' : '')));
+  const total = TELAS_REWIND.length, raiz = $('rewind'), pc = REWIND_PC.matches;
+  rewindVistas.add(rewindPasso);
+  // Progresso: no celular só os traços; no computador cada traço é clicável e mostra o nome do capítulo
+  // (fora do Tab: pelo teclado, os capítulos da barra lateral fazem o mesmo)
+  $('rewind-progresso').replaceChildren(...TELAS_REWIND.map((_, i) => {
+    if (!pc) return criar('span', i <= rewindPasso ? 'feito' : '');
+    const b = criar('button', i === rewindPasso ? 'atual' : i < rewindPasso ? 'feito' : '');
+    b.type = 'button';
+    b.tabIndex = -1;
+    b.dataset.nome = CAPITULOS_REWIND[i];
+    b.dataset.rwFoco = `prog-${i}`;
+    b.addEventListener('click', () => irParaRewind(i));
+    return b;
+  }));
+  desenharCabecalhoRewind();
+  if (pc) desenharCapitulosRewind();
   const conteudo = criar('div', 'rewind-conteudo');
   conteudo.setAttribute('role', 'group');
-  conteudo.setAttribute('aria-label', `Tela ${rewindPasso + 1} de ${total}`);
+  conteudo.setAttribute('aria-label', `Tela ${rewindPasso + 1} de ${total}${pc ? `: ${CAPITULOS_REWIND[rewindPasso]}` : ''}`);
   TELAS_REWIND[rewindPasso](conteudo, rewindDados);
+  if (pc) dividirColunasRewind(conteudo);
   const story = $('rewind-story');
   story.replaceChildren(conteudo);
   story.scrollTop = 0;
   const ant = $('rewind-ant');
   if (rewindPasso === 0 && document.activeElement === ant) $('rewind-prox').focus({ preventScroll: true });
   ant.disabled = rewindPasso === 0;
-  $('rewind-prox').textContent = rewindPasso === total - 1 ? 'Fechar' : 'Próximo →';
+  $('rewind-prox').textContent = rewindPasso === total - 1 ? (pc ? 'Concluir' : 'Fechar') : 'Próximo →';
+  $('rewind-contador').textContent = `${rewindPasso + 1} de ${total}`;
   if (!raiz.contains(document.activeElement)) raiz.focus({ preventScroll: true }); // o item focado pode ter saído com a tela antiga
 }
 
@@ -13379,6 +13635,12 @@ function passoRewind(d) {
   rewindPasso = novo;
   desenharTelaRewind();
 }
+/** Computador: pula direto para uma tela (capítulo da barra lateral ou traço do progresso) */
+function irParaRewind(i) {
+  if (!rewindDados || i === rewindPasso || i < 0 || i >= TELAS_REWIND.length) return;
+  rewindPasso = i;
+  manterFocoRewind(desenharTelaRewind);
+}
 
 function teclasRewind(e) {
   if ($('rewind').hidden || !$('modal-metas').hidden) return; // janela de metas aberta por cima: ela cuida das teclas
@@ -13386,7 +13648,7 @@ function teclasRewind(e) {
   else if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); passoRewind(1); }
   else if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); passoRewind(-1); }
   else if (e.key === 'Tab') { // o foco fica dentro do Rewind
-    const itens = [...$('rewind').querySelectorAll('button:not(:disabled), [tabindex="0"]')].filter(x => x.getClientRects().length);
+    const itens = [...$('rewind').querySelectorAll('button:not(:disabled):not([tabindex="-1"]), [tabindex="0"]')].filter(x => x.getClientRects().length);
     if (!itens.length) return;
     e.preventDefault();
     const k = itens.indexOf(document.activeElement);
@@ -13400,6 +13662,11 @@ $('rewind-ant').addEventListener('click', () => passoRewind(-1));
 $('rewind-prox').addEventListener('click', () => passoRewind(1));
 // Fundo escurecido (computador): fecha
 $('rewind').addEventListener('click', e => { if (e.target === e.currentTarget) fecharRewind(); });
+// A janela passou de celular para computador (ou o contrário) com o Rewind aberto: redesenha no outro formato
+REWIND_PC.addEventListener('change', () => {
+  if ($('rewind').hidden || !rewindDados) return;
+  manterFocoRewind(() => { desenharMesesRewind(); desenharTelaRewind(); });
+});
 /* ----- Histórico do Rewind (lista de meses), aviso do dia 1º e "visto" ----- */
 let rewindVeioDoHistorico = false; // o Rewind aberto veio do histórico: ao fechar, volta para ele
 let histFocoAnterior = null;       // quem tinha o foco antes de abrir o histórico (volta para lá ao sair)
@@ -13487,7 +13754,15 @@ function teclasHistoricoRewind(e) {
     itens[k < 0 ? (e.shiftKey ? itens.length - 1 : 0) : (k + (e.shiftKey ? -1 : 1) + itens.length) % itens.length].focus();
   }
 }
-$('btn-rewind-hist').addEventListener('click', abrirHistoricoRewind);
+/** Botão Rewind da aba Estudos: no computador abre direto o último mês fechado (os outros meses ficam na barra
+    lateral); no celular, ou sem nenhum mês com estudo, abre a lista de meses */
+function abrirRewindPeloBotao() {
+  const meses = mesesComEstudo();
+  if (!REWIND_PC.matches || !meses.length) { abrirHistoricoRewind(); return; }
+  const m = meses.find(x => !x.parcial) || meses[0];
+  abrirRewind(m.ano, m.mes);
+}
+$('btn-rewind-hist').addEventListener('click', abrirRewindPeloBotao);
 $('rewind-hist-voltar').addEventListener('click', fecharHistoricoRewind);
 $('rewind-hist').addEventListener('click', e => { if (e.target === e.currentTarget) fecharHistoricoRewind(); });
 $('btn-aviso-rewind-ver').addEventListener('click', () => { const a = mesAnteriorRewind(); abrirRewind(a.ano, a.mes); });
@@ -13498,9 +13773,10 @@ $('btn-aviso-rewind-x').addEventListener('click', () => {
   $('btn-rewind-hist').focus({ preventScroll: true });
 });
 
-// Toque na tela: terço esquerdo volta, o resto avança (menos em botões, no gráfico e no mapa)
+// Toque na tela: terço esquerdo volta, o resto avança (menos em botões, no gráfico e no mapa).
+// No computador não: as duas colunas têm conteúdo para clicar e há os botões, os capítulos e as setas do teclado.
 $('rewind-story').addEventListener('click', e => {
-  if (e.target.closest('button, a, svg, .rw-mapa, .rw-det, .rw-fixo')) return;
+  if (REWIND_PC.matches || e.target.closest('button, a, svg, .rw-mapa, .rw-det, .rw-fixo')) return;
   const r = e.currentTarget.getBoundingClientRect();
   passoRewind(e.clientX - r.left < r.width / 3 ? -1 : 1);
 });
@@ -13668,7 +13944,7 @@ function telaRewindHorarios(c, R) {
     legenda.append(item);
   });
   c.append(legenda);
-  info.append(criar('small', '', 'Toque em um dia para ver os horários.'));
+  info.append(criar('small', '', `${verboToqueRewind()} em um dia para ver os horários.`));
   c.append(info);
 }
 
@@ -13731,7 +14007,7 @@ function telaRewindMapa(c, R) {
     numeros.append(d);
   });
   c.append(numeros);
-  det.append(criar('small', '', 'Toque em um dia para ver as horas e as matérias.'));
+  det.append(criar('small', '', `${verboToqueRewind()} em um dia para ver as horas e as matérias.`));
   c.append(det);
 }
 
@@ -13784,9 +14060,20 @@ function telaRewindRecorde(c, R) {
   const dias = R.segDia.slice(w.de - 1, w.ate).filter(s => s > 0).length;
   painel.append(criar('p', 'rw-numero', formatarHorasEstudo(w.seg)),
     criar('p', 'rw-sub', `em ${plural(dias, 'dia estudado', 'dias estudados')}`));
+  // Uma barrinha por semana, altura proporcional ao total, com o total em cima e as datas embaixo
   const mini = criar('div', 'rw-mini-semanas');
-  mini.setAttribute('aria-hidden', 'true');
-  R.semanas.forEach(s => mini.append(criar('span', s === w ? 'rw-top' : '')));
+  mini.setAttribute('role', 'list');
+  mini.setAttribute('aria-label', 'Total estudado em cada semana');
+  const maxSem = Math.max(...R.semanas.map(s => s.seg)) || 1;
+  R.semanas.forEach(s => {
+    const col = criar('div', s === w ? 'rw-top' : '');
+    col.setAttribute('role', 'listitem');
+    const barra = criar('span');
+    barra.style.height = s.seg > 0 ? `${Math.max(4, Math.round(s.seg / maxSem * 44))}px` : '0';
+    col.append(criar('b', '', formatarHorasEstudo(s.seg)), barra,
+      criar('small', '', s.de === s.ate ? String(s.de) : `${s.de}–${s.ate}`));
+    mini.append(col);
+  });
   painel.append(mini);
   c.append(moldura);
   c.append(criar('p', 'rw-sub', 'Semanas de segunda a domingo, contando só os dias deste mês.'));
@@ -13810,7 +14097,7 @@ function telaRewindRitmo(c, R) {
   const ini = t ? Math.max(0, t.inicio) : 0, fim = t ? Math.max(0, t.fim) : 0;
 
   // Gráfico de colunas (SVG): média por dia em cima, datas embaixo, tendência tracejada por cima
-  const n = semanas.length, W = 330, H = 190, T = 20, B = 22, L = 4, D = 4;
+  const n = semanas.length, W = 330, H = 200, T = 34, B = 22, L = 4, D = 4;
   const slot = (W - L - D) / n, larg = Math.min(slot * 0.6, 46), alt = H - T - B;
   const maxV = Math.max(...semanas.map(w => w.media || 0), ini, fim) || 1;
   const x = i => L + (i + 0.5) * slot, y = v => T + (1 - v / maxV) * alt;
@@ -13818,7 +14105,7 @@ function telaRewindRitmo(c, R) {
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.setAttribute('role', 'img');
   const nomesTend = { sobe: 'acelerando', desce: 'desacelerando', estavel: 'estável' };
-  svg.setAttribute('aria-label', `Média de horas por dia em cada semana: ${semanas.map(w => `${rotulo(w)}, ${porDia(w.media || 0)}`).join('; ')}` +
+  svg.setAttribute('aria-label', `Média de horas por dia em cada semana: ${semanas.map(w => `${rotulo(w)}, ${porDia(w.media || 0)}, ${formatarHorasEstudo(w.seg || 0)} no total`).join('; ')}` +
     (t ? `. Tendência: ${nomesTend[t.tendencia]}, de ${porDia(ini)} para ${porDia(fim)}.` : '.'));
   const add = (tag, at, texto) => {
     const e = document.createElementNS(ns, tag);
@@ -13833,6 +14120,8 @@ function telaRewindRitmo(c, R) {
     if (h) add('rect', { class: 'rw-ritmo-col', x: x(i) - larg / 2, y: H - B - h, width: larg, height: h, rx: Math.min(7, larg / 4) });
     // Valor dentro da coluna, perto da base, para não cruzar a linha de tendência (coluna baixa: em cima dela)
     add('text', { class: 'rw-ritmo-valor', x: x(i), y: h >= 26 ? H - B - 9 : H - B - h - 6, 'text-anchor': 'middle' }, formatarHorasEstudo(w.media || 0));
+    // Total da semana em cima da coluna (acima da média quando ela já está fora da coluna)
+    add('text', { class: 'rw-ritmo-total', x: x(i), y: H - B - h - (h >= 26 ? 6 : 20), 'text-anchor': 'middle' }, formatarHorasEstudo(w.seg || 0));
     add('text', { x: x(i), y: H - 6, 'text-anchor': 'middle' }, rotulo(w));
   });
   if (t) {
@@ -13846,7 +14135,7 @@ function telaRewindRitmo(c, R) {
 
   const legenda = criar('div', 'rw-legenda');
   legenda.setAttribute('aria-hidden', 'true');
-  [['média de horas por dia', 'var(--sup-3)'], ...(t ? [['tendência', null]] : [])].forEach(([texto, cor]) => {
+  [['média por dia (em cima, total da semana)', 'var(--sup-3)'], ...(t ? [['tendência', null]] : [])].forEach(([texto, cor]) => {
     const item = criar('span'), marca = criar('i', cor ? '' : 'rw-tracejado');
     if (cor) marca.style.setProperty('--c', cor);
     item.append(marca, texto);
@@ -14510,14 +14799,19 @@ function renderParadas() {
     const ponto = criar('span', 'ponto-parada');
     ponto.setAttribute('aria-hidden', 'true');
     const info = criar('div', 'info-parada');
-    info.append(criar('b', '', p.materia), ' · ', criar('span', 'dias-parada', `${p.dias} dias sem estudar`),
+    info.append(criar('b', '', p.materia),
       criar('small', '', p.ultima ? `Última vez em ${diaMesParada(p.ultima, agora)}` : 'Ainda não estudada'));
+    // Contador à direita: número grande e "dias" embaixo (leitor de tela ouve "9 dias sem estudar")
+    const dias = criar('span', 'dias-parada');
+    dias.append(criar('b', '', String(p.dias)), criar('small', '', p.dias === 1 ? 'dia' : 'dias'));
+    dias.setAttribute('aria-label', `${p.dias} ${p.dias === 1 ? 'dia' : 'dias'} sem estudar`);
+    dias.setAttribute('role', 'text');
     const b = criar('button', 'link-discreto', 'Dispensar');
     b.type = 'button';
     b.dataset.materia = p.materia;
     b.setAttribute('aria-label', `Dispensar o alerta de ${p.materia}`);
     b.addEventListener('click', () => abrirDispensa(p.materia));
-    linha.append(ponto, info, b);
+    linha.append(ponto, info, dias, b);
     return linha;
   }));
   feitas.replaceChildren(...s.dispensadas.map(d => {
@@ -14719,7 +15013,7 @@ function fecharEditorMetas(salvou = false) {
   if (alvo && document.contains(alvo) && alvo.getClientRects().length) alvo.focus({ preventScroll: true });
   else if (!$('rewind').hidden) $('rewind').focus({ preventScroll: true });
 }
-$('form-metas').addEventListener('submit', salvarEditorMetas);
+$('form-metas-mes').addEventListener('submit', salvarEditorMetas);
 $('metas-cancelar').addEventListener('click', () => fecharEditorMetas(false));
 $('modal-metas').addEventListener('click', e => { if (e.target === e.currentTarget) fecharEditorMetas(false); });
 $('modal-metas').addEventListener('keydown', e => {
