@@ -1586,55 +1586,95 @@
   .estudo-lista .barra-estudo { display: block; height: 8px; border-radius: 4px; background: var(--chip); min-width: 3px; }
   .estudo-lista .horas { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
   .estudo-lista li.total-estudo { border-bottom: 0; border-top: 2px solid var(--borda); font-weight: 700; }
-  /* Matéria · Tempo (largura do próprio campo de horas) · Dia · Adicionar */
+  /* Adicionar tempo à mão: Matéria · Tempo (largura do próprio campo de horas) · Dia · Começou às · botões */
   .form-estudo-manual {
     display: grid;
-    grid-template-columns: minmax(130px, 1fr) max-content minmax(150px, 1fr) max-content;
+    grid-template-columns: minmax(130px, 1.2fr) max-content minmax(140px, 1fr) minmax(110px, .8fr);
     gap: 12px;
     align-items: end;
   }
-  .form-estudo-manual .campo { width: 100%; font-size: 1rem; height: 48px; }
+  .form-estudo-manual .campo, .form-sessao .campo { width: 100%; font-size: 1rem; height: 48px; margin: 0; }
   /* Mesma altura dos outros campos, para os rótulos ficarem alinhados */
-  .form-estudo-manual .campo-tempo { width: max-content; height: 48px; padding: 2px 4px; }
-  .form-estudo-manual .campo-tempo .ajuste { width: 32px; height: 32px; }
-  .form-estudo-manual .campo-tempo input { padding-top: 4px; padding-bottom: 4px; }
-  .form-estudo-manual > .btn { height: 48px; }
+  .form-estudo-manual .campo-tempo, .form-sessao .campo-tempo { width: max-content; height: 48px; padding: 2px 4px; }
+  .form-estudo-manual .campo-tempo .ajuste, .form-sessao .campo-tempo .ajuste { width: 32px; height: 32px; }
+  .form-estudo-manual .campo-tempo input, .form-sessao .campo-tempo input { padding-top: 4px; padding-bottom: 4px; }
+  .gerencia-form-acoes { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 10px; }
   .manual-explica { margin: 0 0 12px; }
-  /* Gerenciamento: sessões por matéria, cada uma com seu X */
-  .gerencia-sessoes { margin-top: 4px; }
-  .gerencia-materia { padding: 10px 0 6px; border-bottom: 1px solid var(--borda); }
-  .gerencia-materia:last-child { border-bottom: 0; }
-  .gerencia-cabeca { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; margin-bottom: 4px; }
-  .gerencia-cabeca .horas, .sessao-estudo .horas { font-variant-numeric: tabular-nums; }
+
+  /* Gerenciamento: barra (Adicionar tempo + filtro) · formulário · aviso com Desfazer · sessões por dia */
+  .gerencia-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 2px 0 12px; }
+  .gerencia-adicionar { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+  .gerencia-adicionar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; transition: transform .2s; }
+  .gerencia-adicionar[aria-expanded="true"] svg { transform: rotate(45deg); }
+  .gerencia-filtro { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .gerencia-filtro[hidden] { display: none; }
+  .gerencia-pilula {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 11px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--hoje-linha, var(--borda)); background: transparent; color: var(--texto-suave);
+    font: inherit; font-size: .82rem; font-weight: 500;
+  }
+  .gerencia-pilula .ponto-estudo { width: 7px; height: 7px; box-shadow: none; }
+  .gerencia-pilula:hover { color: var(--texto); border-color: color-mix(in srgb, var(--texto) 30%, transparent); }
+  .gerencia-pilula[aria-pressed="true"] { background: var(--chip); border-color: var(--chip); color: var(--chip-texto); }
+  .gerencia-pilula[aria-pressed="true"] .ponto-estudo { background: var(--chip-texto); }
+  .gerencia-form {
+    margin: 0 0 14px; padding: 14px;
+    border: 1px solid var(--hoje-linha, var(--borda)); border-radius: 14px;
+    background: color-mix(in srgb, var(--texto) 3%, transparent);
+  }
+  .gerencia-form .msg:empty { display: none; }
+  .gerencia-aviso {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin: 0 0 12px; padding: 8px 8px 8px 14px; border-radius: 12px; font-size: .9rem;
+    background: color-mix(in srgb, var(--texto) 7%, transparent);
+  }
+  .gerencia-aviso[hidden] { display: none; }
+  .gerencia-aviso .link-discreto { margin: 0; padding: 6px 10px; border-radius: 8px; color: var(--texto); font-weight: 600; font-size: .88rem; }
+  .gerencia-aviso .link-discreto:hover { background: color-mix(in srgb, var(--texto) 8%, transparent); }
+  .gerencia-sessoes { display: grid; gap: 10px; }
+  .gerencia-dia { border: 1px solid var(--hoje-linha, var(--borda)); border-radius: 14px; padding: 4px 4px 6px; }
+  .gerencia-dia-cabeca { display: flex; align-items: baseline; gap: 10px; padding: 8px 10px 6px; }
+  .gerencia-dia-nome { font-weight: 700; }
+  .gerencia-dia-cabeca .item-meta { font-size: .8rem; }
+  .gerencia-dia-cabeca .horas { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
   .gerencia-lista { list-style: none; margin: 0; padding: 0; }
-  .sessao-estudo {
-    display: grid;
-    grid-template-columns: 3.6em 3.6em 40px; /* dia · tempo · X, juntos à esquerda */
-    justify-content: start;
-    align-items: center;
-    gap: 10px;
-    padding: 2px 0 2px 14px;
-    color: var(--texto-suave);
+  .gerencia-sessao {
+    width: 100%; display: grid; grid-template-columns: 3.2em minmax(0, 1fr) auto 18px; align-items: center; gap: 12px;
+    padding: 8px 8px 8px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--texto);
+    font: inherit; text-align: left; cursor: pointer; transition: background .15s;
   }
-  .sessao-estudo .horas { text-align: right; color: var(--texto); }
-  /* X de excluir sessão: usa o .btn-x comum, só com o vermelho de "apagar" */
-  .sessao-estudo .btn-x {
-    justify-self: start;
-    width: 40px;
-    display: inline-flex; align-items: center; justify-content: center;
-    font-size: 1.05rem;
-  }
-  .sessao-estudo .btn-x:hover { color: var(--erro); background: color-mix(in srgb, var(--erro) 12%, transparent); }
+  .gerencia-sessao:hover { background: color-mix(in srgb, var(--texto) 5%, transparent); }
+  .gerencia-sessao.recem { background: color-mix(in srgb, var(--cor) 16%, transparent); }
+  .gerencia-sessao-hora { color: var(--texto-suave); font-size: .88rem; font-variant-numeric: tabular-nums; }
+  .gerencia-sessao-nome { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .gerencia-sessao-materia { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .selo-manual { flex: none; padding: 1px 8px; border-radius: 999px; font-size: .72rem; font-weight: 600; color: var(--texto-suave); background: color-mix(in srgb, var(--texto) 8%, transparent); }
+  .gerencia-sessao .horas { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .gerencia-seta { display: flex; color: var(--texto-suave); opacity: .6; }
+  .gerencia-seta svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .gerencia-sessao:hover .gerencia-seta { opacity: 1; }
+  .gerencia-mais { justify-self: center; margin-top: 2px; }
   .gerencia-vazio { margin: 6px 0 4px; color: var(--texto-suave); }
   .opcao-simulado { display: flex; align-items: flex-start; gap: 10px; margin: 14px 0 6px; font-size: .92rem; }
   .opcao-simulado input { margin-top: 3px; }
-  .gerencia-titulo { margin: 22px 0 2px; padding-top: 16px; border-top: 1px solid var(--borda); font-size: .98rem; }
+  /* Janela "Editar sessão": Matéria e Duração em linha cheia; Dia e Hora lado a lado */
+  .caixa-sessao { width: min(100%, 460px); max-height: calc(100dvh - 32px); overflow-y: auto; }
+  .form-sessao { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .form-sessao .sessao-campo-largo { grid-column: 1 / -1; }
+  .modal-caixa .sessao-nota { margin: 0; padding: 10px 12px; border-radius: 10px; font-size: .85rem; color: var(--texto-suave); background: color-mix(in srgb, var(--aviso, var(--chip)) 12%, transparent); }
+  .modal-caixa .form-sessao .msg { margin: 0; }
+  .modal-caixa .form-sessao .msg:empty { display: none; }
+  .sessao-acoes { margin-top: 4px; }
+  #modal-sessao .sessao-excluir { margin-right: auto; color: var(--erro); }
+  #modal-sessao .sessao-excluir:hover { background: color-mix(in srgb, var(--erro) 12%, transparent); border-color: color-mix(in srgb, var(--erro) 40%, transparent); }
   @media (max-width: 720px) {
-    /* Telas estreitas: Matéria e Tempo numa linha, Dia e Adicionar na outra */
+    /* Telas estreitas: Matéria e Tempo numa linha, Dia e Começou às na outra */
     .form-estudo-manual { grid-template-columns: minmax(0, 1fr) max-content; }
   }
   @media (max-width: 420px) {
     .form-estudo-manual { grid-template-columns: minmax(0, 1fr); }
+    .gerencia-sessao { grid-template-columns: 2.9em minmax(0, 1fr) auto 14px; gap: 8px; }
   }
   #btn-estudos.estudando::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 7px; border-radius: 50%; background: var(--ok); vertical-align: 1px; }
 
@@ -5422,27 +5462,47 @@
         <span class="dobra-titulo">Gerenciamento</span>
         <span id="gerencia-meta" class="item-meta"></span>
       </summary>
-      <!-- Sessões do período escolhido (Hoje · Semana · Total), por matéria -->
+      <!-- Topo: adicionar tempo feito sem o app + filtro por matéria (só as matérias com sessão no período) -->
+      <div class="gerencia-barra">
+        <button id="btn-gerencia-adicionar" class="btn btn-fantasma btn-pequeno gerencia-adicionar" type="button"
+                aria-expanded="false" aria-controls="gerencia-form">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar tempo
+        </button>
+        <div id="gerencia-filtro" class="gerencia-filtro" role="group" aria-label="Filtrar sessões por matéria"></div>
+      </div>
+      <div id="gerencia-form" class="gerencia-form" hidden>
+        <p class="dica manual-explica">Para um estudo feito sem o app. A hora é opcional.</p>
+        <form id="form-estudo-manual" class="form-estudo-manual" novalidate>
+          <div>
+            <label class="rotulo" for="manual-materia">Matéria</label>
+            <select id="manual-materia" class="campo"></select>
+          </div>
+          <div>
+            <label class="rotulo" for="manual-tempo">Tempo</label>
+            <input id="manual-tempo" class="campo" type="text" inputmode="numeric" autocomplete="off">
+          </div>
+          <div>
+            <label class="rotulo" for="manual-dia">Dia</label>
+            <input id="manual-dia" class="campo" type="date">
+          </div>
+          <div>
+            <label class="rotulo" for="manual-hora">Começou às</label>
+            <input id="manual-hora" class="campo" type="time">
+          </div>
+          <div class="gerencia-form-acoes">
+            <button id="btn-estudo-manual-cancelar" class="btn btn-fantasma btn-pequeno" type="button">Cancelar</button>
+            <button id="btn-estudo-manual" class="btn btn-pequeno" type="submit">Adicionar</button>
+          </div>
+        </form>
+        <p id="erro-estudo-manual" class="msg msg-erro" role="alert"></p>
+      </div>
+      <!-- Aviso com "Desfazer" depois de excluir ou editar uma sessão -->
+      <div id="gerencia-aviso" class="gerencia-aviso" role="status" hidden>
+        <span id="gerencia-aviso-texto"></span>
+        <button id="gerencia-desfazer" class="link-discreto" type="button">Desfazer</button>
+      </div>
+      <!-- Sessões do período escolhido (Hoje · Semana · Mês · Total), um bloco por dia, do mais recente -->
       <div id="gerencia-sessoes" class="gerencia-sessoes"></div>
-
-      <h3 class="gerencia-titulo">Adicionar tempo à mão</h3>
-      <p class="dica manual-explica">Para um estudo feito sem o app.</p>
-      <form id="form-estudo-manual" class="form-estudo-manual" novalidate>
-        <div>
-          <label class="rotulo" for="manual-materia">Matéria</label>
-          <select id="manual-materia" class="campo"></select>
-        </div>
-        <div>
-          <label class="rotulo" for="manual-tempo">Tempo</label>
-          <input id="manual-tempo" class="campo" type="text" inputmode="numeric" autocomplete="off">
-        </div>
-        <div>
-          <label class="rotulo" for="manual-dia">Dia</label>
-          <input id="manual-dia" class="campo" type="date">
-        </div>
-        <button id="btn-estudo-manual" class="btn btn-pequeno" type="submit">Adicionar</button>
-      </form>
-      <p id="erro-estudo-manual" class="msg msg-erro" role="alert"></p>
     </details>
     </div>
   </section>
@@ -6493,6 +6553,39 @@
       <button id="dispensa-cancelar" class="btn btn-fantasma" type="button">Cancelar</button>
       <button id="dispensa-confirmar" class="btn" type="button" disabled>Dispensar</button>
     </div>
+  </div>
+</div>
+
+<!-- Estudos (Gerenciamento): editar uma sessão (matéria, duração, dia e hora) ou excluí-la -->
+<div id="modal-sessao" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="sessao-titulo" aria-describedby="sessao-texto">
+  <div class="modal-caixa caixa-sessao">
+    <h2 id="sessao-titulo" class="dispensa-titulo">Editar sessão</h2>
+    <p id="sessao-texto" class="dispensa-texto"></p>
+    <form id="form-sessao" class="form-sessao" novalidate>
+      <div class="sessao-campo-largo">
+        <label class="rotulo" for="sessao-materia">Matéria</label>
+        <select id="sessao-materia" class="campo"></select>
+      </div>
+      <div class="sessao-campo-largo">
+        <label class="rotulo" for="sessao-tempo">Duração</label>
+        <input id="sessao-tempo" class="campo" type="text" inputmode="numeric" autocomplete="off">
+      </div>
+      <div>
+        <label class="rotulo" for="sessao-dia">Dia</label>
+        <input id="sessao-dia" class="campo" type="date">
+      </div>
+      <div>
+        <label class="rotulo" for="sessao-hora">Começou às</label>
+        <input id="sessao-hora" class="campo" type="time">
+      </div>
+      <p id="sessao-nota" class="sessao-nota sessao-campo-largo" hidden></p>
+      <p id="sessao-erro" class="msg msg-erro sessao-campo-largo" role="alert"></p>
+      <div class="modal-acoes sessao-acoes sessao-campo-largo">
+        <button id="sessao-excluir" class="btn btn-fantasma sessao-excluir" type="button">Excluir</button>
+        <button id="sessao-cancelar" class="btn btn-fantasma" type="button">Cancelar</button>
+        <button id="sessao-salvar" class="btn" type="submit">Salvar</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -12008,6 +12101,8 @@ function planejarMescla(dados) {
   const metasJuntas = mesclarMetas(metasAqui, dados.estudosMetas);
   if (JSON.stringify(metasJuntas) !== JSON.stringify(metasAqui)) { gravar(CHAVE_METAS, metasJuntas); renderMetasEstudo(); redesenharMetaRewind(); }
   const estudosNovos = limparEstudos(dados.estudos).filter(e => !idsEstudos.has(e.id) && !estudosRetirados.has(e.id));
+  // Sessões que ainda estão aqui, mas foram excluídas ou editadas no outro aparelho (a edição troca o id): saem daqui também
+  const estudosRemovidos = estudos.filter(e => estudosRetirados.has(e.id));
 
   // Guarda as exclusões do outro aparelho (mesmo que nada mude agora)
   const guardarExclusoes = () => {
@@ -12062,7 +12157,7 @@ function planejarMescla(dados) {
   const anosProvasNovos = dados.edital ? anosExtrasValidos(dados.edital.anos).filter(a => !edital.anos.includes(a)) : [];
 
   const temMudancas = novos.length || maisRecentes.length || tiposNovos.length || tiposAtualizados.length ||
-    tiposRemovidos.length || removidos.length || estudosNovos.length ||
+    tiposRemovidos.length || removidos.length || estudosNovos.length || estudosRemovidos.length ||
     gruposNovos.length || ciclosNovos.length || gruposSegundaNovos.length || diasPlanoNovos.length || materiasPlanoNovas.length || notasPlanoNovas.length ||
     topicosEditalNovos.length || anosProvasNovos.length;
   const partes = [];
@@ -12073,6 +12168,7 @@ function planejarMescla(dados) {
   if (tiposAtualizados.length) partes.push(plural(tiposAtualizados.length, 'prova salva atualizada', 'provas salvas atualizadas'));
   if (tiposRemovidos.length) partes.push(plural(tiposRemovidos.length, 'prova salva excluída no outro aparelho', 'provas salvas excluídas no outro aparelho'));
   if (estudosNovos.length) partes.push(plural(estudosNovos.length, 'sessão de estudo', 'sessões de estudo'));
+  if (estudosRemovidos.length) partes.push(plural(estudosRemovidos.length, 'sessão de estudo alterada ou excluída no outro aparelho', 'sessões de estudo alteradas ou excluídas no outro aparelho'));
   if (gruposNovos.length) partes.push(plural(gruposNovos.length, 'grupo novo', 'grupos novos'));
   if (ciclosNovos.length) partes.push(plural(ciclosNovos.length, 'ciclo de 2ª fase', 'ciclos de 2ª fase'));
   if (gruposSegundaNovos.length) partes.push(plural(gruposSegundaNovos.length, 'grupo novo da 2ª fase', 'grupos novos da 2ª fase'));
@@ -12106,7 +12202,11 @@ function planejarMescla(dados) {
       else if (ativoAntes && ativoSemEdicao && tiposAtualizados.some(t => t.id === ativoAntes.id)) aplicarTipo(ativoAntes.id);
       salvarTipos();
     }
-    if (estudosNovos.length) { estudos.push(...estudosNovos); salvarEstudos(); }
+    if (estudosNovos.length || estudosRemovidos.length) {
+      for (let i = estudos.length - 1; i >= 0; i--) if (estudosRetirados.has(estudos[i].id)) estudos.splice(i, 1);
+      estudos.push(...estudosNovos);
+      salvarEstudos();
+    }
     if (gruposNovos.length) { grupos.push(...gruposNovos); salvarGrupos(); }
     if (ciclosNovos.length || segundaLa.excluidos.length || gruposSegundaNovos.length) {
       segunda.grupos.push(...gruposSegundaNovos);
@@ -12938,7 +13038,7 @@ function registrarSimuladoEmEstudos(ms) {
   if (segundos < 60) return; // menos de 1 minuto não conta (como no cronômetro de estudo)
   // id ligado à prova: se dois aparelhos fecharem a mesma prova, a sessão entra uma vez só
   const id = prova.id ? `s${prova.id}`.slice(0, 40) : novoId();
-  if (estudos.some(e => e.id === id)) return;
+  if (estudos.some(e => e.id === id) || estudosRetirados.has(id)) return;
   estudos.push({ id, materia: MATERIA_SIMULADO, inicio: prova.comecouEm || new Date(Date.now() - ms).toISOString(),
                  segundos, manual: false });
   salvarEstudos();
@@ -14576,10 +14676,34 @@ function voltarDosEstudos() {
   mostrarTela('config');
 }
 
-/* ----- Gerenciamento: sessões do período, cada uma com seu X ----- */
+/* ----- Gerenciamento: sessões do período, um bloco por dia; tocar numa sessão abre a edição -----
+   Editar troca o id da sessão (a antiga vai para os "retirados"): a junção com a nuvem é por id, então o outro
+   aparelho tira a antiga e recebe a nova, sem duplicar. "Desfazer" devolve uma cópia (com id novo) pelo mesmo motivo. */
 const formatarDiaEstudo = iso => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+const formatarHoraEstudo = d => new Date(d).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const chaveDiaEstudo = d => paraCampoData(new Date(d).toISOString()).slice(0, 10); // "2026-12-10" no horário local
+const DIAS_POR_PAGINA_GERENCIA = 7;
+let gerenciaFiltro = '';                         // '' = todas as matérias
+let gerenciaDias = DIAS_POR_PAGINA_GERENCIA;     // quantos dias aparecem (cresce com "Mostrar mais")
+let gerenciaPeriodoVisto = null;                 // trocou o período: volta para os 7 primeiros dias
+
+/** "Hoje" · "Ontem" · "Qua, 10/12" (com o ano se não for o atual) */
+function tituloDiaGerencia(chave) {
+  const [a, m, d] = chave.split('-').map(Number);
+  const data = new Date(a, m - 1, d), hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
+  const dif = Math.round((hoje - data) / 86400000);
+  if (dif === 0) return 'Hoje';
+  if (dif === 1) return 'Ontem';
+  const semana = data.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
+  const dia = data.toLocaleDateString('pt-BR', a === hoje.getFullYear() ? { day: '2-digit', month: '2-digit' } : { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return `${semana.charAt(0).toUpperCase()}${semana.slice(1)}, ${dia}`;
+}
+
+function ordemMateriaEstudo(m) { const i = MATERIAS_ESTUDO.indexOf(m); return i >= 0 ? i : MATERIAS_ESTUDO.length; }
 
 function renderGerenciamento() {
+  if (gerenciaPeriodoVisto !== periodoEstudo) { gerenciaPeriodoVisto = periodoEstudo; gerenciaDias = DIAS_POR_PAGINA_GERENCIA; }
   const desde = inicioDoPeriodo(periodoEstudo);
   const doPeriodo = estudos.filter(e => !desde || new Date(e.inicio) >= desde);
   const nomesPeriodo = { hoje: 'hoje', semana: 'nesta semana', mes: 'neste mês', total: 'no total' };
@@ -14587,60 +14711,270 @@ function renderGerenciamento() {
     ? `${plural(doPeriodo.length, 'sessão', 'sessões')} ${nomesPeriodo[periodoEstudo]}`
     : '';
 
+  // Filtro: só as matérias que têm sessão no período (some com uma matéria só)
+  const materias = [...new Set(doPeriodo.map(e => e.materia))].sort((a, b) => ordemMateriaEstudo(a) - ordemMateriaEstudo(b) || a.localeCompare(b));
+  if (gerenciaFiltro && !materias.includes(gerenciaFiltro)) gerenciaFiltro = '';
+  const filtro = $('gerencia-filtro');
+  filtro.hidden = materias.length < 2;
+  filtro.replaceChildren(...['', ...materias].map(m => {
+    const b = criar('button', 'gerencia-pilula');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(gerenciaFiltro === m));
+    if (m) { b.style.setProperty('--cor', corDoEstudo(m)); b.append(criar('span', 'ponto-estudo')); }
+    b.append(m || 'Todas');
+    b.addEventListener('click', () => {
+      gerenciaFiltro = m;
+      gerenciaDias = DIAS_POR_PAGINA_GERENCIA;
+      renderGerenciamento();
+      filtro.querySelector('[aria-pressed="true"]')?.focus();
+    });
+    return b;
+  }));
+
   const caixa = $('gerencia-sessoes');
-  if (!doPeriodo.length) {
-    caixa.replaceChildren(criar('p', 'gerencia-vazio', `Nenhuma sessão ${nomesPeriodo[periodoEstudo] === 'no total' ? 'ainda' : nomesPeriodo[periodoEstudo]}.`));
+  const lista = gerenciaFiltro ? doPeriodo.filter(e => e.materia === gerenciaFiltro) : doPeriodo;
+  if (!lista.length) {
+    caixa.replaceChildren(criar('p', 'gerencia-vazio', `Nenhuma sessão ${periodoEstudo === 'total' ? 'ainda' : nomesPeriodo[periodoEstudo]}.`));
     return;
   }
-  // Agrupa por matéria (maior total primeiro); dentro dela, sessão mais recente primeiro
-  const grupos = new Map();
-  doPeriodo.forEach(e => { if (!grupos.has(e.materia)) grupos.set(e.materia, []); grupos.get(e.materia).push(e); });
-  const ordenados = [...grupos.entries()]
-    .map(([materia, lista]) => ({ materia, lista, total: lista.reduce((s, e) => s + e.segundos, 0) }))
-    .sort((a, b) => b.total - a.total);
+  // Um bloco por dia (mais recente primeiro); dentro do dia, na ordem do horário
+  const porDia = new Map();
+  lista.forEach(e => { const k = chaveDiaEstudo(e.inicio); if (!porDia.has(k)) porDia.set(k, []); porDia.get(k).push(e); });
+  const dias = [...porDia.keys()].sort().reverse();
+  const visiveis = dias.slice(0, gerenciaDias);
 
-  caixa.replaceChildren(...ordenados.map(({ materia, lista, total }) => {
-    const bloco = criar('div', 'gerencia-materia');
-    const cabeca = criar('div', 'gerencia-cabeca');
-    cabeca.append(criar('span', '', materia), criar('span', 'horas', formatarHorasEstudo(total)));
+  const blocos = visiveis.map(chave => {
+    const sessoes = porDia.get(chave).sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
+    const total = sessoes.reduce((s, e) => s + e.segundos, 0);
+    const bloco = criar('section', 'gerencia-dia');
+    const titulo = tituloDiaGerencia(chave);
+    bloco.setAttribute('aria-label', `${titulo}: ${formatarHorasEstudo(total)}`);
+    const cabeca = criar('div', 'gerencia-dia-cabeca');
+    cabeca.append(criar('span', 'gerencia-dia-nome', titulo),
+                  criar('span', 'item-meta', plural(sessoes.length, 'sessão', 'sessões')),
+                  criar('span', 'horas', formatarHorasEstudo(total)));
     const ul = criar('ul', 'gerencia-lista');
-    lista.sort((a, b) => new Date(b.inicio) - new Date(a.inicio)).forEach(sessao => {
-      const li = criar('li', 'sessao-estudo');
-      const x = criar('button', 'btn-x', '✕');
-      x.type = 'button';
-      x.title = 'Excluir sessão';
-      x.setAttribute('aria-label', `Excluir sessão de ${formatarHorasEstudo(sessao.segundos)} de ${materia} em ${formatarDiaEstudo(sessao.inicio)}`);
-      x.addEventListener('click', () => excluirSessaoEstudo(sessao.id));
-      li.append(criar('span', '', formatarDiaEstudo(sessao.inicio)), criar('span', 'horas', formatarHorasEstudo(sessao.segundos)), x);
+    sessoes.forEach(sessao => {
+      const li = criar('li');
+      const b = criar('button', 'gerencia-sessao');
+      b.type = 'button';
+      b.dataset.id = sessao.id;
+      b.style.setProperty('--cor', corDoEstudo(sessao.materia));
+      const ini = new Date(sessao.inicio), fim = new Date(ini.getTime() + sessao.segundos * 1000);
+      b.title = `${formatarHoraEstudo(ini)} às ${formatarHoraEstudo(fim)}${sessao.manual ? ' · tempo adicionado à mão' : ''}`;
+      b.setAttribute('aria-label', `Editar sessão de ${sessao.materia}, ${formatarHorasEstudo(sessao.segundos)}, ${titulo.toLowerCase()} às ${formatarHoraEstudo(ini)}${sessao.manual ? ', adicionada à mão' : ''}`);
+      const nome = criar('span', 'gerencia-sessao-nome');
+      nome.append(criar('span', 'ponto-estudo'), criar('span', 'gerencia-sessao-materia', sessao.materia));
+      if (sessao.manual) nome.append(criar('span', 'selo-manual', 'à mão'));
+      const seta = criar('span', 'gerencia-seta');
+      seta.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+      b.append(criar('span', 'gerencia-sessao-hora', formatarHoraEstudo(ini)), nome,
+               criar('span', 'horas', formatarHorasEstudo(sessao.segundos)), seta);
+      b.addEventListener('click', () => abrirSessao(sessao.id));
+      li.append(b);
       ul.append(li);
     });
     bloco.append(cabeca, ul);
     return bloco;
-  }));
+  });
+  const faltam = dias.length - visiveis.length;
+  if (faltam > 0) {
+    const mais = criar('button', 'btn btn-fantasma btn-pequeno gerencia-mais',
+      `Mostrar mais ${plural(Math.min(DIAS_POR_PAGINA_GERENCIA, faltam), 'dia', 'dias')}`);
+    mais.type = 'button';
+    mais.append(criar('span', 'item-meta', ` (faltam ${faltam})`));
+    mais.addEventListener('click', () => {
+      const primeiroNovo = dias[gerenciaDias];
+      gerenciaDias += DIAS_POR_PAGINA_GERENCIA;
+      renderGerenciamento();
+      // O foco vai para a primeira sessão do primeiro dia que apareceu
+      const bloco = [...caixa.querySelectorAll('.gerencia-dia')][dias.indexOf(primeiroNovo)];
+      bloco?.querySelector('.gerencia-sessao')?.focus();
+    });
+    blocos.push(mais);
+  }
+  caixa.replaceChildren(...blocos);
 }
 
-async function excluirSessaoEstudo(id) {
-  const sessao = estudos.find(e => e.id === id);
-  if (!sessao) return;
-  const ok = await confirmar(
-    `Excluir a sessão de ${formatarHorasEstudo(sessao.segundos)} de ${sessao.materia} em ${formatarDiaEstudo(sessao.inicio)}?`,
-    'Excluir'
-  );
-  if (!ok) return;
-  const i = estudos.indexOf(sessao);
-  if (i < 0) return;
-  estudos.splice(i, 1);
-  estudosRetirados.add(sessao.id); // um backup antigo não a traz de volta
+/* Aviso "... · Desfazer" (10 s) depois de excluir ou editar */
+let desfazerGerencia = null, temporizadorDesfazer = null;
+function mostrarDesfazerGerencia(texto, acao) {
+  desfazerGerencia = acao;
+  $('gerencia-aviso-texto').textContent = texto;
+  $('gerencia-aviso').hidden = false;
+  clearTimeout(temporizadorDesfazer);
+  temporizadorDesfazer = setTimeout(esconderDesfazerGerencia, 10000);
+}
+function esconderDesfazerGerencia() {
+  clearTimeout(temporizadorDesfazer);
+  const tinhaFoco = $('gerencia-aviso').contains(document.activeElement);
+  desfazerGerencia = null;
+  $('gerencia-aviso').hidden = true;
+  if (tinhaFoco) ($('gerencia-sessoes').querySelector('.gerencia-sessao') || $('btn-gerencia-adicionar')).focus();
+}
+$('gerencia-desfazer').addEventListener('click', () => {
+  const acao = desfazerGerencia;
+  if (!acao) return;
+  desfazerGerencia = null;
+  $('gerencia-aviso').hidden = true;
+  clearTimeout(temporizadorDesfazer);
+  const idFoco = acao();
+  renderEstudos();
+  const alvo = idFoco && $('gerencia-sessoes').querySelector(`.gerencia-sessao[data-id="${idFoco}"]`);
+  (alvo || $('gerencia-sessoes').querySelector('.gerencia-sessao') || $('btn-gerencia-adicionar')).focus();
+});
+
+/** Volta uma sessão (cópia com id novo: o id antigo já pode ter ido para a nuvem como retirado) no lugar de `idAtual`, ou no fim */
+function devolverSessaoEstudo(original, idAtual = null) {
+  const copia = { ...original, id: novoId() };
+  const i = idAtual ? estudos.findIndex(e => e.id === idAtual) : -1;
+  if (i >= 0) { estudosRetirados.add(idAtual); estudos.splice(i, 1, copia); }
+  else estudos.push(copia);
   salvarEstudos();
   salvarEstudosRetirados();
-  avisarEstudos(`Sessão de ${sessao.materia} (${formatarHorasEstudo(sessao.segundos)}) excluída.`);
+  return copia.id;
+}
+
+function excluirSessaoEstudo(id) {
+  const i = estudos.findIndex(e => e.id === id);
+  if (i < 0) return;
+  const [sessao] = estudos.splice(i, 1);
+  estudosRetirados.add(sessao.id); // um backup antigo (ou o outro aparelho) não a traz de volta
+  salvarEstudos();
+  salvarEstudosRetirados();
+  mostrarDesfazerGerencia(`Sessão de ${sessao.materia} (${formatarHorasEstudo(sessao.segundos)}) excluída.`,
+    () => devolverSessaoEstudo(sessao));
   renderEstudos();
 }
+
+/* ----- Janela "Editar sessão" ----- */
+let sessaoAberta = null; // { original, foco }
+function abrirSessao(id) {
+  const original = estudos.find(e => e.id === id);
+  if (!original) return;
+  sessaoAberta = { original, foco: document.activeElement };
+  const ini = new Date(original.inicio), fim = new Date(ini.getTime() + original.segundos * 1000);
+  $('sessao-titulo').textContent = `Editar sessão de ${original.materia}`;
+  $('sessao-texto').textContent = `${original.manual ? 'Tempo adicionado à mão' : 'Cronometrada'} · ${tituloDiaGerencia(chaveDiaEstudo(ini))}, ` +
+    `${formatarHoraEstudo(ini)} às ${formatarHoraEstudo(fim)}`;
+  const opcoes = [...MATERIAS_ESTUDO, MATERIA_SIMULADO];
+  if (!opcoes.includes(original.materia)) opcoes.push(original.materia); // matéria antiga, fora da lista atual
+  $('sessao-materia').replaceChildren(...opcoes.map(m => new Option(m, m)));
+  $('sessao-materia').value = original.materia;
+  $('sessao-tempo').value = formatarCampo(Math.min(DURACAO_MAXIMA, Math.floor(original.segundos / 60)));
+  $('sessao-dia').value = chaveDiaEstudo(ini);
+  $('sessao-dia').max = chaveDiaEstudo(new Date());
+  $('sessao-hora').value = formatarHoraEstudo(ini);
+  $('sessao-erro').textContent = '';
+  atualizarNotaSessao();
+  $('modal-sessao').hidden = false;
+  $('sessao-materia').focus();
+}
+function fecharSessao(alvo = null) {
+  $('modal-sessao').hidden = true;
+  const f = alvo || (sessaoAberta && sessaoAberta.foco);
+  const idAntes = sessaoAberta && sessaoAberta.original.id;
+  sessaoAberta = null;
+  if (f && document.contains(f) && f.getClientRects().length) { f.focus(); return; }
+  const mesmo = idAntes && $('gerencia-sessoes').querySelector(`.gerencia-sessao[data-id="${idAntes}"]`);
+  (mesmo || $('gerencia-sessoes').querySelector('.gerencia-sessao') || $('btn-gerencia-adicionar')).focus();
+}
+
+/** Lê a janela: { materia, inicio: Date, segundos } ou { erro } */
+function lerFormSessao() {
+  const { original } = sessaoAberta;
+  const tempo = interpretarTempo($('sessao-tempo').value || '0:00');
+  if (tempo.erro || !tempo.minutos) return { erro: 'Informe a duração da sessão.', campo: 'sessao-tempo' };
+  const dia = diaDoCampo($('sessao-dia').value);
+  if (!dia) return { erro: 'Informe o dia da sessão.', campo: 'sessao-dia' };
+  const hora = /^(\d{2}):(\d{2})$/.exec($('sessao-hora').value);
+  if (!hora) return { erro: 'Informe a hora em que a sessão começou.', campo: 'sessao-hora' };
+  const inicio = new Date(dia.inicio);
+  inicio.setHours(Number(hora[1]), Number(hora[2]), 0, 0);
+  // Mesma hora e minuto de antes: guarda os segundos originais (não "mexe" na sessão à toa)
+  const ini0 = new Date(original.inicio);
+  if (inicio.getTime() === new Date(ini0).setSeconds(0, 0)) inicio.setTime(ini0.getTime());
+  const segundos = tempo.minutos === Math.floor(original.segundos / 60) ? original.segundos : tempo.minutos * 60;
+  if (inicio > new Date()) return { erro: 'A sessão não pode começar no futuro.', campo: 'sessao-hora' };
+  return { materia: $('sessao-materia').value, inicio, segundos };
+}
+/** Cronometrada que ganha tempo ou muda de dia passa a contar como tempo à mão (o ranking só soma o cronometrado) */
+function viraManual(original, nova) {
+  return original.manual || nova.segundos > original.segundos || chaveDiaEstudo(nova.inicio) !== chaveDiaEstudo(original.inicio);
+}
+function atualizarNotaSessao() {
+  if (!sessaoAberta) return;
+  $('sessao-erro').textContent = '';
+  const nova = lerFormSessao(), nota = $('sessao-nota');
+  const avisa = !sessaoAberta.original.manual && !nova.erro && viraManual(sessaoAberta.original, nova);
+  nota.hidden = !avisa;
+  nota.textContent = avisa ? 'Com mais tempo ou em outro dia, a sessão passa a contar como tempo adicionado à mão (não entra no ranking).' : '';
+}
+function salvarSessao(evento) {
+  evento.preventDefault();
+  if (!sessaoAberta) return;
+  const { original } = sessaoAberta;
+  const nova = lerFormSessao();
+  if (nova.erro) { $('sessao-erro').textContent = nova.erro; $(nova.campo).focus(); return; }
+  const inicioISO = nova.inicio.toISOString();
+  if (nova.materia === original.materia && inicioISO === original.inicio && nova.segundos === original.segundos) { fecharSessao(); return; }
+  const i = estudos.findIndex(e => e.id === original.id);
+  if (i < 0) { fecharSessao(); return; } // saiu por outro caminho (outra aba, nuvem)
+  const editada = { id: novoId(), materia: nova.materia, inicio: inicioISO, segundos: nova.segundos, manual: viraManual(original, nova) };
+  estudos.splice(i, 1, editada);
+  estudosRetirados.add(original.id);
+  salvarEstudos();
+  salvarEstudosRetirados();
+  mostrarDesfazerGerencia(`Sessão de ${editada.materia} alterada.`, () => devolverSessaoEstudo(original, editada.id));
+  sessaoAberta = null;
+  $('modal-sessao').hidden = true;
+  renderEstudos();
+  const alvo = $('gerencia-sessoes').querySelector(`.gerencia-sessao[data-id="${editada.id}"]`);
+  (alvo || $('gerencia-desfazer')).focus();
+}
+function excluirSessaoAberta() {
+  if (!sessaoAberta) return;
+  const id = sessaoAberta.original.id;
+  sessaoAberta = null;
+  $('modal-sessao').hidden = true;
+  excluirSessaoEstudo(id);
+  $('gerencia-desfazer').focus(); // o "Desfazer" fica à mão do teclado
+}
+$('form-sessao').addEventListener('submit', salvarSessao);
+['sessao-materia', 'sessao-tempo', 'sessao-dia', 'sessao-hora'].forEach(id => {
+  $(id).addEventListener('input', atualizarNotaSessao);
+  $(id).addEventListener('change', atualizarNotaSessao);
+});
+$('sessao-cancelar').addEventListener('click', () => fecharSessao());
+$('sessao-excluir').addEventListener('click', excluirSessaoAberta);
+$('modal-sessao').addEventListener('click', e => { if (e.target === e.currentTarget) fecharSessao(); });
+$('modal-sessao').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fecharSessao(); }
+  else if (e.key === 'Tab') { // o foco fica dentro da janela
+    const itens = [...e.currentTarget.querySelectorAll('select, input:not([type="hidden"]), button:not(:disabled)')].filter(x => x.getClientRects().length);
+    const k = itens.indexOf(document.activeElement);
+    e.preventDefault();
+    itens[k < 0 ? 0 : (k + (e.shiftKey ? -1 : 1) + itens.length) % itens.length].focus();
+  }
+});
 
 /* ----- Adicionar tempo à mão ----- */
 function prepararFormEstudoManual() {
   $('manual-materia').replaceChildren(...[...MATERIAS_ESTUDO, MATERIA_SIMULADO].map(m => new Option(m, m)));
-  $('manual-dia').value = paraCampoData(new Date().toISOString()).slice(0, 10);
+  $('manual-dia').value = chaveDiaEstudo(new Date());
+  $('manual-dia').max = chaveDiaEstudo(new Date());
+}
+function abrirFormManual(abrir) {
+  $('gerencia-form').hidden = !abrir;
+  $('btn-gerencia-adicionar').setAttribute('aria-expanded', String(abrir));
+  if (abrir) {
+    $('manual-dia').max = chaveDiaEstudo(new Date());
+    if (!$('manual-dia').value) $('manual-dia').value = chaveDiaEstudo(new Date());
+    $('manual-materia').focus();
+  } else {
+    $('erro-estudo-manual').textContent = '';
+    $('btn-gerencia-adicionar').focus();
+  }
 }
 
 /** Dia do campo "Dia" → [meia-noite, meia-noite do dia seguinte) no horário local */
@@ -14657,19 +14991,32 @@ function enviarEstudoManual(evento) {
   evento.preventDefault();
   const erro = $('erro-estudo-manual');
   const tempo = interpretarTempo($('manual-tempo').value || '0:00');
-  if (tempo.erro || !tempo.minutos) { erro.textContent = 'Informe quanto tempo você estudou.'; return; }
+  if (tempo.erro || !tempo.minutos) { erro.textContent = 'Informe quanto tempo você estudou.'; $('manual-tempo').focus(); return; }
   const dia = diaDoCampo($('manual-dia').value);
-  if (!dia) { erro.textContent = 'Informe o dia do estudo.'; return; }
+  if (!dia) { erro.textContent = 'Informe o dia do estudo.'; $('manual-dia').focus(); return; }
+  if (dia.inicio > new Date()) { erro.textContent = 'O dia não pode ser no futuro.'; $('manual-dia').focus(); return; }
   const materia = $('manual-materia').value;
   const segundos = tempo.minutos * 60;
   const inicio = new Date(dia.inicio);
-  inicio.setHours(12, 0);
-  estudos.push({ id: novoId(), materia, inicio: inicio.toISOString(), segundos, manual: true });
+  const hora = /^(\d{2}):(\d{2})$/.exec($('manual-hora').value);
+  if (hora) {
+    inicio.setHours(Number(hora[1]), Number(hora[2]));
+    if (inicio > new Date()) { erro.textContent = 'O estudo não pode começar no futuro.'; $('manual-hora').focus(); return; }
+  } else inicio.setHours(12, 0); // sem hora: meio-dia (como antes)
+  const id = novoId();
+  estudos.push({ id, materia, inicio: inicio.toISOString(), segundos, manual: true });
   salvarEstudos();
   avisarEstudos(`${materia}: ${formatarHorasEstudo(segundos)} adicionados.`);
   erro.textContent = '';
   $('manual-tempo').value = '';
+  $('manual-hora').value = '';
+  // A sessão nova pode estar fora do período ou do filtro: mostra o que for preciso para ela aparecer
+  if (gerenciaFiltro && gerenciaFiltro !== materia) gerenciaFiltro = '';
+  const desde = inicioDoPeriodo(periodoEstudo);
+  if (desde && inicio < desde) periodoEstudo = 'total';
   renderEstudos();
+  const linha = $('gerencia-sessoes').querySelector(`.gerencia-sessao[data-id="${id}"]`);
+  if (linha) { linha.classList.add('recem'); setTimeout(() => linha.classList.remove('recem'), 1600); }
 }
 
 $('btn-ir-registrar').addEventListener('click', () => abrirResultados('registrar'));
@@ -14688,7 +15035,10 @@ $('chk-simulado-estudos').addEventListener('change', e => {
   avisarEstudos(e.target.checked ? 'O tempo dos simulados vai entrar aqui como "Simulado".' : 'O tempo dos simulados não vai mais entrar aqui.');
 });
 criarCampoTempo($('manual-tempo'), 15); // horas + minutos, de 15 em 15 min
+criarCampoTempo($('sessao-tempo'), 5);  // editar sessão: de 5 em 5 min
 prepararFormEstudoManual();
+$('btn-gerencia-adicionar').addEventListener('click', () => abrirFormManual($('gerencia-form').hidden));
+$('btn-estudo-manual-cancelar').addEventListener('click', () => abrirFormManual(false));
 renderBotaoEstudosTopo();
 $('btn-estudo-inicio-abrir').addEventListener('click', abrirEstudos);
 // Outra aba deste aparelho mexeu no timer ou na prova: acompanha
