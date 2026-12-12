@@ -12269,25 +12269,30 @@ function planejarMescla(dados) {
   // Sessões de estudo: entram as que ainda não existem aqui
   const idsEstudos = new Set(estudos.map(e => e.id));
   // (as retiradas aqui ou no outro aparelho não voltam)
-  limparIdsRetirados(dados.estudosRetirados).forEach(id => estudosRetirados.add(id));
-  salvarEstudosRetirados();
+  // (só calcula aqui: nada é gravado antes de o usuário confirmar; a gravação fica em guardarExclusoes/aplicar)
+  const retiradosJuntos = new Set([...estudosRetirados, ...limparIdsRetirados(dados.estudosRetirados)]);
+  const retiradosNovos = retiradosJuntos.size !== estudosRetirados.size;
   // Rewind visto: vale o mês maior (aqui ou lá)
   const vistoJunto = maiorRewindVisto(rewindVisto(), dados.rewindVisto);
-  if (vistoJunto !== rewindVisto()) { gravar(CHAVE_REWIND_VISTO, vistoJunto); renderAvisoRewind(); }
+  const vistoMudou = vistoJunto !== rewindVisto();
   // Matérias paradas: por matéria, vale a mudança mais recente (dispensa ou "Desfazer", aqui ou lá)
   const dispensasAqui = dispensasEstudo();
   const dispensasJuntas = mesclarDispensas(dispensasAqui, dados.estudosDispensas);
-  if (JSON.stringify(dispensasJuntas) !== JSON.stringify(dispensasAqui)) { gravar(CHAVE_DISPENSAS, dispensasJuntas); renderParadas(); }
+  const dispensasMudaram = JSON.stringify(dispensasJuntas) !== JSON.stringify(dispensasAqui);
   // Metas do mês: por mês, vale a mudança mais recente (inclusive "tirar todas", que fica como materias: {})
   const metasAqui = metasEstudo();
   const metasJuntas = mesclarMetas(metasAqui, dados.estudosMetas);
-  if (JSON.stringify(metasJuntas) !== JSON.stringify(metasAqui)) { gravar(CHAVE_METAS, metasJuntas); renderMetasEstudo(); redesenharMetaRewind(); }
-  const estudosNovos = limparEstudos(dados.estudos).filter(e => !idsEstudos.has(e.id) && !estudosRetirados.has(e.id));
+  const metasMudaram = JSON.stringify(metasJuntas) !== JSON.stringify(metasAqui);
+  const estudosNovos = limparEstudos(dados.estudos).filter(e => !idsEstudos.has(e.id) && !retiradosJuntos.has(e.id));
   // Sessões que ainda estão aqui, mas foram excluídas ou editadas no outro aparelho (a edição troca o id): saem daqui também
-  const estudosRemovidos = estudos.filter(e => estudosRetirados.has(e.id));
+  const estudosRemovidos = estudos.filter(e => retiradosJuntos.has(e.id));
 
   // Guarda as exclusões do outro aparelho (mesmo que nada mude agora)
   const guardarExclusoes = () => {
+    if (retiradosNovos) { retiradosJuntos.forEach(id => estudosRetirados.add(id)); salvarEstudosRetirados(); }
+    if (vistoMudou) { gravar(CHAVE_REWIND_VISTO, vistoJunto); renderAvisoRewind(); }
+    if (dispensasMudaram) { gravar(CHAVE_DISPENSAS, dispensasJuntas); renderParadas(); }
+    if (metasMudaram) { gravar(CHAVE_METAS, metasJuntas); renderMetasEstudo(); redesenharMetaRewind(); }
     exclusoesNovas.forEach(x => {
       const existente = excluidos.find(y => y.id === x.id);
       if (existente) existente.em = x.em;
@@ -12341,7 +12346,7 @@ function planejarMescla(dados) {
   const temMudancas = novos.length || maisRecentes.length || tiposNovos.length || tiposAtualizados.length ||
     tiposRemovidos.length || removidos.length || estudosNovos.length || estudosRemovidos.length ||
     gruposNovos.length || ciclosNovos.length || gruposSegundaNovos.length || diasPlanoNovos.length || materiasPlanoNovas.length || notasPlanoNovas.length ||
-    topicosEditalNovos.length || anosProvasNovos.length;
+    topicosEditalNovos.length || anosProvasNovos.length || vistoMudou || dispensasMudaram || metasMudaram || retiradosNovos;
   const partes = [];
   if (novos.length) partes.push(plural(novos.length, 'resultado novo', 'resultados novos'));
   if (maisRecentes.length) partes.push(plural(maisRecentes.length, 'resultado atualizado', 'resultados atualizados'));
@@ -12358,6 +12363,9 @@ function planejarMescla(dados) {
   if (materiasPlanoNovas.length) partes.push(plural(materiasPlanoNovas.length, 'matéria nova no planejamento', 'matérias novas no planejamento'));
   if (notasPlanoNovas.length) partes.push(plural(notasPlanoNovas.length, 'lista "Para fazer" da semana', 'listas "Para fazer" das semanas'));
   if (topicosEditalNovos.length) partes.push(plural(topicosEditalNovos.length, 'tópico do edital', 'tópicos do edital'));
+  if (dispensasMudaram) partes.push('alertas de matérias paradas');
+  if (metasMudaram) partes.push('metas mensais de estudo');
+  if (!partes.length && temMudancas) partes.push('ajustes da aba Estudos');
   function aplicar() {
     maisRecentes.forEach(r => { resultados[resultados.findIndex(x => x.id === r.id)] = r; });
     resultados.push(...novos);
@@ -15249,6 +15257,7 @@ function lerFormSessao() {
   const { original } = sessaoAberta;
   const tempo = interpretarTempo($('sessao-tempo').value || '0:00');
   if (tempo.erro || !tempo.minutos) return { erro: 'Informe a duração da sessão.', campo: 'sessao-tempo' };
+  if (tempo.minutos > DURACAO_MAXIMA) return { erro: 'A duração máxima de uma sessão é 23:59.', campo: 'sessao-tempo' };
   const dia = diaDoCampo($('sessao-dia').value);
   if (!dia) return { erro: 'Informe o dia da sessão.', campo: 'sessao-dia' };
   const hora = /^(\d{2}):(\d{2})$/.exec($('sessao-hora').value);
@@ -15356,6 +15365,7 @@ function enviarEstudoManual(evento) {
   const erro = $('erro-estudo-manual');
   const tempo = interpretarTempo($('manual-tempo').value || '0:00');
   if (tempo.erro || !tempo.minutos) { erro.textContent = 'Informe quanto tempo você estudou.'; $('manual-tempo').focus(); return; }
+  if (tempo.minutos > DURACAO_MAXIMA) { erro.textContent = 'A duração máxima de uma sessão é 23:59.'; $('manual-tempo').focus(); return; }
   const dia = diaDoCampo($('manual-dia').value);
   if (!dia) { erro.textContent = 'Informe o dia do estudo.'; $('manual-dia').focus(); return; }
   if (dia.inicio > new Date()) { erro.textContent = 'O dia não pode ser no futuro.'; $('manual-dia').focus(); return; }
