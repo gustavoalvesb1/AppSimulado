@@ -19215,8 +19215,8 @@ function linhaEdital(id, nome, materia) {
   dia.dataset.nome = nome;
   pintarDiaEdital(dia, it);
   const nomeEl = criar('span', 'nome-topico', nome);
-  // Livros e listas: botão para mandar o tópico ao Planejamento
-  if (materia && (materia.livro || materia.lista)) {
+  // Todas as seções (matérias, provas antigas, livros e listas): botão para mandar o tópico ao Planejamento
+  {
     nomeEl.classList.add('com-planejar');
     nomeEl.replaceChildren(criar('span', '', nome));
     const planejar = criar('button', 'btn-planejar-topico');
@@ -19347,7 +19347,7 @@ $('btn-baixar-edital').addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 });
 
-/* ----- Livros → Planejamento: escolher dia, período e linha da grade; o tópico entra como uma tarefa
+/* ----- Edital (todas as seções) → Planejamento: escolher dia, período e linha da grade; o tópico entra como uma tarefa
    (se a célula já tem algo, entra numa linha nova = outra tarefa com o seu ✓) ----- */
 const planejarTopico = { semana: null, data: '', per: 'manha', mat: '' };
 function renderJanelaPlanejar() {
