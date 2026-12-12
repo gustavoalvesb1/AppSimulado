@@ -2013,6 +2013,17 @@
   .pilula-motivo { min-width: 30px; padding: 4px 7px; font-size: .88rem; border-radius: 9px; }
   .tabela-motivos .obs-col { font-size: .66rem; }
   .tabela-motivos thead th.col-motivo, .tabela-motivos tbody th.col-motivo { width: 24%; }
+  /* Celular: matérias abreviadas no cabeçalho ("Mat."), para a coluna Total caber no painel */
+  .nome-col-materia .nome-curto { display: none; }
+  @media (max-width: 520px) {
+    .nome-col-materia .nome-longo { display: none; }
+    .nome-col-materia .nome-curto { display: inline; }
+  }
+  @media (max-width: 360px) {
+    .tabela-motivos .pilula-motivo { min-width: 26px; padding: 4px 5px; }
+    .tabela-motivos .nome-col-materia { gap: 2px; }
+    .tabela-motivos tbody th.col-motivo { font-size: .8rem; padding-left: 6px; }
+  }
   .tabela-motivos th.num, .tabela-motivos td.num { text-align: center; }
   .tabela-motivos thead th.col-materia { padding-left: 2px; padding-right: 2px; }
 
@@ -10126,7 +10137,14 @@ function renderMotivos(lista, ordem) {
   cabeca.append(criar('th', 'col-motivo', 'Motivo'));
   colunas.forEach(c => {
     const th = criar('th', c.total ? 'num col-materia col-total' : 'num col-materia');
-    const nome = criar('span', 'nome-col-materia', c.nome);
+    const nome = criar('span', 'nome-col-materia');
+    // Nome inteiro e abreviado ("Mat."): o CSS mostra o abreviado só em tela estreita, para a tabela caber sem rolar
+    const curto = !c.total && c.nome.trim().length > 4 ? `${c.nome.trim().slice(0, 3)}.` : '';
+    if (curto) {
+      nome.append(criar('span', 'nome-longo', c.nome), criar('span', 'nome-curto', curto));
+      nome.lastChild.setAttribute('aria-hidden', 'true');
+      th.title = c.nome;
+    } else nome.textContent = c.nome;
     if (c.cor) nome.style.setProperty('--cor', c.cor);
     th.append(nome);
     if (c.obs) th.append(criar('small', 'obs-col', c.obs));
