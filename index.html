@@ -4272,6 +4272,93 @@
   }
 
   /* ==========================================================
+     ESTUDOS: abas internas (Timer · Estatísticas · Configurações), no visual das seções do Edital
+     ========================================================== */
+  #tela-estudos > .titulo-estudos { flex-wrap: wrap; row-gap: 10px; }
+  .secoes-estudos { margin-left: auto; }
+  .secoes-estudos .btn-atalho svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .estudos-aba[hidden] { display: none; }
+  /* Faixa da sessão em andamento (Estatísticas e Configurações) */
+  .estudo-faixa {
+    display: flex; align-items: center; gap: 8px; margin: 0 0 16px; padding: 6px 6px 6px 8px;
+    border: 1px solid color-mix(in srgb, var(--ok) 45%, var(--hoje-linha, var(--borda))); border-radius: 14px;
+    background: var(--hoje-moldura, var(--bg-2));
+  }
+  .estudo-faixa[hidden] { display: none; }
+  .estudo-faixa-ir {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 0; border-radius: 10px;
+    background: transparent; color: var(--texto); font: inherit; text-align: left; cursor: pointer;
+  }
+  .estudo-faixa-ir:hover { background: color-mix(in srgb, var(--texto) 5%, transparent); }
+  .estudo-faixa-nome { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .estudo-faixa-relogio { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .estudo-faixa.pausado { border-color: var(--hoje-linha, var(--borda)); }
+  .estudo-faixa.pausado .ponto-vivo { animation: none; background: var(--texto-suave); }
+  .estudo-faixa.pausado .estudo-faixa-relogio { color: var(--texto-suave); }
+  /* Rewind na aba Timer */
+  .estudo-rewind .dash-topo { padding-bottom: 8px; }
+  .estudo-rewind h2 { display: inline-flex; align-items: center; gap: 8px; }
+  .icone-rewind { width: 18px; height: 18px; fill: none; stroke: var(--chip); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .estudo-rewind .btn-rewind { margin-left: auto; }
+  /* Estatísticas: Destaques das matérias · Atenção */
+  .est-periodo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+  .est-periodo .segmento button { padding: 5px 11px; font-size: .82rem; }
+  .est-nav { display: inline-flex; align-items: center; gap: 4px; }
+  .est-nav .btn-icone { width: 32px; height: 32px; padding: 0; font-size: 1.1rem; }
+  .est-nav .btn-icone:disabled { opacity: .35; cursor: default; }
+  .est-nav-rotulo { min-width: 9.5em; text-align: center; font-size: .86rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .est-destaques { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+  .est-cartao {
+    display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px 14px;
+    border: 1px solid var(--hoje-linha, var(--borda)); border-radius: 14px;
+    background: color-mix(in srgb, var(--cor) 7%, transparent);
+  }
+  .est-cartao-rotulo { font-size: .78rem; font-weight: 600; color: var(--texto-suave); text-transform: uppercase; letter-spacing: .04em; }
+  .est-cartao-valor { font-size: 1.55rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .est-alerta .est-cartao-valor, .est-desce .est-cartao-valor { color: var(--erro); }
+  .est-sobe .est-cartao-valor { color: var(--ok); }
+  .est-cartao-materia { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .est-cartao-detalhe { color: var(--texto-suave); font-size: .8rem; }
+  .est-atencao-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .est-atencao-item { padding: 10px 8px; border-bottom: 1px solid var(--hoje-linha, var(--borda)); }
+  .est-atencao-item:last-child { border-bottom: 0; }
+  .est-atencao-linha { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) auto 3em; align-items: center; gap: 10px; }
+  .est-atencao-pos { font-weight: 700; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+  .est-atencao-item:nth-child(-n+3) .est-atencao-pos { color: var(--erro); }
+  .est-atencao-nome { display: flex; align-items: center; gap: 9px; font-weight: 600; min-width: 0; }
+  .est-atencao-linha .horas { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .est-atencao-p { text-align: right; color: var(--texto-suave); font-size: .86rem; font-variant-numeric: tabular-nums; }
+  .est-atencao-trilho { display: block; height: 5px; margin: 8px 0 0 calc(1.6em + 10px); border-radius: 3px; background: color-mix(in srgb, var(--texto) 8%, transparent); overflow: hidden; }
+  .est-atencao-trilho i { display: block; height: 100%; border-radius: 3px; background: var(--cor); }
+  .est-atencao-det { margin: 6px 0 0 calc(1.6em + 10px); font-size: .82rem; color: var(--texto-suave); }
+  .est-insight-btn { margin: 4px 0 0 calc(1.6em + 10px); padding: 2px 0; font-size: .8rem; }
+  .est-insight { margin: 6px 0 0 calc(1.6em + 10px); padding: 10px 12px; border-radius: 10px; font-size: .86rem; background: color-mix(in srgb, var(--cor) 10%, transparent); }
+  @media (max-width: 640px) {
+    .est-periodo { margin-left: 0; flex-basis: 100%; justify-content: space-between; }
+    .est-nav-rotulo { min-width: 0; }
+  }
+  /* Configurações */
+  .estudo-gerencia h2 .item-meta { margin-left: 6px; font-weight: 400; }
+  .config-dica { margin: 0; }
+  .estudo-config-metas .dash-topo .btn { margin-left: auto; }
+  #tela-estudos .dash-painel > .opcao-simulado { margin: 0; }
+  .metas-resumo .link-config-metas { margin: 0; padding: 0; }
+  @media (max-width: 640px) {
+    /* Celular: as abas descem para uma linha inteira abaixo do título */
+    #tela-estudos .secoes-estudos { flex: 1 0 100%; margin-left: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    #tela-estudos .secoes-estudos .btn-atalho { padding: 8px 6px; gap: 6px; font-size: .84rem; min-width: 0; }
+    #tela-estudos .secoes-estudos .btn-atalho span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .estudo-rewind .dash-topo .item-meta { flex-basis: 100%; order: 3; }
+  }
+  @media (max-width: 440px) {
+    #tela-estudos .secoes-estudos .btn-atalho svg { display: none; }
+    /* Faixa: matéria e relógio numa linha, Pausar e Terminar embaixo */
+    .estudo-faixa { flex-wrap: wrap; }
+    .estudo-faixa-ir { flex-basis: 100%; }
+    .estudo-faixa > .btn { flex: 1; }
+  }
+
+  /* ==========================================================
      EDITAL: matérias no seletor; cada frente numa moldura com o painel dos tópicos
      (✓ · tópico · grau de revisão · nº da semana)
      ========================================================== */
@@ -5378,17 +5465,36 @@
      TELA 4 — ESTUDOS (cronômetro de estudo por matéria)
      ============================================================ -->
 <main id="tela-estudos" class="tela-dash" hidden>
-  <div class="titulo-tela">
+  <div class="titulo-tela titulo-estudos">
     <button class="btn btn-fantasma btn-pequeno btn-icone btn-abrir-lateral" type="button"
             aria-label="Abrir o menu" title="Menu" aria-controls="lateral" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button id="btn-estudos-voltar" class="btn btn-fantasma btn-pequeno" type="button">← Voltar</button>
     <h1>Estudos</h1>
-    <button id="btn-rewind-hist" class="btn btn-fantasma btn-pequeno btn-rewind" type="button" aria-haspopup="dialog">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 8v4l3 2"/></svg>
-      Rewind</button>
+    <!-- Abas internas (mesmo visual das seções do Edital): Timer · Estatísticas · Configurações -->
+    <div id="secoes-estudos" class="secoes-edital secoes-estudos" role="group" aria-label="Seções de Estudos">
+      <button class="btn btn-fantasma btn-pequeno btn-atalho" type="button" data-aba="timer" aria-pressed="true" aria-controls="estudos-aba-timer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><span>Timer</span></button>
+      <button class="btn btn-fantasma btn-pequeno btn-atalho" type="button" data-aba="estatisticas" aria-pressed="false" aria-controls="estudos-aba-estatisticas">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Estatísticas</span></button>
+      <button class="btn btn-fantasma btn-pequeno btn-atalho" type="button" data-aba="config" aria-pressed="false" aria-controls="estudos-aba-config">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Configurações</span></button>
+    </div>
   </div>
 
+  <!-- Faixa da sessão em andamento (só nas abas Estatísticas e Configurações) -->
+  <div id="estudo-faixa" class="estudo-faixa" hidden>
+    <button id="estudo-faixa-ir" class="estudo-faixa-ir" type="button" aria-label="Ir para o Timer">
+      <span class="ponto-vivo" aria-hidden="true"></span>
+      <span id="estudo-faixa-nome" class="estudo-faixa-nome"></span>
+      <span id="estudo-faixa-relogio" class="estudo-faixa-relogio">0:00:00</span>
+    </button>
+    <button id="estudo-faixa-pausar" class="btn btn-fantasma btn-pequeno" type="button">Pausar</button>
+    <button id="estudo-faixa-terminar" class="btn btn-pequeno" type="button">Terminar</button>
+  </div>
+
+  <!-- ABA TIMER: sessão em andamento, escolher a matéria e o Rewind -->
+  <div id="estudos-aba-timer" class="estudos-aba">
   <!-- Aviso do dia 1º: o Rewind do mês anterior está pronto (Estilo Painel: moldura + painel) -->
   <div id="aviso-rewind" class="aviso-rewind" hidden>
     <div class="aviso-rewind-painel">
@@ -5427,6 +5533,18 @@
     </div>
   </section>
 
+  <!-- Rewind: retrospectiva dos meses (abre o último mês fechado no computador, a lista de meses no celular) -->
+  <section class="dash estudo-rewind">
+    <div class="dash-topo">
+      <h2><svg class="icone-rewind" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 8v4l3 2"/></svg>Rewind</h2>
+      <span class="item-meta">A retrospectiva dos seus meses de estudo</span>
+      <button id="btn-rewind-hist" class="btn btn-fantasma btn-pequeno btn-rewind" type="button" aria-haspopup="dialog">Abrir Rewind</button>
+    </div>
+  </section>
+  </div>
+
+  <!-- ABA ESTATÍSTICAS: horas por período, progresso das metas e matérias paradas -->
+  <div id="estudos-aba-estatisticas" class="estudos-aba" hidden>
   <section class="dash">
     <div class="dash-topo">
       <h2>Horas estudadas</h2>
@@ -5450,18 +5568,83 @@
         <p id="estudo-dica-destaque" class="item-meta dica-destaque" hidden>Toque numa matéria para destacá-la</p>
       </div>
     </div>
-    <div class="dash-rodape">
-    <!-- Integração com o cronômetro de prova -->
-    <label class="marcar opcao-simulado">
-      <input id="chk-simulado-estudos" type="checkbox">
-      <span>Somar aqui o tempo dos simulados feitos no cronômetro <span class="item-meta">(entra como "Simulado"; pausas não contam)</span></span>
-    </label>
+  </section>
 
-    <details id="det-estudo-manual" class="dobra dobra-form">
-      <summary>
-        <span class="dobra-titulo">Gerenciamento</span>
-        <span id="gerencia-meta" class="item-meta"></span>
-      </summary>
+  <!-- Matérias: campeã, ficou para trás e a que mais cresceu numa semana ou num mês -->
+  <section id="est-materias" class="dash est-materias" aria-labelledby="est-materias-titulo">
+    <div class="dash-topo">
+      <h2 id="est-materias-titulo">Destaques das matérias</h2>
+      <div class="est-periodo" data-quadro="materias">
+        <div class="segmento" role="tablist" aria-label="Semana ou mês">
+          <button type="button" role="tab" data-tipo="semana">Semana</button>
+          <button type="button" role="tab" data-tipo="mes">Mês</button>
+        </div>
+        <div class="est-nav">
+          <button class="btn btn-fantasma btn-pequeno btn-icone" type="button" data-passo="-1" aria-label="Período anterior">‹</button>
+          <span class="est-nav-rotulo" aria-live="polite"></span>
+          <button class="btn btn-fantasma btn-pequeno btn-icone" type="button" data-passo="1" aria-label="Próximo período">›</button>
+        </div>
+      </div>
+    </div>
+    <div class="dash-painel"><div id="est-materias-corpo" class="est-destaques"></div></div>
+  </section>
+
+  <!-- Atenção: todas as matérias, da menos para a mais estudada, numa semana ou num mês -->
+  <section id="est-atencao" class="dash est-atencao" aria-labelledby="est-atencao-titulo">
+    <div class="dash-topo">
+      <h2 id="est-atencao-titulo">Atenção</h2>
+      <div class="est-periodo" data-quadro="atencao">
+        <div class="segmento" role="tablist" aria-label="Semana ou mês">
+          <button type="button" role="tab" data-tipo="semana">Semana</button>
+          <button type="button" role="tab" data-tipo="mes">Mês</button>
+        </div>
+        <div class="est-nav">
+          <button class="btn btn-fantasma btn-pequeno btn-icone" type="button" data-passo="-1" aria-label="Período anterior">‹</button>
+          <span class="est-nav-rotulo" aria-live="polite"></span>
+          <button class="btn btn-fantasma btn-pequeno btn-icone" type="button" data-passo="1" aria-label="Próximo período">›</button>
+        </div>
+      </div>
+    </div>
+    <div class="dash-painel"><ol id="est-atencao-lista" class="est-atencao-lista"></ol></div>
+  </section>
+
+  <!-- Metas do mês: horas por matéria, todas opcionais (o conteúdo é montado no JS; editor em #modal-metas) -->
+  <section id="estudo-metas" class="dash estudo-metas" aria-labelledby="estudo-metas-titulo">
+    <div class="dash-topo">
+      <h2 id="estudo-metas-titulo" tabindex="-1">Metas do mês</h2>
+    </div>
+    <div class="dash-painel">
+      <p id="estudo-metas-resumo" class="metas-resumo"></p>
+      <div id="estudo-metas-lista" class="metas-prog"></div>
+    </div>
+  </section>
+
+  <!-- Matérias paradas: 7 dias ou mais sem sessão (some sem nenhuma sessão no perfil; o conteúdo é montado no JS) -->
+  <section id="estudo-paradas" class="dash estudo-paradas" hidden aria-labelledby="estudo-paradas-titulo">
+    <div class="dash-topo">
+      <h2 id="estudo-paradas-titulo" tabindex="-1">Matérias paradas</h2>
+      <span class="item-meta">Sem estudar há 7 dias ou mais.</span>
+    </div>
+    <div class="dash-painel">
+      <div id="estudo-paradas-lista" class="paradas-lista"></div>
+      <div id="estudo-paradas-dispensadas" class="paradas-dispensadas"></div>
+    </div>
+  </section>
+  </div>
+
+  <!-- ABA CONFIGURAÇÕES: sessões (editar, excluir, adicionar à mão), metas e preferências -->
+  <div id="estudos-aba-config" class="estudos-aba" hidden>
+  <section id="estudo-gerencia" class="dash estudo-gerencia" aria-labelledby="estudo-gerencia-titulo">
+    <div class="dash-topo">
+      <h2 id="estudo-gerencia-titulo">Sessões <span id="gerencia-meta" class="item-meta"></span></h2>
+      <div id="gerencia-periodos" class="segmento" role="tablist" aria-label="Período das sessões">
+        <button type="button" role="tab" data-periodo="hoje">Hoje</button>
+        <button type="button" role="tab" data-periodo="semana">Semana</button>
+        <button type="button" role="tab" data-periodo="mes">Mês</button>
+        <button type="button" role="tab" data-periodo="total">Total</button>
+      </div>
+    </div>
+    <div class="dash-painel">
       <!-- Topo: adicionar tempo feito sem o app + filtro por matéria (só as matérias com sessão no período) -->
       <div class="gerencia-barra">
         <button id="btn-gerencia-adicionar" class="btn btn-fantasma btn-pequeno gerencia-adicionar" type="button"
@@ -5503,33 +5686,32 @@
       </div>
       <!-- Sessões do período escolhido (Hoje · Semana · Mês · Total), um bloco por dia, do mais recente -->
       <div id="gerencia-sessoes" class="gerencia-sessoes"></div>
-    </details>
     </div>
   </section>
 
-  <!-- Metas do mês: horas por matéria, todas opcionais (o conteúdo é montado no JS; editor em #modal-metas) -->
-  <section id="estudo-metas" class="dash estudo-metas" aria-labelledby="estudo-metas-titulo">
+  <section class="dash estudo-config-metas" aria-labelledby="config-metas-titulo">
     <div class="dash-topo">
-      <h2 id="estudo-metas-titulo" tabindex="-1">Metas do mês</h2>
+      <h2 id="config-metas-titulo">Metas do mês</h2>
       <button id="btn-metas-editar" class="btn btn-fantasma btn-pequeno" type="button" aria-haspopup="dialog">Definir metas</button>
     </div>
     <div class="dash-painel">
-      <p id="estudo-metas-resumo" class="metas-resumo"></p>
-      <div id="estudo-metas-lista" class="metas-prog"></div>
+      <p id="config-metas-dica" class="dica config-dica">Horas por matéria que você quer cumprir neste mês.</p>
+      <p id="config-metas-resumo" class="metas-resumo" hidden></p>
+      <div id="config-metas-lista" class="metas-prog"></div>
     </div>
   </section>
 
-  <!-- Matérias paradas: 7 dias ou mais sem sessão (some sem nenhuma sessão no perfil; o conteúdo é montado no JS) -->
-  <section id="estudo-paradas" class="dash estudo-paradas" hidden aria-labelledby="estudo-paradas-titulo">
-    <div class="dash-topo">
-      <h2 id="estudo-paradas-titulo" tabindex="-1">Matérias paradas</h2>
-      <span class="item-meta">Sem estudar há 7 dias ou mais.</span>
-    </div>
+  <section class="dash" aria-labelledby="config-pref-titulo">
+    <div class="dash-topo"><h2 id="config-pref-titulo">Preferências</h2></div>
     <div class="dash-painel">
-      <div id="estudo-paradas-lista" class="paradas-lista"></div>
-      <div id="estudo-paradas-dispensadas" class="paradas-dispensadas"></div>
+      <!-- Integração com o cronômetro de prova -->
+      <label class="marcar opcao-simulado">
+        <input id="chk-simulado-estudos" type="checkbox">
+        <span>Somar aqui o tempo dos simulados feitos no cronômetro <span class="item-meta">(entra como "Simulado"; pausas não contam)</span></span>
+      </label>
     </div>
   </section>
+  </div>
 </main>
 
 <main id="tela-resultados" hidden>
@@ -13320,6 +13502,10 @@ async function descartarEstudo() {
 
 /* ----- Desenho da tela ----- */
 let periodoEstudo = 'semana'; // 'hoje' | 'semana' | 'mes' | 'total'
+let abaEstudos = 'timer';     // aba interna de Estudos: 'timer' | 'estatisticas' | 'config'
+// Estatísticas: cada quadro (Destaques e Atenção) tem o próprio período (semana ou mês, e qual)
+const periodoEst = { materias: { tipo: 'semana', ref: new Date() }, atencao: { tipo: 'mes', ref: new Date() } };
+const DIA_MS_EST = 86400000;
 let destaqueEstudo = null;    // matéria destacada na rosca (toque fixa; passar o mouse mostra)
 
 /** Cor fixa de cada matéria (as mesmas do gráfico e do planejamento); "Simulado" (atividade) em violeta */
@@ -14459,7 +14645,7 @@ function renderEstudos() {
   }));
 
   // Lista vertical de horas
-  document.querySelectorAll('#estudo-periodos button').forEach(b => {
+  document.querySelectorAll('#estudo-periodos button, #gerencia-periodos button').forEach(b => {
     b.setAttribute('aria-selected', String(b.dataset.periodo === periodoEstudo));
   });
   const soma = segundosPorMateria(inicioDoPeriodo(periodoEstudo));
@@ -14520,6 +14706,8 @@ function renderEstudos() {
     }));
   }
   mostrarDestaqueEstudo(destaqueEstudo);
+  renderFaixaEstudo();
+  renderEstatisticasEst();
   renderGerenciamento();
   renderBotaoEstudosTopo();
   renderEstudoInicio();
@@ -14653,6 +14841,7 @@ function atualizarRelogioEstudo() {
   if (!estudoAtivo) { document.title = 'Estudos · Cronômetro de Simulado'; return; }
   const ms = msEstudoAtivo();
   $('estudo-relogio').textContent = formatarRelogio(ms);
+  $('estudo-faixa-relogio').textContent = formatarRelogio(ms);
   document.title = `${estudoAtivo.desdeMs ? '●' : '❚❚'} ${formatarRelogio(ms)} · ${estudoAtivo.materia}`;
   atualizarMetasAoVivo();
 }
@@ -14669,6 +14858,181 @@ function abrirEstudos() {
   mostrarTela('estudos');
   renderEstudos();
 }
+
+/* ----- Abas internas: Timer · Estatísticas · Configurações (fica na última aberta enquanto o app está aberto) ----- */
+function mostrarAbaEstudos(aba) {
+  abaEstudos = aba;
+  $('secoes-estudos').querySelectorAll('[data-aba]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.aba === aba)));
+  document.querySelectorAll('#tela-estudos .estudos-aba').forEach(p => { p.hidden = p.id !== `estudos-aba-${aba}`; });
+  renderFaixaEstudo();
+}
+/** Faixa compacta da sessão em andamento, nas abas que não são o Timer */
+function renderFaixaEstudo() {
+  const faixa = $('estudo-faixa');
+  faixa.hidden = !estudoAtivo || abaEstudos === 'timer';
+  if (faixa.hidden) return;
+  const pausado = !estudoAtivo.desdeMs;
+  faixa.classList.toggle('pausado', pausado);
+  $('estudo-faixa-nome').textContent = pausado ? `${estudoAtivo.materia} · pausado` : estudoAtivo.materia;
+  $('estudo-faixa-relogio').textContent = formatarRelogio(msEstudoAtivo());
+  $('estudo-faixa-pausar').textContent = pausado ? 'Retomar' : 'Pausar';
+}
+$('secoes-estudos').addEventListener('click', e => {
+  const b = e.target.closest('button[data-aba]');
+  if (b) mostrarAbaEstudos(b.dataset.aba);
+});
+$('estudo-faixa-ir').addEventListener('click', () => { mostrarAbaEstudos('timer'); $('secoes-estudos').querySelector('[data-aba="timer"]').focus(); });
+$('estudo-faixa-pausar').addEventListener('click', () => pausarOuRetomarEstudo());
+$('estudo-faixa-terminar').addEventListener('click', () => terminarEstudo());
+
+/* ----- Estatísticas: Destaques das matérias e Atenção (semana ou mês, com ‹ ›) -----
+   Vêm dos stories Matérias e Atenção do Rewind. A sessão conta no dia (e na semana) em que começou. */
+/** Segunda-feira 00:00 da semana de d */
+function segundaDaSemana(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+/** Começo e fim [de, ate) de uma semana ou mês, a partir de uma data dentro dele */
+function trechoEst(tipo, ref) {
+  if (tipo === 'mes') { const de = new Date(ref.getFullYear(), ref.getMonth(), 1); return { de, ate: new Date(ref.getFullYear(), ref.getMonth() + 1, 1) }; }
+  const de = segundaDaSemana(ref), ate = new Date(de); ate.setDate(ate.getDate() + 7); return { de, ate };
+}
+function somarPorMateriaEst(de, ate) {
+  const soma = new Map(), sessoes = new Map();
+  estudos.forEach(e => {
+    const d = new Date(e.inicio);
+    if (d < de || d >= ate) return;
+    soma.set(e.materia, (soma.get(e.materia) || 0) + e.segundos);
+    sessoes.set(e.materia, (sessoes.get(e.materia) || 0) + 1);
+  });
+  return { soma, sessoes };
+}
+function rotuloTrechoEst(tipo, { de, ate }) {
+  if (tipo === 'mes') { const n = NOMES_MESES_REWIND[de.getMonth()]; return `${n[0].toUpperCase()}${n.slice(1)} ${de.getFullYear()}`; }
+  const fim = new Date(ate.getTime() - DIA_MS_EST), dm = d => d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  return `${dm(de)} a ${dm(fim)}`;
+}
+
+/** Período de um quadro: trecho, rotulo, anterior (o mesmo pedaço do período anterior) e se dá para andar */
+function periodoDoQuadroEst(q) {
+  const { tipo, ref } = periodoEst[q], agora = new Date(), t = trechoEst(tipo, ref);
+  const emAndamento = t.ate > agora;
+  const antRef = new Date(t.de.getTime() - DIA_MS_EST), tAnt = trechoEst(tipo, antRef);
+  // Período em andamento: compara com o mesmo trecho do anterior (até o mesmo ponto)
+  const ateAnt = emAndamento ? new Date(tAnt.de.getTime() + (agora - t.de)) : tAnt.ate;
+  const primeira = estudos.reduce((m, e) => Math.min(m, new Date(e.inicio).getTime()), Infinity);
+  return { ...t, emAndamento, anterior: { de: tAnt.de, ate: ateAnt, rotulo: rotuloTrechoEst(tipo, tAnt) },
+    temAntes: primeira < t.de.getTime(), rotulo: rotuloTrechoEst(tipo, t) + (emAndamento ? (tipo === 'mes' ? ' (este mês)' : ' (esta semana)') : '') };
+}
+function desenharNavEst(q) {
+  const caixa = document.querySelector(`.est-periodo[data-quadro="${q}"]`), p = periodoDoQuadroEst(q);
+  caixa.querySelectorAll('[data-tipo]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tipo === periodoEst[q].tipo)));
+  caixa.querySelector('.est-nav-rotulo').textContent = p.rotulo;
+  caixa.querySelector('[data-passo="-1"]').disabled = !p.temAntes;
+  caixa.querySelector('[data-passo="1"]').disabled = p.emAndamento;
+  return p;
+}
+document.querySelectorAll('.est-periodo').forEach(caixa => {
+  const q = caixa.dataset.quadro;
+  caixa.addEventListener('click', e => {
+    const tipo = e.target.closest('[data-tipo]'), passo = e.target.closest('[data-passo]');
+    if (tipo) { periodoEst[q] = { tipo: tipo.dataset.tipo, ref: new Date() }; }
+    else if (passo && !passo.disabled) {
+      const { tipo: t, ref } = periodoEst[q], n = Number(passo.dataset.passo), r = new Date(ref);
+      if (t === 'mes') r.setMonth(r.getMonth() + n, 1); else r.setDate(r.getDate() + 7 * n);
+      periodoEst[q] = { tipo: t, ref: r };
+    } else return;
+    renderQuadroEst(q);
+    if (passo && passo.disabled) caixa.querySelector(`[data-passo="${-passo.dataset.passo}"]`).focus();
+  });
+});
+function renderQuadroEst(q) { if (q === 'materias') renderDestaquesEst(); else renderAtencaoEst(); }
+
+/* Destaques: Campeã · Ficou para trás · Mais cresceu (ou caiu, se nenhuma cresceu) */
+function cartaoEst(rotulo, materia, valor, detalhe, tom = '') {
+  const c = criar('div', `est-cartao${tom ? ` est-${tom}` : ''}`);
+  c.style.setProperty('--cor', materia ? corDoEstudo(materia) : 'var(--texto-suave)');
+  const nome = criar('span', 'est-cartao-materia');
+  if (materia) nome.append(criar('span', 'ponto-estudo'));
+  nome.append(materia || '—');
+  c.append(criar('span', 'est-cartao-rotulo', rotulo), criar('strong', 'est-cartao-valor', valor), nome);
+  if (detalhe) c.append(criar('small', 'est-cartao-detalhe', detalhe));
+  return c;
+}
+function renderDestaquesEst() {
+  const p = desenharNavEst('materias'), corpo = $('est-materias-corpo');
+  const { soma, sessoes } = somarPorMateriaEst(p.de, p.ate), ant = somarPorMateriaEst(p.anterior.de, p.anterior.ate).soma;
+  const total = [...soma.values()].reduce((a, b) => a + b, 0);
+  if (!total) { corpo.replaceChildren(criar('p', 'gerencia-vazio', 'Nenhuma sessão neste período.')); return; }
+  const pct = s => `${Math.round(s / total * 100)}% do tempo`;
+  const vezes = m => plural(sessoes.get(m) || 0, 'sessão', 'sessões');
+  const ordem = [...soma].sort((a, b) => b[1] - a[1]);
+  const [campea, segC] = ordem[0];
+  const [tras, segT] = MATERIAS_ESTUDO.map(m => [m, soma.get(m) || 0]).sort((a, b) => a[1] - b[1])[0];
+  const variacoes = MATERIAS_ESTUDO.map(m => [m, (soma.get(m) || 0) - (ant.get(m) || 0), ant.get(m) || 0, soma.get(m) || 0]);
+  const subiu = variacoes.filter(v => v[1] >= 60).sort((a, b) => b[1] - a[1])[0];
+  const caiu = variacoes.filter(v => v[1] <= -60).sort((a, b) => a[1] - b[1])[0];
+  const cartoes = [
+    cartaoEst('Campeã', campea, formatarHorasEstudo(segC), `${pct(segC)} · ${vezes(campea)}`),
+    cartaoEst('Ficou para trás', tras, formatarHorasEstudo(segT), segT ? `${pct(segT)} · ${vezes(tras)}` : 'nenhuma hora no período', 'alerta')
+  ];
+  const comparado = p.emAndamento ? `no mesmo trecho de ${p.anterior.rotulo}` : `em ${p.anterior.rotulo}`;
+  const deAte = v => `${formatarHorasEstudo(v[2])} ${comparado} → ${formatarHorasEstudo(v[3])} agora`;
+  if (subiu) cartoes.push(cartaoEst('Mais cresceu', subiu[0], `+${formatarHorasEstudo(subiu[1])}`, deAte(subiu), 'sobe'));
+  if (caiu) cartoes.push(cartaoEst('Mais caiu', caiu[0], `−${formatarHorasEstudo(-caiu[1])}`, deAte(caiu), 'desce'));
+  corpo.replaceChildren(...cartoes);
+}
+
+/* Atenção: todas as matérias, da menos para a mais estudada no período */
+function renderAtencaoEst() {
+  const p = desenharNavEst('atencao'), lista = $('est-atencao-lista');
+  const { soma, sessoes } = somarPorMateriaEst(p.de, p.ate);
+  const total = [...soma.values()].reduce((a, b) => a + b, 0);
+  const metas = periodoEst.atencao.tipo === 'mes' ? metasDoMes(chaveMesRewind(p.de.getFullYear(), p.de.getMonth())) : {};
+  const fimRef = p.emAndamento ? new Date() : p.ate;
+  const ultima = new Map();
+  estudos.forEach(e => { const d = new Date(e.inicio); if (d < fimRef && (!ultima.has(e.materia) || d > ultima.get(e.materia))) ultima.set(e.materia, d); });
+  const insightsUsados = new Set();
+  lista.replaceChildren(...MATERIAS_ESTUDO.map(m => [m, soma.get(m) || 0]).sort((a, b) => a[1] - b[1]).map(([m, seg], i) => {
+    const li = criar('li', 'est-atencao-item');
+    li.style.setProperty('--cor', corDoEstudo(m));
+    const linha = criar('div', 'est-atencao-linha');
+    const nome = criar('span', 'est-atencao-nome');
+    nome.append(criar('span', 'ponto-estudo'), m);
+    linha.append(criar('span', 'est-atencao-pos', String(i + 1)), nome,
+      criar('span', 'horas', formatarHorasEstudo(seg)), criar('span', 'est-atencao-p', `${total ? Math.round(seg / total * 100) : 0}%`));
+    const det = [plural(sessoes.get(m) || 0, 'sessão', 'sessões')];
+    const u = ultima.get(m);
+    if (!u) det.push('nunca estudada');
+    else {
+      const dias = Math.round((new Date(fimRef).setHours(0, 0, 0, 0) - new Date(u).setHours(0, 0, 0, 0)) / DIA_MS_EST);
+      det.push(p.emAndamento ? (dias <= 0 ? 'última hoje' : dias === 1 ? 'última ontem' : `última há ${dias} dias`)
+                             : `última em ${u.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`);
+    }
+    if (metas[m]) det.push(`meta ${textoHorasMeta(metas[m])} (${Math.floor(seg / metas[m] * 100)}%)`);
+    const trilho = criar('span', 'est-atencao-trilho'), barra = criar('i');
+    barra.style.width = `${total ? Math.max(seg ? 1 : 0, seg / total * 100).toFixed(1) : 0}%`;
+    trilho.append(barra);
+    li.append(linha, trilho, criar('p', 'est-atencao-det', det.join(' · ')));
+    const chave = chaveInsightRewind(m), insight = i < 3 && !insightsUsados.has(chave) ? (INSIGHTS_REWIND[chave] || '').trim() : '';
+    insightsUsados.add(chave);
+    if (insight) {
+      const texto = criar('p', 'est-insight', insight), botao = criar('button', 'link-discreto est-insight-btn', 'Ver insight');
+      texto.hidden = true;
+      texto.id = `est-insight-${i}`;
+      botao.type = 'button';
+      botao.setAttribute('aria-expanded', 'false');
+      botao.setAttribute('aria-controls', texto.id);
+      botao.addEventListener('click', () => {
+        texto.hidden = !texto.hidden;
+        botao.setAttribute('aria-expanded', String(!texto.hidden));
+        botao.textContent = texto.hidden ? 'Ver insight' : 'Ocultar insight';
+      });
+      li.append(botao, texto);
+    }
+    return li;
+  }));
+}
+
+function renderEstatisticasEst() { renderDestaquesEst(); renderAtencaoEst(); }
+
 function voltarDosEstudos() {
   document.title = 'Cronômetro de Simulado';
   renderBotaoEstudosTopo();
@@ -15024,7 +15388,7 @@ $('btn-estudos-voltar').addEventListener('click', voltarDosEstudos);
 $('btn-estudo-pausar').addEventListener('click', pausarOuRetomarEstudo);
 $('btn-estudo-terminar').addEventListener('click', terminarEstudo);
 $('btn-estudo-descartar').addEventListener('click', descartarEstudo);
-document.querySelectorAll('#estudo-periodos button').forEach(b => b.addEventListener('click', () => {
+document.querySelectorAll('#estudo-periodos button, #gerencia-periodos button').forEach(b => b.addEventListener('click', () => {
   periodoEstudo = b.dataset.periodo;
   renderEstudos();
 }));
@@ -15262,12 +15626,25 @@ function renderMetasEstudo() {
   const botao = $('btn-metas-editar'), resumo = $('estudo-metas-resumo'), lista = $('estudo-metas-lista');
   botao.textContent = metas.length ? 'Editar metas' : 'Definir metas';
   botao.setAttribute('aria-label', `${metas.length ? 'Editar' : 'Definir'} metas de ${nome}`);
-  if (!metas.length) { resumo.textContent = `Nenhuma meta para ${nome}.`; lista.replaceChildren(); return; }
+  if (!metas.length) {
+    const ir = criar('button', 'link-discreto link-config-metas', 'Definir em Configurações');
+    ir.type = 'button';
+    ir.addEventListener('click', () => { mostrarAbaEstudos('config'); botao.focus(); });
+    resumo.replaceChildren(`Nenhuma meta para ${nome}. `, ir);
+    lista.replaceChildren();
+    $('config-metas-dica').hidden = false; $('config-metas-resumo').hidden = true; $('config-metas-lista').replaceChildren();
+    return;
+  }
   const feito = segundosDoMesComAtivo(ano, mes);
   const batidas = metas.filter(([m, s]) => (feito.get(m) || 0) >= s).length;
   resumo.replaceChildren(criar('b', '', `${nome[0].toUpperCase()}${nome.slice(1)}`),
     ` · ${batidas} de ${plural(metas.length, 'meta batida', 'metas batidas')}`);
   lista.replaceChildren(...metas.map(([m, s]) => linhaMetaProgresso(m, feito.get(m) || 0, s)));
+  // Configurações: o mesmo progresso, junto do botão de editar
+  $('config-metas-dica').hidden = true;
+  $('config-metas-resumo').hidden = false;
+  $('config-metas-resumo').replaceChildren(...[...resumo.childNodes].map(n => n.cloneNode(true)));
+  $('config-metas-lista').replaceChildren(...metas.map(([m, s]) => linhaMetaProgresso(m, feito.get(m) || 0, s)));
 }
 /** Chamado a cada segundo com sessão em andamento: redesenha quando passa um minuto (se a matéria tem meta) */
 function atualizarMetasAoVivo() {
