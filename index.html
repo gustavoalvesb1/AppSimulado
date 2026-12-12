@@ -2904,7 +2904,7 @@
   #tela-config .acoes #btn-ir-prova { grid-area: botao; }
   /* Cartão em duas camadas: a moldura (título + botão) e, dentro dela, o painel elevado (número + lista) */
   /* Cores e sombras do visual "painel" (quadro Hoje e tela de Estudos) */
-  .hoje-plano, .estudo-inicio, .dash, .lateral, .cartoes-materias, .total-materias, .menu-temas, .provas-cartoes, .bloco-escolha-prova, .moldura-motivos, .cenarios, .fim-prova, #painel-desempenho, #painel-edital, #painel-registrar, #painel-segunda, #painel-admin, .tutorial-cartao {
+  .hoje-plano, .estudo-inicio, .dash, .lateral, .cartoes-materias, .total-materias, .menu-temas, .provas-cartoes, .bloco-escolha-prova, .moldura-motivos, .cenarios, .fim-prova, #painel-desempenho, #painel-edital, #painel-registrar, #painel-segunda, #painel-admin, .tutorial-cartao, .rewind, .aviso-rewind {
     --hoje-moldura: color-mix(in srgb, var(--texto) 3%, var(--bg));
     --hoje-painel: color-mix(in srgb, var(--texto) 2%, var(--bg-2));
     --hoje-linha: color-mix(in srgb, var(--borda) 70%, transparent);
@@ -3035,7 +3035,7 @@
   :is(:root[data-tema="editorial-claro"], :root[data-modo="claro"]) .check-hoje[aria-pressed="true"] { color: #fff; }
   .hoje-plano .vazio-hoje { margin: 0; padding: 10px 0 6px; color: var(--texto-suave); font-size: .88rem; }
   /* Temas claros: sombras mais suaves */
-  :is(:root[data-tema="editorial-claro"], :root[data-modo="claro"]) :is(.hoje-plano, .dash, .lateral, .cartoes-materias, .total-materias, .menu-temas, .provas-cartoes, .bloco-escolha-prova, .moldura-motivos, .cenarios, .fim-prova, #painel-desempenho, #painel-edital, #painel-registrar, #painel-segunda, #painel-admin, .tutorial-cartao) {
+  :is(:root[data-tema="editorial-claro"], :root[data-modo="claro"]) :is(.hoje-plano, .dash, .lateral, .cartoes-materias, .total-materias, .menu-temas, .provas-cartoes, .bloco-escolha-prova, .moldura-motivos, .cenarios, .fim-prova, #painel-desempenho, #painel-edital, #painel-registrar, #painel-segunda, #painel-admin, .tutorial-cartao, .rewind, .aviso-rewind) {
     --hoje-moldura: color-mix(in srgb, var(--texto) 3%, var(--bg));
     --hoje-painel: color-mix(in srgb, #fff 70%, var(--bg));
     --hoje-sombra: 0 1px 2px rgba(16, 24, 40, .05), 0 12px 32px -10px rgba(16, 24, 40, .14);
@@ -3175,6 +3175,314 @@
     :root #tela-estudos.tela-dash .estudo-lista li { grid-template-columns: minmax(0, 1fr) 4em 2.6em; row-gap: 6px; }
     :root #tela-estudos.tela-dash .estudo-lista li .trilho-estudo { grid-column: 1 / -1; grid-row: 2; }
     .numero-dash { font-size: 1.9rem; }
+  }
+
+  /* ==========================================================
+     REWIND MENSAL: stories em tela cheia (abre por abrirRewind(ano, mes))
+     Celular: ocupa a tela toda. Computador: coluna central (420px) sobre o fundo escurecido.
+     ========================================================== */
+  /* Cor de destaque (mapa, 1º estudo do dia, palavras em destaque); no claro, o amarelo escurece para ter contraste */
+  :root { --rewind-destaque: var(--chip); --rewind-destaque-texto: var(--bg); }
+  :root[data-tema="azul"], :root[data-tema="acento"] { --rewind-destaque: var(--foco); }
+  :root[data-modo="claro"] { --rewind-destaque: color-mix(in srgb, var(--chip) 70%, var(--foco)); --rewind-destaque-texto: var(--chip-texto); }
+  body.com-rewind { overflow: hidden; }
+  .rewind {
+    position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center;
+    background: rgba(0, 0, 0, .62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  }
+  .rewind:focus { outline: none; }
+  .rewind-caixa {
+    position: relative; isolation: isolate; display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--texto); font-family: var(--fonte);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .rewind-caixa::before {
+    content: ""; position: absolute; inset: -30% -30% auto; height: 70%; z-index: -1; pointer-events: none;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--chip) 16%, transparent), transparent);
+  }
+  @media (min-width: 560px) {
+    .rewind-caixa {
+      width: 420px; height: min(860px, calc(100% - 40px)); border: 1px solid var(--borda); border-radius: 28px;
+      box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .6);
+    }
+  }
+  .rewind-progresso { display: flex; gap: 4px; padding: 14px 14px 0; }
+  .rewind-progresso span { flex: 1; height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--texto) 18%, transparent); }
+  .rewind-progresso span.feito { background: var(--texto); }
+  .rewind-cab { display: flex; align-items: center; gap: 8px; padding: 6px 8px 0 14px; font-size: .82rem; color: var(--texto-suave); }
+  .rewind-cab b { color: var(--texto); }
+  .rewind-cab .btn-x { flex: none; margin-left: auto; }
+  .rewind-cab .btn-x:hover { background: var(--sup-2); }
+  .rewind-story {
+    flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 18px 20px 20px;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .rewind-conteudo { margin-block: auto; display: flex; flex-direction: column; gap: 16px; animation: rewind-entra .35s ease; }
+  @keyframes rewind-entra { from { opacity: 0; transform: translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) { .rewind-conteudo { animation: none; } }
+  .rewind-nav { display: flex; justify-content: space-between; gap: 10px; padding: 0 14px 22px; }
+  .rewind-nav .btn { padding: 7px 13px; font-size: .84rem; color: var(--texto); background: var(--sup-2); }
+  .rewind-nav .btn:hover:not(:disabled) { background: var(--sup-3); color: var(--texto); }
+  .rw-eyebrow { margin: 0; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-suave); }
+  .rw-titulo { margin: 0; font-family: var(--fonte-titulo); font-size: 1.7rem; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
+  .rw-titulo em { font-style: normal; color: var(--rewind-destaque); }
+  .rw-numero { margin: 0; font-family: var(--fonte-titulo); font-size: 4.6rem; font-weight: 650; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .rw-sub { margin: 0; color: var(--texto-suave); }
+  .rw-subiu { color: var(--ok); font-weight: 600; }
+  .rw-caiu { color: var(--erro); font-weight: 600; }
+  /* Estilo Painel (variáveis --hoje-* definidas no .rewind) */
+  .rw-moldura { padding: 6px; border: 1px solid var(--hoje-linha); border-radius: 22px; background: var(--hoje-moldura); box-shadow: var(--hoje-sombra); }
+  .rw-painel { padding: 14px 16px; border: 1px solid var(--hoje-linha); border-radius: 17px; background: var(--hoje-painel); box-shadow: var(--hoje-sombra-leve); }
+  /* Botão Rewind (topo da aba Estudos) e aviso do dia 1º */
+  .btn-rewind { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; }
+  .btn-rewind svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .aviso-rewind { margin-bottom: 16px; }
+  .aviso-rewind-painel {
+    display: flex; align-items: center; gap: 10px; padding: 12px 10px 12px 16px; border: 1px solid var(--hoje-linha);
+    border-left: 3px solid var(--rewind-destaque); border-radius: 17px; background: var(--hoje-painel); box-shadow: var(--hoje-sombra-leve);
+  }
+  .aviso-rewind-texto { flex: 1; min-width: 0; margin: 0; font-size: .92rem; }
+  .aviso-rewind-texto small { display: block; color: var(--texto-suave); }
+  .aviso-rewind .btn-x { flex: none; }
+  /* Matérias paradas (fim da aba Estudos; Estilo Painel pelo .dash) */
+  #estudo-paradas-titulo:focus { outline: none; }
+  #estudo-paradas-titulo:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; border-radius: 6px; }
+  .parada { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--hoje-linha); }
+  .parada:first-child { border-top: 0; padding-top: 0; }
+  .parada .ponto-parada { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--cor); }
+  .parada .info-parada { flex: 1; min-width: 0; font-size: .92rem; overflow-wrap: anywhere; }
+  .parada .info-parada small { display: block; color: var(--texto-suave); }
+  .parada .dias-parada { color: var(--aviso); font-weight: 600; }
+  .paradas-lista .vazio-paradas { margin: 0; color: var(--texto-suave); font-size: .9rem; }
+  .estudo-paradas .link-discreto { flex: none; margin: 0; padding: 4px; text-underline-offset: 3px; border-radius: 6px; }
+  .estudo-paradas .link-discreto:focus-visible { outline: 2px solid var(--foco); outline-offset: 1px; }
+  .paradas-dispensadas:not(:empty) { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--hoje-linha); }
+  .paradas-dispensadas p { margin: 0; font-size: .82rem; color: var(--texto-suave); overflow-wrap: anywhere; }
+  .paradas-dispensadas p + p { margin-top: 4px; }
+  .paradas-dispensadas b { color: var(--texto); font-weight: 600; }
+  .paradas-dispensadas .link-discreto { font-size: .8rem; padding: 2px 4px; margin-left: 4px; }
+  /* Janela "Dispensar alerta" */
+  .dispensa-titulo { margin: 0 0 4px; font-size: 1.05rem; font-weight: 600; overflow-wrap: anywhere; }
+  .modal-caixa .dispensa-texto { margin: 0 0 12px; font-size: .9rem; color: var(--texto-suave); }
+  #dispensa-motivo { font-size: .95rem; }
+  .modal-caixa .dispensa-contador { margin: 4px 0 0; font-size: .78rem; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+  /* Metas do mês: linha de progresso (aba Estudos e último story do Rewind; --hoje-* vêm do .dash ou do .rewind) */
+  .metas-prog { display: grid; gap: 14px; }
+  .meta-prog { display: grid; grid-template-columns: minmax(0, 1fr) auto 3em; align-items: center; gap: 7px 10px; font-size: .9rem; }
+  .meta-prog-nome { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .meta-prog-nome b { min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meta-prog-ponto { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--cor); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor) 18%, transparent); }
+  .meta-prog-h { font-size: .82rem; color: var(--texto-suave); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .meta-prog-h strong { font-size: .92rem; font-weight: 650; color: var(--texto); }
+  .meta-prog-p { text-align: right; font-size: .8rem; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+  .meta-prog.batida .meta-prog-p { color: var(--ok); font-weight: 650; }
+  .meta-prog-trilho { grid-column: 1 / -1; height: 7px; border-radius: 999px; background: color-mix(in srgb, var(--texto) 8%, transparent); overflow: hidden; }
+  .meta-prog-trilho i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, color-mix(in srgb, var(--cor) 70%, transparent), var(--cor)); transition: width .4s ease-out; }
+  .meta-selo {
+    flex: none; display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px 2px 6px; border-radius: 999px;
+    font-size: .7rem; font-weight: 650; line-height: 1.2; color: var(--ok); background: color-mix(in srgb, var(--ok) 15%, transparent);
+  }
+  .meta-selo svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  @media (prefers-reduced-motion: reduce) { .meta-prog-trilho i { transition: none; } }
+  /* Bloco "Metas do mês" na aba Estudos (Estilo Painel pelo .dash) */
+  #estudo-metas-titulo:focus { outline: none; }
+  #estudo-metas-titulo:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; border-radius: 6px; }
+  .estudo-metas .metas-resumo { margin: 0 0 14px; font-size: .84rem; color: var(--texto-suave); }
+  .estudo-metas .metas-resumo b { color: var(--texto); font-weight: 600; }
+  .estudo-metas .metas-resumo:last-child { margin-bottom: 0; }
+  .estudo-metas .metas-prog:empty { display: none; }
+  /* Janela de metas: por cima do Rewind (z-index 900) */
+  .modal.modal-metas { z-index: 950; }
+  .caixa-metas { max-height: calc(100dvh - 32px); overflow-y: auto; }
+  .metas-linhas { display: grid; border-top: 1px solid var(--borda); }
+  .meta-linha { display: grid; grid-template-columns: auto minmax(0, 1fr) 6.2em; align-items: center; gap: 4px 10px; padding: 9px 0; border-bottom: 1px solid var(--borda); }
+  .meta-linha .meta-prog-ponto { align-self: center; }
+  .meta-linha .meta-info { display: grid; min-width: 0; }
+  .meta-linha label { font-size: .92rem; font-weight: 600; cursor: pointer; overflow-wrap: anywhere; }
+  .meta-linha .meta-info small { font-size: .74rem; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+  .modal-caixa .meta-linha .campo { width: 100%; margin: 0; padding: 7px 10px; min-height: 38px; text-align: right; font-variant-numeric: tabular-nums; }
+  .meta-linha .campo::placeholder { color: var(--texto-suave); opacity: .7; }
+  .meta-linha .campo[aria-invalid="true"] { border-color: var(--erro); box-shadow: 0 0 0 1px var(--erro); }
+  .meta-linha .meta-erro { grid-column: 2 / -1; font-size: .76rem; color: var(--erro); }
+  .meta-linha .meta-erro:empty { display: none; }
+  /* Rewind, último story: metas do mês exibido e do mês seguinte */
+  .rw-metas-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 14px; font-size: .76rem; color: var(--texto-suave); }
+  .rw-metas-cab b { font-size: .9rem; font-weight: 650; color: var(--texto); }
+  .rw-prox { display: grid; gap: 12px; }
+  .rw-prox-topo { display: flex; align-items: center; gap: 12px; }
+  .rw-prox-topo .rw-destaque-icone { width: 32px; height: 32px; border-radius: 10px; }
+  .rw-prox-topo .rw-destaque-icone svg { width: 17px; height: 17px; }
+  .rw-prox-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rw-prox-chips span {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+    background: var(--sup-2); font-size: .78rem; font-variant-numeric: tabular-nums;
+  }
+  .rw-prox-chips i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--cor); }
+  .rw-prox-chips b { font-weight: 650; }
+  .rw-prox .btn { justify-self: start; }
+  /* Histórico: lista de meses */
+  .rewind-hist-corpo { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: stretch; gap: 14px; padding: 22px 16px 28px; }
+  .rewind-hist-corpo > .btn { align-self: flex-start; }
+  .rewind-hist-corpo h2 { margin: 0; font-family: var(--fonte-titulo); font-size: 1.6rem; letter-spacing: -.015em; }
+  .rw-mes { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 6px; border: 0; border-top: 1px solid var(--hoje-linha); border-radius: 0; background: none; color: var(--texto); font: inherit; text-align: left; cursor: pointer; }
+  .rw-mes:first-child { border-top: 0; }
+  .rw-mes:hover { background: var(--sup-2); border-radius: 10px; }
+  .rw-mes:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; border-radius: 10px; }
+  .rw-mes > span:first-child { flex: 1; min-width: 0; }
+  .rw-mes strong { display: block; }
+  .rw-mes small { color: var(--texto-suave); }
+  .rw-mes .rw-selo { font-size: .7rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--borda); color: var(--texto-suave); margin-left: 6px; vertical-align: 2px; font-weight: 400; }
+  .rw-mes .rw-horas { font-family: var(--fonte-titulo); font-weight: 650; font-variant-numeric: tabular-nums; }
+  .rw-vazio { margin: 0; padding: 8px 4px; color: var(--texto-suave); }
+  /* Horas por matéria */
+  .rw-barras { display: grid; gap: 10px; }
+  .rw-barra { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 10px; align-items: baseline; font-size: .9rem; }
+  .rw-barra .rw-nome { display: flex; align-items: center; gap: 7px; min-width: 0; overflow-wrap: anywhere; }
+  .rw-barra .rw-nome::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--cor); }
+  .rw-barra .rw-h { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .rw-barra .rw-p { width: 34px; text-align: right; font-size: .8rem; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+  .rw-trilho { grid-column: 1 / -1; height: 6px; border-radius: 6px; background: var(--sup-2); overflow: hidden; }
+  .rw-trilho i { display: block; height: 100%; border-radius: 6px; background: var(--cor); }
+  .rw-destaques { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rw-destaques .rw-destaque { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 13px; min-width: 0; }
+  .rw-destaque-rotulo { display: flex; align-items: center; gap: 7px; font-size: .74rem; color: var(--texto-suave); }
+  .rw-destaque-icone {
+    display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; flex: none;
+    background: color-mix(in srgb, var(--rewind-destaque) 16%, transparent); color: var(--rewind-destaque);
+  }
+  .rw-destaque-tras .rw-destaque-icone { background: color-mix(in srgb, var(--aviso) 16%, transparent); color: var(--aviso); }
+  .rw-destaque-icone svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .rw-destaque-horas { font-family: var(--fonte-titulo); font-size: 1.75rem; font-weight: 650; line-height: 1.05; letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .rw-destaque-materia { display: flex; align-items: center; gap: 6px; font-size: .86rem; font-weight: 600; min-width: 0; }
+  .rw-destaque-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--cor); flex: none; }
+  .rw-destaque-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rw-destaque-parte { margin-left: auto; font-size: .76rem; font-weight: 400; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+  .rw-destaque-nota { font-size: .72rem; color: var(--texto-suave); }
+  /* Ícones de tendência no quadradinho do .rw-destaque-icone: subiu, caiu, igual */
+  .rw-destaque-icone.rw-ic-sobe { background: color-mix(in srgb, var(--ok) 16%, transparent); color: var(--ok); }
+  .rw-destaque-icone.rw-ic-desce { background: color-mix(in srgb, var(--erro) 16%, transparent); color: var(--erro); }
+  .rw-destaque-icone.rw-ic-igual { background: color-mix(in srgb, var(--texto) 9%, transparent); color: var(--texto-suave); }
+  .rw-seta { display: inline-flex; margin: 0 4px; vertical-align: -2px; }
+  .rw-seta svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .rw-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+  /* Matéria que mais cresceu (linha inteira, embaixo de Campeã / Ficou para trás) */
+  .rw-destaques .rw-destaque-cresceu { grid-column: 1 / -1; }
+  .rw-cresceu-corpo { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+  .rw-destaque-cresceu .rw-destaque-horas { color: var(--ok); }
+  .rw-cresceu-corpo .rw-destaque-materia { min-width: 0; }
+  .rw-cresceu-de { font-size: .76rem; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+  /* Abertura: comparação com o mês anterior e com o melhor mês */
+  .rw-compara { display: grid; padding-top: 4px; padding-bottom: 4px; }
+  .rw-compara-item { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--hoje-linha); }
+  .rw-compara-item:first-child { border-top: 0; }
+  .rw-compara-item .rw-destaque-icone { width: 32px; height: 32px; border-radius: 10px; }
+  .rw-compara-item .rw-destaque-icone svg { width: 17px; height: 17px; }
+  .rw-compara-texto { display: grid; gap: 2px; min-width: 0; }
+  .rw-compara-texto strong { font-size: .95rem; font-weight: 650; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .rw-compara-texto small { font-size: .78rem; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+  /* Horários de início (pontos: dias x hora) */
+  .rw-grafico svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .rw-grafico .rw-eixo { stroke: var(--hoje-linha); stroke-width: 1; }
+  .rw-grafico text { fill: var(--texto-suave); font-size: 10px; font-family: var(--fonte); }
+  .rw-grafico .rw-faixa { fill: transparent; cursor: pointer; }
+  .rw-grafico .rw-faixa:hover, .rw-grafico .rw-faixa.rw-sel { fill: color-mix(in srgb, var(--texto) 6%, transparent); }
+  .rw-grafico .rw-faixa:focus { outline: none; }
+  .rw-grafico .rw-faixa:focus-visible { stroke: var(--foco); stroke-width: 2; }
+  .rw-grafico .rw-pt { fill: color-mix(in srgb, var(--texto) 35%, transparent); pointer-events: none; }
+  .rw-grafico .rw-pt.rw-primeiro { fill: var(--rewind-destaque); }
+  .rw-grafico .rw-pt.rw-sel { stroke: var(--texto); stroke-width: 2; }
+  .rw-grafico .rw-media { stroke: var(--rewind-destaque); stroke-width: 1.5; stroke-dasharray: 5 4; pointer-events: none; }
+  .rw-legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .75rem; color: var(--texto-suave); }
+  .rw-legenda span { display: inline-flex; align-items: center; gap: 5px; }
+  .rw-legenda i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .rw-legenda i.rw-tracejado { width: 14px; height: 0; border-radius: 0; border-top: 2px dashed var(--rewind-destaque); background: none; }
+  .rw-info { min-height: 42px; font-size: .86rem; }
+  .rw-info small { display: block; color: var(--texto-suave); }
+  /* Mapa de calor (calendário seg-dom, número do dia, traço nos dias em sequência) */
+  .rw-mapa-cab, .rw-mapa { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .rw-mapa-cab { margin-bottom: 6px; }
+  .rw-mapa-cab span { text-align: center; font-size: .7rem; color: var(--texto-suave); }
+  .rw-cel {
+    position: relative; aspect-ratio: 1; padding: 0; border: 0; border-radius: 8px; cursor: pointer;
+    background: var(--sup-2); color: var(--texto-suave); font-size: .72rem; font-variant-numeric: tabular-nums;
+  }
+  .rw-cel.rw-vazia { background: transparent; cursor: default; }
+  .rw-cel.n1 { background: color-mix(in srgb, var(--rewind-destaque) 22%, var(--sup-2)); }
+  .rw-cel.n2 { background: color-mix(in srgb, var(--rewind-destaque) 45%, var(--sup-2)); }
+  .rw-cel.n3 { background: color-mix(in srgb, var(--rewind-destaque) 70%, var(--sup-2)); color: var(--rewind-destaque-texto); }
+  .rw-cel.n4 { background: var(--rewind-destaque); color: var(--rewind-destaque-texto); }
+  :root[data-modo="claro"] .rw-cel.n3 { color: var(--texto); }
+  .rw-cel.rw-sel { outline: 2px solid var(--texto); outline-offset: 2px; }
+  .rw-cel:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+  .rw-cel .rw-num { position: absolute; inset: 0; display: grid; place-items: center; }
+  .rw-cel.rw-seq::after {
+    content: ""; position: absolute; left: 50%; bottom: 4px; width: 14px; height: 2px; margin-left: -7px; border-radius: 2px;
+    background: currentColor; opacity: .55;
+  }
+  .rw-escala { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 8px; font-size: .7rem; color: var(--texto-suave); }
+  .rw-escala i { width: 12px; height: 12px; border-radius: 3px; background: var(--sup-2); }
+  .rw-escala i.n1 { background: color-mix(in srgb, var(--rewind-destaque) 22%, var(--sup-2)); }
+  .rw-escala i.n2 { background: color-mix(in srgb, var(--rewind-destaque) 45%, var(--sup-2)); }
+  .rw-escala i.n3 { background: color-mix(in srgb, var(--rewind-destaque) 70%, var(--sup-2)); }
+  .rw-escala i.n4 { background: var(--rewind-destaque); }
+  .rw-numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+  .rw-numeros b { display: block; font-family: var(--fonte-titulo); font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+  .rw-numeros small { display: block; font-size: .72rem; line-height: 1.2; color: var(--texto-suave); }
+  .rw-det { min-height: 64px; font-size: .86rem; }
+  .rw-det-cab { margin: 0 0 10px; }
+  .rw-barras-dia { gap: 8px; }
+  .rw-barras-dia .rw-barra { font-size: .84rem; }
+  /* Story "Atenção": as 3 matérias menos estudadas */
+  .rw-menos { display: grid; gap: 0; padding-top: 6px; padding-bottom: 6px; }
+  .rw-menos-item { padding: 12px 0; border-top: 1px solid var(--hoje-linha); }
+  .rw-menos-item:first-child { border-top: 0; }
+  .rw-menos-linha { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 10px; }
+  .rw-menos-pos {
+    display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; font-size: .8rem; font-weight: 650;
+    background: color-mix(in srgb, var(--cor) 18%, transparent); color: var(--cor);
+  }
+  .rw-menos-nome { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rw-menos-h { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .rw-menos-p { width: 34px; text-align: right; font-size: .8rem; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
+  .rw-menos-dias { margin: 4px 0 0 34px; font-size: .8rem; color: var(--erro); }
+  .rw-titulo em.rw-em-alerta { color: var(--erro); }
+  .rw-insight-btn {
+    margin: 8px 0 0 34px; padding: 4px 10px; border: 1px solid var(--borda); border-radius: 999px;
+    background: var(--sup-2); color: var(--texto); font: inherit; font-size: .78rem; cursor: pointer;
+  }
+  .rw-insight-btn:hover { background: var(--sup-3); }
+  .rw-insight-btn:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+  .rw-insight { margin: 8px 0 0 34px; padding: 10px 12px; border-left: 2px solid var(--cor); border-radius: 0 10px 10px 0;
+    background: var(--sup-2); font-size: .84rem; line-height: 1.45; }
+  .rw-det small { color: var(--texto-suave); }
+  .rw-linha-mat { display: flex; gap: 2px; height: 6px; margin: 6px 0 4px; border-radius: 6px; overflow: hidden; }
+  .rw-linha-mat i { background: var(--cor); }
+  /* Dias da semana */
+  .rw-colunas { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end; height: 170px; }
+  .rw-col {
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%;
+    font-size: .72rem; color: var(--texto-suave); font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .rw-col i { width: 100%; border-radius: 8px 8px 4px 4px; background: var(--sup-3); }
+  .rw-col.rw-forte i { background: var(--rewind-destaque); }
+  .rw-col.rw-fraco i { background: color-mix(in srgb, var(--erro) 55%, var(--sup-2)); }
+  .rw-col.rw-forte, .rw-col.rw-fraco { color: var(--texto); font-weight: 600; }
+  /* Recorde semanal */
+  .rw-semana-top { text-align: center; }
+  .rw-semana-top .rw-numero { font-size: 3.8rem; }
+  .rw-mini-semanas { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+  .rw-mini-semanas span { width: 34px; height: 6px; border-radius: 6px; background: var(--sup-3); }
+  .rw-mini-semanas span.rw-top { background: var(--rewind-destaque); }
+  /* Ritmo semanal (colunas + tendência tracejada; .rw-media vem do gráfico de horários) */
+  .rw-ritmo .rw-ritmo-col { fill: var(--sup-3); }
+  .rw-ritmo .rw-ritmo-valor { fill: var(--texto); font-weight: 600; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--hoje-painel); stroke-width: 3px; stroke-linejoin: round; }
+  .rw-ritmo .rw-ritmo-ponta { fill: var(--rewind-destaque); }
+  .rw-ritmo-resumo { display: flex; align-items: center; gap: 10px; margin: 0; font-size: .9rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .rw-nota { font-size: .78rem; }
+  @media (max-width: 380px) {
+    .rw-titulo { font-size: 1.5rem; }
+    .rw-numero { font-size: 3.8rem; }
+    .rw-colunas { gap: 5px; }
   }
 
   /* ==========================================================
@@ -4894,6 +5202,18 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button id="btn-estudos-voltar" class="btn btn-fantasma btn-pequeno" type="button">← Voltar</button>
     <h1>Estudos</h1>
+    <button id="btn-rewind-hist" class="btn btn-fantasma btn-pequeno btn-rewind" type="button" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 8v4l3 2"/></svg>
+      Rewind</button>
+  </div>
+
+  <!-- Aviso do dia 1º: o Rewind do mês anterior está pronto (Estilo Painel: moldura + painel) -->
+  <div id="aviso-rewind" class="aviso-rewind" hidden>
+    <div class="aviso-rewind-painel">
+      <p class="aviso-rewind-texto"><b id="aviso-rewind-titulo"></b><small id="aviso-rewind-sub"></small></p>
+      <button id="btn-aviso-rewind-ver" class="btn btn-pequeno" type="button">Ver</button>
+      <button id="btn-aviso-rewind-x" class="btn-x" type="button" aria-label="Dispensar o aviso do Rewind" title="Dispensar">×</button>
+    </div>
   </div>
 
   <!-- Sessão em andamento -->
@@ -4982,6 +5302,30 @@
       </form>
       <p id="erro-estudo-manual" class="msg msg-erro" role="alert"></p>
     </details>
+    </div>
+  </section>
+
+  <!-- Metas do mês: horas por matéria, todas opcionais (o conteúdo é montado no JS; editor em #modal-metas) -->
+  <section id="estudo-metas" class="dash estudo-metas" aria-labelledby="estudo-metas-titulo">
+    <div class="dash-topo">
+      <h2 id="estudo-metas-titulo" tabindex="-1">Metas do mês</h2>
+      <button id="btn-metas-editar" class="btn btn-fantasma btn-pequeno" type="button" aria-haspopup="dialog">Definir metas</button>
+    </div>
+    <div class="dash-painel">
+      <p id="estudo-metas-resumo" class="metas-resumo"></p>
+      <div id="estudo-metas-lista" class="metas-prog"></div>
+    </div>
+  </section>
+
+  <!-- Matérias paradas: 7 dias ou mais sem sessão (some sem nenhuma sessão no perfil; o conteúdo é montado no JS) -->
+  <section id="estudo-paradas" class="dash estudo-paradas" hidden aria-labelledby="estudo-paradas-titulo">
+    <div class="dash-topo">
+      <h2 id="estudo-paradas-titulo" tabindex="-1">Matérias paradas</h2>
+      <span class="item-meta">Sem estudar há 7 dias ou mais.</span>
+    </div>
+    <div class="dash-painel">
+      <div id="estudo-paradas-lista" class="paradas-lista"></div>
+      <div id="estudo-paradas-dispensadas" class="paradas-dispensadas"></div>
     </div>
   </section>
 </main>
@@ -5929,6 +6273,33 @@
   </div>
 </div>
 
+<!-- Rewind mensal: stories em tela cheia (abre por abrirRewind(ano, mes); o conteúdo é montado no JS) -->
+<div id="rewind" class="rewind" hidden role="dialog" aria-modal="true" aria-labelledby="rewind-cab" tabindex="-1">
+  <div class="rewind-caixa">
+    <div id="rewind-progresso" class="rewind-progresso" aria-hidden="true"></div>
+    <div class="rewind-cab">
+      <span id="rewind-cab"></span>
+      <button id="rewind-fechar" class="btn-x" type="button" aria-label="Fechar o Rewind" title="Fechar (Esc)">×</button>
+    </div>
+    <div id="rewind-story" class="rewind-story" aria-live="polite"></div>
+    <div class="rewind-nav">
+      <button id="rewind-ant" class="btn btn-fantasma" type="button">← Anterior</button>
+      <button id="rewind-prox" class="btn btn-fantasma" type="button">Próximo →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Histórico do Rewind: lista de meses (abre pelo botão Rewind da aba Estudos; tocar num mês abre o Rewind dele) -->
+<div id="rewind-hist" class="rewind" hidden role="dialog" aria-modal="true" aria-labelledby="rewind-hist-titulo" tabindex="-1">
+  <div class="rewind-caixa">
+    <div class="rewind-hist-corpo">
+      <button id="rewind-hist-voltar" class="btn btn-fantasma btn-pequeno" type="button">← Estudos</button>
+      <h2 id="rewind-hist-titulo">Rewind</h2>
+      <div class="rw-moldura"><div id="rewind-hist-lista" class="rw-painel"></div></div>
+    </div>
+  </div>
+</div>
+
 <!-- Livros (Edital): mandar um tópico para o Planejamento (dia, período e matéria da grade) -->
 <div id="modal-planejar" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="planejar-titulo">
   <div class="modal-caixa caixa-planejar">
@@ -5952,6 +6323,37 @@
       <button id="planejar-cancelar" class="btn btn-fantasma" type="button">Cancelar</button>
       <button id="planejar-confirmar" class="btn" type="button">Planejar</button>
     </div>
+  </div>
+</div>
+
+<!-- Estudos: dispensar o alerta de uma matéria parada (motivo obrigatório, 10 a 200 caracteres) -->
+<div id="modal-dispensa" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="dispensa-titulo" aria-describedby="dispensa-texto">
+  <div class="modal-caixa caixa-dispensa">
+    <h2 id="dispensa-titulo" class="dispensa-titulo">Dispensar alerta</h2>
+    <p id="dispensa-texto" class="dispensa-texto">Conte por que esta matéria está parada. O alerta some até você estudá-la de novo.</p>
+    <textarea id="dispensa-motivo" class="campo" rows="3" maxlength="200" autocomplete="off" aria-label="Motivo"
+              aria-describedby="dispensa-contador" placeholder="Ex.: já fechei o conteúdo, só volto na revisão de janeiro"></textarea>
+    <p id="dispensa-contador" class="dispensa-contador">Mínimo de 10 caracteres (0/10)</p>
+    <div class="modal-acoes">
+      <button id="dispensa-cancelar" class="btn btn-fantasma" type="button">Cancelar</button>
+      <button id="dispensa-confirmar" class="btn" type="button" disabled>Dispensar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Estudos e Rewind: metas de horas de um mês, uma linha por matéria (todas opcionais; as linhas são montadas no JS) -->
+<div id="modal-metas" class="modal modal-metas" hidden role="dialog" aria-modal="true" aria-labelledby="metas-titulo" aria-describedby="metas-texto">
+  <div class="modal-caixa caixa-metas">
+    <h2 id="metas-titulo" class="dispensa-titulo">Metas do mês</h2>
+    <p id="metas-texto" class="dispensa-texto">Todas opcionais. Deixe em branco a matéria sem meta.</p>
+    <form id="form-metas" novalidate>
+      <div id="metas-linhas" class="metas-linhas"></div>
+      <p id="metas-erro" class="msg msg-erro" role="alert"></p>
+      <div class="modal-acoes">
+        <button id="metas-cancelar" class="btn btn-fantasma" type="button">Cancelar</button>
+        <button id="metas-salvar" class="btn" type="submit">Salvar</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -6050,7 +6452,7 @@ const DADOS_DO_PERFIL = ['v1', 'tipos', 'resultados', 'ultimo-backup', 'ordenaca
                          'excluidos', 'filtro-historico', 'ultimo-gabarito', 'estudos', 'estudo-ativo', 'estudos-retirados',
                          'grupos', 'filtro-grupo', 'ultimo-grupo', 'segunda-fase', 'grupos-ciclos',
                          'filtro-grupo-segunda', 'ultimo-grupo-segunda', 'estudos-simulado', 'blocos-de-4', 'planejamento', 'edital',
-                         'prova-ativa'];
+                         'prova-ativa', 'rewind-visto', 'estudos-dispensas', 'estudos-metas'];
 
 function chaveDoPerfil(idPerfil, nome) {
   return idPerfil === 'principal'
@@ -9801,7 +10203,7 @@ document.querySelectorAll('#lateral .item-lateral[data-ir]').forEach(botao => {
    (janela, diálogo, menu, gaveta: aí o Esc fecha isso primeiro). Num campo de texto, o 1º Esc só sai do campo. */
 window.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || e.defaultPrevented || e.repeat) return;
-  if (document.querySelector('.modal:not([hidden])')) return;
+  if (document.querySelector('.modal:not([hidden]), #rewind:not([hidden])')) return; // o Rewind trata o próprio Esc
   if (!$('menu-temas').hidden) { e.preventDefault(); e.stopPropagation(); fecharMenuTemas(true); return; }
   if (document.body.classList.contains('lateral-aberta')) { e.preventDefault(); e.stopPropagation(); fecharGaveta(); return; }
   if (el.telaResultados.hidden && $('tela-estudos').hidden) return; // já no Início (ou na prova)
@@ -11377,6 +11779,9 @@ function montarBackup() {
     segundaFase: segunda, // ciclos de 2ª fase, metas e excluídos
     estudos, // horas de estudo por matéria
     estudosRetirados: [...estudosRetirados], // sessões apagadas por "Retirar" (não voltam ao importar)
+    ...(rewindVisto() ? { rewindVisto: rewindVisto() } : {}), // último mês de Rewind visto ('AAAA-MM'; só vai se existir)
+    ...(dispensasEstudo().length ? { estudosDispensas: dispensasEstudo() } : {}), // alertas de matérias paradas dispensados/desfeitos (só se houver)
+    ...(Object.keys(metasEstudo()).length ? { estudosMetas: metasEstudo() } : {}), // metas mensais de horas por matéria (só se houver)
     planejamento: plano, // planejamento semanal (o que estudar em cada dia, manhã e tarde)
     edital // tópicos do edital: ✓, grau de revisão e nº da semana
   };
@@ -11436,6 +11841,17 @@ function planejarMescla(dados) {
   // (as retiradas aqui ou no outro aparelho não voltam)
   limparIdsRetirados(dados.estudosRetirados).forEach(id => estudosRetirados.add(id));
   salvarEstudosRetirados();
+  // Rewind visto: vale o mês maior (aqui ou lá)
+  const vistoJunto = maiorRewindVisto(rewindVisto(), dados.rewindVisto);
+  if (vistoJunto !== rewindVisto()) { gravar(CHAVE_REWIND_VISTO, vistoJunto); renderAvisoRewind(); }
+  // Matérias paradas: por matéria, vale a mudança mais recente (dispensa ou "Desfazer", aqui ou lá)
+  const dispensasAqui = dispensasEstudo();
+  const dispensasJuntas = mesclarDispensas(dispensasAqui, dados.estudosDispensas);
+  if (JSON.stringify(dispensasJuntas) !== JSON.stringify(dispensasAqui)) { gravar(CHAVE_DISPENSAS, dispensasJuntas); renderParadas(); }
+  // Metas do mês: por mês, vale a mudança mais recente (inclusive "tirar todas", que fica como materias: {})
+  const metasAqui = metasEstudo();
+  const metasJuntas = mesclarMetas(metasAqui, dados.estudosMetas);
+  if (JSON.stringify(metasJuntas) !== JSON.stringify(metasAqui)) { gravar(CHAVE_METAS, metasJuntas); renderMetasEstudo(); redesenharMetaRewind(); }
   const estudosNovos = limparEstudos(dados.estudos).filter(e => !idsEstudos.has(e.id) && !estudosRetirados.has(e.id));
 
   // Guarda as exclusões do outro aparelho (mesmo que nada mude agora)
@@ -11995,6 +12411,21 @@ function gravarBackupNoPerfil(id, backup) {
   if (backup) gravar(chaveDoPerfil(id, 'excluidos'), limparExcluidos(backup.excluidos));
   if (backup) gravar(chaveDoPerfil(id, 'estudos'), limparEstudos(backup.estudos));
   if (backup) gravar(chaveDoPerfil(id, 'estudos-retirados'), limparIdsRetirados(backup.estudosRetirados));
+  if (backup) { // Rewind visto: nunca volta para um mês menor
+    const chaveVisto = chaveDoPerfil(id, 'rewind-visto');
+    const visto = maiorRewindVisto(lerTexto(chaveVisto), backup.rewindVisto);
+    if (visto) gravar(chaveVisto, visto);
+  }
+  if (backup) { // Dispensas das matérias paradas: junta com as daqui (por matéria, vale a mais recente)
+    const chaveDisp = chaveDoPerfil(id, 'estudos-dispensas');
+    const disp = mesclarDispensas(lerJSON(chaveDisp), backup.estudosDispensas);
+    if (disp.length) gravar(chaveDisp, disp);
+  }
+  if (backup) { // Metas do mês: junta com as daqui (por mês, vale a mais recente); backup antigo sem o campo não muda nada
+    const chaveMetas = chaveDoPerfil(id, 'estudos-metas');
+    const metas = mesclarMetas(lerJSON(chaveMetas), backup.estudosMetas);
+    if (Object.keys(metas).length) gravar(chaveMetas, metas);
+  }
   if (backup) gravar(chaveDoPerfil(id, 'grupos'), limparGrupos(backup.grupos));
   if (backup) gravar(chaveDoPerfil(id, 'segunda-fase'), limparSegunda(backup.segundaFase));
   if (backup) gravar(chaveDoPerfil(id, 'planejamento'), limparPlano(backup.planejamento));
@@ -12366,6 +12797,126 @@ function limparIdsRetirados(lista) {
 const estudosRetirados = new Set(limparIdsRetirados(lerJSON(CHAVE_ESTUDOS_RETIRADOS)));
 function salvarEstudosRetirados() { gravar(CHAVE_ESTUDOS_RETIRADOS, limparIdsRetirados([...estudosRetirados])); }
 
+/* Último mês de Rewind visto ou dispensado ('AAAA-MM'). Sincroniza e entra no backup; ao juntar, vale o mês maior */
+const CHAVE_REWIND_VISTO = chaveDoPerfil(PERFIL_ATIVO, 'rewind-visto');
+function limparRewindVisto(v) { return typeof v === 'string' && /^20\d\d-(0[1-9]|1[0-2])$/.test(v) ? v : ''; }
+function maiorRewindVisto(a, b) { a = limparRewindVisto(a); b = limparRewindVisto(b); return a > b ? a : b; }
+function rewindVisto() { return limparRewindVisto(lerTexto(CHAVE_REWIND_VISTO)); }
+/** 'AAAA-MM' de um mês (mes de 0 a 11) */
+function chaveMesRewind(ano, mes) { return `${ano}-${String(mes + 1).padStart(2, '0')}`; }
+
+/* Dispensas das "Matérias paradas": no máximo 1 por matéria, vale a mudança mais recente.
+   { materia, motivo, em } = alerta dispensado (vale até uma sessão daquela matéria começar depois de "em");
+   { materia, desfeitoEm } = "Desfazer" (fica guardado para a junção com a nuvem não trazer a dispensa de volta).
+   Sincroniza e entra no backup (campo estudosDispensas). */
+const CHAVE_DISPENSAS = chaveDoPerfil(PERFIL_ATIVO, 'estudos-dispensas');
+const MAX_DISPENSAS = 50;
+const textoDoMotivo = v => String(v).replace(/\s+/g, ' ').trim(); // quebras de linha e espaços repetidos viram um espaço
+function limparDispensa(x) {
+  if (!x || typeof x !== 'object' || typeof x.materia !== 'string') return null;
+  const materia = x.materia.trim();
+  if (!materia || materia.length > 40) return null;
+  if (x.desfeitoEm !== undefined) {
+    const desfeitoEm = dataValida(x.desfeitoEm);
+    return desfeitoEm ? { materia, desfeitoEm } : null;
+  }
+  const em = dataValida(x.em);
+  if (!em || typeof x.motivo !== 'string') return null;
+  const motivo = textoDoMotivo(x.motivo);
+  return motivo.length >= 10 && motivo.length <= 200 ? { materia, motivo, em } : null;
+}
+const momentoDaDispensa = x => x.em || x.desfeitoEm;
+/** Valida uma lista (do navegador, da nuvem ou de um backup): 1 por matéria (a mais recente), até MAX_DISPENSAS.
+    Empate: "Desfazer" vence; entre duas dispensas, o motivo maior (os dois aparelhos chegam ao mesmo resultado). */
+function limparDispensas(lista) {
+  const porMateria = new Map();
+  (Array.isArray(lista) ? lista : []).forEach(item => {
+    const x = limparDispensa(item);
+    if (!x) return;
+    const atual = porMateria.get(x.materia);
+    const t = momentoDaDispensa(x), ta = atual ? momentoDaDispensa(atual) : '';
+    const vence = !atual || t > ta || (t === ta && (x.desfeitoEm ? !atual.desfeitoEm : !atual.desfeitoEm && x.motivo > atual.motivo));
+    if (vence) porMateria.set(x.materia, x);
+  });
+  return [...porMateria.values()]
+    .sort((a, b) => (momentoDaDispensa(a) < momentoDaDispensa(b) ? -1 : momentoDaDispensa(a) > momentoDaDispensa(b) ? 1
+      : a.materia < b.materia ? -1 : a.materia > b.materia ? 1 : 0))
+    .slice(-MAX_DISPENSAS);
+}
+/** Junta duas listas (aqui e lá): por matéria, vale a mudança mais recente */
+function mesclarDispensas(a, b) { return limparDispensas([...limparDispensas(a), ...limparDispensas(b)]); }
+function dispensasEstudo() { return limparDispensas(lerJSON(CHAVE_DISPENSAS)); }
+
+/* Metas mensais de horas por matéria, todas opcionais: { 'AAAA-MM': { materias: { 'Física': segundos, ... }, em } }.
+   Só matérias de MATERIAS_ESTUDO (Simulado não tem meta). Por mês, vale a mudança mais recente ("em");
+   tirar todas as metas de um mês grava materias: {} com "em" (assim a remoção chega aos outros aparelhos).
+   Sincroniza e entra no backup (campo estudosMetas). */
+const CHAVE_METAS = chaveDoPerfil(PERFIL_ATIVO, 'estudos-metas');
+const MAX_MESES_METAS = 24;       // meses guardados (os mais recentes)
+const MAX_SEG_META = 300 * 3600;  // meta máxima de uma matéria no mês
+/** Valida as metas (do navegador, da nuvem ou de um backup). Sempre devolve um objeto, com os meses em ordem */
+function limparMetas(v) {
+  const saida = {};
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return saida;
+  Object.keys(v).forEach(mes => {
+    const x = v[mes];
+    if (!limparRewindVisto(mes) || !x || typeof x !== 'object') return;
+    const em = dataValida(x.em);
+    if (!em) return;
+    const lidas = x.materias && typeof x.materias === 'object' && !Array.isArray(x.materias) ? x.materias : {};
+    const materias = {};
+    MATERIAS_ESTUDO.forEach(m => {
+      const s = Object.prototype.hasOwnProperty.call(lidas, m) ? lidas[m] : undefined;
+      if (Number.isInteger(s) && s > 0 && s <= MAX_SEG_META) materias[m] = s;
+    });
+    saida[mes] = { materias, em };
+  });
+  return Object.fromEntries(Object.keys(saida).sort().slice(-MAX_MESES_METAS).map(m => [m, saida[m]]));
+}
+/** Junta duas cópias (aqui e lá): por mês, vale o "em" mais recente; empate: a lista maior (os dois aparelhos chegam ao mesmo) */
+function mesclarMetas(a, b) {
+  const junto = limparMetas(a);
+  Object.entries(limparMetas(b)).forEach(([mes, x]) => {
+    const y = junto[mes];
+    if (!y || x.em > y.em || (x.em === y.em && JSON.stringify(x.materias) > JSON.stringify(y.materias))) junto[mes] = x;
+  });
+  return limparMetas(junto);
+}
+function metasEstudo() { return limparMetas(lerJSON(CHAVE_METAS)); }
+/** Metas de um mês ('AAAA-MM'): { 'Física': segundos, ... } (vazio = sem metas) */
+function metasDoMes(chave) { const x = metasEstudo()[chave]; return x ? x.materias : {}; }
+/** Grava as metas de um mês. Devolve true se mudou algo (sem metas antes e nenhuma agora: não grava nada) */
+function salvarMetasDoMes(chave, materias) {
+  const todas = metasEstudo(), antes = todas[chave];
+  const novas = (limparMetas({ [chave]: { materias, em: new Date().toISOString() } })[chave] || { materias: {} }).materias;
+  if (JSON.stringify(novas) === JSON.stringify(antes ? antes.materias : {})) return false;
+  // Sempre depois da mudança anterior do mesmo mês (relógios diferentes entre aparelhos)
+  const em = new Date(Math.max(Date.now(), antes ? new Date(antes.em).getTime() + 1 : 0)).toISOString();
+  todas[chave] = { materias: novas, em };
+  gravar(CHAVE_METAS, limparMetas(todas));
+  return true;
+}
+/** 'AAAA-MM' do mês de hoje */
+function chaveMesAtual() { const d = new Date(); return chaveMesRewind(d.getFullYear(), d.getMonth()); }
+/** 72000 → "20h"; 73800 → "20h30" (meta, em horas e minutos) */
+function textoHorasMeta(seg) {
+  const min = Math.round(seg / 60), m = min % 60;
+  return `${Math.floor(min / 60)}h${m ? String(m).padStart(2, '0') : ''}`;
+}
+/** Campo de meta: "20", "20h", "20h30", "20:30" → { seg }; vazio → { seg: 0 } (sem meta); inválido → { erro } */
+function lerHorasMeta(texto) {
+  const t = String(texto == null ? '' : texto).trim().toLowerCase().replace(/\s+/g, '');
+  if (!t) return { seg: 0 };
+  const m = /^(\d{1,3})(?:h(?:(\d{1,2})(?:min|m)?)?|:(\d{2}))?$/.exec(t);
+  if (!m) return { erro: 'Use horas, como 20, 20h ou 20h30.' };
+  const h = Number(m[1]), min = Number(m[2] || m[3] || 0);
+  if (min > 59) return { erro: 'Os minutos vão até 59.' };
+  const seg = h * 3600 + min * 60;
+  if (!seg) return { erro: 'Use um valor maior que zero ou deixe em branco.' };
+  if (seg > MAX_SEG_META) return { erro: 'A meta vai até 300h no mês.' };
+  return { seg };
+}
+
 /* Sessão em andamento: { id, materia, inicio (ISO), acumuladoMs, desdeMs (última retomada) ou null se pausada }
    Sincroniza entre aparelhos (vai na cópia do perfil): cada mudança (começar, pausar, retomar, terminar,
    descartar) marca a hora em "ultimoTimer"; vale a mudança mais recente, aqui ou no outro aparelho.
@@ -12552,6 +13103,939 @@ function segundosPorMateria(desde, ate = null) {
   return soma;
 }
 
+/* ----- Rewind mensal (cálculos puros, sem DOM) ----- */
+const NOMES_MESES_REWIND = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+/** Meses com pelo menos uma sessão, do mais recente ao mais antigo: [{ ano, mes (0-11), parcial, segundos }] */
+function mesesComEstudo() {
+  const agora = new Date(), mapa = new Map();
+  estudos.forEach(e => {
+    const d = new Date(e.inicio);
+    if (isNaN(d)) return;
+    const chave = d.getFullYear() * 12 + d.getMonth();
+    const m = mapa.get(chave) || { ano: d.getFullYear(), mes: d.getMonth(), parcial: false, segundos: 0 };
+    m.segundos += e.segundos;
+    m.parcial = m.ano === agora.getFullYear() && m.mes === agora.getMonth();
+    mapa.set(chave, m);
+  });
+  return [...mapa.entries()].sort((a, b) => b[0] - a[0]).map(([, m]) => m);
+}
+
+/** Tudo o que as telas do Rewind precisam para um mês (no mês atual considera só até hoje) */
+function dadosDoRewind(ano, mes) {
+  const agora = new Date();
+  const atual = ano === agora.getFullYear() && mes === agora.getMonth();
+  const diasNoMes = atual ? agora.getDate() : new Date(ano, mes + 1, 0).getDate();
+  const somar = l => l.reduce((a, s) => a + s.segundos, 0);
+  const minutosDe = d => d.getHours() * 60 + d.getMinutes();
+  const diaSemana = d => (d.getDay() + 6) % 7; // segunda = 0
+
+  // Sessões do mês (a sessão conta no dia em que começou)
+  const porDia = Array.from({ length: diasNoMes }, () => []);
+  const sessoes = [];
+  estudos.forEach(e => {
+    const d = new Date(e.inicio);
+    if (isNaN(d) || d.getFullYear() !== ano || d.getMonth() !== mes || d.getDate() > diasNoMes) return;
+    const s = { id: e.id, materia: e.materia, inicio: d, segundos: e.segundos };
+    porDia[d.getDate() - 1].push(s);
+    sessoes.push(s);
+  });
+  porDia.forEach(l => l.sort((a, b) => a.inicio - b.inicio));
+  const segDia = porDia.map(somar);
+  const total = somar(sessoes);
+
+  // Mês anterior (no mês atual, só até o mesmo dia e hora)
+  const iniAnt = new Date(ano, mes - 1, 1), fimMesAnt = new Date(ano, mes, 1);
+  let anterior = null, segAntPorMateria = null;
+  const sessoesAnt = estudos.filter(e => { const d = new Date(e.inicio); return d >= iniAnt && d < fimMesAnt; });
+  if (sessoesAnt.length) {
+    let corte = fimMesAnt;
+    if (atual) {
+      const diasAnt = new Date(ano, mes, 0).getDate();
+      corte = new Date(ano, mes - 1, Math.min(agora.getDate(), diasAnt), agora.getHours(), agora.getMinutes(), agora.getSeconds(), agora.getMilliseconds());
+      if (agora.getDate() > diasAnt) corte = fimMesAnt; // mês anterior mais curto: vai até o fim
+    }
+    const noTrecho = sessoesAnt.filter(e => new Date(e.inicio) < corte);
+    anterior = { total: somar(noTrecho), nomeMes: NOMES_MESES_REWIND[iniAnt.getMonth()] };
+    segAntPorMateria = new Map();
+    noTrecho.forEach(e => segAntPorMateria.set(e.materia, (segAntPorMateria.get(e.materia) || 0) + e.segundos));
+  }
+
+  // Horas por matéria (Simulado como categoria) e "ficou para trás"
+  const soma = new Map();
+  sessoes.forEach(s => soma.set(s.materia, (soma.get(s.materia) || 0) + s.segundos));
+  const porMateria = [...soma].sort((a, b) => b[1] - a[1]);
+  const ficouParaTras = MATERIAS_ESTUDO.map(m => [m, soma.get(m) || 0]).sort((a, b) => a[1] - b[1])[0];
+  const campea = porMateria.length ? porMateria[0][0] : null;
+
+  // Matéria que mais cresceu em relação ao mês anterior (sem Simulado; no mês atual, o mesmo trecho).
+  // Crescer = pelo menos 1 minuto a mais; empate fica com a que vem primeiro em MATERIAS_ESTUDO.
+  let maiorCrescimento = null;
+  if (segAntPorMateria) MATERIAS_ESTUDO.forEach(m => {
+    const antes = segAntPorMateria.get(m) || 0, agoraM = soma.get(m) || 0;
+    if (agoraM - antes >= 60 && (!maiorCrescimento || agoraM - antes > maiorCrescimento.agora - maiorCrescimento.antes)) {
+      maiorCrescimento = { materia: m, antes, agora: agoraM };
+    }
+  });
+
+  // Comparação com o melhor mês (todos os meses com estudo; este mês pelo total até agora).
+  // posicao: 1 + meses com pelo menos 1 minuto a mais; empate: o melhor dos outros meses ficou a menos de 1 minuto.
+  let recorde = null;
+  const outrosMeses = total > 0 ? mesesComEstudo().filter(m => m.ano !== ano || m.mes !== mes) : [];
+  if (outrosMeses.length) {
+    const melhor = outrosMeses.reduce((a, b) => b.segundos > a.segundos ? b : a);
+    recorde = {
+      posicao: 1 + outrosMeses.filter(m => m.segundos - total >= 60).length,
+      meses: outrosMeses.length + 1,
+      melhor: { ano: melhor.ano, mes: melhor.mes, segundos: melhor.segundos },
+      empate: Math.abs(melhor.segundos - total) < 60
+    };
+  }
+
+  // Horários: primeiro início de cada dia
+  const primeiroInicioDia = porDia.map(l => l.length ? Math.min(...l.map(s => minutosDe(s.inicio))) : null);
+  const iniciosValidos = primeiroInicioDia.filter(v => v != null);
+  const mediaInicio = iniciosValidos.length ? iniciosValidos.reduce((a, b) => a + b, 0) / iniciosValidos.length : null;
+
+  // Mapa de calor e sequências
+  const nivelDia = segDia.map(s => s <= 0 ? 0 : s < 3600 ? 1 : s < 10800 ? 2 : s < 18000 ? 3 : 4);
+  let maiorSequencia = 0, sequenciaAtual = 0;
+  segDia.forEach(s => { sequenciaAtual = s > 0 ? sequenciaAtual + 1 : 0; maiorSequencia = Math.max(maiorSequencia, sequenciaAtual); });
+
+  // Média por dia da semana (segunda = 0)
+  const somaSem = Array(7).fill(0), contSem = Array(7).fill(0);
+  segDia.forEach((s, i) => { const ds = diaSemana(new Date(ano, mes, i + 1)); somaSem[ds] += s; contSem[ds]++; });
+  const mediaPorDiaSemana = somaSem.map((s, i) => contSem[i] ? s / contSem[i] : 0);
+
+  // Semanas segunda a domingo, só com dias do mês
+  const semanas = [];
+  segDia.forEach((s, i) => {
+    if (i === 0 || diaSemana(new Date(ano, mes, i + 1)) === 0) semanas.push({ de: i + 1, ate: i + 1, seg: 0 });
+    const w = semanas[semanas.length - 1];
+    w.ate = i + 1; w.seg += s;
+  });
+  const melhorSemana = semanas.reduce((a, b) => b.seg > a.seg ? b : a, semanas[0]);
+
+  // Ritmo semanal: média por dia de cada semana e tendência por regressão linear simples sobre
+  // essas médias (precisa de 2 semanas com estudo). Semana cortada na virada do mês com menos de
+  // 3 dias fica de fora (um dia só distorce a média), salvo se sobrarem menos de 2 semanas.
+  // Estável se a reta varia menos de 10% da média geral entre a 1ª e a última semana.
+  semanas.forEach(w => { w.dias = w.ate - w.de + 1; w.media = w.seg / w.dias; });
+  const semanasCheias = semanas.filter(w => w.dias >= 3);
+  const semanasRitmo = semanasCheias.length >= 2 ? semanasCheias : semanas;
+  let ritmo = null;
+  if (semanasRitmo.filter(w => w.seg > 0).length >= 2) {
+    const n = semanasRitmo.length, mx = (n - 1) / 2;
+    const my = semanasRitmo.reduce((a, w) => a + w.media, 0) / n;
+    let sxy = 0, sxx = 0;
+    semanasRitmo.forEach((w, i) => { sxy += (i - mx) * (w.media - my); sxx += (i - mx) ** 2; });
+    const inclinacao = sxx ? sxy / sxx : 0;
+    const inicio = my - inclinacao * mx, fim = my + inclinacao * mx, variacao = fim - inicio;
+    ritmo = { inicio, fim, inclinacao, variacao, mediaGeral: my,
+      tendencia: Math.abs(variacao) < 0.1 * my ? 'estavel' : variacao > 0 ? 'sobe' : 'desce' };
+  }
+
+  // Equilíbrio (sem Simulado)
+  const soMaterias = porMateria.filter(([m]) => MATERIAS_ESTUDO.includes(m));
+  const totMat = soMaterias.reduce((a, [, s]) => a + s, 0);
+  let equilibrio = null;
+  if (totMat > 0) {
+    const parte = soMaterias[0][1] / totMat;
+    const menorM = MATERIAS_ESTUDO.map(m => [m, (soma.get(m) || 0) / totMat]).sort((a, b) => a[1] - b[1])[0];
+    equilibrio = { frase: parte > 0.40 ? 'concentrado' : parte > 0.30 ? 'puxado' : 'distribuido', materia: soMaterias[0][0], parte, menor: menorM };
+  }
+
+  return {
+    ano, mes, parcial: atual, total, diasNoMes, diasEstudados: segDia.filter(s => s > 0).length, anterior,
+    porMateria, ficouParaTras, campea, porDia, segDia, primeiroInicioDia, mediaInicio, nivelDia,
+    maiorSequencia, sequenciaAtual, mediaPorDiaSemana, semanas, melhorSemana, equilibrio,
+    maiorCrescimento, recorde, ritmo, semanasRitmo
+  };
+}
+
+/* ----- Rewind mensal: tela de stories (abre por abrirRewind(ano, mes); fecha por fecharRewind()) ----- */
+const DIAS_CURTOS_REWIND = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+const DIAS_LONGOS_REWIND = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
+const TELAS_REWIND = [telaRewindAbertura, telaRewindMaterias, telaRewindHorarios, telaRewindMapa,
+                      telaRewindSemana, telaRewindRecorde, telaRewindRitmo, telaRewindMenos, telaRewindMeta];
+let rewindDados = null, rewindPasso = 0, rewindFocoAnterior = null;
+
+/** Dia da semana com segunda = 0 */
+function diaSemanaRewind(ano, mes, dia) { return (new Date(ano, mes, dia).getDay() + 6) % 7; }
+/** 845.4 (minutos) → "14:05" */
+function horaRewind(minutos) {
+  const m = Math.round(minutos);
+  return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
+function minutosRewind(d) { return d.getHours() * 60 + d.getMinutes(); }
+/** Título grande; partes em { em: '...' } saem na cor de destaque (sempre como texto, nunca HTML) */
+function tituloRewind(...partes) {
+  const h = criar('h2', 'rw-titulo');
+  partes.forEach(p => h.append(typeof p === 'string' ? p : criar('em', '', p.em)));
+  return h;
+}
+/** Linha de matéria: ponto, nome, horas, % do total e barra (largura em relação a "maior") */
+function barraMateriaRewind(materia, seg, maior, total) {
+  const linha = criar('div', 'rw-barra');
+  linha.style.setProperty('--cor', corDoEstudo(materia));
+  const trilho = criar('span', 'rw-trilho'), barra = criar('i');
+  barra.style.width = `${maior ? seg / maior * 100 : 0}%`;
+  trilho.append(barra);
+  linha.append(criar('span', 'rw-nome', materia), criar('span', 'rw-h', formatarHorasEstudo(seg)),
+    criar('span', 'rw-p', `${total ? Math.round(seg / total * 100) : 0}%`), trilho);
+  return linha;
+}
+/** Moldura + painel (Estilo Painel) */
+function molduraRewind(classePainel = '') {
+  const moldura = criar('div', 'rw-moldura'), painel = criar('div', `rw-painel ${classePainel}`.trim());
+  moldura.append(painel);
+  return { moldura, painel };
+}
+/* Ícones de tendência (SVG fixo) no quadradinho do .rw-destaque-icone: subiu (--ok), caiu (--erro), igual (neutro) */
+const ICONES_TENDENCIA_REWIND = {
+  sobe: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+  desce: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></svg>',
+  igual: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg>'
+};
+function iconeTendenciaRewind(dir) {
+  const icone = criar('span', `rw-destaque-icone rw-ic-${dir}`);
+  icone.innerHTML = ICONES_TENDENCIA_REWIND[dir] || ICONES_TENDENCIA_REWIND.igual; // SVG fixo, sem dado do usuário
+  return icone;
+}
+/** Seta pequena entre dois valores ("1h00 → 2h00"); o leitor de tela ouve "para" */
+function setaRewind() {
+  const s = criar('span', 'rw-seta');
+  s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'; // SVG fixo
+  s.append(criar('span', 'rw-sr', ' para '));
+  return s;
+}
+/** Linha de comparação: ícone de tendência + frase principal + detalhe embaixo */
+function linhaComparaRewind(dir, principal, detalhe) {
+  const item = criar('div', 'rw-compara-item'), texto = criar('div', 'rw-compara-texto');
+  texto.append(criar('strong', '', principal), criar('small', '', detalhe));
+  item.append(iconeTendenciaRewind(dir), texto);
+  return item;
+}
+/** "março" (mesmo ano da referência) ou "março de 2025" */
+function nomeMesRewind(ano, mes, anoRef) { return `${NOMES_MESES_REWIND[mes]}${ano !== anoRef ? ` de ${ano}` : ''}`; }
+
+function abrirRewind(ano, mes) {
+  ano = Number(ano); mes = Number(mes);
+  if (!Number.isInteger(ano) || !Number.isInteger(mes) || mes < 0 || mes > 11) return;
+  const raiz = $('rewind');
+  marcarRewindVisto(ano, mes); // abrir o Rewind do mês anterior some com o aviso
+  rewindDados = dadosDoRewind(ano, mes);
+  rewindPasso = 0;
+  const nome = NOMES_MESES_REWIND[mes];
+  $('rewind-cab').replaceChildren(criar('b', '', 'Rewind'),
+    ` · ${nome} ${ano}${rewindDados.parcial ? ` · parcial até ${rewindDados.diasNoMes} ${nome.slice(0, 3)}` : ''}`);
+  if (raiz.hidden) {
+    rewindFocoAnterior = document.activeElement;
+    raiz.hidden = false;
+    document.body.classList.add('com-rewind');
+    window.addEventListener('keydown', teclasRewind, true);
+  }
+  desenharTelaRewind();
+  raiz.focus({ preventScroll: true });
+}
+
+function fecharRewind() {
+  const raiz = $('rewind');
+  if (raiz.hidden) return;
+  raiz.hidden = true;
+  $('rewind-story').replaceChildren();
+  document.body.classList.remove('com-rewind');
+  window.removeEventListener('keydown', teclasRewind, true);
+  rewindDados = null;
+  const voltar = rewindFocoAnterior;
+  rewindFocoAnterior = null;
+  if (voltar && voltar !== document.body && document.contains(voltar) && typeof voltar.focus === 'function') voltar.focus({ preventScroll: true });
+  // Veio do histórico: volta para ele
+  if (rewindVeioDoHistorico) { rewindVeioDoHistorico = false; abrirHistoricoRewind(); }
+}
+
+function desenharTelaRewind() {
+  const total = TELAS_REWIND.length, raiz = $('rewind');
+  $('rewind-progresso').replaceChildren(...TELAS_REWIND.map((_, i) => criar('span', i <= rewindPasso ? 'feito' : '')));
+  const conteudo = criar('div', 'rewind-conteudo');
+  conteudo.setAttribute('role', 'group');
+  conteudo.setAttribute('aria-label', `Tela ${rewindPasso + 1} de ${total}`);
+  TELAS_REWIND[rewindPasso](conteudo, rewindDados);
+  const story = $('rewind-story');
+  story.replaceChildren(conteudo);
+  story.scrollTop = 0;
+  const ant = $('rewind-ant');
+  if (rewindPasso === 0 && document.activeElement === ant) $('rewind-prox').focus({ preventScroll: true });
+  ant.disabled = rewindPasso === 0;
+  $('rewind-prox').textContent = rewindPasso === total - 1 ? 'Fechar' : 'Próximo →';
+  if (!raiz.contains(document.activeElement)) raiz.focus({ preventScroll: true }); // o item focado pode ter saído com a tela antiga
+}
+
+function passoRewind(d) {
+  if (!rewindDados) return;
+  const novo = rewindPasso + d;
+  if (novo >= TELAS_REWIND.length) { fecharRewind(); return; }
+  if (novo < 0) return;
+  rewindPasso = novo;
+  desenharTelaRewind();
+}
+
+function teclasRewind(e) {
+  if ($('rewind').hidden || !$('modal-metas').hidden) return; // janela de metas aberta por cima: ela cuida das teclas
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fecharRewind(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); passoRewind(1); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); passoRewind(-1); }
+  else if (e.key === 'Tab') { // o foco fica dentro do Rewind
+    const itens = [...$('rewind').querySelectorAll('button:not(:disabled), [tabindex="0"]')].filter(x => x.getClientRects().length);
+    if (!itens.length) return;
+    e.preventDefault();
+    const k = itens.indexOf(document.activeElement);
+    const prox = k < 0 ? (e.shiftKey ? itens.length - 1 : 0) : (k + (e.shiftKey ? -1 : 1) + itens.length) % itens.length;
+    itens[prox].focus();
+  }
+}
+
+$('rewind-fechar').addEventListener('click', () => fecharRewind());
+$('rewind-ant').addEventListener('click', () => passoRewind(-1));
+$('rewind-prox').addEventListener('click', () => passoRewind(1));
+// Fundo escurecido (computador): fecha
+$('rewind').addEventListener('click', e => { if (e.target === e.currentTarget) fecharRewind(); });
+/* ----- Histórico do Rewind (lista de meses), aviso do dia 1º e "visto" ----- */
+let rewindVeioDoHistorico = false; // o Rewind aberto veio do histórico: ao fechar, volta para ele
+let histFocoAnterior = null;       // quem tinha o foco antes de abrir o histórico (volta para lá ao sair)
+let histUltimoMes = '';            // 'AAAA-MM' do último mês aberto (recebe o foco ao voltar)
+
+/** Mês anterior ao de hoje: { ano, mes (0-11) } */
+function mesAnteriorRewind() {
+  const a = new Date(), d = new Date(a.getFullYear(), a.getMonth() - 1, 1);
+  return { ano: d.getFullYear(), mes: d.getMonth() };
+}
+/** Abrir o Rewind do mês anterior marca como visto (outros meses não mexem no aviso) */
+function marcarRewindVisto(ano, mes) {
+  const ant = mesAnteriorRewind();
+  if (ano !== ant.ano || mes !== ant.mes) return;
+  const novo = maiorRewindVisto(rewindVisto(), chaveMesRewind(ano, mes));
+  if (novo !== rewindVisto()) gravar(CHAVE_REWIND_VISTO, novo);
+  renderAvisoRewind();
+}
+/** Aviso na aba Estudos: aparece se o mês anterior teve estudo e ainda não foi visto nem dispensado */
+function renderAvisoRewind() {
+  const caixa = $('aviso-rewind');
+  if (!caixa) return;
+  const { ano, mes } = mesAnteriorRewind();
+  const m = rewindVisto() >= chaveMesRewind(ano, mes) ? null : mesesComEstudo().find(x => x.ano === ano && x.mes === mes);
+  caixa.hidden = !m;
+  if (!m) return;
+  $('aviso-rewind-titulo').textContent = `Seu Rewind de ${NOMES_MESES_REWIND[mes]} está pronto`;
+  $('aviso-rewind-sub').textContent = `${formatarHorasEstudo(m.segundos)} no mês. Veja como foi.`;
+}
+
+function desenharHistoricoRewind() {
+  const meses = mesesComEstudo(), lista = $('rewind-hist-lista');
+  if (!meses.length) { lista.replaceChildren(criar('p', 'rw-vazio', 'Nenhum mês com estudo ainda.')); return; }
+  lista.replaceChildren(...meses.map(m => {
+    const nome = NOMES_MESES_REWIND[m.mes];
+    const b = criar('button', 'rw-mes');
+    b.type = 'button';
+    b.dataset.chave = chaveMesRewind(m.ano, m.mes);
+    const titulo = criar('strong', '', `${nome[0].toUpperCase()}${nome.slice(1)} ${m.ano}`);
+    if (m.parcial) titulo.append(criar('span', 'rw-selo', 'parcial'));
+    const info = criar('span');
+    info.append(titulo, criar('small', '', m.parcial ? `até ${new Date().getDate()} de ${nome}` : 'mês fechado'));
+    b.append(info, criar('span', 'rw-horas', formatarHorasEstudo(m.segundos)));
+    b.addEventListener('click', () => {
+      histUltimoMes = b.dataset.chave;
+      rewindVeioDoHistorico = true;
+      esconderHistoricoRewind(); // o Rewind ocupa o lugar; ao fechar, o histórico volta
+      abrirRewind(m.ano, m.mes);
+    });
+    return b;
+  }));
+}
+function abrirHistoricoRewind() {
+  const raiz = $('rewind-hist');
+  if (!histFocoAnterior) histFocoAnterior = document.activeElement;
+  desenharHistoricoRewind();
+  raiz.hidden = false;
+  document.body.classList.add('com-rewind');
+  window.addEventListener('keydown', teclasHistoricoRewind, true);
+  const alvo = [...$('rewind-hist-lista').querySelectorAll('.rw-mes')].find(b => b.dataset.chave === histUltimoMes) ||
+    $('rewind-hist-lista').querySelector('.rw-mes') || $('rewind-hist-voltar');
+  alvo.focus({ preventScroll: true });
+}
+function esconderHistoricoRewind() {
+  $('rewind-hist').hidden = true;
+  window.removeEventListener('keydown', teclasHistoricoRewind, true);
+}
+function fecharHistoricoRewind() {
+  if ($('rewind-hist').hidden) return;
+  esconderHistoricoRewind();
+  document.body.classList.remove('com-rewind');
+  const voltar = histFocoAnterior;
+  histFocoAnterior = null;
+  histUltimoMes = '';
+  if (voltar && voltar !== document.body && document.contains(voltar) && typeof voltar.focus === 'function') voltar.focus({ preventScroll: true });
+}
+function teclasHistoricoRewind(e) {
+  if ($('rewind-hist').hidden) return;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fecharHistoricoRewind(); }
+  else if (e.key === 'Tab') { // o foco fica dentro do histórico
+    const itens = [...$('rewind-hist').querySelectorAll('button:not(:disabled)')].filter(x => x.getClientRects().length);
+    if (!itens.length) return;
+    e.preventDefault();
+    const k = itens.indexOf(document.activeElement);
+    itens[k < 0 ? (e.shiftKey ? itens.length - 1 : 0) : (k + (e.shiftKey ? -1 : 1) + itens.length) % itens.length].focus();
+  }
+}
+$('btn-rewind-hist').addEventListener('click', abrirHistoricoRewind);
+$('rewind-hist-voltar').addEventListener('click', fecharHistoricoRewind);
+$('rewind-hist').addEventListener('click', e => { if (e.target === e.currentTarget) fecharHistoricoRewind(); });
+$('btn-aviso-rewind-ver').addEventListener('click', () => { const a = mesAnteriorRewind(); abrirRewind(a.ano, a.mes); });
+$('btn-aviso-rewind-x').addEventListener('click', () => {
+  const a = mesAnteriorRewind();
+  gravar(CHAVE_REWIND_VISTO, maiorRewindVisto(rewindVisto(), chaveMesRewind(a.ano, a.mes)));
+  renderAvisoRewind();
+  $('btn-rewind-hist').focus({ preventScroll: true });
+});
+
+// Toque na tela: terço esquerdo volta, o resto avança (menos em botões, no gráfico e no mapa)
+$('rewind-story').addEventListener('click', e => {
+  if (e.target.closest('button, a, svg, .rw-mapa, .rw-det, .rw-fixo')) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  passoRewind(e.clientX - r.left < r.width / 3 ? -1 : 1);
+});
+
+/* 1. Abertura: total, dias estudados e um painel com duas comparações (cada uma com ícone de tendência):
+   com o mês anterior (no parcial, o mesmo trecho) e com o melhor mês entre todos os meses com estudo.
+   Sem mês anterior ou com um só mês com estudo, a linha correspondente não aparece. */
+function telaRewindAbertura(c, R) {
+  const nome = NOMES_MESES_REWIND[R.mes];
+  c.append(criar('p', 'rw-eyebrow', R.parcial ? `Seu ${nome} até agora` : `Seu ${nome} em números`));
+  c.append(criar('p', 'rw-numero', formatarHorasEstudo(R.total)));
+  c.append(criar('p', 'rw-sub', R.diasEstudados ? `estudadas em ${plural(R.diasEstudados, 'dia', 'dias')}` : 'Nenhuma sessão de estudo neste mês.'));
+  const linhas = [];
+  if (R.anterior) {
+    const dif = R.total - R.anterior.total, a = R.anterior.nomeMes;
+    const detalhe = `${R.parcial ? `No mesmo trecho de ${a}` : `Em ${a}`}: ${formatarHorasEstudo(R.anterior.total)}`;
+    linhas.push(Math.abs(dif) < 60
+      ? linhaComparaRewind('igual', `O mesmo tempo que ${a}`, detalhe)
+      : linhaComparaRewind(dif > 0 ? 'sobe' : 'desce', `${formatarHorasEstudo(Math.abs(dif))} ${dif > 0 ? 'a mais' : 'a menos'} que ${a}`, detalhe));
+  }
+  if (R.recorde) {
+    const r = R.recorde, m = r.melhor;
+    const ref = `${nomeMesRewind(m.ano, m.mes, R.ano)}, ${formatarHorasEstudo(m.segundos)}`;
+    const falta = formatarHorasEstudo(m.segundos - R.total);
+    if (r.posicao === 1 && r.empate) {
+      linhas.push(linhaComparaRewind('igual', R.parcial ? 'Empatou com o seu recorde' : 'Empatado com o seu melhor mês', `Recorde: ${ref}`));
+    } else if (r.posicao === 1) {
+      linhas.push(linhaComparaRewind('sobe', R.parcial ? 'Já é seu melhor mês' : 'Seu melhor mês até agora',
+        `${R.parcial ? 'Recorde anterior' : '2º lugar'}: ${ref}`));
+    } else if (R.parcial) {
+      linhas.push(linhaComparaRewind('desce', `Faltam ${falta} para o recorde`, `Recorde: ${ref}`));
+    } else {
+      linhas.push(linhaComparaRewind('desce', `${r.posicao}º melhor mês`, `${falta} abaixo do recorde (${ref})`));
+    }
+  }
+  if (linhas.length) {
+    const { moldura, painel } = molduraRewind('rw-compara');
+    painel.append(...linhas);
+    c.append(moldura);
+  }
+}
+
+/* 2. Horas por matéria (Simulado como categoria), Campeã e Ficou para trás e, embaixo,
+   a Matéria que mais cresceu em relação ao mês anterior (some se não houver) */
+function telaRewindMaterias(c, R) {
+  c.append(criar('p', 'rw-eyebrow', 'Horas por matéria'));
+  if (!R.campea || !R.total) {
+    c.append(tituloRewind('Nenhuma hora registrada neste mês'));
+    c.append(criar('p', 'rw-sub', 'Quando houver sessões, as horas de cada matéria aparecem aqui.'));
+    return;
+  }
+  c.append(tituloRewind({ em: R.campea }, ' levou a maior parte do seu tempo'));
+  const { moldura, painel } = molduraRewind('rw-barras');
+  const maior = R.porMateria[0][1];
+  R.porMateria.forEach(([materia, seg]) => painel.append(barraMateriaRewind(materia, seg, maior, R.total)));
+  c.append(moldura);
+  const destaques = criar('div', 'rw-destaques');
+  destaques.append(cartaoDestaqueRewind('campea', 'Campeã', R.campea, R.porMateria[0][1], R.total));
+  if (R.ficouParaTras) destaques.append(cartaoDestaqueRewind('tras', 'Ficou para trás', ...R.ficouParaTras, R.total));
+  if (R.maiorCrescimento && R.anterior) destaques.append(cartaoCrescimentoRewind(R));
+  c.append(destaques);
+}
+/* Quadro "Matéria que mais cresceu" (linha inteira): ícone de subida, "+Xh", matéria e "antes → agora" */
+function cartaoCrescimentoRewind(R) {
+  const { materia, antes, agora } = R.maiorCrescimento, nomeAnt = R.anterior.nomeMes;
+  const cartao = criar('div', 'rw-painel rw-destaque rw-destaque-cresceu');
+  cartao.style.setProperty('--cor', corDoEstudo(materia));
+  const topo = criar('span', 'rw-destaque-rotulo');
+  topo.append(iconeTendenciaRewind('sobe'), 'Matéria que mais cresceu');
+  const nome = criar('span', 'rw-destaque-materia');
+  nome.append(criar('i', 'rw-destaque-ponto'), criar('span', 'rw-destaque-nome', materia));
+  const corpo = criar('div', 'rw-cresceu-corpo');
+  corpo.append(criar('strong', 'rw-destaque-horas', `+${formatarHorasEstudo(agora - antes)}`), nome);
+  const de = criar('small', 'rw-cresceu-de');
+  de.append(`${formatarHorasEstudo(antes)} ${R.parcial ? 'no mesmo trecho de' : 'em'} ${nomeAnt}`, setaRewind(),
+    `${formatarHorasEstudo(agora)} ${R.parcial ? 'agora' : `em ${NOMES_MESES_REWIND[R.mes]}`}`);
+  cartao.append(topo, corpo, de);
+  return cartao;
+}
+/* Quadro de destaque: ícone + rótulo, horas em número grande, matéria (ponto na cor dela) e parte do mês */
+const ICONES_DESTAQUE_REWIND = {
+  campea: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/></svg>',
+  tras: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>'
+};
+function cartaoDestaqueRewind(tipo, rotulo, materia, seg, total) {
+  const cartao = criar('div', `rw-painel rw-destaque rw-destaque-${tipo}`);
+  cartao.style.setProperty('--cor', corDoEstudo(materia));
+  const topo = criar('span', 'rw-destaque-rotulo');
+  const icone = criar('span', 'rw-destaque-icone');
+  icone.innerHTML = ICONES_DESTAQUE_REWIND[tipo]; // SVG fixo, sem dado do usuário
+  topo.append(icone, rotulo);
+  const nome = criar('span', 'rw-destaque-materia');
+  nome.append(criar('i', 'rw-destaque-ponto'), criar('span', 'rw-destaque-nome', materia));
+  nome.append(criar('span', 'rw-destaque-parte', seg && total ? `${Math.round(seg / total * 100)}%` : ''));
+  cartao.append(topo, criar('strong', 'rw-destaque-horas', seg ? formatarHorasEstudo(seg) : '0h00'), nome);
+  if (!seg) cartao.append(criar('small', 'rw-destaque-nota', 'nenhuma hora no mês'));
+  return cartao;
+}
+
+/* 3. Horários de início: pontos (dias x hora), 1º do dia em destaque, linha tracejada na média */
+function telaRewindHorarios(c, R) {
+  c.append(criar('p', 'rw-eyebrow', 'Quando você começa'));
+  if (R.mediaInicio == null) {
+    c.append(tituloRewind('Sem horários para mostrar'));
+    c.append(criar('p', 'rw-sub', 'Nenhuma sessão de estudo neste mês.'));
+    return;
+  }
+  c.append(tituloRewind('Em média, você começou o dia às ', { em: horaRewind(R.mediaInicio) }));
+  // Eixo de 06h (embaixo) a 24h (em cima): o dia "sobe" de baixo para cima.
+  // Desce de 3 em 3 horas se houver sessão de madrugada.
+  const menorMin = Math.min(...R.porDia.flat().map(s => minutosRewind(s.inicio)));
+  const h0 = Math.min(6, Math.floor(menorMin / 180) * 3), h1 = 24;
+  const W = 330, H = 230, L = 30, B = 22, T = 6, largDia = (W - L - 4) / R.diasNoMes;
+  const x = d => L + (d - 0.5) * largDia, y = min => T + (1 - (min / 60 - h0) / (h1 - h0)) * (H - T - B);
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('role', 'group');
+  svg.setAttribute('aria-label', 'Horário de início de cada sessão, por dia do mês');
+  const add = (tag, at, texto) => {
+    const e = document.createElementNS(ns, tag);
+    for (const k in at) e.setAttribute(k, at[k]);
+    if (texto) e.textContent = texto;
+    svg.append(e);
+    return e;
+  };
+  for (let h = h0; h <= h1; h += 3) {
+    add('line', { class: 'rw-eixo', x1: L, x2: W, y1: y(h * 60), y2: y(h * 60), 'aria-hidden': 'true' });
+    add('text', { x: 0, y: y(h * 60) + 3, 'aria-hidden': 'true' }, `${String(h).padStart(2, '0')}h`);
+  }
+  [1, 8, 15, 22, R.diasNoMes].filter(d => d === R.diasNoMes || (d < R.diasNoMes && R.diasNoMes - d >= 3))
+    .forEach(d => add('text', { x: x(d) - 4, y: H - 6, 'aria-hidden': 'true' }, String(d)));
+  const info = criar('div', 'rw-info');
+  const rotuloDia = i => `${DIAS_CURTOS_REWIND[diaSemanaRewind(R.ano, R.mes, i + 1)]} ${String(i + 1).padStart(2, '0')}`;
+  const mostrar = i => {
+    svg.querySelectorAll('.rw-sel').forEach(e => e.classList.remove('rw-sel'));
+    svg.querySelectorAll(`[data-dia="${i}"]`).forEach(e => e.classList.add('rw-sel'));
+    const l = R.porDia[i];
+    if (!l.length) { info.replaceChildren(criar('b', '', rotuloDia(i)), ' · sem estudo'); return; }
+    info.replaceChildren(criar('b', '', rotuloDia(i)), ` · ${l.map(s => horaRewind(minutosRewind(s.inicio))).join(', ')}`,
+      criar('small', '', l.map(s => s.materia).join(', ')));
+  };
+  R.porDia.forEach((l, i) => {
+    const faixa = add('rect', { class: 'rw-faixa', x: x(i + 1) - largDia / 2, y: T, width: largDia, height: H - T - B, rx: 3, 'data-dia': i });
+    if (l.length) { // dias com estudo: também pelo teclado
+      faixa.setAttribute('tabindex', '0');
+      faixa.setAttribute('role', 'button');
+      faixa.setAttribute('aria-label', `${rotuloDia(i)}: ${l.map(s => horaRewind(minutosRewind(s.inicio))).join(', ')}`);
+      faixa.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mostrar(i); } });
+    }
+    faixa.addEventListener('click', e => { e.stopPropagation(); mostrar(i); });
+  });
+  R.porDia.forEach((l, i) => l.forEach((s, j) => {
+    add('circle', { class: `rw-pt${j === 0 ? ' rw-primeiro' : ''}`, cx: x(i + 1), cy: y(minutosRewind(s.inicio)), r: j === 0 ? 4 : 3, 'data-dia': i, 'aria-hidden': 'true' });
+  }));
+  add('line', { class: 'rw-media', x1: L, x2: W, y1: y(R.mediaInicio), y2: y(R.mediaInicio), 'aria-hidden': 'true' });
+  const { moldura, painel } = molduraRewind('rw-grafico');
+  painel.append(svg);
+  c.append(moldura);
+  const legenda = criar('div', 'rw-legenda');
+  legenda.setAttribute('aria-hidden', 'true');
+  [['1º estudo do dia', 'var(--rewind-destaque)'], ['outras sessões', 'color-mix(in srgb, var(--texto) 35%, transparent)'], ['média', null]].forEach(([texto, cor]) => {
+    const item = criar('span'), marca = criar('i', cor ? '' : 'rw-tracejado');
+    if (cor) marca.style.setProperty('--c', cor);
+    item.append(marca, texto);
+    legenda.append(item);
+  });
+  c.append(legenda);
+  info.append(criar('small', '', 'Toque em um dia para ver os horários.'));
+  c.append(info);
+}
+
+/* 4. Mapa de calor (calendário seg-dom) + dias estudados e sequências */
+function telaRewindMapa(c, R) {
+  const nomeMes = NOMES_MESES_REWIND[R.mes];
+  c.append(criar('p', 'rw-eyebrow', 'Seu mês, dia a dia'));
+  c.append(tituloRewind('Você estudou em ', { em: `${R.diasEstudados} de ${R.diasNoMes}` }, R.diasNoMes === 1 ? ' dia' : ' dias'));
+  const { moldura, painel } = molduraRewind();
+  const cab = criar('div', 'rw-mapa-cab');
+  cab.setAttribute('aria-hidden', 'true');
+  DIAS_CURTOS_REWIND.forEach(d => cab.append(criar('span', '', d)));
+  painel.append(cab);
+  const grade = criar('div', 'rw-mapa');
+  for (let i = diaSemanaRewind(R.ano, R.mes, 1); i > 0; i--) {
+    const vazia = criar('span', 'rw-cel rw-vazia');
+    vazia.setAttribute('aria-hidden', 'true');
+    grade.append(vazia);
+  }
+  const det = criar('div', 'rw-det');
+  const mostrar = (i, botao) => {
+    grade.querySelectorAll('.rw-sel').forEach(e => e.classList.remove('rw-sel'));
+    botao.classList.add('rw-sel');
+    const l = R.porDia[i];
+    const nomeDia = `${DIAS_LONGOS_REWIND[diaSemanaRewind(R.ano, R.mes, i + 1)]}, ${i + 1} de ${nomeMes}`;
+    if (!l.length) { det.replaceChildren(criar('b', '', nomeDia), criar('br'), criar('small', '', 'Sem estudo neste dia.')); return; }
+    const pm = new Map();
+    l.forEach(s => pm.set(s.materia, (pm.get(s.materia) || 0) + s.segundos));
+    const partes = [...pm].sort((a, b) => b[1] - a[1]);
+    // Uma barra por matéria do dia (largura em relação à maior do dia; % do total do dia)
+    const barras = criar('div', 'rw-barras rw-barras-dia');
+    partes.forEach(([materia, seg]) => barras.append(barraMateriaRewind(materia, seg, partes[0][1], R.segDia[i])));
+    const cab = criar('p', 'rw-det-cab');
+    cab.append(criar('b', '', nomeDia), ` · ${formatarHorasEstudo(R.segDia[i])}`);
+    det.replaceChildren(cab, barras);
+  };
+  R.segDia.forEach((s, i) => {
+    const botao = criar('button', `rw-cel n${R.nivelDia[i]}`);
+    botao.type = 'button';
+    if (s > 0 && ((i > 0 && R.segDia[i - 1] > 0) || (i < R.diasNoMes - 1 && R.segDia[i + 1] > 0))) botao.classList.add('rw-seq');
+    const resumo = s ? formatarHorasEstudo(s) : 'sem estudo';
+    botao.title = `${i + 1}: ${resumo}`;
+    botao.setAttribute('aria-label', `${i + 1} de ${nomeMes}: ${resumo}`);
+    botao.append(criar('span', 'rw-num', String(i + 1)));
+    botao.addEventListener('click', e => { e.stopPropagation(); mostrar(i, botao); });
+    grade.append(botao);
+  });
+  painel.append(grade);
+  const escala = criar('div', 'rw-escala');
+  escala.title = '0 · até 1h · 1 a 3h · 3 a 5h · 5h ou mais';
+  escala.setAttribute('aria-hidden', 'true');
+  escala.append('Menos ', ...[0, 1, 2, 3, 4].map(n => criar('i', n ? `n${n}` : '')), ' Mais');
+  painel.append(escala);
+  c.append(moldura);
+  const numeros = criar('div', 'rw-numeros');
+  [[R.diasEstudados, 'dias estudados'], [R.maiorSequencia, 'maior sequência (dias)'],
+   [R.sequenciaAtual, `sequência ${R.parcial ? 'atual' : 'no fim do mês'}`]].forEach(([n, rotulo]) => {
+    const d = criar('div');
+    d.append(criar('b', '', String(n)), criar('small', '', rotulo));
+    numeros.append(d);
+  });
+  c.append(numeros);
+  det.append(criar('small', '', 'Toque em um dia para ver as horas e as matérias.'));
+  c.append(det);
+}
+
+/* 5. Dias da semana: média de horas (total / vezes que o dia apareceu no mês) */
+function telaRewindSemana(c, R) {
+  c.append(criar('p', 'rw-eyebrow', 'Dias da semana'));
+  const vezes = Array(7).fill(0);
+  for (let d = 1; d <= R.diasNoMes; d++) vezes[diaSemanaRewind(R.ano, R.mes, d)]++;
+  const medias = R.mediaPorDiaSemana, validos = [0, 1, 2, 3, 4, 5, 6].filter(i => vezes[i] > 0);
+  const max = Math.max(...validos.map(i => medias[i])), min = Math.min(...validos.map(i => medias[i]));
+  if (!(max > 0)) {
+    c.append(tituloRewind('Nenhum dia da semana se destacou'));
+    c.append(criar('p', 'rw-sub', 'Sem horas de estudo neste mês.'));
+    return;
+  }
+  const forte = validos.find(i => medias[i] === max), fraco = validos.find(i => medias[i] === min);
+  const nomeForte = DIAS_LONGOS_REWIND[forte];
+  c.append(tituloRewind({ em: nomeForte[0].toUpperCase() + nomeForte.slice(1) }, ' é o seu dia mais forte'));
+  const { moldura, painel } = molduraRewind();
+  const colunas = criar('div', 'rw-colunas');
+  medias.forEach((s, i) => {
+    const col = criar('div', `rw-col${i === forte ? ' rw-forte' : i === fraco && fraco !== forte ? ' rw-fraco' : ''}`);
+    col.append(criar('span', '', vezes[i] ? formatarHorasEstudo(s) : '–'));
+    const barra = criar('i');
+    barra.style.height = `${Math.max(4, s / max * 120)}px`;
+    col.append(barra, criar('span', '', DIAS_CURTOS_REWIND[i]));
+    colunas.append(col);
+  });
+  painel.append(colunas);
+  c.append(moldura);
+  const artigo = i => (i >= 5 ? 'O ' : 'A ') + DIAS_LONGOS_REWIND[i];
+  c.append(criar('p', 'rw-sub', fraco !== forte
+    ? `Média de horas por dia. ${artigo(fraco)} foi o mais fraco: ${formatarHorasEstudo(min)} por dia.`
+    : 'Média de horas por dia.'));
+}
+
+/* 6. Recorde semanal (semanas seg-dom, só com dias do mês) */
+function telaRewindRecorde(c, R) {
+  const w = R.melhorSemana, mesC = NOMES_MESES_REWIND[R.mes].slice(0, 3);
+  c.append(criar('p', 'rw-eyebrow', 'Recorde semanal'));
+  if (!w || !(w.seg > 0)) {
+    c.append(tituloRewind('Nenhuma semana com estudo neste mês'));
+    c.append(criar('p', 'rw-sub', 'Semanas de segunda a domingo, contando só os dias deste mês.'));
+    return;
+  }
+  c.append(w.de === w.ate
+    ? tituloRewind('Sua melhor semana foi o dia ', { em: `${w.de} de ${mesC}` })
+    : tituloRewind('Sua melhor semana foi de ', { em: `${w.de} a ${w.ate} de ${mesC}` }));
+  const { moldura, painel } = molduraRewind('rw-semana-top');
+  const dias = R.segDia.slice(w.de - 1, w.ate).filter(s => s > 0).length;
+  painel.append(criar('p', 'rw-numero', formatarHorasEstudo(w.seg)),
+    criar('p', 'rw-sub', `em ${plural(dias, 'dia estudado', 'dias estudados')}`));
+  const mini = criar('div', 'rw-mini-semanas');
+  mini.setAttribute('aria-hidden', 'true');
+  R.semanas.forEach(s => mini.append(criar('span', s === w ? 'rw-top' : '')));
+  painel.append(mini);
+  c.append(moldura);
+  c.append(criar('p', 'rw-sub', 'Semanas de segunda a domingo, contando só os dias deste mês.'));
+}
+
+/* 7. Ritmo semanal: uma coluna por semana (seg-dom, só dias do mês; no parcial, até hoje) com a média
+   de horas por dia, linha de tendência tracejada (regressão linear) e se foi acelerando, desacelerando
+   ou manteve o ritmo. Com menos de 2 semanas com estudo, só as colunas e um texto neutro. */
+function telaRewindRitmo(c, R) {
+  c.append(criar('p', 'rw-eyebrow', 'Ritmo semanal'));
+  const semanas = R.semanasRitmo || R.semanas || [], t = R.ritmo;
+  if (!semanas.some(w => w.seg > 0)) {
+    c.append(tituloRewind('Sem ritmo para mostrar'));
+    c.append(criar('p', 'rw-sub', 'Nenhuma sessão de estudo neste mês.'));
+    return;
+  }
+  const FRASES = { sobe: ['Você foi ', { em: 'acelerando' }], desce: ['Você foi ', { em: 'desacelerando' }], estavel: ['Você ', { em: 'manteve o ritmo' }] };
+  c.append(t ? tituloRewind(...FRASES[t.tendencia]) : tituloRewind('Ainda é cedo para ver o ', { em: 'ritmo' }));
+  const rotulo = w => w.de === w.ate ? String(w.de) : `${w.de}–${w.ate}`;
+  const porDia = s => `${formatarHorasEstudo(s)}/dia`;
+  const ini = t ? Math.max(0, t.inicio) : 0, fim = t ? Math.max(0, t.fim) : 0;
+
+  // Gráfico de colunas (SVG): média por dia em cima, datas embaixo, tendência tracejada por cima
+  const n = semanas.length, W = 330, H = 190, T = 20, B = 22, L = 4, D = 4;
+  const slot = (W - L - D) / n, larg = Math.min(slot * 0.6, 46), alt = H - T - B;
+  const maxV = Math.max(...semanas.map(w => w.media || 0), ini, fim) || 1;
+  const x = i => L + (i + 0.5) * slot, y = v => T + (1 - v / maxV) * alt;
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('role', 'img');
+  const nomesTend = { sobe: 'acelerando', desce: 'desacelerando', estavel: 'estável' };
+  svg.setAttribute('aria-label', `Média de horas por dia em cada semana: ${semanas.map(w => `${rotulo(w)}, ${porDia(w.media || 0)}`).join('; ')}` +
+    (t ? `. Tendência: ${nomesTend[t.tendencia]}, de ${porDia(ini)} para ${porDia(fim)}.` : '.'));
+  const add = (tag, at, texto) => {
+    const e = document.createElementNS(ns, tag);
+    for (const k in at) e.setAttribute(k, at[k]);
+    if (texto) e.textContent = texto;
+    svg.append(e);
+    return e;
+  };
+  add('line', { class: 'rw-eixo', x1: 0, x2: W, y1: H - B, y2: H - B });
+  semanas.forEach((w, i) => {
+    const h = w.media > 0 ? Math.max(3, w.media / maxV * alt) : 0;
+    if (h) add('rect', { class: 'rw-ritmo-col', x: x(i) - larg / 2, y: H - B - h, width: larg, height: h, rx: Math.min(7, larg / 4) });
+    // Valor dentro da coluna, perto da base, para não cruzar a linha de tendência (coluna baixa: em cima dela)
+    add('text', { class: 'rw-ritmo-valor', x: x(i), y: h >= 26 ? H - B - 9 : H - B - h - 6, 'text-anchor': 'middle' }, formatarHorasEstudo(w.media || 0));
+    add('text', { x: x(i), y: H - 6, 'text-anchor': 'middle' }, rotulo(w));
+  });
+  if (t) {
+    add('line', { class: 'rw-media', x1: x(0), x2: x(n - 1), y1: y(ini), y2: y(fim) });
+    add('circle', { class: 'rw-ritmo-ponta', cx: x(0), cy: y(ini), r: 3.5 });
+    add('circle', { class: 'rw-ritmo-ponta', cx: x(n - 1), cy: y(fim), r: 3.5 });
+  }
+  const { moldura, painel } = molduraRewind('rw-grafico rw-ritmo');
+  painel.append(svg);
+  c.append(moldura);
+
+  const legenda = criar('div', 'rw-legenda');
+  legenda.setAttribute('aria-hidden', 'true');
+  [['média de horas por dia', 'var(--sup-3)'], ...(t ? [['tendência', null]] : [])].forEach(([texto, cor]) => {
+    const item = criar('span'), marca = criar('i', cor ? '' : 'rw-tracejado');
+    if (cor) marca.style.setProperty('--c', cor);
+    item.append(marca, texto);
+    legenda.append(item);
+  });
+  c.append(legenda);
+
+  if (t) {
+    const resumo = criar('p', 'rw-ritmo-resumo'), texto = criar('span');
+    texto.append(`Da 1ª à última semana: ${porDia(ini)}`, setaRewind(), porDia(fim));
+    resumo.append(iconeTendenciaRewind(t.tendencia === 'estavel' ? 'igual' : t.tendencia), texto);
+    c.append(resumo);
+  } else {
+    c.append(criar('p', 'rw-sub', 'O ritmo aparece quando houver estudo em pelo menos 2 semanas do mês.'));
+  }
+  c.append(criar('p', 'rw-sub rw-nota', 'Semanas de segunda a domingo, só com dias deste mês; semana cortada na virada com menos de 3 dias fica de fora.'));
+}
+
+/* 8. Atenção: as 3 matérias menos estudadas no mês (sem Simulado; matéria com zero hora entra),
+   com quantas sessões cada uma teve no mês. */
+/* Insights escritos à mão. Texto vazio (ou matéria fora da lista) = sem botão "Ver insight".
+   Português e Redação dividem um insight só: com as duas na lista, ele aparece uma vez (na primeira delas). */
+const INSIGHTS_REWIND = {
+  'Matemática': 'Dispensa comentários: estude.',
+  'Física': 'Dispensa comentários: estude.',
+  'Química': 'Dispensa comentários: estude.',
+  'Português e Redação': 'Português e Redação também são relevantes para passar. Se ainda não sente que passaria, estude pelo menos uma vez por semana, mesmo que pouco. Se já está perto, inclua no seu planejamento.',
+  'Inglês': 'Garanta Inglês nas provas antigas: tem vindo muito difícil nos últimos anos.'
+};
+function chaveInsightRewind(materia) { return materia === 'Português' || materia === 'Redação' ? 'Português e Redação' : materia; }
+/** "Você estudou só 3 vezes no mês" (sessões da matéria no mês) */
+function textoVezesNoMesRewind(R, materia) {
+  const vezes = R.porDia.reduce((n, dia) => n + dia.filter(s => s.materia === materia).length, 0);
+  return !vezes ? 'Você não estudou esta matéria no mês'
+    : vezes === 1 ? 'Você estudou só 1 vez no mês' : `Você estudou só ${vezes} vezes no mês`;
+}
+function telaRewindMenos(c, R) {
+  c.append(criar('p', 'rw-eyebrow', 'Atenção'));
+  const horas = new Map(R.porMateria);
+  const menos = MATERIAS_ESTUDO.map(m => [m, horas.get(m) || 0]).sort((a, b) => a[1] - b[1]).slice(0, 3);
+  const titulo = tituloRewind('Estas ficaram ', { em: 'para trás' });
+  titulo.querySelector('em').classList.add('rw-em-alerta');
+  c.append(titulo);
+  const { moldura, painel } = molduraRewind('rw-menos rw-fixo');
+  const insightsUsados = new Set();
+  menos.forEach(([materia, seg], i) => {
+    const item = criar('div', 'rw-menos-item');
+    item.style.setProperty('--cor', corDoEstudo(materia));
+    const linha = criar('div', 'rw-menos-linha');
+    linha.append(criar('span', 'rw-menos-pos', String(i + 1)), criar('span', 'rw-menos-nome', materia),
+      criar('span', 'rw-menos-h', seg ? formatarHorasEstudo(seg) : '0h00'),
+      criar('span', 'rw-menos-p', `${R.total ? Math.round(seg / R.total * 100) : 0}%`));
+    item.append(linha, criar('p', 'rw-menos-dias', textoVezesNoMesRewind(R, materia)));
+    const chaveInsight = chaveInsightRewind(materia);
+    const insight = insightsUsados.has(chaveInsight) ? '' : (INSIGHTS_REWIND[chaveInsight] || '').trim();
+    insightsUsados.add(chaveInsight);
+    if (insight) {
+      const texto = criar('p', 'rw-insight', insight);
+      texto.hidden = true;
+      texto.id = `rw-insight-${i}`;
+      const botao = criar('button', 'rw-insight-btn', 'Ver insight');
+      botao.type = 'button';
+      botao.setAttribute('aria-expanded', 'false');
+      botao.setAttribute('aria-controls', texto.id);
+      botao.addEventListener('click', e => {
+        e.stopPropagation();
+        texto.hidden = !texto.hidden;
+        botao.setAttribute('aria-expanded', String(!texto.hidden));
+        botao.textContent = texto.hidden ? 'Ver insight' : 'Ocultar insight';
+      });
+      item.append(botao, texto);
+    }
+    painel.append(item);
+  });
+  c.append(moldura);
+}
+
+/* ----- Metas do mês: linha de progresso (aba Estudos e Rewind) ----- */
+const ICONE_META_BATIDA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const ICONE_META = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>';
+/** Ponto, nome (+ selo "batida"), "Xh de Yh", % e barra (cheia a partir de 100%) */
+function linhaMetaProgresso(materia, feito, meta) {
+  const batida = feito >= meta, pct = Math.floor(feito / meta * 100);
+  const linha = criar('div', `meta-prog${batida ? ' batida' : ''}`);
+  linha.style.setProperty('--cor', corDoEstudo(materia));
+  const nome = criar('span', 'meta-prog-nome'), ponto = criar('i', 'meta-prog-ponto');
+  ponto.setAttribute('aria-hidden', 'true');
+  nome.append(ponto, criar('b', '', materia));
+  if (batida) {
+    const selo = criar('span', 'meta-selo');
+    selo.innerHTML = ICONE_META_BATIDA; // SVG fixo, sem dado do usuário
+    selo.append('batida');
+    nome.append(selo);
+  }
+  const horas = criar('span', 'meta-prog-h');
+  horas.append(criar('strong', '', formatarHorasEstudo(feito)), ` de ${textoHorasMeta(meta)}`);
+  const trilho = criar('span', 'meta-prog-trilho'), barra = criar('i');
+  trilho.setAttribute('role', 'progressbar');
+  trilho.setAttribute('aria-valuemin', '0');
+  trilho.setAttribute('aria-valuemax', '100');
+  trilho.setAttribute('aria-valuenow', String(Math.min(100, pct)));
+  trilho.setAttribute('aria-label', `${materia}: ${pct}% da meta${batida ? ', batida' : ''}`);
+  barra.style.width = `${Math.min(100, feito / meta * 100).toFixed(1)}%`;
+  trilho.append(barra);
+  linha.append(nome, horas, criar('span', 'meta-prog-p', `${pct}%`), trilho);
+  return linha;
+}
+/** Metas de um mês em [matéria, segundos], na ordem de MATERIAS_ESTUDO */
+function listaMetasDoMes(chave) { const m = metasDoMes(chave); return MATERIAS_ESTUDO.filter(x => m[x]).map(x => [x, m[x]]); }
+
+/* 9. Próximo mês (último story): (a) se o mês exibido tinha metas, o resultado delas;
+   (b) se o mês seguinte é o atual ou um futuro, o botão que abre o editor das metas dele (ao salvar, o story se redesenha);
+   (c) sem metas e sem como definir (Rewind antigo), um texto neutro. */
+function telaRewindMeta(c, R) {
+  const nome = NOMES_MESES_REWIND[R.mes];
+  const metas = listaMetasDoMes(chaveMesRewind(R.ano, R.mes));
+  const prox = new Date(R.ano, R.mes + 1, 1), nomeProx = NOMES_MESES_REWIND[prox.getMonth()];
+  const chaveProx = chaveMesRewind(prox.getFullYear(), prox.getMonth());
+  const podeDefinir = chaveProx >= chaveMesAtual();
+  c.append(criar('p', 'rw-eyebrow', podeDefinir ? 'Próximo mês' : 'Metas'));
+  if (metas.length) {
+    const feito = new Map(R.porMateria), n = metas.length;
+    const batidas = metas.filter(([m, s]) => (feito.get(m) || 0) >= s).length;
+    if (n === 1) c.append(batidas ? tituloRewind('Você ', { em: 'bateu' }, ' a sua meta') : tituloRewind(R.parcial ? 'Sua meta ainda ' : 'Sua meta ', { em: 'não foi batida' }));
+    else if (batidas === n) c.append(tituloRewind('Você bateu ', { em: `todas as ${n}` }, ' metas'));
+    else c.append(tituloRewind(R.parcial ? 'Você já bateu ' : 'Você bateu ', { em: `${batidas} de ${n}` }, ' metas'));
+    const { moldura, painel } = molduraRewind('rw-metas rw-fixo');
+    const cab = criar('p', 'rw-metas-cab');
+    cab.append(criar('b', '', `Metas de ${nome}`), R.parcial ? `até ${R.diasNoMes} de ${nome}` : plural(n, 'matéria', 'matérias'));
+    const lista = criar('div', 'metas-prog');
+    metas.forEach(([m, s]) => lista.append(linhaMetaProgresso(m, feito.get(m) || 0, s)));
+    painel.append(cab, lista);
+    c.append(moldura);
+  } else if (podeDefinir) {
+    const jaTem = listaMetasDoMes(chaveProx).length > 0;
+    c.append(jaTem ? tituloRewind('Suas metas para ', { em: nomeProx }) : tituloRewind('Que tal metas para ', { em: nomeProx }, '?'));
+    c.append(criar('p', 'rw-sub', jaTem ? 'Você pode mudá-las quando quiser, aqui ou na aba Estudos.'
+      : 'Defina quantas horas quer estudar de cada matéria. Todas opcionais.'));
+  } else {
+    c.append(tituloRewind('Sem metas para este mês'));
+    c.append(criar('p', 'rw-sub', `Nenhuma meta de horas foi definida para ${nome}.`));
+  }
+  if (podeDefinir) c.append(painelProximoMesRewind(prox, chaveProx));
+}
+/** Quadro do mês seguinte: resumo das metas já definidas (ou o convite) e o botão do editor */
+function painelProximoMesRewind(prox, chaveProx) {
+  const metas = listaMetasDoMes(chaveProx), nomeProx = NOMES_MESES_REWIND[prox.getMonth()];
+  const { moldura, painel } = molduraRewind('rw-prox rw-fixo');
+  const topo = criar('div', 'rw-prox-topo'), icone = criar('span', 'rw-destaque-icone'), texto = criar('div', 'rw-compara-texto');
+  icone.innerHTML = ICONE_META; // SVG fixo, sem dado do usuário
+  const total = metas.reduce((a, [, s]) => a + s, 0);
+  texto.append(criar('strong', '', `Metas de ${nomeProx}`),
+    criar('small', '', metas.length ? `${plural(metas.length, 'matéria', 'matérias')} · ${textoHorasMeta(total)} no total` : 'Nenhuma ainda. Só as matérias que quiser.'));
+  topo.append(icone, texto);
+  painel.append(topo);
+  if (metas.length) {
+    const chips = criar('div', 'rw-prox-chips');
+    metas.forEach(([m, s]) => {
+      const chip = criar('span'), ponto = criar('i');
+      chip.style.setProperty('--cor', corDoEstudo(m));
+      ponto.setAttribute('aria-hidden', 'true');
+      chip.append(ponto, `${m} `, criar('b', '', textoHorasMeta(s)));
+      chips.append(chip);
+    });
+    painel.append(chips);
+  }
+  const b = criar('button', `btn btn-pequeno rw-metas-btn${metas.length ? ' btn-fantasma' : ''}`,
+    `${metas.length ? 'Editar' : 'Definir'} metas de ${nomeProx}`);
+  b.type = 'button';
+  b.setAttribute('aria-haspopup', 'dialog');
+  b.addEventListener('click', e => {
+    e.stopPropagation();
+    abrirEditorMetas(prox.getFullYear(), prox.getMonth(), salvou => {
+      if (salvou || rewindMetaPendente) redesenharMetaRewind();
+      return $('rewind').hidden ? null : $('rewind-story').querySelector('.rw-metas-btn');
+    });
+  });
+  painel.append(b);
+  return moldura;
+}
+/** Redesenha o story de metas se ele estiver na tela (com a janela de metas aberta, espera ela fechar) */
+let rewindMetaPendente = false;
+function redesenharMetaRewind() {
+  if (!rewindDados || TELAS_REWIND[rewindPasso] !== telaRewindMeta) return;
+  if (!$('modal-metas').hidden) { rewindMetaPendente = true; return; }
+  rewindMetaPendente = false;
+  desenharTelaRewind();
+}
+
 function renderEstudos() {
   // Sessão em andamento
   const caixa = $('estudo-ativo');
@@ -12650,6 +14134,9 @@ function renderEstudos() {
   renderGerenciamento();
   renderBotaoEstudosTopo();
   renderEstudoInicio();
+  renderAvisoRewind();
+  renderMetasEstudo();
+  renderParadas();
 }
 
 /* ---------- Rosca dos estudos ----------
@@ -12778,6 +14265,7 @@ function atualizarRelogioEstudo() {
   const ms = msEstudoAtivo();
   $('estudo-relogio').textContent = formatarRelogio(ms);
   document.title = `${estudoAtivo.desdeMs ? '●' : '❚❚'} ${formatarRelogio(ms)} · ${estudoAtivo.materia}`;
+  atualizarMetasAoVivo();
 }
 
 /** Atalho "Estudos" no topo (se existir): ganha um pontinho enquanto há sessão em andamento */
@@ -12931,6 +14419,318 @@ $('btn-estudo-inicio-terminar').addEventListener('click', terminarEstudo);
 renderEstudoInicio();
 setInterval(atualizarRelogioEstudo, 1000);
 document.addEventListener('visibilitychange', atualizarRelogioEstudo);
+
+/* ----- Matérias paradas (fim da aba Estudos) -----
+   Matéria de MATERIAS_ESTUDO (Simulado nunca entra) com 7 dias corridos ou mais sem sessão.
+   Conta da última sessão dela; nunca estudada, da primeira sessão do perfil. Sessão em andamento = estudada hoje.
+   "Dispensar" (com motivo) tira o alerta até a matéria ter uma sessão que comece depois da dispensa. */
+const DIAS_PARADA = 7;
+/** Dias corridos entre o dia de uma data (ms ou ISO) e o dia de "agora" (meia-noite local; o horário de verão não atrapalha) */
+function diasCorridos(desde, agora = new Date()) {
+  const a = new Date(desde), b = new Date(agora);
+  a.setHours(0, 0, 0, 0);
+  b.setHours(0, 0, 0, 0);
+  return Math.round((b - a) / 86400000);
+}
+/** Início (ms) da última sessão salva de cada matéria */
+function ultimaSessaoPorMateria(lista = estudos) {
+  const ultima = new Map();
+  lista.forEach(e => {
+    const t = new Date(e.inicio).getTime();
+    if (!(ultima.get(e.materia) >= t)) ultima.set(e.materia, t);
+  });
+  return ultima;
+}
+/** O que mostrar: { temSessao, paradas: [{ materia, dias, ultima (ISO ou '') }], dispensadas: [{ materia, motivo, em }] } */
+function situacaoParadas(agora = new Date(), lista = estudos, ativo = estudoAtivo, dispensas = dispensasEstudo()) {
+  const ultima = ultimaSessaoPorMateria(lista);
+  const inicios = lista.map(e => new Date(e.inicio).getTime());
+  if (ativo) { // em andamento: conta como estudada agora
+    inicios.push(new Date(ativo.inicio).getTime());
+    ultima.set(ativo.materia, Math.max(ultima.get(ativo.materia) || 0, agora.getTime()));
+  }
+  if (!inicios.length) return { temSessao: false, paradas: [], dispensadas: [] };
+  const primeira = Math.min(...inicios);
+  // Dispensas ainda valendo: nenhuma sessão da matéria começou depois delas
+  const valendo = new Map();
+  dispensas.forEach(d => {
+    if (d.motivo && MATERIAS_ESTUDO.includes(d.materia) && !(ultima.get(d.materia) > new Date(d.em).getTime())) valendo.set(d.materia, d);
+  });
+  const paradas = [];
+  MATERIAS_ESTUDO.forEach(materia => {
+    if (valendo.has(materia)) return;
+    const estudada = ultima.has(materia);
+    const dias = diasCorridos(estudada ? ultima.get(materia) : primeira, agora);
+    if (dias >= DIAS_PARADA) paradas.push({ materia, dias, ultima: estudada ? new Date(ultima.get(materia)).toISOString() : '' });
+  });
+  return { temSessao: true, paradas, dispensadas: MATERIAS_ESTUDO.filter(m => valendo.has(m)).map(m => valendo.get(m)) };
+}
+/** "2 de dezembro" (com o ano, se não for o deste ano) */
+function diaMesParada(iso, agora = new Date()) {
+  const d = new Date(iso);
+  return `${d.getDate()} de ${NOMES_MESES_REWIND[d.getMonth()]}${d.getFullYear() !== agora.getFullYear() ? ` de ${d.getFullYear()}` : ''}`;
+}
+
+/** Grava as dispensas. Sai o que já não vale (uma sessão da matéria começou depois): a dispensa vencida e o "Desfazer" antigo */
+function salvarDispensas(lista) {
+  const ultima = ultimaSessaoPorMateria();
+  const vivas = limparDispensas(lista).filter(x => !(ultima.get(x.materia) > new Date(momentoDaDispensa(x)).getTime()));
+  if (vivas.length) gravar(CHAVE_DISPENSAS, vivas); else removerSalvo(CHAVE_DISPENSAS);
+}
+/** Hora da nova mudança: agora, mas sempre depois da mudança anterior da mesma matéria (relógios diferentes entre aparelhos) */
+function momentoDepoisDe(anterior) {
+  const t = anterior ? new Date(momentoDaDispensa(anterior)).getTime() + 1 : 0;
+  return new Date(Math.max(Date.now(), t)).toISOString();
+}
+function dispensarParada(materia, motivo) {
+  const lista = dispensasEstudo();
+  const em = momentoDepoisDe(lista.find(x => x.materia === materia));
+  salvarDispensas([...lista.filter(x => x.materia !== materia), { materia, motivo: textoDoMotivo(motivo), em }]);
+}
+function desfazerDispensa(materia) {
+  const lista = dispensasEstudo();
+  const desfeitoEm = momentoDepoisDe(lista.find(x => x.materia === materia));
+  salvarDispensas([...lista.filter(x => x.materia !== materia), { materia, desfeitoEm }]);
+}
+
+let diaParadas = ''; // dia do último desenho (na virada do dia, desenha de novo)
+function renderParadas() {
+  const caixa = $('estudo-paradas');
+  if (!caixa) return;
+  const agora = new Date();
+  diaParadas = agora.toDateString();
+  const s = situacaoParadas(agora);
+  caixa.hidden = !s.temSessao; // perfil sem nenhuma sessão: sem alerta
+  const lista = $('estudo-paradas-lista'), feitas = $('estudo-paradas-dispensadas');
+  if (!s.temSessao) { lista.replaceChildren(); feitas.replaceChildren(); return; }
+  if (!s.paradas.length) lista.replaceChildren(criar('p', 'vazio-paradas', 'Nenhuma matéria parada.'));
+  else lista.replaceChildren(...s.paradas.map(p => {
+    const linha = criar('div', 'parada');
+    linha.style.setProperty('--cor', corDoEstudo(p.materia));
+    const ponto = criar('span', 'ponto-parada');
+    ponto.setAttribute('aria-hidden', 'true');
+    const info = criar('div', 'info-parada');
+    info.append(criar('b', '', p.materia), ' · ', criar('span', 'dias-parada', `${p.dias} dias sem estudar`),
+      criar('small', '', p.ultima ? `Última vez em ${diaMesParada(p.ultima, agora)}` : 'Ainda não estudada'));
+    const b = criar('button', 'link-discreto', 'Dispensar');
+    b.type = 'button';
+    b.dataset.materia = p.materia;
+    b.setAttribute('aria-label', `Dispensar o alerta de ${p.materia}`);
+    b.addEventListener('click', () => abrirDispensa(p.materia));
+    linha.append(ponto, info, b);
+    return linha;
+  }));
+  feitas.replaceChildren(...s.dispensadas.map(d => {
+    const linha = criar('p');
+    linha.append('Dispensado: ', criar('b', '', d.materia), ` · "${d.motivo}"`);
+    const b = criar('button', 'link-discreto', 'Desfazer');
+    b.type = 'button';
+    b.dataset.materia = d.materia;
+    b.setAttribute('aria-label', `Desfazer a dispensa de ${d.materia}`);
+    b.addEventListener('click', () => desfazerDispensaParada(d.materia));
+    linha.append(b);
+    return linha;
+  }));
+}
+/** Botão de uma matéria dentro de uma das listas (para devolver o foco depois de redesenhar) */
+function botaoDaParada(idCaixa, materia) {
+  return [...$(idCaixa).querySelectorAll('button[data-materia]')].find(b => b.dataset.materia === materia) || null;
+}
+function desfazerDispensaParada(materia) {
+  desfazerDispensa(materia);
+  renderParadas();
+  (botaoDaParada('estudo-paradas-lista', materia) || $('estudo-paradas-titulo')).focus();
+}
+
+/* Janela "Dispensar alerta de <Matéria>" */
+let dispensaAberta = { materia: '', foco: null };
+function abrirDispensa(materia) {
+  dispensaAberta = { materia, foco: document.activeElement };
+  $('dispensa-titulo').textContent = `Dispensar alerta de ${materia}`;
+  $('dispensa-motivo').value = '';
+  atualizarContadorDispensa();
+  $('modal-dispensa').hidden = false;
+  $('dispensa-motivo').focus();
+}
+function fecharDispensa(alvo = null) {
+  $('modal-dispensa').hidden = true;
+  const f = alvo || dispensaAberta.foco;
+  dispensaAberta = { materia: '', foco: null };
+  if (f && document.contains(f) && f.getClientRects().length) f.focus();
+  else if (!$('estudo-paradas').hidden) $('estudo-paradas-titulo').focus();
+}
+function atualizarContadorDispensa() {
+  const n = textoDoMotivo($('dispensa-motivo').value).length;
+  $('dispensa-confirmar').disabled = n < 10 || n > 200;
+  $('dispensa-contador').textContent = n < 10 ? `Mínimo de 10 caracteres (${n}/10)` : `${n}/200`;
+}
+function confirmarDispensa() {
+  const motivo = textoDoMotivo($('dispensa-motivo').value), materia = dispensaAberta.materia;
+  if (!materia || motivo.length < 10 || motivo.length > 200) { $('dispensa-motivo').focus(); return; }
+  dispensarParada(materia, motivo);
+  renderParadas();
+  fecharDispensa(botaoDaParada('estudo-paradas-dispensadas', materia)); // o foco vai para o "Desfazer" dela
+}
+$('dispensa-motivo').addEventListener('input', atualizarContadorDispensa);
+$('dispensa-cancelar').addEventListener('click', () => fecharDispensa());
+$('dispensa-confirmar').addEventListener('click', confirmarDispensa);
+$('modal-dispensa').addEventListener('click', e => { if (e.target === e.currentTarget) fecharDispensa(); });
+$('modal-dispensa').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fecharDispensa(); }
+  else if (e.key === 'Enter' && e.target.id === 'dispensa-motivo') { // motivo de uma linha só: Enter confirma
+    e.preventDefault();
+    if (!$('dispensa-confirmar').disabled) confirmarDispensa();
+  } else if (e.key === 'Tab') { // o foco fica dentro da janela
+    const itens = [...e.currentTarget.querySelectorAll('textarea, button:not(:disabled)')];
+    const k = itens.indexOf(document.activeElement);
+    e.preventDefault();
+    itens[k < 0 ? 0 : (k + (e.shiftKey ? -1 : 1) + itens.length) % itens.length].focus();
+  }
+});
+// Virada do dia (app aberto, ou voltando a ele): as contagens mudam
+function conferirViradaParadas() { if (diaParadas && new Date().toDateString() !== diaParadas) renderParadas(); }
+setInterval(conferirViradaParadas, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) conferirViradaParadas(); });
+// Outra aba deste aparelho dispensou ou desfez: acompanha
+Armazenamento.aoMudar((chave, origem) => { if (origem === 'outra-aba' && chave === CHAVE_DISPENSAS) renderParadas(); });
+
+/* ----- Metas do mês (aba Estudos, logo depois das horas estudadas) ----- */
+let mesMetasDesenhado = '';  // 'AAAA-MM' do último desenho (na virada do mês, desenha de novo)
+let minutoMetasAoVivo = -1;  // minuto da sessão em andamento no último desenho (a barra anda a cada minuto)
+/** Segundos por matéria num mês; a sessão em andamento (começada nesse mês) também conta, sem gravar nada */
+function segundosDoMesComAtivo(ano, mes) {
+  const soma = segundosPorMateria(new Date(ano, mes, 1), new Date(ano, mes + 1, 1));
+  if (estudoAtivo) {
+    const d = new Date(estudoAtivo.inicio);
+    if (d.getFullYear() === ano && d.getMonth() === mes) {
+      soma.set(estudoAtivo.materia, (soma.get(estudoAtivo.materia) || 0) + Math.floor(msEstudoAtivo() / 1000));
+    }
+  }
+  return soma;
+}
+function renderMetasEstudo() {
+  const caixa = $('estudo-metas');
+  if (!caixa) return;
+  const agora = new Date(), ano = agora.getFullYear(), mes = agora.getMonth(), chave = chaveMesRewind(ano, mes);
+  mesMetasDesenhado = chave;
+  minutoMetasAoVivo = estudoAtivo ? Math.floor(msEstudoAtivo() / 60000) : -1;
+  const nome = NOMES_MESES_REWIND[mes], metas = listaMetasDoMes(chave);
+  const botao = $('btn-metas-editar'), resumo = $('estudo-metas-resumo'), lista = $('estudo-metas-lista');
+  botao.textContent = metas.length ? 'Editar metas' : 'Definir metas';
+  botao.setAttribute('aria-label', `${metas.length ? 'Editar' : 'Definir'} metas de ${nome}`);
+  if (!metas.length) { resumo.textContent = `Nenhuma meta para ${nome}.`; lista.replaceChildren(); return; }
+  const feito = segundosDoMesComAtivo(ano, mes);
+  const batidas = metas.filter(([m, s]) => (feito.get(m) || 0) >= s).length;
+  resumo.replaceChildren(criar('b', '', `${nome[0].toUpperCase()}${nome.slice(1)}`),
+    ` · ${batidas} de ${plural(metas.length, 'meta batida', 'metas batidas')}`);
+  lista.replaceChildren(...metas.map(([m, s]) => linhaMetaProgresso(m, feito.get(m) || 0, s)));
+}
+/** Chamado a cada segundo com sessão em andamento: redesenha quando passa um minuto (se a matéria tem meta) */
+function atualizarMetasAoVivo() {
+  if (!estudoAtivo || !metasDoMes(chaveMesAtual())[estudoAtivo.materia]) return;
+  if (Math.floor(msEstudoAtivo() / 60000) !== minutoMetasAoVivo) renderMetasEstudo();
+}
+// Virada do mês (app aberto, ou voltando a ele): as metas passam a ser as do mês novo
+function conferirViradaMetas() { if (mesMetasDesenhado && chaveMesAtual() !== mesMetasDesenhado) renderMetasEstudo(); }
+setInterval(conferirViradaMetas, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) conferirViradaMetas(); });
+// Outra aba deste aparelho mudou as metas: acompanha
+Armazenamento.aoMudar((chave, origem) => {
+  if (origem === 'outra-aba' && chave === CHAVE_METAS) { renderMetasEstudo(); redesenharMetaRewind(); }
+});
+$('btn-metas-editar').addEventListener('click', () => {
+  const d = new Date();
+  abrirEditorMetas(d.getFullYear(), d.getMonth(), () => $('btn-metas-editar'));
+});
+
+/* Janela "Metas de <mês> de <ano>" (aba Estudos e último story do Rewind): um campo por matéria, vazio = sem meta.
+   Referência discreta: as horas da matéria no mês anterior. Só o mês atual ou um futuro.
+   depois(salvou) roda ao fechar e pode devolver quem recebe o foco. */
+let metasAberta = null; // { chave, foco, depois }
+function abrirEditorMetas(ano, mes, depois = null) {
+  const chave = chaveMesRewind(ano, mes);
+  if (chave < chaveMesAtual() || !$('modal-metas').hidden) return;
+  metasAberta = { chave, foco: document.activeElement, depois };
+  const atuais = metasDoMes(chave), ant = new Date(ano, mes - 1, 1), nomeAnt = NOMES_MESES_REWIND[ant.getMonth()];
+  const horasAnt = segundosPorMateria(ant, new Date(ano, mes, 1));
+  $('metas-titulo').textContent = `Metas de ${NOMES_MESES_REWIND[mes]} de ${ano}`;
+  $('metas-erro').textContent = '';
+  $('metas-linhas').replaceChildren(...MATERIAS_ESTUDO.map((materia, i) => {
+    const linha = criar('div', 'meta-linha');
+    linha.style.setProperty('--cor', corDoEstudo(materia));
+    const ponto = criar('i', 'meta-prog-ponto');
+    ponto.setAttribute('aria-hidden', 'true');
+    const info = criar('div', 'meta-info'), rotulo = criar('label', '', materia);
+    rotulo.htmlFor = `meta-campo-${i}`;
+    const segAnt = horasAnt.get(materia) || 0;
+    const ref = criar('small', '', `Em ${nomeAnt}: ${segAnt ? formatarHorasEstudo(segAnt) : 'nenhuma hora'}`);
+    ref.id = `meta-ref-${i}`;
+    info.append(rotulo, ref);
+    const campo = criar('input', 'campo');
+    Object.assign(campo, { id: `meta-campo-${i}`, type: 'text', autocomplete: 'off', spellcheck: false, maxLength: 10, placeholder: 'sem meta' });
+    campo.setAttribute('enterkeyhint', 'done');
+    campo.dataset.materia = materia;
+    campo.value = atuais[materia] ? textoHorasMeta(atuais[materia]) : '';
+    const erro = criar('span', 'meta-erro');
+    erro.id = `meta-erro-${i}`;
+    campo.setAttribute('aria-describedby', `${ref.id} ${erro.id}`);
+    campo.addEventListener('blur', () => { if (metasAberta) validarCampoMeta(campo); });
+    campo.addEventListener('input', () => { if (campo.getAttribute('aria-invalid') === 'true') validarCampoMeta(campo, false); });
+    linha.append(ponto, info, campo, erro);
+    return linha;
+  }));
+  $('modal-metas').hidden = false;
+  if (!$('rewind').hidden) $('rewind').inert = true; // o Rewind fica parado por baixo enquanto a janela está aberta
+  $('metas-linhas').querySelector('input').focus();
+}
+/** Confere um campo e marca o erro nele. normalizar: "20:30" vira "20h30" (ao sair do campo e ao salvar) */
+function validarCampoMeta(campo, normalizar = true) {
+  const r = lerHorasMeta(campo.value);
+  if (r.erro) campo.setAttribute('aria-invalid', 'true'); else campo.removeAttribute('aria-invalid');
+  $(campo.id.replace('campo', 'erro')).textContent = r.erro || '';
+  if (normalizar && !r.erro && r.seg) campo.value = textoHorasMeta(r.seg);
+  if (!document.querySelector('#metas-linhas [aria-invalid="true"]')) $('metas-erro').textContent = '';
+  return r;
+}
+function salvarEditorMetas(e) {
+  if (e) e.preventDefault();
+  if (!metasAberta) return;
+  const materias = {}, comErro = [];
+  $('metas-linhas').querySelectorAll('input').forEach(campo => {
+    const r = validarCampoMeta(campo);
+    if (r.erro) comErro.push(campo); else if (r.seg) materias[campo.dataset.materia] = r.seg;
+  });
+  if (comErro.length) {
+    $('metas-erro').textContent = comErro.length === 1 ? 'Confira o campo marcado.' : 'Confira os campos marcados.';
+    comErro[0].focus();
+    return;
+  }
+  const mudou = salvarMetasDoMes(metasAberta.chave, materias);
+  if (mudou) renderMetasEstudo();
+  fecharEditorMetas(mudou);
+}
+function fecharEditorMetas(salvou = false) {
+  if ($('modal-metas').hidden) return;
+  const { foco, depois } = metasAberta || {};
+  metasAberta = null;
+  $('modal-metas').hidden = true;
+  $('rewind').inert = false;
+  const alvo = (depois && depois(salvou)) || foco;
+  if (alvo && document.contains(alvo) && alvo.getClientRects().length) alvo.focus({ preventScroll: true });
+  else if (!$('rewind').hidden) $('rewind').focus({ preventScroll: true });
+}
+$('form-metas').addEventListener('submit', salvarEditorMetas);
+$('metas-cancelar').addEventListener('click', () => fecharEditorMetas(false));
+$('modal-metas').addEventListener('click', e => { if (e.target === e.currentTarget) fecharEditorMetas(false); });
+$('modal-metas').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fecharEditorMetas(false); }
+  else if (e.key === 'Tab') { // o foco fica dentro da janela
+    const itens = [...e.currentTarget.querySelectorAll('input, button:not(:disabled)')];
+    const k = itens.indexOf(document.activeElement);
+    e.preventDefault();
+    itens[k < 0 ? 0 : (k + (e.shiftKey ? -1 : 1) + itens.length) % itens.length].focus();
+  }
+});
 
 
 /* ================================================================
@@ -18766,10 +20566,10 @@ const BYTES_PARTE_NUVEM = 900000;                      // cada documento tem no 
 const MAX_PARTES_NUVEM = 10;                           // f-<fatia> + ~1…~9 (como nas regras)
 const MAX_PERFIS_NUVEM = 20;                           // perfis (além do Principal) com cópia na nuvem, como nas regras
 const CHAVES_QUE_SINCRONIZAM = ['resultados', 'excluidos', 'tipos', 'grupos', 'segunda-fase', 'estudos',
-                                'estudos-retirados', 'planejamento', 'edital'];
+                                'estudos-retirados', 'planejamento', 'edital', 'rewind-visto', 'estudos-dispensas', 'estudos-metas'];
 // Campos de cada fatia fixa (as de resultados e estudos são por ano)
 const CAMPOS_DAS_FATIAS = {
-  base: ['excluidos', 'tipos', 'tiposExcluidos', 'grupos', 'estudosRetirados'],
+  base: ['excluidos', 'tipos', 'tiposExcluidos', 'grupos', 'estudosRetirados', 'rewindVisto', 'estudosDispensas', 'estudosMetas'],
   seg: ['segundaFase'],
   plano: ['planejamento'],
   edital: ['edital'],
