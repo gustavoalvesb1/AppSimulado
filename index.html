@@ -987,7 +987,7 @@
   .dica-acao { margin: 3px 0 0; color: var(--texto-suave); font-size: .9rem; }
   .rolagem-tabela { overflow-x: auto; }
   .tabela-motivos th { font-size: .8rem; line-height: 1.2; }
-  .motivo-maior { color: var(--aviso); font-weight: 700; }
+  .motivo-maior { color: var(--foco); font-weight: 700; }
   .frase-motivos { margin: 12px 0 0; }
 
   .resumo-numeros { display: flex; gap: 12px; flex-wrap: wrap; }
@@ -1930,7 +1930,7 @@
     transition: transform .15s;
   }
   /* Amarelo claro, no tom do tema Preto e amarelo */
-  .tabela-motivos { --amarelo-motivo: var(--estrela, #f5c518); }
+  .tabela-motivos { --amarelo-motivo: var(--foco); }
   .pilula-motivo.zero { background: none; font-weight: 400; color: var(--texto-suave); opacity: .5; }
   .motivo-maior .pilula-motivo {
     font-weight: 700;
@@ -1962,6 +1962,82 @@
   .painel-motivos .tabela-motivos { width: 100%; }
   .moldura-motivos .frase-motivos { margin: 0; padding: 12px 14px 8px; }
   .moldura-motivos .frase-motivos:empty { display: none; }
+
+  /* Tabela de motivos compacta: todas as colunas cabem sem rolar para o lado */
+  .painel-motivos { overflow-x: visible; padding: 2px 4px 4px; }
+  .tabela-motivos th, .tabela-motivos td { padding-left: 3px; padding-right: 3px; }
+  .tabela-motivos tbody th.col-motivo { white-space: normal; font-size: .86rem; padding: 8px 4px 8px 8px; line-height: 1.2; }
+  .tabela-motivos td.num { min-width: 0; padding: 6px 2px; }
+  .tabela-motivos thead th.col-materia { font-size: .76rem; }
+  .nome-col-materia { gap: 4px; }
+  .nome-col-materia::before { width: 7px; height: 7px; }
+  .pilula-motivo { min-width: 30px; padding: 4px 7px; font-size: .88rem; border-radius: 9px; }
+  .tabela-motivos .obs-col { font-size: .66rem; }
+  .tabela-motivos thead th.col-motivo, .tabela-motivos tbody th.col-motivo { width: 24%; }
+  .tabela-motivos th.num, .tabela-motivos td.num { text-align: center; }
+  .tabela-motivos thead th.col-materia { padding-left: 2px; padding-right: 2px; }
+
+  /* ---- Análise de Desempenho: cabeçalho, potencial, rosca, insight e plano ---- */
+  .cab-analise { display: flex; align-items: center; gap: 14px; margin-top: 28px; flex-wrap: wrap; }
+  .cab-analise-icone { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px;
+    background: color-mix(in srgb, var(--foco) 14%, var(--bg-2)); color: var(--foco); flex: none; }
+  .cab-analise-icone svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .cab-analise-texto { flex: 1 1 240px; min-width: 0; }
+  .cab-analise-texto h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.01em; }
+  #nota-motivos, #nota-dicas { display: none; }
+  .cab-analise-texto p { margin: 2px 0 0; color: var(--texto-suave); font-size: .92rem; }
+  .pilula-analisadas { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; cursor: pointer;
+    border: 1px solid var(--borda); background: var(--bg-2); color: var(--texto); font: inherit; font-weight: 600; font-size: .92rem; }
+  .pilula-analisadas:hover { border-color: var(--foco); }
+  .pilula-analisadas svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .grade-motivos { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(240px, 1fr); gap: 16px; align-items: start; }
+  .lateral-motivos { display: flex; flex-direction: column; gap: 16px; }
+  .cartao-rosca, .cartao-chute { border: 1px solid var(--borda); border-radius: 20px; background: var(--bg-2); padding: 18px 20px; }
+  .cartao-rosca h3 { margin: 0 0 14px; }
+  .rosca-motivos { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  .rosca-erros { position: relative; width: 136px; height: 136px; flex: none; }
+  .rosca-erros svg { width: 100%; height: 100%; display: block; }
+  .fundo-rosca-erros { fill: none; stroke: color-mix(in srgb, var(--texto) 7%, transparent); stroke-width: 13; }
+  .segmento-rosca-erros { fill: none; stroke-width: 13; }
+  .centro-rosca-erros { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+  .centro-rosca-erros strong { font-family: var(--fonte-titulo); font-size: 1.9rem; }
+  .centro-rosca-erros span { font-size: .85rem; color: var(--texto-suave); font-weight: 600; }
+  .legenda-rosca { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; flex: 1 1 150px; min-width: 0; }
+  .legenda-rosca li { display: flex; align-items: center; gap: 8px; font-size: .85rem; }
+  .ponto-legenda-rosca { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .nome-legenda-rosca { flex: 1; min-width: 0; }
+  .valor-legenda-rosca { font-variant-numeric: tabular-nums; color: var(--texto-suave); white-space: nowrap; }
+  .cartao-chute { display: flex; align-items: center; gap: 14px;
+    background: color-mix(in srgb, var(--ok) 12%, var(--bg-2)); border-color: color-mix(in srgb, var(--ok) 30%, var(--borda)); }
+  .cartao-chute svg { width: 40px; height: 40px; flex: none; fill: none; stroke: var(--ok); stroke-width: 2; }
+  .cartao-chute strong { display: block; font-size: 1.1rem; }
+  .cartao-chute span { color: var(--texto-suave); font-size: .95rem; }
+
+  .faixa-insight { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding: 14px 18px; border-radius: 16px;
+    border: 1px solid color-mix(in srgb, var(--aviso) 35%, var(--borda)); background: color-mix(in srgb, var(--aviso) 14%, var(--bg-2)); }
+  .faixa-insight[hidden] { display: none; }
+  .faixa-insight svg { width: 30px; height: 30px; flex: none; fill: none; stroke: var(--aviso); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .faixa-insight .frase-motivos { margin: 0; }
+
+  .bloco-dicas h3 { font-size: 1.15rem; }
+  .lista-dicas { list-style: none; padding: 0; margin: 12px 0 0; counter-reset: dica; }
+  .lista-dicas li { counter-increment: dica; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 16px;
+    padding: 14px 16px; border: 1px solid var(--borda); border-radius: 16px; background: var(--bg-2); }
+  .lista-dicas li::before { content: counter(dica); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+    background: color-mix(in srgb, var(--foco) 16%, transparent); color: var(--foco); font-weight: 700; font-family: var(--fonte-titulo); }
+  .dica-topo { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+  .dica-pontos { margin-left: 0; padding: 3px 10px; border-radius: 999px; font-size: .78rem; color: var(--foco);
+    background: color-mix(in srgb, var(--foco) 14%, transparent); }
+  .dica-chips { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+  .chip-materia { --cor: var(--texto-suave); display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: .8rem;
+    border: 1px solid color-mix(in srgb, var(--cor) 40%, transparent); background: color-mix(in srgb, var(--cor) 12%, transparent); }
+  .chip-materia::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--cor); }
+  @media (max-width: 800px) {
+    .grade-motivos { grid-template-columns: minmax(0, 1fr); }
+    .lista-dicas li { grid-template-columns: auto minmax(0, 1fr); }
+    .dica-chips { grid-column: 2; justify-content: flex-start; }
+  }
 
   /* Números, cenários e dicas */
   .numero { border-radius: 14px; padding: 14px 16px; }
@@ -5343,12 +5419,24 @@
         <div id="total-materias" class="total-materias" hidden></div>
       </div>
 
+      <!-- Cabeçalho da análise (some junto com a nota em 3 cenários) -->
+      <div id="cab-analise" class="cab-analise" hidden>
+        <span class="cab-analise-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19.5h16M7 16v-4M12 16V7M17 16v-6"/></svg></span>
+        <div class="cab-analise-texto">
+          <h2>Análise de Desempenho</h2>
+        </div>
+        <button id="provas-analisadas" class="pilula-analisadas" type="button" title="Escolher a prova analisada">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5"/></svg>
+          <span id="provas-analisadas-texto"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </div>
+
       <!-- Nota em 3 cenários (sem chutes · real · potencial): a primeira coisa abaixo da prova escolhida -->
       <div id="bloco-notas" class="bloco-notas" hidden>
         <h3>Sua nota em 3 cenários</h3>
         <p id="nota-cenarios" class="grafico-nota"></p>
         <div id="cenarios" class="cenarios"></div>
-        <p id="ganhos-cenarios" class="frase-motivos"></p>
       </div>
 
       <!-- Questões marcadas com estrela no registro (abre e fecha) -->
@@ -5381,6 +5469,7 @@
       <!-- Motivos dos erros (só aparece quando há provas com motivos marcados) -->
       <div id="bloco-motivos" class="bloco-motivos" hidden>
         <!-- Visual "painel" (como o quadro Hoje): moldura com título e, dentro, o painel elevado com a tabela -->
+        <div class="grade-motivos">
         <div class="moldura-motivos">
           <div class="titulo-motivos">
             <h3>Por que você errou</h3>
@@ -5392,6 +5481,20 @@
               <tbody id="corpo-motivos"></tbody>
             </table>
           </div>
+        </div>
+        <aside class="lateral-motivos">
+          <div class="cartao-rosca">
+            <h3>Visão geral dos erros</h3>
+            <div class="rosca-motivos">
+              <div id="rosca-erros" class="rosca-erros" role="img"></div>
+              <ul id="legenda-rosca" class="legenda-rosca"></ul>
+            </div>
+          </div>
+          <div id="cartao-chute" class="cartao-chute" hidden></div>
+        </aside>
+        </div>
+        <div id="faixa-insight" class="faixa-insight" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
           <p id="frase-motivos" class="frase-motivos"></p>
         </div>
 
@@ -8846,6 +8949,8 @@ function renderMotivos(lista, ordem) {
     : `Só a prova de ${formatarData(escolhidas[0].data)}${escolhidas[0].fonte ? ` (${escolhidas[0].fonte})` : ''}. `) +
     'Em destaque, o motivo que mais tira pontos em cada matéria.';
   const frase = $('frase-motivos');
+  renderRoscaErros(total, classificados);
+  $('faixa-insight').hidden = !classificados;
   if (!classificados) { frase.textContent = ''; return; }
   const principal = MOTIVOS.reduce((a, b) => (total[b.id] > total[a.id] ? b : a));
   const pct = Math.round((total[principal.id] / classificados) * 100);
@@ -8856,6 +8961,60 @@ function renderMotivos(lista, ordem) {
     (total.erros > classificados ? ` (de ${total.erros} erros no total)` : '') + '.' +
     (total.chute ? ` Chutes certos: ${total.chute} de ${total.acertos} acertos.` : '')
   );
+}
+
+/** Cores dos motivos na rosca (por variáveis de tema) */
+const COR_MOTIVO_ROSCA = {
+  conteudo: 'var(--estrela, #f5c518)', atencao: 'var(--serie-1)', conta: 'var(--serie-7, #9b6bdc)',
+  tempo: 'var(--serie-6, #2e9d4f)', branco: 'var(--texto-suave)'
+};
+
+/** "Visão geral dos erros": rosca com o total no meio, legenda com % e quantidade, e o cartão do chute certo */
+function renderRoscaErros(total, classificados) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const caixa = $('rosca-erros');
+  const itens = MOTIVOS.map(x => ({ x, v: total[x.id] })).filter(i => i.v > 0).sort((a, b) => b.v - a.v);
+  const R = 42, C = 2 * Math.PI * R;
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 120 120');
+  svg.setAttribute('aria-hidden', 'true');
+  const fundo = document.createElementNS(NS, 'circle');
+  [['cx', 60], ['cy', 60], ['r', R], ['class', 'fundo-rosca-erros']].forEach(([k, v]) => fundo.setAttribute(k, v));
+  svg.append(fundo);
+  let acum = 0;
+  itens.forEach(({ x, v }) => {
+    const c = document.createElementNS(NS, 'circle');
+    const parte = v / classificados * C;
+    [['cx', 60], ['cy', 60], ['r', R], ['class', 'segmento-rosca-erros'],
+     ['stroke-dasharray', `${Math.max(0, parte - (itens.length > 1 ? 1.5 : 0))} ${C}`],
+     ['stroke-dashoffset', -acum], ['transform', 'rotate(-90 60 60)']].forEach(([k, val]) => c.setAttribute(k, val));
+    c.style.stroke = COR_MOTIVO_ROSCA[x.id] || 'var(--texto-suave)';
+    svg.append(c);
+    acum += parte;
+  });
+  const centro = criar('div', 'centro-rosca-erros');
+  centro.append(criar('strong', '', String(classificados)), criar('span', '', classificados === 1 ? 'erro' : 'erros'));
+  caixa.replaceChildren(svg, centro);
+  caixa.setAttribute('aria-label', `${plural(classificados, 'erro classificado', 'erros classificados')}`);
+  $('legenda-rosca').replaceChildren(...itens.map(({ x, v }) => {
+    const li = criar('li');
+    const ponto = criar('span', 'ponto-legenda-rosca');
+    ponto.style.background = COR_MOTIVO_ROSCA[x.id] || 'var(--texto-suave)';
+    li.append(ponto, criar('span', 'nome-legenda-rosca', x.nome),
+      criar('span', 'valor-legenda-rosca', `${Math.round(v / classificados * 100)}% (${v})`));
+    return li;
+  }));
+  const cartao = $('cartao-chute');
+  cartao.hidden = !total.chute;
+  if (total.chute) {
+    const pct = total.acertos ? formatarDecimal(Math.round(total.chute / total.acertos * 1000) / 10) : '0';
+    const icone = document.createElementNS(NS, 'svg');
+    icone.setAttribute('viewBox', '0 0 24 24'); icone.setAttribute('aria-hidden', 'true');
+    icone.innerHTML = '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>';
+    const texto = criar('div');
+    texto.append(criar('strong', '', 'Chute certo'), criar('span', '', `${total.chute} de ${total.acertos} acertos (${pct}%)`));
+    cartao.replaceChildren(icone, texto);
+  }
 }
 
 /* ---------- Questões favoritas ----------
@@ -9012,6 +9171,7 @@ function renderNotasEDicas(provas) {
   });
   blocoNotas.hidden = !n || !questoes;
   blocoDicas.hidden = true;
+  $('cab-analise').hidden = true;
   if (blocoNotas.hidden) return;
 
   // Médias por prova (com várias provas); números mostrados inteiros
@@ -9047,14 +9207,8 @@ function renderNotasEDicas(provas) {
   }));
 
   // Como o potencial é formado
-  const frase = $('ganhos-cenarios');
-  const porProvaTxt = n > 1 ? ' (por prova)' : '';
-  frase.replaceChildren(
-    `Potencial${porProvaTxt}: `,
-    criar('strong', '', `${decimal(media(garantidos))} acertos sem chute + ${decimal(media(sabiaErrou))} ` +
-      `${Math.round(media(sabiaErrou) * 10) === 10 ? 'questão que você sabia' : 'questões que você sabia'} e errou`),
-    '. Chutes certos e questões que você não sabia ficam de fora.'
-  );
+  $('cab-analise').hidden = false;
+  $('provas-analisadas-texto').textContent = `Provas analisadas: ${n}`;
 
   // Dicas: uma por motivo (juntando as matérias), ordenadas pelos pontos em jogo; no máximo 3
   const porProva = n > 1 ? ' por prova' : '';
@@ -9067,6 +9221,7 @@ function renderNotasEDicas(provas) {
     dicas.push({
       pontos,
       titulo: `${d.titulo} — ${juntarNomes(materias)}`,
+      materias,
       selo: d.recupera ? `+${qtd}${porProva}` : `${qtd} em jogo${porProva}`,
       acao: d.acao
     });
@@ -9084,13 +9239,33 @@ function renderNotasEDicas(provas) {
   blocoDicas.hidden = dicas.length === 0;
   $('lista-dicas').replaceChildren(...dicas.slice(0, 3).map(d => {
     const li = criar('li');
-    li.append(criar('span', 'dica-titulo', d.titulo), criar('span', 'dica-pontos', d.selo), criar('p', 'dica-acao', d.acao));
+    const corpo = criar('div', 'dica-corpo');
+    const topo = criar('div', 'dica-topo');
+    topo.append(criar('span', 'dica-titulo', d.titulo), criar('span', 'dica-pontos', d.selo));
+    corpo.append(topo, criar('p', 'dica-acao', d.acao));
+    li.append(corpo);
+    if (d.materias && d.materias.length) {
+      const chips = criar('div', 'dica-chips');
+      d.materias.forEach(nome => {
+        const chip = criar('span', 'chip-materia', nome);
+        const cor = corDaMateria(chaveMateria(nome), ultimaOrdemMotivos);
+        if (cor) chip.style.setProperty('--cor', cor);
+        chips.append(chip);
+      });
+      li.append(chips);
+    }
     return li;
   }));
   $('nota-dicas').textContent = n < 3
     ? `Baseado em ${plural(n, 'prova', 'provas')} — registre mais provas com as questões marcadas para dicas mais confiáveis.`
     : `Baseado em ${n} provas com as questões marcadas.`;
 }
+
+$('provas-analisadas').addEventListener('click', () => {
+  const alvo = $('bloco-escolha-prova');
+  alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  $('filtro-motivos').focus({ preventScroll: true });
+});
 
 function renderDesempenho() {
   // Sempre uma prova só: a escolhida antes, senão a ITA 1°Fase, senão a primeira com resultados
