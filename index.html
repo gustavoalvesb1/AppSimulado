@@ -5092,9 +5092,13 @@
     .textos-media-seg small { font-size: 1rem; }
     .textos-media-seg strong { font-size: 2.4rem; }
     .barra-media-seg { height: 12px; }
-  }
-  @container (max-width: 380px) {
-    .notas-ciclo-seg { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    /* Celular: uma prova por linha (ponto + nome à esquerda, nota à direita), traço fino entre elas */
+    .notas-ciclo-seg { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 4px; }
+    .nota-seg { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
+    .nota-seg + .nota-seg { border-top: 1px solid var(--hoje-linha); }
+    .nome-nota-seg { font-size: .95rem; gap: 8px; }
+    .nome-nota-seg .ponto-materia { width: 10px; height: 10px; }
+    .valor-nota-seg { flex: none; font-size: 1.35rem; }
   }
 
   /* Nota em 3 cenários: mesmos cartões do painel (Sem chutes · Real · Potencial) */
