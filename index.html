@@ -6126,7 +6126,7 @@
         <!-- Matérias: todas à mostra, um clique troca -->
         <div id="materias-edital" class="segmento grupos-desempenho" role="tablist" aria-label="Matéria"></div>
       </div>
-      <p id="dica-edital" class="dica">Escolha o grau de revisão (OK e Revisar já marcam o ✓ de estudado). Ao marcar OK, o dia de hoje fica registrado; clique no dia para mudar.</p>
+      <p id="dica-edital" class="dica">Escolha o grau de revisão (OK e Revisar já marcam o ✓ de estudado). Clicar no ✓ já marca OK. Ao marcar OK, o dia de hoje fica registrado; clique no dia para mudar.</p>
       <div id="resumo-edital" class="resumo-edital"></div>
       <div class="acoes-edital">
         <button id="btn-baixar-edital" class="btn btn-pequeno" type="button"
@@ -19777,10 +19777,10 @@ function pintarDiaEdital(b, it) {
   b.setAttribute('aria-label', ok ? `Dia do OK: ${quando}, ${b.dataset.nome}. Mudar` : `Dia do OK: ${b.dataset.nome} (marque OK primeiro)`);
 }
 /* O ✓ acompanha o grau: OK e Revisar = estudado; Estudar ou sem grau = não estudado.
-   Marcar o ✓ sem grau põe "Revisar"; tirar o ✓ limpa o grau. */
+   Marcar o ✓ sem grau põe "OK" (e registra o dia de hoje); tirar o ✓ limpa o grau. */
 function marcarCheckEdital(linha, f) {
   const atual = itemEdital(linha.dataset.id).g;
-  const g = f ? (estudadoPeloGrau(atual) ? atual : 'revisar') : '';
+  const g = f ? (estudadoPeloGrau(atual) ? atual : 'ok') : '';
   mudarItemEdital(linha.dataset.id, { f, g });
   pintarLinhaEdital(linha);
 }
